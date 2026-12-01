@@ -610,6 +610,47 @@ final class SessionBridgeTests: XCTestCase {
     XCTAssertEqual(vm.activeSession?.entries.first?.plannedKey, gMajor)
   }
 
+  /// Even key shares (#3010): today's keys reach the player as a share each,
+  /// with the count, the open key's clock and the next key (#846).
+  func testRealBridgeTodaysKeysShareTheItemInThePlayer() throws {
+    let bridge = RowsBridge()
+    _ = try bridge.update(.startApp)
+    _ = try bridge.update(
+      .item(
+        .add(
+          CreateItem(
+            title: "Scales", kind: .exercise, composer: nil, key: nil,
+            tempo: nil, notes: nil, tags: [], photoId: nil, variationLabels: []))))
+    let itemId = try XCTUnwrap(try bridge.rendered().items.first?.id)
+    let cMajor = Key(letter: .c, accidental: .natural, mode: .major)
+    let gMajor = Key(letter: .g, accidental: .natural, mode: .major)
+    let dMajor = Key(letter: .d, accidental: .natural, mode: .major)
+    _ = try bridge.update(.item(.updateKeys(id: itemId, keys: [cMajor, gMajor, dMajor])))
+    let minutes = try XCTUnwrap(try bridge.rendered().suggestedPlan?.rows.first?.minutes)
+
+    _ = try bridge.update(.session(.startPlannedSession(now: "2026-06-16T10:00:00Z")))
+    let started = try XCTUnwrap(try bridge.rendered().activeSession)
+    let share = UInt32(minutes) * 60 / 3
+    XCTAssertEqual(started.keyShares.map(\KeyShareView.key), [cMajor, gMajor, dMajor])
+    XCTAssertEqual(started.keyShares.map(\.label), ["C major", "G major", "D major"])
+    XCTAssertEqual(started.keyShares.map(\.shareSecs), [share, share, share])
+    XCTAssertEqual(started.keyShares.map(\.current), [true, false, false])
+    XCTAssertEqual(started.keyCountLabel, "Key 1 of 3")
+    XCTAssertEqual(started.keyStartedAt, "2026-06-16T10:00:00+00:00")
+    XCTAssertEqual(started.nextKeyShare, 1)
+
+    let entryId = try XCTUnwrap(started.entries.first?.id)
+    _ = try bridge.update(
+      .session(
+        .switchPlay(
+          entryId: entryId, key: gMajor, variationIds: [],
+          now: "2026-06-16T10:03:00Z", reading: .silent)))
+    let moved = try XCTUnwrap(try bridge.rendered().activeSession)
+    XCTAssertEqual(moved.keyShares.map(\.playedSecs), [180, 0, 0])
+    XCTAssertEqual(moved.keyCountLabel, "Key 2 of 3")
+    XCTAssertEqual(moved.nextKeyShare, 2)
+  }
+
   /// An item's usual time crosses the wire as the starting time, then as what
   /// a saved play teaches it: 4 minutes from 10 reads 8 (#3005, #846).
   func testRealBridgeAnItemsUsualTimeLearnsFromASavedPlay() throws {

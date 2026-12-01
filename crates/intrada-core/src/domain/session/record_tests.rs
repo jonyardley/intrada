@@ -2038,7 +2038,7 @@ fn a_resume_cannot_end_before_the_pause() {
 fn skipping_while_paused_starts_the_next_item_playing() {
     let mut m = building(&["p", "q"]);
     send(&mut m, SessionEvent::StartSession { now: t(0) });
-    send(&mut m, SessionEvent::Pause { at: t(60) });
+    send(&mut m, SessionEvent::Pause { at: t(2) });
     send(&mut m, SessionEvent::SkipItem { now: t(300) });
 
     assert!(entries(&m)[0].plays.is_empty());

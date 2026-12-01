@@ -84,12 +84,22 @@ pub(super) fn skip_item(model: &mut Model, now: DateTime<Utc>) -> Command<Effect
     };
 
     if let Some(entry) = active.entries.get_mut(active.current_index) {
-        entry.duration_secs = 0;
-        entry.status = EntryStatus::Skipped;
-        // Skipped means not practised, so its plays go (#1739 decision 3).
-        // Nothing marks a play before its entry completes, and time alone
-        // does not count: the clock ran while they decided to skip.
-        entry.plays.clear();
+        let silent = TempoReading {
+            bpm: 0,
+            click_sounding: false,
+            click: None,
+        };
+        close_open_play(entry, now, &silent);
+        entry.plays.retain(|p| !p.is_incidental());
+        if entry.plays.is_empty() {
+            // Never started is not practised (#1739 decision 3); once played,
+            // skip keeps each key's time without the scoring sheet (#3010).
+            entry.duration_secs = 0;
+            entry.status = EntryStatus::Skipped;
+        } else {
+            entry.duration_secs = item_seconds(entry);
+            entry.status = EntryStatus::Completed;
+        }
     }
 
     if active.current_index >= active.entries.len() - 1 {

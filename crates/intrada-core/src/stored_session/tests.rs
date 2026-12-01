@@ -431,6 +431,7 @@ fn full_plan() -> PlannedItem {
         group_id: Some("g1".to_string()),
         variation_ids: vec!["v-dotted".to_string()],
         key: Key::parse("A flat major"),
+        keys: Vec::new(),
     }
 }
 

@@ -137,7 +137,7 @@ impl Play {
 
 /// What is planned for one item: enough to start practising it, and nothing
 /// about how it went (#2582).
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+#[derive(Deserialize, Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "facet_typegen", derive(facet::Facet))]
 pub struct PlannedItem {
     pub item_id: String,
@@ -151,6 +151,33 @@ pub struct PlannedItem {
     pub variation_ids: Vec<String>,
     /// `None` is the written key. The first play opens in it.
     pub key: Option<Key>,
+    /// Today's keys from the plan, in order, each given an even share of
+    /// `duration_secs` in the player (#3010). Never saved with the session.
+    #[serde(default)]
+    pub keys: Vec<Key>,
+}
+
+/// Today's keys ride the crash-recovery blob and the bridge, both bincode;
+/// a synced session's JSON keeps its shape without them (#3010).
+impl Serialize for PlannedItem {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeStruct;
+        let json = serializer.is_human_readable();
+        let mut s = serializer.serialize_struct("PlannedItem", if json { 7 } else { 8 })?;
+        s.serialize_field("item_id", &self.item_id)?;
+        s.serialize_field("item_type", &self.item_type)?;
+        s.serialize_field("intention", &self.intention)?;
+        s.serialize_field("duration_secs", &self.duration_secs)?;
+        s.serialize_field("group_id", &self.group_id)?;
+        s.serialize_field("variation_ids", &self.variation_ids)?;
+        s.serialize_field("key", &self.key)?;
+        if json {
+            s.skip_field("keys")?;
+        } else {
+            s.serialize_field("keys", &self.keys)?;
+        }
+        s.end()
+    }
 }
 
 impl PlannedItem {
@@ -163,6 +190,7 @@ impl PlannedItem {
             group_id: None,
             variation_ids: Vec::new(),
             key: None,
+            keys: Vec::new(),
         }
     }
 }
@@ -450,15 +478,15 @@ pub struct ActiveSession {
     pub length_mins: Option<u16>,
 }
 
-const RETIRED_BLOB_VERSION_MAX: u32 = 12;
+const RETIRED_BLOB_VERSION_MAX: u32 = 13;
 const _: () = assert!(ActiveSession::BLOB_VERSION > RETIRED_BLOB_VERSION_MAX);
 
 impl ActiveSession {
     /// The crash-recovery blob is positional bincode, so a build reads only a
     /// blob of its own shape. The shell names its storage key by this number,
     /// so a shape change bumps it here and nowhere else (#1116). Versions 1 to
-    /// 12 named earlier shapes and are never reused.
-    pub const BLOB_VERSION: u32 = 13;
+    /// 13 named earlier shapes and are never reused.
+    pub const BLOB_VERSION: u32 = 14;
 
     /// `entries` is never empty during an active session, so this indexes
     /// unconditionally rather than returning an `Option`.
@@ -790,6 +818,7 @@ mod record_tests;
 mod saved;
 #[cfg(test)]
 mod score_tests;
+mod shares;
 mod summary;
 #[cfg(test)]
 mod tests;
@@ -809,6 +838,7 @@ pub(crate) const RETIRED_SESSION_NOTICE: &str =
     "A practice left open before the update couldn't be picked up again.";
 
 pub(crate) use plays::{item_seconds, play_would_survive_drop};
+pub(crate) use shares::{key_shares, next_share};
 pub(crate) use summary::{save_acknowledged, save_refused};
 
 // ── Event Handler ──────────────────────────────────────────────────────

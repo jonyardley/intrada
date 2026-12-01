@@ -1,0 +1,178 @@
+use super::*;
+use crate::domain::item::Item;
+use crate::domain::key::Key;
+
+/// One of today's keys on an item: its even share and the time its closed
+/// plays have used. The open play's time is the shell's to tick.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct KeyShare {
+    pub key: Key,
+    pub share_secs: u32,
+    pub closed_secs: u64,
+    pub current: bool,
+}
+
+impl KeyShare {
+    fn used_up(&self) -> bool {
+        self.closed_secs >= u64::from(self.share_secs)
+    }
+}
+
+/// The item's minutes split evenly between today's keys; one key, or no
+/// planned minutes, gives none.
+pub(crate) fn share_secs(plan: &PlannedItem) -> Option<u32> {
+    let count = u32::try_from(plan.keys.len()).ok().filter(|n| *n > 1)?;
+    plan.duration_secs
+        .map(|secs| secs / count)
+        .filter(|secs| *secs > 0)
+}
+
+/// A key counts all its plays on this item, so going back uses what is left
+/// of its share. A key outside today's keys gets no share and leaves the
+/// shares alone.
+pub(crate) fn key_shares(entry: &SetlistEntry, item: &Item) -> Vec<KeyShare> {
+    let Some(share) = share_secs(&entry.plan) else {
+        return Vec::new();
+    };
+    let (open, closed) = match entry.plays.split_last() {
+        Some((open, closed)) => (Some(open), closed),
+        None => (None, &[][..]),
+    };
+    let open_key = open.and_then(|p| reads_as(item, p.key));
+    let current = open_key.and_then(|o| entry.plan.keys.iter().position(|k| k.same_key(&o)));
+    entry
+        .plan
+        .keys
+        .iter()
+        .enumerate()
+        .map(|(i, key)| KeyShare {
+            key: *key,
+            share_secs: share,
+            closed_secs: closed
+                .iter()
+                .filter(|p| reads_as(item, p.key).is_some_and(|k| k.same_key(key)))
+                .fold(0u64, |sum, p| sum.saturating_add(p.seconds)),
+            current: current == Some(i),
+        })
+        .collect()
+}
+
+/// The first of today's keys after the open one whose share is not used up;
+/// none on the last key or off today's keys.
+pub(crate) fn next_share(shares: &[KeyShare]) -> Option<usize> {
+    let at = shares.iter().position(|s| s.current)?;
+    shares
+        .iter()
+        .enumerate()
+        .skip(at + 1)
+        .find(|(_, s)| !s.used_up())
+        .map(|(i, _)| i)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn key(name: &str) -> Key {
+        Key::parse(name).expect("a key")
+    }
+
+    fn scales() -> Item {
+        let mut item = Item::fixture("item-1");
+        item.key = None;
+        item.keys = vec![key("C major"), key("G major"), key("D major")];
+        item
+    }
+
+    fn entry(minutes: u32, keys: &[&str], plays: &[(&str, u64)]) -> SetlistEntry {
+        let mut entry = SetlistEntry::fixture();
+        entry.plan.duration_secs = Some(minutes * 60);
+        entry.plan.keys = keys.iter().map(|k| key(k)).collect();
+        entry.plays = plays
+            .iter()
+            .map(|(k, seconds)| Play {
+                key: Some(key(k)),
+                seconds: *seconds,
+                ..Play::fixture()
+            })
+            .collect();
+        entry
+    }
+
+    #[test]
+    fn nine_minutes_over_three_keys_is_three_minutes_each() {
+        let e = entry(9, &["C major", "G major", "D major"], &[("C major", 0)]);
+        let shares = key_shares(&e, &scales());
+        assert_eq!(
+            shares.iter().map(|s| s.share_secs).collect::<Vec<_>>(),
+            vec![180, 180, 180]
+        );
+        assert_eq!(
+            shares.iter().map(|s| s.current).collect::<Vec<_>>(),
+            vec![true, false, false]
+        );
+    }
+
+    #[test]
+    fn one_key_or_no_minutes_gives_no_shares() {
+        let one = entry(9, &["C major"], &[("C major", 0)]);
+        assert!(key_shares(&one, &scales()).is_empty());
+        let mut unplanned = entry(9, &["C major", "G major"], &[("C major", 0)]);
+        unplanned.plan.duration_secs = None;
+        assert!(key_shares(&unplanned, &scales()).is_empty());
+    }
+
+    #[test]
+    fn next_is_the_key_after_the_open_one() {
+        let e = entry(9, &["C major", "G major", "D major"], &[("C major", 0)]);
+        let shares = key_shares(&e, &scales());
+        assert_eq!(next_share(&shares), Some(1));
+    }
+
+    #[test]
+    fn next_skips_a_used_share() {
+        let e = entry(
+            9,
+            &["C major", "G major", "D major"],
+            &[("G major", 180), ("C major", 0)],
+        );
+        let shares = key_shares(&e, &scales());
+        assert_eq!(next_share(&shares), Some(2));
+    }
+
+    #[test]
+    fn the_last_key_has_no_next() {
+        let e = entry(
+            9,
+            &["C major", "G major", "D major"],
+            &[("C major", 180), ("G major", 180), ("D major", 0)],
+        );
+        assert_eq!(next_share(&key_shares(&e, &scales())), None);
+    }
+
+    #[test]
+    fn going_back_to_a_key_counts_its_earlier_plays() {
+        let e = entry(
+            9,
+            &["C major", "G major", "D major"],
+            &[("C major", 100), ("G major", 50), ("C major", 0)],
+        );
+        let shares = key_shares(&e, &scales());
+        assert_eq!(shares[0].closed_secs, 100);
+        assert!(shares[0].current);
+        assert_eq!(shares[1].closed_secs, 50);
+    }
+
+    #[test]
+    fn a_key_off_today_leaves_the_shares_alone_and_offers_no_next() {
+        let e = entry(
+            9,
+            &["C major", "G major"],
+            &[("C major", 60), ("D major", 0)],
+        );
+        let shares = key_shares(&e, &scales());
+        assert!(shares.iter().all(|s| !s.current));
+        assert_eq!(shares[0].closed_secs, 60);
+        assert_eq!(next_share(&shares), None);
+    }
+}

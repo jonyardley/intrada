@@ -174,9 +174,25 @@ pub(super) fn set_entry_key(
     entry_id: String,
     key: Option<crate::domain::key::Key>,
 ) -> Command<Effect, Event> {
-    let key = entry_for_plan(model, &entry_id)
-        .and_then(|e| written_key_as_none(model, &e.plan.item_id, key));
-    set_planned(model, &entry_id, Ok(()), |entry| entry.plan.key = key)
+    let item_id = entry_for_plan(model, &entry_id).map(|e| e.plan.item_id.clone());
+    let key = item_id
+        .as_deref()
+        .and_then(|id| written_key_as_none(model, id, key));
+    let leads = item_id.and_then(|id| item_reads_as(model, &id, key));
+    set_planned(model, &entry_id, Ok(()), |entry| {
+        entry.plan.key = key;
+        lead_todays_keys(&mut entry.plan, leads);
+    })
+}
+
+/// A key changed in the builder joins the front of today's keys, so the
+/// first play and the shares never disagree (#3010).
+fn lead_todays_keys(plan: &mut PlannedItem, key: Option<Key>) {
+    let Some(key) = key.filter(|_| !plan.keys.is_empty()) else {
+        return;
+    };
+    plan.keys.retain(|k| !k.same_key(&key));
+    plan.keys.insert(0, key);
 }
 
 pub(super) fn apply_last_time(model: &mut Model, entry_id: String) -> Command<Effect, Event> {
@@ -185,9 +201,12 @@ pub(super) fn apply_last_time(model: &mut Model, entry_id: String) -> Command<Ef
         model.raise_error("There's no last time to plan from".to_string());
         return crux_core::render::render();
     };
+    let leads = entry_for_plan(model, &entry_id)
+        .and_then(|e| item_reads_as(model, &e.plan.item_id, way.key));
     set_planned(model, &entry_id, Ok(()), |entry| {
         entry.plan.key = way.key;
         entry.plan.variation_ids = way.variation_ids;
+        lead_todays_keys(&mut entry.plan, leads);
     })
 }
 
@@ -516,6 +535,12 @@ fn seed_from_plan(model: &mut Model, now: DateTime<Utc>) -> bool {
             Some(first) => written_key_as_none(model, &item.id, Some(first.key)),
             None => opening_key(item),
         };
+        entry.plan.keys = row
+            .keys
+            .iter()
+            .filter(|k| k.ticked)
+            .map(|k| k.key)
+            .collect();
         entry.plan.duration_secs = Some((row.minutes.saturating_mul(60)).clamp(
             validation::MIN_PLANNED_DURATION_SECS,
             validation::MAX_PLANNED_DURATION_SECS,

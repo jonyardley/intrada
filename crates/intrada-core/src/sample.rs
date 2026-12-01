@@ -180,6 +180,7 @@ pub(crate) fn sample_sessions() -> Vec<PracticeSession> {
                 group_id: None,
                 variation_ids: vec![],
                 key: None,
+                keys: Vec::new(),
             },
             item_title: item_title.to_string(),
             position,
