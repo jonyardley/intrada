@@ -107,6 +107,20 @@ final class PracticeRecordBridgeTests: XCTestCase {
     XCTAssertEqual(first.seconds, 1000 - 360, "six minutes left out")
   }
 
+  /// Pause and resume cross the bridge, and the paused view comes back (#1000).
+  func testRealBridgePauseHoldsTheClocksAndLeavesItsTimeOut() throws {
+    let (bridge, _, _) = try practising()
+    XCTAssertEqual(try bridge.rendered().activeSession?.canPause, true)
+    _ = try bridge.update(.session(.pause(at: at(60))))
+    XCTAssertEqual(try bridge.rendered().activeSession?.pausedAt, at(60))
+
+    _ = try bridge.update(.session(.resume(at: at(420))))
+    let active = try XCTUnwrap(try bridge.rendered().activeSession)
+    XCTAssertNil(active.pausedAt)
+    XCTAssertNil(active.record.awayOffer, "a pause is already left out")
+    XCTAssertEqual(active.currentItemStartedAt, at(360))
+  }
+
   /// The finish sheet's rows and a way changed on one cross the bridge both
   /// ways: the row names the play, and the drafted way lands on it (#2249).
   func testRealBridgeAWayChangedOnTheFinishSheetLandsOnThePlay() throws {

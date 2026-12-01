@@ -236,7 +236,19 @@ pub(super) fn recover_session(
             .and_then(|d| now.checked_sub_signed(d))
             .unwrap_or(now)
     };
-    let entry = session.entries.get_mut(session.current_index);
+    let mut entry = session.entries.get_mut(session.current_index);
+    // A pause knows exactly what was played before it, so that time survives.
+    let paused = entry
+        .as_deref_mut()
+        .and_then(SetlistEntry::open_play_mut)
+        .and_then(|play| {
+            let left_at = pause_open(play)?.left_at;
+            let elapsed = (left_at - play.started_at).num_seconds().max(0) as u64;
+            play.seconds =
+                elapsed.saturating_sub(left_out_secs(&play.away, play.started_at, left_at));
+            Some(())
+        })
+        .is_some();
     let item_secs = entry.as_ref().map_or(0, |e| {
         e.plays
             .iter()
@@ -249,7 +261,11 @@ pub(super) fn recover_session(
         play.started_at = recorded(play.seconds);
         // The blob was last saved as they left, so that is when it closes.
         if let Some(away) = play.away.last_mut().filter(|a| a.back_at.is_none()) {
-            away.back_at = Some(away.left_at);
+            if paused {
+                away.left_at = now;
+            } else {
+                away.back_at = Some(away.left_at);
+            }
         }
     }
     model.session_status = SessionStatus::Active(Box::new(session));

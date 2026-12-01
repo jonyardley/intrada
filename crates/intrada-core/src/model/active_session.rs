@@ -125,6 +125,11 @@ pub struct ActiveSessionView {
     /// The pattern the item's own bar opens on when chosen again, since the table may not list it.
     pub click_seed_opening: u16,
     pub record: ActiveRecordView,
+    /// When the musician paused (RFC3339 UTC); the shell holds both clocks
+    /// there. `None` while playing (#1000).
+    pub paused_at: Option<String>,
+    /// False while the item-complete sheet is up or the time away cap is reached.
+    pub can_pause: bool,
 }
 
 /// The open sheet's saved answers, and the click at its stamp, which seeds

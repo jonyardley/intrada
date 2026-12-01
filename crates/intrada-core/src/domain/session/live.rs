@@ -47,7 +47,11 @@ pub(super) fn went_away(model: &mut Model, at: DateTime<Utc>) -> Command<Effect,
 
 pub(super) fn came_back(model: &mut Model, at: DateTime<Utc>) -> Command<Effect, Event> {
     with_open_play(model, |play| {
-        let Some(away) = play.away.last_mut().filter(|a| a.back_at.is_none()) else {
+        let Some(away) = play
+            .away
+            .last_mut()
+            .filter(|a| a.back_at.is_none() && !a.left_out)
+        else {
             return false;
         };
         away.back_at = Some(at.max(away.left_at));
@@ -63,6 +67,34 @@ pub(super) fn leave_away_out(model: &mut Model) -> Command<Effect, Event> {
         if let Some(away) = play.away.last_mut() {
             away.left_out = true;
         }
+        true
+    })
+}
+
+pub(super) fn pause(model: &mut Model, at: DateTime<Utc>) -> Command<Effect, Event> {
+    with_open_play(model, |play| {
+        let away_open = play.away.last().is_some_and(|a| a.back_at.is_none());
+        if away_open || play.away.len() >= validation::MAX_TIMES_AWAY {
+            return false;
+        }
+        play.away.push(Away {
+            left_at: at.max(play.started_at),
+            back_at: None,
+            left_out: true,
+        });
+        true
+    })
+}
+
+pub(super) fn resume(model: &mut Model, at: DateTime<Utc>) -> Command<Effect, Event> {
+    with_open_play(model, |play| {
+        if pause_open(play).is_none() {
+            return false;
+        }
+        let Some(away) = play.away.last_mut() else {
+            return false;
+        };
+        away.back_at = Some(at.max(away.left_at));
         true
     })
 }
