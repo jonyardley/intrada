@@ -112,13 +112,16 @@ final class PracticeRecordBridgeTests: XCTestCase {
     let (bridge, _, _) = try practising()
     XCTAssertEqual(try bridge.rendered().activeSession?.canPause, true)
     _ = try bridge.update(.session(.pause(at: at(60))))
-    XCTAssertEqual(try bridge.rendered().activeSession?.pausedAt, at(60))
+    XCTAssertEqual(
+      try bridge.rendered().activeSession?.pausedAt.flatMap(SessionClock.parseRFC3339),
+      SessionClock.parseRFC3339(at(60)))
 
     _ = try bridge.update(.session(.resume(at: at(420))))
     let active = try XCTUnwrap(try bridge.rendered().activeSession)
     XCTAssertNil(active.pausedAt)
     XCTAssertNil(active.record.awayOffer, "a pause is already left out")
-    XCTAssertEqual(active.currentItemStartedAt, at(360))
+    XCTAssertEqual(
+      SessionClock.parseRFC3339(active.currentItemStartedAt), SessionClock.parseRFC3339(at(360)))
   }
 
   /// The finish sheet's rows and a way changed on one cross the bridge both
