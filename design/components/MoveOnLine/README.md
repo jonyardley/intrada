@@ -40,8 +40,8 @@ A quiet line under the player's big button that moves on to the next part of an 
 ## Usage
 
 ```swift
-MoveOnLine(title: "Move to G major", due: shareUsed) {
-  switchPlay(active, key: share.key, variationIds: active.currentVariationIds)
+MoveOnLine(title: "Move to \(next.label)", due: KeyShareClock.currentUsed(active, at: date)) {
+  _ = switchPlay(active, key: next.key, variationIds: active.currentVariationIds)
 }
 .accessibilityIdentifier("player.moveOn")
 ```

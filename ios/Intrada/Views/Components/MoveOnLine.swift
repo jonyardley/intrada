@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// A quiet line under the player's big button that moves on, naming where it
-/// goes. When the time for this part is up it gains a dot and weight, not just
-/// colour (T3).
+/// A quiet line under the player's big button that moves on, naming where it goes.
+/// When this part's time is up it gains a dot and weight, not just colour (T3).
 struct MoveOnLine: View {
   let title: String
   var due: Bool = false

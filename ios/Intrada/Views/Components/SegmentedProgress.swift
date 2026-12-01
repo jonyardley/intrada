@@ -1,11 +1,8 @@
 import SharedTypes
 import SwiftUI
 
-/// Discrete position indicator: N filled segments of M. Stepped (not a
-/// continuous fill) so it reads as "which one", distinct from the timer's
-/// continuous target bar. Both kinds fill in ink (T24), so a setlist's types
-/// only set the segment count. The current item's segment splits into its
-/// parts, each filling over its share, when it has two or more (#3010).
+/// Stepped, not a continuous fill, so it reads as "which one" beside the timer's bar (T24).
+/// The current item's segment splits into its parts when it has two or more (#3010).
 struct SegmentedProgress: View {
   private let fills: [Color]
   private let filled: Int
