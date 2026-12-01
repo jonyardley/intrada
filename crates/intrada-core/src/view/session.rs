@@ -699,7 +699,7 @@ fn key_share_views(
     choices: &[KeyChoiceView],
 ) -> KeyShareFields {
     let current = active.current_entry();
-    let shares = session::key_shares(current, item);
+    let shares = session::key_shares(current, item, active.reflection.is_some());
     let at = shares.iter().position(|s| s.current);
     let started_at = at
         .filter(|_| active.reflection.is_none())

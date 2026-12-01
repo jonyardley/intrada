@@ -6354,21 +6354,6 @@ fn next_item_closes_with_the_drafts_instant_and_drops_it() {
 }
 
 #[test]
-fn skip_item_drops_the_draft() {
-    let (mut model, start) = model_with_active_session(2);
-    prepare(&mut model, start + chrono::Duration::seconds(30));
-
-    update(
-        &mut model,
-        Event::Session(SessionEvent::SkipItem {
-            now: start + chrono::Duration::seconds(40),
-        }),
-    );
-
-    assert!(draft(&model).is_none());
-}
-
-#[test]
 fn a_resumed_sheet_keeps_its_answers_and_records_only_the_stamped_time() {
     let (mut model, start) = model_with_active_session(2);
     let play_id = first_play_id(&model, &session_entries(&model)[0].id.clone());
@@ -7714,4 +7699,165 @@ fn today_s_keys_stay_out_of_a_synced_session_but_ride_the_wire() {
     assert!(back.keys.is_empty());
 
     crate::domain::types::assert_round_trips(plan);
+}
+
+fn active_now(m: &Model) -> &ActiveSession {
+    let SessionStatus::Active(active) = &m.session_status else {
+        panic!("expected Active");
+    };
+    active
+}
+
+#[test]
+fn the_finish_sheet_counts_the_last_key_s_play() {
+    let now = Utc::now();
+    let mut m = scales_started(&["C major", "G major", "D major"], now);
+    switch_key(&mut m, "G major", now + chrono::Duration::seconds(200));
+    update(
+        &mut m,
+        Event::Session(SessionEvent::PrepareReflection {
+            now: now + chrono::Duration::seconds(260),
+            reading: TempoReading::silent(),
+        }),
+    );
+    let view = Intrada.view(&m).active_session.expect("active view");
+
+    assert!(view.key_shares[1].current);
+    assert_eq!(view.key_shares[1].played_secs, 60);
+    assert_eq!(view.key_shares[0].played_secs, 200);
+}
+
+#[test]
+fn skip_is_refused_while_the_finish_sheet_is_open() {
+    let now = Utc::now();
+    let mut m = scales_started(&["C major", "G major"], now);
+    update(
+        &mut m,
+        Event::Session(SessionEvent::PrepareReflection {
+            now: now + chrono::Duration::seconds(100),
+            reading: TempoReading::silent(),
+        }),
+    );
+    update(
+        &mut m,
+        Event::Session(SessionEvent::SkipItem {
+            now: now + chrono::Duration::seconds(400),
+        }),
+    );
+
+    let active = active_now(&m);
+    assert!(active.reflection.is_some());
+    assert_eq!(active.entries[0].plays[0].seconds, 100);
+    assert!(m.last_error.is_some());
+}
+
+#[test]
+fn a_single_key_item_skipped_after_thirty_seconds_keeps_them() {
+    let now = Utc::now();
+    let mut m = scales_started(&["G major"], now);
+    update(
+        &mut m,
+        Event::Session(SessionEvent::SkipItem {
+            now: now + chrono::Duration::seconds(30),
+        }),
+    );
+
+    let entry = &session_entries(&m)[0];
+    assert_eq!(entry.status, EntryStatus::Completed);
+    assert_eq!(entry.duration_secs, 30);
+    assert_eq!(entry.plays.len(), 1);
+    assert_eq!(entry.plays[0].seconds, 30);
+}
+
+#[test]
+fn last_time_on_a_ticked_item_leads_today_s_keys() {
+    let now = Utc::now();
+    let mut m = scales_model();
+    let at = now - chrono::Duration::days(1);
+    let mut played = SetlistEntry::fixture();
+    played.plan.item_id = "scales".to_string();
+    played.status = EntryStatus::Completed;
+    played.plays = vec![Play {
+        key: Some(key("D major")),
+        started_at: at,
+        seconds: 300,
+        ..Play::fixture()
+    }];
+    m.sessions = vec![PracticeSession {
+        entries: vec![played],
+        started_at: at,
+        completed_at: at,
+        ..PracticeSession::fixture("played-d")
+    }]
+    .into();
+    tick(&mut m, "scales", &["C major", "G major", "D major"], now);
+    update(
+        &mut m,
+        Event::Session(SessionEvent::EditPlannedSession { now }),
+    );
+    let entry_id = session_entries(&m)[0].id.clone();
+    update(
+        &mut m,
+        Event::Session(SessionEvent::ApplyLastTime { entry_id }),
+    );
+
+    assert_eq!(
+        session_entries(&m)[0].plan.keys,
+        vec![key("D major"), key("C major"), key("G major")]
+    );
+}
+
+#[test]
+fn a_pause_left_out_on_the_second_key_moves_its_clock_on() {
+    let now = Utc::now();
+    let mut m = scales_started(&["C major", "G major", "D major"], now);
+    let second = now + chrono::Duration::seconds(100);
+    switch_key(&mut m, "G major", second);
+    update(
+        &mut m,
+        Event::Session(SessionEvent::Pause {
+            at: second + chrono::Duration::seconds(50),
+        }),
+    );
+    update(
+        &mut m,
+        Event::Session(SessionEvent::Resume {
+            at: second + chrono::Duration::seconds(350),
+        }),
+    );
+    update(&mut m, Event::Session(SessionEvent::LeaveAwayOut));
+    let view = Intrada.view(&m).active_session.expect("active view");
+
+    assert_eq!(
+        view.key_started_at,
+        Some((second + chrono::Duration::seconds(300)).to_rfc3339())
+    );
+}
+
+#[test]
+fn a_builder_key_off_today_s_keys_leads_in_the_player() {
+    let mut m = scales_model();
+    let now = Utc::now();
+    tick(&mut m, "scales", &["C major", "G major"], now);
+    update(
+        &mut m,
+        Event::Session(SessionEvent::EditPlannedSession { now }),
+    );
+    let entry_id = session_entries(&m)[0].id.clone();
+    update(
+        &mut m,
+        Event::Session(SessionEvent::SetEntryKey {
+            entry_id,
+            key: Some(key("D major")),
+        }),
+    );
+    update(&mut m, Event::Session(SessionEvent::StartSession { now }));
+    if let SessionStatus::Active(active) = &mut m.session_status {
+        active.entries[0].plan.duration_secs = Some(540);
+    }
+    let view = Intrada.view(&m).active_session.expect("active view");
+
+    assert_eq!(view.key_count_label.as_deref(), Some("Key 1 of 3"));
+    assert_eq!(view.key_shares[0].label, "D major");
+    assert!(view.key_shares[0].current);
 }

@@ -345,7 +345,6 @@ pub struct TempoReading {
     pub click: Option<ClickState>,
 }
 
-#[cfg(test)]
 impl TempoReading {
     pub(crate) fn silent() -> Self {
         Self {
