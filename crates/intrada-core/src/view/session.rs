@@ -609,10 +609,14 @@ pub fn build_active_session_view(
         ends_at: active.length_mins.map(|mins| {
             let left_out =
                 session::session_left_out_secs(active.entries.iter().flat_map(|e| &e.plays));
-            (active.session_started_at
-                + chrono::Duration::minutes(i64::from(mins))
-                + chrono::Duration::seconds(i64::try_from(left_out).unwrap_or(0)))
-            .to_rfc3339()
+            let end = active.session_started_at + chrono::Duration::minutes(i64::from(mins));
+            // A corrupt blob's gaps fall back to the planned end rather than panic.
+            i64::try_from(left_out)
+                .ok()
+                .and_then(chrono::Duration::try_seconds)
+                .and_then(|gap| end.checked_add_signed(gap))
+                .unwrap_or(end)
+                .to_rfc3339()
         }),
         current_item_started_at: shown_item_start(active).to_rfc3339(),
         entries: active
@@ -664,11 +668,14 @@ pub fn build_active_session_view(
         click_seed_metre,
         record: active_record_view(active),
         paused_at: open
-            .filter(|_| active.reflection.is_none())
             .and_then(session::pause_open)
             .map(|a| a.left_at.to_rfc3339()),
         can_pause: active.reflection.is_none()
-            && open.is_some_and(|p| p.away.len() < crate::validation::MAX_TIMES_AWAY),
+            && open.is_some_and(|p| {
+                session::pause_open(p).is_some()
+                    || (p.away.len() < crate::validation::MAX_TIMES_AWAY
+                        && session::away_to_offer(p).is_none())
+            }),
     }
 }
 
