@@ -230,7 +230,7 @@ pub fn entry_to_view(entry: &SetlistEntry, labels: &PlayLabels) -> SetlistEntryV
             .duration_secs
             .map(|secs| format_planned_duration(u64::from(secs))),
         group_id: entry.plan.group_id.clone(),
-        removable: !(entry.plan.item_type == ItemKind::Piece && entry.plan.group_id.is_some()),
+        removable: entry.removable(),
         planned_variation_ids: entry.plan.variation_ids.clone(),
         planned_label: labels.plan(entry),
         plays: entry
@@ -527,13 +527,13 @@ pub fn build_blocks(entries: &[SetlistEntryView]) -> Vec<SetlistBlockView> {
 
 fn block_caption(block: &SetlistBlockView) -> String {
     let lead = match (&block.group_id, block.related_count) {
-        (None, _) => Some(
-            match block.entries.first().map(|e| &e.item_type) {
+        (None, _) => {
+            return match block.entries.first().map(|e| &e.item_type) {
                 Some(ItemKind::Exercise) => "Exercise",
                 _ => "Piece",
             }
-            .to_string(),
-        ),
+            .to_string();
+        }
         (Some(_), 0) => None,
         (Some(_), n) => Some(format!("{n} related, then piece")),
     };
@@ -607,7 +607,16 @@ pub fn build_active_session_view(
         total_items: active.entries.len(),
         started_at: active.session_started_at.to_rfc3339(),
         ends_at: active.length_mins.map(|mins| {
-            (active.session_started_at + chrono::Duration::minutes(i64::from(mins))).to_rfc3339()
+            let left_out =
+                session::session_left_out_secs(active.entries.iter().flat_map(|e| &e.plays));
+            let end = active.session_started_at + chrono::Duration::minutes(i64::from(mins));
+            // A corrupt blob's gaps fall back to the planned end rather than panic.
+            i64::try_from(left_out)
+                .ok()
+                .and_then(chrono::Duration::try_seconds)
+                .and_then(|gap| end.checked_add_signed(gap))
+                .unwrap_or(end)
+                .to_rfc3339()
         }),
         current_item_started_at: shown_item_start(active).to_rfc3339(),
         entries: active
@@ -658,6 +667,13 @@ pub fn build_active_session_view(
         click_seed_opening: click_seed_metre.click_opening(),
         click_seed_metre,
         record: active_record_view(active),
+        paused_at: open
+            .and_then(session::pause_open)
+            .map(|a| a.left_at.to_rfc3339()),
+        can_pause: active.reflection.is_none()
+            && open.is_some_and(|p| {
+                session::pause_open(p).is_some() || p.away.len() < crate::validation::MAX_TIMES_AWAY
+            }),
     }
 }
 
@@ -1017,7 +1033,7 @@ mod tests {
             (
                 "a standalone piece with time",
                 vec![planned("p", Piece, None, Some(600))],
-                "Piece \u{b7} 10 min",
+                "Piece",
                 Some("10 min"),
                 "piece only",
             ),
@@ -1031,7 +1047,7 @@ mod tests {
             (
                 "a standalone piece planned in seconds",
                 vec![planned("p", Piece, None, Some(90))],
-                "Piece \u{b7} 1m 30s",
+                "Piece",
                 Some("1m 30s"),
                 "piece only",
             ),

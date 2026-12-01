@@ -435,7 +435,8 @@
       currentVariations: [PickerVariationView] = [], reflection: ReflectionView? = nil,
       clickSeedMetre: Metre = Metre(beats: 4, unit: 4, groups: nil), clickSeedBpm: UInt16 = 66,
       clickSeedSoundsTarget: Bool = true, clickSeedPresets: [ClickPresetOption] = [],
-      clickSeedOpening: UInt16 = 0b1111, record: ActiveRecordView = .empty
+      clickSeedOpening: UInt16 = 0b1111, record: ActiveRecordView = .empty,
+      pausedAt: String? = nil, canPause: Bool = true
     ) -> ActiveSessionView {
       ActiveSessionView(
         currentItemTitle: currentItemTitle, currentItemType: currentItemType,
@@ -453,7 +454,8 @@
         currentClickSounding: currentClickSounding, currentVariations: currentVariations,
         reflection: reflection, clickSeedMetre: clickSeedMetre, clickSeedBpm: clickSeedBpm,
         clickSeedSoundsTarget: clickSeedSoundsTarget, clickSeedPresets: clickSeedPresets,
-        clickSeedOpening: clickSeedOpening, record: record)
+        clickSeedOpening: clickSeedOpening, record: record, pausedAt: pausedAt,
+        canPause: canPause)
     }
 
     static var previewActive: ActiveSessionView {
@@ -474,6 +476,15 @@
         currentItemTempoLineSpoken: "Andante, 66 beats per minute",
         clickSeedPresets: LimitsView.preview.clickPresets(
           for: Metre(beats: 4, unit: 4, groups: nil)))
+    }
+
+    /// Paused 42 seconds into the item, while the reference instant runs on.
+    static var previewActivePaused: ActiveSessionView {
+      var active = previewActive
+      let start = SessionClock.parseRFC3339(previewStartedAt) ?? .now
+      active.pausedAt = SessionClock.nowRFC3339(start.addingTimeInterval(42))
+      active.endsAt = SessionClock.nowRFC3339(start.addingTimeInterval(20 * 60))
+      return active
     }
 
     /// The same session, run past an hour, so the `H:MM:SS` reading is drawn.
