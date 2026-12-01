@@ -74,11 +74,7 @@ pub(super) fn leave_away_out(model: &mut Model) -> Command<Effect, Event> {
 pub(super) fn pause(model: &mut Model, at: DateTime<Utc>) -> Command<Effect, Event> {
     with_open_play(model, |play| {
         let away_open = play.away.last().is_some_and(|a| a.back_at.is_none());
-        // A pause on top of the offer would hide it for good: only the last away is offered.
-        if away_open
-            || away_to_offer(play).is_some()
-            || play.away.len() >= validation::MAX_TIMES_AWAY
-        {
+        if away_open || play.away.len() >= validation::MAX_TIMES_AWAY {
             return false;
         }
         play.away.push(Away {

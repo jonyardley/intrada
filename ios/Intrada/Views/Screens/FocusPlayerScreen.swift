@@ -473,22 +473,28 @@ struct FocusPlayerScreen: View {
       .accessibilityIdentifier("player.pause")
     } else {
       TransportButton(systemImage: "pause.fill", prominence: .primary, label: "Pause") {
-        guard store.sendAccepted(.session(.pause(at: SessionClock.nowRFC3339()))) else { return }
+        store.send(.session(.pause(at: SessionClock.nowRFC3339())))
+        guard store.viewModel?.activeSession?.pausedAt != nil else { return }
         clickBeforePause = click.isRunning
         if clickBeforePause {
           click.stop()
           recordTempoChange()
         }
       }
-      .disabled(!active.canPause)
+      // Pausing over the offer would bury it: only the last time away is offered (#1000).
+      .disabled(!active.canPause || offerShowing(active))
       .accessibilityIdentifier("player.pause")
     }
   }
 
   // ── Time away (#2306) ──
 
+  private func offerShowing(_ active: ActiveSessionView) -> Bool {
+    active.record.awayOffer.map { keptAway != $0.label } ?? false
+  }
+
   @ViewBuilder private func awayOffer(_ active: ActiveSessionView) -> some View {
-    if let offer = active.record.awayOffer, keptAway != offer.label {
+    if let offer = active.record.awayOffer, offerShowing(active) {
       AwayOfferBanner(
         label: offer.label,
         onLeaveOut: { store.send(.session(.leaveAwayOut)) },

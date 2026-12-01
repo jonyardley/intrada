@@ -1959,17 +1959,15 @@ fn switching_the_way_while_playing_opens_no_pause() {
 }
 
 #[test]
-fn pause_keeps_the_time_away_offer() {
+fn a_pause_after_keeping_time_away_counts_that_time_as_practice() {
     let mut m = practising_q();
     away(&mut m, 100, 400);
-    assert!(!active_view(&m).can_pause);
+    assert!(active_view(&m).can_pause);
 
     send(&mut m, SessionEvent::Pause { at: t(410) });
-    assert_eq!(paused_at(&m), None);
-    assert!(active_view(&m).record.away_offer.is_some());
-
-    send(&mut m, SessionEvent::LeaveAwayOut);
-    assert!(active_view(&m).can_pause);
+    send(&mut m, SessionEvent::Resume { at: t(470) });
+    next_item(&mut m, 600);
+    assert_eq!(entries(&m)[0].plays[0].seconds, 540);
 }
 
 #[test]

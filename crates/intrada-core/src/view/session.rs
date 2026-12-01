@@ -672,9 +672,7 @@ pub fn build_active_session_view(
             .map(|a| a.left_at.to_rfc3339()),
         can_pause: active.reflection.is_none()
             && open.is_some_and(|p| {
-                session::pause_open(p).is_some()
-                    || (p.away.len() < crate::validation::MAX_TIMES_AWAY
-                        && session::away_to_offer(p).is_none())
+                session::pause_open(p).is_some() || p.away.len() < crate::validation::MAX_TIMES_AWAY
             }),
     }
 }

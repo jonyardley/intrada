@@ -129,7 +129,7 @@ pub struct ActiveSessionView {
     /// there. `None` while playing (#1000).
     pub paused_at: Option<String>,
     /// Always true while paused, so resume is never locked out. Otherwise false
-    /// while the item-complete sheet is up, time away is offered, or its cap is reached.
+    /// while the item-complete sheet is up or the time away cap is reached.
     pub can_pause: bool,
 }
 
