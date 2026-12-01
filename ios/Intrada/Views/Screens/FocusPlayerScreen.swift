@@ -25,6 +25,7 @@ struct FocusPlayerScreen: View {
   @State private var switchingKey = false
   /// The away offer the musician waved off, so it stays gone until the next time away.
   @State private var keptAway: String?
+  @State private var clickBeforePause = false
 
   private var active: ActiveSessionView? { store.viewModel?.activeSession }
 
@@ -132,7 +133,10 @@ struct FocusPlayerScreen: View {
 
   @ViewBuilder private func topChrome(_ active: ActiveSessionView) -> some View {
     let start = SessionClock.parseRFC3339(active.startedAt)
-    if let start, referenceDate == nil {
+    let paused = active.pausedAt.flatMap(SessionClock.parseRFC3339)
+    if let paused {
+      band(active, session: reading(active, at: paused))
+    } else if let start, referenceDate == nil {
       // Anchored to the session start, not `.now`: `.now` re-phases the tick on
       // every body evaluation, so the two timers drift out of step on a screen
       // whose brief is to sit still.
@@ -355,7 +359,7 @@ struct FocusPlayerScreen: View {
 
   @ViewBuilder private func timerRing(_ active: ActiveSessionView, start: Date) -> some View {
     if let held = SessionClock.heldAt(
-      stoppedAt: active.reflection?.stoppedAt, reference: referenceDate)
+      stoppedAt: active.reflection?.stoppedAt ?? active.pausedAt, reference: referenceDate)
     {
       timerBody(
         elapsed: Int(held.timeIntervalSince(start)),
@@ -422,18 +426,12 @@ struct FocusPlayerScreen: View {
       onTap: { configuringClick = true })
   }
 
-  // ── Bottom: transport (advance + skip-forward) + next-item hint ──
+  // ── Bottom: pause and skip, then moving on as a quiet line ──
 
   private func controls(_ active: ActiveSessionView) -> some View {
-    VStack(spacing: 14) {
+    VStack(spacing: IntradaSpacing.xSmall) {
       HStack(spacing: 32) {
-        TransportButton(
-          systemImage: "play.fill", prominence: .primary,
-          label: active.nextItemTitle == nil ? "Finish session" : "Next item"
-        ) {
-          presentReflection(active)
-        }
-        .accessibilityIdentifier("player.advance")
+        pauseButton(active)
 
         TransportButton(
           systemImage: "forward.end", prominence: .secondary, label: "Skip this item"
@@ -442,19 +440,56 @@ struct FocusPlayerScreen: View {
         }
         .accessibilityIdentifier("player.skip")
       }
-      if let next = active.nextItemTitle {
-        Text("Next · \(next)")
+      Button {
+        presentReflection(active)
+      } label: {
+        Text(active.nextItemTitle.map { "Next - \($0)" } ?? "Finish session")
           .font(IntradaFont.secondary)
           .foregroundStyle(IntradaColor.inkSecondary)
+          .frame(minHeight: 44)
+          .contentShape(Rectangle())
       }
+      .buttonStyle(PressRebound())
+      .accessibilityIdentifier("player.advance")
     }
     .padding(.bottom, IntradaSpacing.card)
   }
 
+  @ViewBuilder private func pauseButton(_ active: ActiveSessionView) -> some View {
+    if active.pausedAt != nil {
+      TransportButton(systemImage: "play.fill", prominence: .primary, label: "Resume") {
+        store.send(.session(.resume(at: SessionClock.nowRFC3339())))
+        if clickBeforePause {
+          click.start()
+          recordTempoChange()
+        }
+        clickBeforePause = false
+      }
+      .accessibilityIdentifier("player.pause")
+    } else {
+      TransportButton(systemImage: "pause.fill", prominence: .primary, label: "Pause") {
+        store.send(.session(.pause(at: SessionClock.nowRFC3339())))
+        guard store.viewModel?.activeSession?.pausedAt != nil else { return }
+        clickBeforePause = click.isRunning
+        if clickBeforePause {
+          click.stop()
+          recordTempoChange()
+        }
+      }
+      // Pausing over the offer would bury it: only the last time away is offered (#1000).
+      .disabled(!active.canPause || offerShowing(active))
+      .accessibilityIdentifier("player.pause")
+    }
+  }
+
   // ── Time away (#2306) ──
 
+  private func offerShowing(_ active: ActiveSessionView) -> Bool {
+    active.record.awayOffer.map { keptAway != $0.label } ?? false
+  }
+
   @ViewBuilder private func awayOffer(_ active: ActiveSessionView) -> some View {
-    if let offer = active.record.awayOffer, keptAway != offer.label {
+    if let offer = active.record.awayOffer, offerShowing(active) {
       AwayOfferBanner(
         label: offer.label,
         onLeaveOut: { store.send(.session(.leaveAwayOut)) },

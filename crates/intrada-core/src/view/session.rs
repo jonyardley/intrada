@@ -607,7 +607,16 @@ pub fn build_active_session_view(
         total_items: active.entries.len(),
         started_at: active.session_started_at.to_rfc3339(),
         ends_at: active.length_mins.map(|mins| {
-            (active.session_started_at + chrono::Duration::minutes(i64::from(mins))).to_rfc3339()
+            let left_out =
+                session::session_left_out_secs(active.entries.iter().flat_map(|e| &e.plays));
+            let end = active.session_started_at + chrono::Duration::minutes(i64::from(mins));
+            // A corrupt blob's gaps fall back to the planned end rather than panic.
+            i64::try_from(left_out)
+                .ok()
+                .and_then(chrono::Duration::try_seconds)
+                .and_then(|gap| end.checked_add_signed(gap))
+                .unwrap_or(end)
+                .to_rfc3339()
         }),
         current_item_started_at: shown_item_start(active).to_rfc3339(),
         entries: active
@@ -658,6 +667,13 @@ pub fn build_active_session_view(
         click_seed_opening: click_seed_metre.click_opening(),
         click_seed_metre,
         record: active_record_view(active),
+        paused_at: open
+            .and_then(session::pause_open)
+            .map(|a| a.left_at.to_rfc3339()),
+        can_pause: active.reflection.is_none()
+            && open.is_some_and(|p| {
+                session::pause_open(p).is_some() || p.away.len() < crate::validation::MAX_TIMES_AWAY
+            }),
     }
 }
 

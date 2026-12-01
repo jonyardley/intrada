@@ -185,8 +185,19 @@ pub(super) fn switch_play(
         return crux_core::render::render();
     };
 
+    let paused = entry
+        .open_play()
+        .is_some_and(|play| pause_open(play).is_some());
     let stamp = close_open_play(entry, now, &reading);
-    entry.plays.push(Play::opened(way, now));
+    let mut play = Play::opened(way, now);
+    if paused {
+        play.away.push(Away {
+            left_at: now,
+            back_at: None,
+            left_out: true,
+        });
+    }
+    entry.plays.push(play);
 
     model.last_error = None;
     let persist = persist_active(active);
@@ -237,19 +248,27 @@ pub(super) fn recover_session(
             .unwrap_or(now)
     };
     let entry = session.entries.get_mut(session.current_index);
-    let item_secs = entry.as_ref().map_or(0, |e| {
-        e.plays
-            .iter()
-            .fold(0u64, |sum, p| sum.saturating_add(p.seconds))
-    });
-    session.current_item_started_at = recorded(item_secs);
-    // The open play's clock is the same clock one level down: left
-    // alone, its close would record the gap as practice (#1795).
-    if let Some(play) = entry.and_then(SetlistEntry::open_play_mut) {
-        play.started_at = recorded(play.seconds);
-        // The blob was last saved as they left, so that is when it closes.
-        if let Some(away) = play.away.last_mut().filter(|a| a.back_at.is_none()) {
-            away.back_at = Some(away.left_at);
+    // An open pause already leaves the crash out as paused time, and a
+    // re-anchored play would count its earlier left-out gaps twice (#1000).
+    let paused = entry
+        .as_deref()
+        .and_then(SetlistEntry::open_play)
+        .is_some_and(|play| pause_open(play).is_some());
+    if !paused {
+        let item_secs = entry.as_ref().map_or(0, |e| {
+            e.plays
+                .iter()
+                .fold(0u64, |sum, p| sum.saturating_add(p.seconds))
+        });
+        session.current_item_started_at = recorded(item_secs);
+        // The open play's clock is the same clock one level down: left
+        // alone, its close would record the gap as practice (#1795).
+        if let Some(play) = entry.and_then(SetlistEntry::open_play_mut) {
+            play.started_at = recorded(play.seconds);
+            // Nothing saved the return, so the time away closes as it opened.
+            if let Some(away) = play.away.last_mut().filter(|a| a.back_at.is_none()) {
+                away.back_at = Some(away.left_at);
+            }
         }
     }
     model.session_status = SessionStatus::Active(Box::new(session));

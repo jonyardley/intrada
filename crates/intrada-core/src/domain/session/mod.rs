@@ -767,6 +767,15 @@ pub enum SessionEvent {
     /// Remove the last unit: its whole block, or the last entry alone.
     /// Building only.
     DropLastItem,
+
+    // === Pause (#1000), appended ===
+    /// Stop the item and session clocks; the paused time is left out.
+    Pause {
+        at: DateTime<Utc>,
+    },
+    Resume {
+        at: DateTime<Utc>,
+    },
 }
 
 mod active;
@@ -987,5 +996,9 @@ pub fn handle_session_event(event: SessionEvent, model: &mut Model) -> Command<E
         SessionEvent::StretchToFit => building::fit_to_length(model, Fitting::Stretch),
         SessionEvent::FillWithSuggestions { now } => building::fill_with_suggestions(model, now),
         SessionEvent::DropLastItem => building::drop_last_item(model),
+
+        SessionEvent::Pause { at } => live::pause(model, at),
+
+        SessionEvent::Resume { at } => live::resume(model, at),
     }
 }
