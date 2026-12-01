@@ -443,7 +443,7 @@ struct FocusPlayerScreen: View {
       Button {
         presentReflection(active)
       } label: {
-        Text(active.nextItemTitle.map { "Move to \($0)" } ?? "Finish session")
+        Text(active.nextItemTitle.map { "Next - \($0)" } ?? "Finish session")
           .font(IntradaFont.secondary)
           .foregroundStyle(IntradaColor.inkSecondary)
           .frame(minHeight: 44)
