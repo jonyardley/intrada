@@ -35,7 +35,7 @@ is_large() {
       testFocusPlayerWithReps | testFocusPlayerWithTarget | testFocusPlayerLongSession | \
       testFocusPlayerWithVariations | testFocusPlayerKeyChip | testFocusPlayerOneKeyReadsAsText | \
       testFocusPlayerKeyAndVariationChipsWithLastTime | \
-      testFocusPlayerHoldsTheItemTimerWhileTheSheetIsOpen | \
+      testFocusPlayerHoldsTheItemTimerWhileTheSheetIsOpen | testFocusPlayerPausedHoldsBothClocks | \
       testFocusPlayerSectionTimeUp | testFocusPlayerAwayOffer | testFocusPlayerLastTimeOffer | \
       testSessionSummaryCompleted | testSessionSummaryWithReflection | \
       testSessionSummaryWithVariations) return 0 ;;

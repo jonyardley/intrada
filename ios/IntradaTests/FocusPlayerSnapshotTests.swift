@@ -30,6 +30,16 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
         store: Store(bridge: PreviewBridge(activeSession: active))), as: config)
   }
 
+  // Paused 42 seconds in, far from the fixed instant: a ring or countdown that
+  // ignored the pause would read differently (#1000).
+  func testFocusPlayerPausedHoldsBothClocks() {
+    assertSnapshot(
+      of: host(
+        FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate),
+        store: Store(bridge: PreviewBridge(activeSession: .previewActivePaused))),
+      as: config)
+  }
+
   func testFocusPlayerKeyChip() {
     assertSnapshot(
       of: host(

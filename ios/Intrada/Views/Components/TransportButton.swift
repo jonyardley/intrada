@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A round Focus Player transport control: the ink `primary` advance and the
+/// A round Focus Player transport control: the ink `primary` pause and the
 /// bare `secondary` skip beside it.
 struct TransportButton: View {
   enum Prominence {
@@ -38,7 +38,7 @@ struct TransportButton: View {
 #if DEBUG
   #Preview {
     HStack(spacing: 32) {
-      TransportButton(systemImage: "play.fill", prominence: .primary, label: "Next item") {}
+      TransportButton(systemImage: "pause.fill", prominence: .primary, label: "Pause") {}
       TransportButton(systemImage: "forward.end", prominence: .secondary, label: "Skip this item") {
       }
     }

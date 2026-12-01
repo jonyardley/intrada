@@ -25,6 +25,7 @@ struct FocusPlayerScreen: View {
   @State private var switchingKey = false
   /// The away offer the musician waved off, so it stays gone until the next time away.
   @State private var keptAway: String?
+  @State private var clickBeforePause = false
 
   private var active: ActiveSessionView? { store.viewModel?.activeSession }
 
@@ -132,7 +133,10 @@ struct FocusPlayerScreen: View {
 
   @ViewBuilder private func topChrome(_ active: ActiveSessionView) -> some View {
     let start = SessionClock.parseRFC3339(active.startedAt)
-    if let start, referenceDate == nil {
+    let paused = active.pausedAt.flatMap(SessionClock.parseRFC3339)
+    if let paused {
+      band(active, session: reading(active, at: paused))
+    } else if let start, referenceDate == nil {
       // Anchored to the session start, not `.now`: `.now` re-phases the tick on
       // every body evaluation, so the two timers drift out of step on a screen
       // whose brief is to sit still.
@@ -355,7 +359,7 @@ struct FocusPlayerScreen: View {
 
   @ViewBuilder private func timerRing(_ active: ActiveSessionView, start: Date) -> some View {
     if let held = SessionClock.heldAt(
-      stoppedAt: active.reflection?.stoppedAt, reference: referenceDate)
+      stoppedAt: active.reflection?.stoppedAt ?? active.pausedAt, reference: referenceDate)
     {
       timerBody(
         elapsed: Int(held.timeIntervalSince(start)),
@@ -422,18 +426,12 @@ struct FocusPlayerScreen: View {
       onTap: { configuringClick = true })
   }
 
-  // ── Bottom: transport (advance + skip-forward) + next-item hint ──
+  // ── Bottom: pause, skip, then moving on as a quiet line + next-item hint ──
 
   private func controls(_ active: ActiveSessionView) -> some View {
-    VStack(spacing: 14) {
+    VStack(spacing: IntradaSpacing.cardCompact) {
       HStack(spacing: 32) {
-        TransportButton(
-          systemImage: "play.fill", prominence: .primary,
-          label: active.nextItemTitle == nil ? "Finish session" : "Next item"
-        ) {
-          presentReflection(active)
-        }
-        .accessibilityIdentifier("player.advance")
+        pauseButton(active)
 
         TransportButton(
           systemImage: "forward.end", prominence: .secondary, label: "Skip this item"
@@ -442,6 +440,17 @@ struct FocusPlayerScreen: View {
         }
         .accessibilityIdentifier("player.skip")
       }
+      Button {
+        presentReflection(active)
+      } label: {
+        Text(active.nextItemTitle == nil ? "Finish session" : "Next item")
+          .font(IntradaFont.label.weight(.semibold))
+          .foregroundStyle(IntradaColor.ink)
+          .frame(minHeight: 44)
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(PressRebound())
+      .accessibilityIdentifier("player.advance")
       if let next = active.nextItemTitle {
         Text("Next · \(next)")
           .font(IntradaFont.secondary)
@@ -449,6 +458,31 @@ struct FocusPlayerScreen: View {
       }
     }
     .padding(.bottom, IntradaSpacing.card)
+  }
+
+  @ViewBuilder private func pauseButton(_ active: ActiveSessionView) -> some View {
+    if active.pausedAt != nil {
+      TransportButton(systemImage: "play.fill", prominence: .primary, label: "Resume") {
+        store.send(.session(.resume(at: SessionClock.nowRFC3339())))
+        if clickBeforePause {
+          click.start()
+          recordTempoChange()
+        }
+        clickBeforePause = false
+      }
+      .accessibilityIdentifier("player.pause")
+    } else {
+      TransportButton(systemImage: "pause.fill", prominence: .primary, label: "Pause") {
+        guard store.sendAccepted(.session(.pause(at: SessionClock.nowRFC3339()))) else { return }
+        clickBeforePause = click.isRunning
+        if clickBeforePause {
+          click.stop()
+          recordTempoChange()
+        }
+      }
+      .disabled(!active.canPause)
+      .accessibilityIdentifier("player.pause")
+    }
   }
 
   // ── Time away (#2306) ──
