@@ -435,20 +435,11 @@ struct FocusPlayerScreen: View {
       onTap: { configuringClick = true })
   }
 
-  // ── Bottom: pause and skip, then moving on as a quiet line ──
+  // ── Bottom: pause, then moving on as a quiet line ──
 
   private func controls(_ active: ActiveSessionView) -> some View {
     VStack(spacing: IntradaSpacing.xSmall) {
-      HStack(spacing: 32) {
-        pauseButton(active)
-
-        TransportButton(
-          systemImage: "forward.end", prominence: .secondary, label: "Skip this item"
-        ) {
-          store.send(.session(.skipItem(now: SessionClock.nowRFC3339())))
-        }
-        .accessibilityIdentifier("player.skip")
-      }
+      pauseButton(active)
       if let next = nextKeyShare(active) {
         moveOn(active, to: next)
       } else {

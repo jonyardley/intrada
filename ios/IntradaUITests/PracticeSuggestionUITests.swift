@@ -23,7 +23,7 @@ final class PracticeSuggestionUITests: XCTestCase {
     app.control("practice.plan.start", spoken: "Start session", timeout: 10).tap()
 
     XCTAssertTrue(
-      app.element("player.skip").waitForExistence(timeout: 10),
+      app.element("player.options").waitForExistence(timeout: 10),
       "one tap lands in the player, with no builder in between")
     // An in-progress session outlives the app in UserDefaults; a later
     // unseeded launch would offer to resume it.
