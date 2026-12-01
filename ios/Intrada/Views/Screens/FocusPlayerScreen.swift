@@ -135,18 +135,18 @@ struct FocusPlayerScreen: View {
     let start = SessionClock.parseRFC3339(active.startedAt)
     let paused = active.pausedAt.flatMap(SessionClock.parseRFC3339)
     if let paused {
-      band(active, session: reading(active, at: paused))
+      band(active, at: paused)
     } else if let start, referenceDate == nil {
       // Anchored to the session start, not `.now`: `.now` re-phases the tick on
       // every body evaluation, so the two timers drift out of step on a screen
       // whose brief is to sit still.
       TimelineView(.periodic(from: start, by: 1)) { context in
-        band(active, session: reading(active, at: context.date))
+        band(active, at: context.date)
       }
     } else {
       // A snapshot or unparsable start holds still; counting from screen appearance
       // would read as fact. The core emits start and end together, so both parse.
-      band(active, session: reading(active, at: referenceDate ?? .now))
+      band(active, at: referenceDate ?? .now)
     }
   }
 
@@ -154,17 +154,18 @@ struct FocusPlayerScreen: View {
     SessionClock.sessionReading(startedAt: active.startedAt, endsAt: active.endsAt, at: date)
   }
 
-  private func band(_ active: ActiveSessionView, session: SessionReading?) -> some View {
+  private func band(_ active: ActiveSessionView, at date: Date) -> some View {
     SessionOrientationBand(
-      session: session,
+      session: reading(active, at: date),
       positionLabel: positionLabel(active),
       types: active.entries.map(\.itemType),
       filled: min(Int(active.currentPosition) + 1, Int(active.totalItems)),
+      parts: KeyShareClock.fills(active, at: date),
       menu: { optionsMenu })
   }
 
   private func positionLabel(_ active: ActiveSessionView) -> String {
-    "Focus · \(active.currentPosition + 1) of \(active.totalItems)"
+    "Item \(active.currentPosition + 1) of \(active.totalItems)"
   }
 
   private var optionsMenu: some View {
@@ -288,11 +289,19 @@ struct FocusPlayerScreen: View {
   @ViewBuilder private func keyChip(_ active: ActiveSessionView) -> some View {
     if let label = active.currentKeyLabel {
       if active.currentKeyChoices.count > 1 {
-        chip(label, muted: false) { switchingKey = true }
-          .accessibilityLabel("Key")
-          .accessibilityIdentifier("player.key")
-          .accessibilityValue(label)
-          .accessibilityHint("Switches to another key")
+        VStack(spacing: IntradaSpacing.controlGap) {
+          chip(label, muted: false) { switchingKey = true }
+            .accessibilityLabel("Key")
+            .accessibilityIdentifier("player.key")
+            .accessibilityValue(active.keyCountLabel.map { "\(label), \($0)" } ?? label)
+            .accessibilityHint("Switches to another key")
+          if let count = active.keyCountLabel {
+            Text(count)
+              .font(IntradaFont.secondary)
+              .foregroundStyle(IntradaColor.inkSecondary)
+              .accessibilityHidden(true)
+          }
+        }
       } else if !active.currentKeyChoices.isEmpty {
         Text(label)
           .font(IntradaFont.segment)
@@ -440,19 +449,48 @@ struct FocusPlayerScreen: View {
         }
         .accessibilityIdentifier("player.skip")
       }
-      Button {
-        presentReflection(active)
-      } label: {
-        Text(active.nextItemTitle.map { "Next - \($0)" } ?? "Finish session")
-          .font(IntradaFont.secondary)
-          .foregroundStyle(IntradaColor.inkSecondary)
-          .frame(minHeight: 44)
-          .contentShape(Rectangle())
+      if let next = nextKeyShare(active) {
+        moveOn(active, to: next)
+      } else {
+        MoveOnLine(title: active.nextItemTitle.map { "Next - \($0)" } ?? "Finish session") {
+          presentReflection(active)
+        }
+        .accessibilityIdentifier("player.advance")
       }
-      .buttonStyle(PressRebound())
-      .accessibilityIdentifier("player.advance")
     }
     .padding(.bottom, IntradaSpacing.card)
+  }
+
+  // ── Moving on to the next of today's keys (#3010) ──
+
+  private func nextKeyShare(_ active: ActiveSessionView) -> KeyShareView? {
+    guard let next = active.nextKeyShare else { return nil }
+    let index = Int(clamping: next)
+    return active.keyShares.indices.contains(index) ? active.keyShares[index] : nil
+  }
+
+  @ViewBuilder private func moveOn(_ active: ActiveSessionView, to next: KeyShareView)
+    -> some View
+  {
+    let start = active.keyStartedAt.flatMap(SessionClock.parseRFC3339)
+    if let held = SessionClock.heldAt(stoppedAt: active.pausedAt, reference: referenceDate) {
+      moveOnLine(active, to: next, at: held)
+    } else if let start {
+      TimelineView(.periodic(from: start, by: 1)) { context in
+        moveOnLine(active, to: next, at: context.date)
+      }
+    } else {
+      moveOnLine(active, to: next, at: .now)
+    }
+  }
+
+  private func moveOnLine(_ active: ActiveSessionView, to next: KeyShareView, at date: Date)
+    -> some View
+  {
+    MoveOnLine(title: "Move to \(next.label)", due: KeyShareClock.currentUsed(active, at: date)) {
+      _ = switchPlay(active, key: next.key, variationIds: active.currentVariationIds)
+    }
+    .accessibilityIdentifier("player.moveOn")
   }
 
   @ViewBuilder private func pauseButton(_ active: ActiveSessionView) -> some View {

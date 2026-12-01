@@ -9,6 +9,7 @@ struct SessionOrientationBand<Menu: View>: View {
   let positionLabel: String
   let types: [ItemKind]
   let filled: Int
+  var parts: [Double] = []
   @ViewBuilder let menu: () -> Menu
 
   /// Equal side *minimums* keep the position label centred. A minimum rather
@@ -24,7 +25,7 @@ struct SessionOrientationBand<Menu: View>: View {
         Text(positionLabel)
           .font(IntradaFont.badge)
           .foregroundStyle(IntradaColor.inkSecondary)
-          // Scales rather than truncating: "Focus · 3 of 5" losing its tail to an
+          // Scales rather than truncating: "Item 3 of 5" losing its tail to an
           // ellipsis costs the item number, which is the half that carries the fact.
           .lineLimit(1)
           .minimumScaleFactor(0.5)
@@ -32,7 +33,7 @@ struct SessionOrientationBand<Menu: View>: View {
         menu()
           .frame(minWidth: Self.slot, alignment: .trailing)
       }
-      SegmentedProgress(types: types, filled: filled)
+      SegmentedProgress(types: types, filled: filled, parts: parts)
     }
   }
 

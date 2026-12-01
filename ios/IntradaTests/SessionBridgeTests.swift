@@ -797,7 +797,7 @@ final class SessionBridgeTests: XCTestCase {
       id: "re1",
       plan: PlannedItem(
         itemId: "i1", itemType: .exercise, intention: nil, durationSecs: nil,
-        groupId: nil, variationIds: [], key: nil),
+        groupId: nil, variationIds: [], key: nil, keys: []),
       itemTitle: "Recovered Scales", position: 0, durationSecs: 0, status: .notAttempted,
       notes: nil, plays: [])
     let blob = ActiveSession(

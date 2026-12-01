@@ -48,6 +48,25 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
       as: config)
   }
 
+  // C 4:12 into a 5:00 share: its part of the strip fills, the count sits under
+  // the chip and the line under pause names G (#3010).
+  func testFocusPlayerKeyShares() {
+    assertSnapshot(
+      of: host(
+        FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate),
+        store: Store(bridge: PreviewBridge(activeSession: .previewActiveKeyShares))),
+      as: config)
+  }
+
+  // Past C's 3:00 share the line gains a dot and weight, not just colour (#3010).
+  func testFocusPlayerKeyShareUsed() {
+    assertSnapshot(
+      of: host(
+        FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate),
+        store: Store(bridge: PreviewBridge(activeSession: .previewActiveKeyShareUsed))),
+      as: config)
+  }
+
   func testFocusPlayerOneKeyReadsAsText() {
     assertSnapshot(
       of: host(
@@ -214,7 +233,7 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
   // player's radial gradient (snapshot hygiene).
   private func orientationBand(_ session: SessionReading) -> some View {
     SessionOrientationBand(
-      session: session, positionLabel: "Focus · 3 of 5",
+      session: session, positionLabel: "Item 3 of 5",
       types: [.exercise, .exercise, .exercise, .piece, .exercise], filled: 3,
       menu: { Image(systemName: "ellipsis").frame(width: 28, height: 28) }
     )

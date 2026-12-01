@@ -227,11 +227,24 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       PaperBackground()
       VStack(spacing: IntradaSpacing.section) {
         SegmentedProgress(types: [.piece, .exercise, .exercise, .piece, .piece], filled: 2)
+        SegmentedProgress(types: [.piece, .exercise, .piece], filled: 2, parts: [1, 0.4, 0])
         SegmentedProgress(count: 12, filled: 7, label: "7 of 12 solid")
       }
       .padding(IntradaSpacing.section)
     }
     assertSnapshot(of: host(strips), as: config)
+  }
+
+  func testMoveOnLine() {
+    let lines = ZStack {
+      PaperBackground()
+      VStack(spacing: IntradaSpacing.controlGap) {
+        MoveOnLine(title: "Move to G major") {}
+        MoveOnLine(title: "Move to G major", due: true) {}
+      }
+      .padding(IntradaSpacing.section)
+    }
+    assertSnapshot(of: host(lines), as: config)
   }
 
   func testSectionTitle() {

@@ -436,7 +436,8 @@
       clickSeedMetre: Metre = Metre(beats: 4, unit: 4, groups: nil), clickSeedBpm: UInt16 = 66,
       clickSeedSoundsTarget: Bool = true, clickSeedPresets: [ClickPresetOption] = [],
       clickSeedOpening: UInt16 = 0b1111, record: ActiveRecordView = .empty,
-      pausedAt: String? = nil, canPause: Bool = true
+      pausedAt: String? = nil, canPause: Bool = true, keyShares: [KeyShareView] = [],
+      keyCountLabel: String? = nil, keyStartedAt: String? = nil, nextKeyShare: UInt64? = nil
     ) -> ActiveSessionView {
       ActiveSessionView(
         currentItemTitle: currentItemTitle, currentItemType: currentItemType,
@@ -455,7 +456,8 @@
         reflection: reflection, clickSeedMetre: clickSeedMetre, clickSeedBpm: clickSeedBpm,
         clickSeedSoundsTarget: clickSeedSoundsTarget, clickSeedPresets: clickSeedPresets,
         clickSeedOpening: clickSeedOpening, record: record, pausedAt: pausedAt,
-        canPause: canPause)
+        canPause: canPause, keyShares: keyShares, keyCountLabel: keyCountLabel,
+        keyStartedAt: keyStartedAt, nextKeyShare: nextKeyShare)
     }
 
     static var previewActive: ActiveSessionView {
@@ -763,6 +765,41 @@
       active.record.lastTime = LastTimeView(
         entryId: "entry-0", variationIds: ["variation-c"],
         label: "Last time: D major · C", key: Key(letter: .d, accidental: .natural, mode: .major))
+      return active
+    }
+
+    /// Scales in C, G and D with a third of the item each, C 4:12 into its
+    /// 5:00 share (#3010).
+    static var previewActiveKeyShares: ActiveSessionView {
+      keyShares(shareSecs: 300)
+    }
+
+    /// The same keys with 3:00 each, so C is past its share (#3010).
+    static var previewActiveKeyShareUsed: ActiveSessionView {
+      keyShares(shareSecs: 180)
+    }
+
+    private static func keyShares(shareSecs: UInt32) -> ActiveSessionView {
+      let keys = [
+        (Key(letter: .c, accidental: .natural, mode: .major), "C major"),
+        (Key(letter: .g, accidental: .natural, mode: .major), "G major"),
+        (Key(letter: .d, accidental: .natural, mode: .major), "D major"),
+      ]
+      var active = previewActive
+      active.currentItemTitle = "Major Scales"
+      active.currentItemType = .exercise
+      active.currentItemIntention = nil
+      active.currentPlannedDurationSecs = shareSecs * 3
+      active.currentKey = keys[0].0
+      active.currentKeyLabel = keys[0].1
+      active.currentKeyChoices = keys.map { KeyChoiceView(key: $0.0, label: $0.1, caption: nil) }
+      active.keyShares = keys.enumerated().map { index, key in
+        KeyShareView(
+          key: key.0, label: key.1, shareSecs: shareSecs, playedSecs: 0, current: index == 0)
+      }
+      active.keyCountLabel = "Key 1 of 3"
+      active.keyStartedAt = previewStartedAt
+      active.nextKeyShare = 1
       return active
     }
 
