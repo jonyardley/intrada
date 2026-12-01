@@ -426,10 +426,10 @@ struct FocusPlayerScreen: View {
       onTap: { configuringClick = true })
   }
 
-  // ── Bottom: pause, skip, then moving on as a quiet line + next-item hint ──
+  // ── Bottom: pause and skip, then moving on as a quiet line ──
 
   private func controls(_ active: ActiveSessionView) -> some View {
-    VStack(spacing: IntradaSpacing.cardCompact) {
+    VStack(spacing: IntradaSpacing.xSmall) {
       HStack(spacing: 32) {
         pauseButton(active)
 
@@ -443,19 +443,14 @@ struct FocusPlayerScreen: View {
       Button {
         presentReflection(active)
       } label: {
-        Text(active.nextItemTitle == nil ? "Finish session" : "Next item")
-          .font(IntradaFont.label.weight(.semibold))
-          .foregroundStyle(IntradaColor.ink)
+        Text(active.nextItemTitle.map { "Move to \($0)" } ?? "Finish session")
+          .font(IntradaFont.secondary)
+          .foregroundStyle(IntradaColor.inkSecondary)
           .frame(minHeight: 44)
           .contentShape(Rectangle())
       }
       .buttonStyle(PressRebound())
       .accessibilityIdentifier("player.advance")
-      if let next = active.nextItemTitle {
-        Text("Next · \(next)")
-          .font(IntradaFont.secondary)
-          .foregroundStyle(IntradaColor.inkSecondary)
-      }
     }
     .padding(.bottom, IntradaSpacing.card)
   }
