@@ -1,34 +1,20 @@
 import SwiftUI
 
-/// A round Focus Player transport control: the ink `primary` pause and the
-/// bare `secondary` skip beside it.
+/// The Focus Player's round ink pause and resume button.
 struct TransportButton: View {
-  enum Prominence {
-    case primary, secondary
-  }
-
   let systemImage: String
-  let prominence: Prominence
   let label: String
   let action: () -> Void
 
   var body: some View {
     Button(action: action) {
-      switch prominence {
-      case .primary:
-        Image(systemName: systemImage)
-          .iconSize(.transport)
-          .foregroundStyle(IntradaColor.onAccent)
-          .frame(width: 78, height: 78)
-          .background(IntradaColor.ink)
-          .clipShape(Circle())
-          .dropShadow(.transport)
-      case .secondary:
-        Image(systemName: systemImage)
-          .iconSize(.control)
-          .foregroundStyle(IntradaColor.inkSecondary)
-          .frame(width: 48, height: 48)
-      }
+      Image(systemName: systemImage)
+        .iconSize(.transport)
+        .foregroundStyle(IntradaColor.onAccent)
+        .frame(width: 78, height: 78)
+        .background(IntradaColor.ink)
+        .clipShape(Circle())
+        .dropShadow(.transport)
     }
     .buttonStyle(PressRebound())
     .accessibilityLabel(label)
@@ -37,11 +23,7 @@ struct TransportButton: View {
 
 #if DEBUG
   #Preview {
-    HStack(spacing: 32) {
-      TransportButton(systemImage: "pause.fill", prominence: .primary, label: "Pause") {}
-      TransportButton(systemImage: "forward.end", prominence: .secondary, label: "Skip this item") {
-      }
-    }
-    .padding(IntradaSpacing.section)
+    TransportButton(systemImage: "pause.fill", label: "Pause") {}
+      .padding(IntradaSpacing.section)
   }
 #endif

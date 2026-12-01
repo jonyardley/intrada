@@ -12,7 +12,7 @@ wired from the first build.
 ## What the gate checks (#1950)
 
 - **VoiceOver labels:** a control a UI test drives carries an
-  `accessibilityIdentifier` named `screen.control` (`player.skip`); repeated
+  `accessibilityIdentifier` named `screen.control` (`player.pause`); repeated
   rows share one and the test picks by label, through `control(_:spoken:)`,
   which asserts the spoken label. Put the identifier on the button itself, not
   on a wrapper that ignores its children, or the tap lands on the wrapper's

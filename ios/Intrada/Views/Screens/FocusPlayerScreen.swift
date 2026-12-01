@@ -486,7 +486,7 @@ struct FocusPlayerScreen: View {
 
   @ViewBuilder private func pauseButton(_ active: ActiveSessionView) -> some View {
     if active.pausedAt != nil {
-      TransportButton(systemImage: "play.fill", prominence: .primary, label: "Resume") {
+      TransportButton(systemImage: "play.fill", label: "Resume") {
         store.send(.session(.resume(at: SessionClock.nowRFC3339())))
         if clickBeforePause {
           click.start()
@@ -496,7 +496,7 @@ struct FocusPlayerScreen: View {
       }
       .accessibilityIdentifier("player.pause")
     } else {
-      TransportButton(systemImage: "pause.fill", prominence: .primary, label: "Pause") {
+      TransportButton(systemImage: "pause.fill", label: "Pause") {
         store.send(.session(.pause(at: SessionClock.nowRFC3339())))
         guard store.viewModel?.activeSession?.pausedAt != nil else { return }
         clickBeforePause = click.isRunning

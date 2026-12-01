@@ -39,7 +39,6 @@ ios/Intrada/Views/Components/ScaffoldPreviewSheet.swift	spacing: 3	1	#2706
 ios/Intrada/Views/Components/SessionCard.swift	spacing: 3	1	#2706
 ios/Intrada/Views/Components/TagChipInput.swift	.padding(.vertical, 10)	1	#2706
 ios/Intrada/Views/Components/TickRow.swift	spacing: 3	1	#2706
-ios/Intrada/Views/Components/TransportButton.swift	spacing: 32	1	#2706
 ios/Intrada/Views/Components/TypeBadge.swift	.padding(.horizontal, 10)	1	#2706
 ios/Intrada/Views/Components/UsedInCard.swift	spacing: 3	1	#2706
 ios/Intrada/Views/Components/VariationRowsSection.swift	.padding(.top, 10)	1	#2706
