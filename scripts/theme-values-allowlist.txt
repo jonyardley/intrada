@@ -45,7 +45,6 @@ ios/Intrada/Views/Components/UsedInCard.swift	spacing: 3	1	#2706
 ios/Intrada/Views/Components/VariationRowsSection.swift	.padding(.top, 10)	1	#2706
 ios/Intrada/Views/Screens/FocusPlayerScreen.swift	.padding(.horizontal, 14)	1	#2706
 ios/Intrada/Views/Screens/FocusPlayerScreen.swift	.padding(18)	1	#2706
-ios/Intrada/Views/Screens/FocusPlayerScreen.swift	spacing: 14	1	#2706
 ios/Intrada/Views/Screens/FocusPlayerScreen.swift	spacing: 32	1	#2706
 ios/Intrada/Views/Screens/FocusPlayerScreen.swift	spacing: 7	1	#2706
 ios/Intrada/Views/Screens/LibraryDetail/RelatedExercisesCard.swift	.padding(.leading, 20)	1	#2706
