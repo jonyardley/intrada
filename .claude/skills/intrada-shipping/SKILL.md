@@ -1,6 +1,6 @@
 ---
 name: intrada-shipping
-description: The route from finished code to merge in intrada, in order (retro when something went wrong, gates, review, draft, CI, ready, the merge wait), with the PR, issue and plan comment templates. Read before opening or updating any PR or writing an issue.
+description: The route from finished code to merge in intrada, in order (retro when something went wrong, gates, review, draft, CI, ready, after ready), with the PR, issue and plan comment templates. Read before opening or updating any PR or writing an issue.
 ---
 
 ## The route
@@ -57,24 +57,22 @@ review rule there.
    body below, written to the scratchpad with the Write tool and passed as
    text, `"$(cat <scratchpad>/body.md)"`; the review summary goes on verbatim
    as the first comment, naming the agent.
-6. **Watch CI** to a conclusion in the same turn and read the PR's
-   mergeability. Reproduce a red UI test with `just ios-test-ui-class`. Compare
-   Codecov's patch comment with the body's Coverage line; an unexpected gap
-   gets a test or a PR comment.
+6. **CI**: stop once the draft is open; never wait on CI, in the background
+   or otherwise. On the owner's next message read the checks and the PR's
+   mergeability, and on a red check only the failed job's last lines.
+   Reproduce a red UI test with `just ios-test-ui-class`. Compare Codecov's
+   patch comment with the body's Coverage line; an unexpected gap gets a test
+   or a PR comment.
 7. **Ready**: `just pr-ready <pr> <issue>` refuses until the route is done. A
    screen change also waits for the owner's yes on its pictures.
-8. **The merge wait**, in the background: poll every three minutes for up to
-   an hour, `for i in $(seq 20); do s=$(gh pr view PR --json state -q
-   .state); [ "$s" != OPEN ] && break; sleep 180; done; echo "$s"`
-   (`gh event listen` fails with HTTP 403 on this account). A lesson found
-   after the retro (gates, review, CI or the wait) is posted on the PR as a
-   comment when found, first line "Late lesson", so it survives a session
-   that ends early (#2968). Merged: write the handover for the next issue
-   from the main checkout (`just handover N` reads the current branch),
-   copying the PR's late lessons for the next retro, then
-   `just worktree-done`.
-   Closed unmerged: stop and say so. Timed out: read the PR state first on
-   the owner's next message. Never ask the owner to say merged.
+8. **After ready**: stop; never wait on the merge. A lesson found after the
+   retro (gates, review or CI) is posted on the PR as a comment when found,
+   first line "Late lesson", so it survives a session that ends early
+   (#2968). On the owner's next message read the PR state. Merged: write the
+   handover for the next issue from the main checkout (`just handover N`
+   reads the current branch), copying the PR's late lessons for the next
+   retro, then `just worktree-done`. Closed unmerged: say so. Never ask the
+   owner to say merged.
 
 **Retro outcomes** (#2934). After checking for a repeat as the lessons header
 says, each lesson gets one of two outcomes, and either one reshapes before it
