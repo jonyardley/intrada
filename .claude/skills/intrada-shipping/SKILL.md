@@ -62,7 +62,7 @@ review rule there.
    mergeability, and on a red check only the failed job's last lines.
    Reproduce a red UI test with `just ios-test-ui-class`. Compare Codecov's
    patch comment with the body's Coverage line; an unexpected gap gets a test
-   or a PR comment.
+   or a PR comment. Then go on to Ready once every check is green.
 7. **Ready**: `just pr-ready <pr> <issue>` refuses until the route is done. A
    screen change also waits for the owner's yes on its pictures.
 8. **After ready**: stop; never wait on the merge. A lesson found after the
