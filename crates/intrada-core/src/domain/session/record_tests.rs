@@ -2047,6 +2047,17 @@ fn skipping_while_paused_starts_the_next_item_playing() {
 }
 
 #[test]
+fn skipping_while_paused_keeps_only_the_time_played() {
+    let mut m = building(&["p", "q"]);
+    send(&mut m, SessionEvent::StartSession { now: t(0) });
+    send(&mut m, SessionEvent::Pause { at: t(60) });
+    send(&mut m, SessionEvent::SkipItem { now: t(300) });
+
+    assert_eq!(entries(&m)[0].plays.len(), 1);
+    assert_eq!(entries(&m)[0].plays[0].seconds, 60);
+}
+
+#[test]
 fn the_session_end_moves_later_by_the_paused_time() {
     let mut m = practising_q();
     if let SessionStatus::Active(active) = &mut m.session_status {

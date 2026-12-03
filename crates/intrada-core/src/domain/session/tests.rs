@@ -7861,3 +7861,91 @@ fn a_builder_key_off_today_s_keys_leads_in_the_player() {
     assert_eq!(view.key_shares[0].label, "D major");
     assert!(view.key_shares[0].current);
 }
+
+fn written_in_c_started(now: DateTime<Utc>) -> Model {
+    let mut m = scales_model();
+    if let Some(item) = m.items.iter_mut().next() {
+        item.key = Some(key("C major"));
+    }
+    tick(&mut m, "scales", &["C major", "G major", "D major"], now);
+    update(
+        &mut m,
+        Event::Session(SessionEvent::StartPlannedSession { now }),
+    );
+    if let SessionStatus::Active(active) = &mut m.session_status {
+        active.entries[0].plan.duration_secs = Some(540);
+    }
+    m
+}
+
+#[test]
+fn the_written_key_among_today_s_keys_is_the_current_share() {
+    let now = Utc::now();
+    let m = written_in_c_started(now);
+    assert_eq!(session_entries(&m)[0].plays[0].key, None);
+    let view = Intrada.view(&m).active_session.expect("active view");
+
+    assert_eq!(
+        view.key_shares
+            .iter()
+            .map(|s| (s.key, s.label.as_str()))
+            .collect::<Vec<_>>(),
+        vec![
+            (None, "C major"),
+            (Some(key("G major")), "G major"),
+            (Some(key("D major")), "D major")
+        ]
+    );
+    assert!(view.key_shares[0].current);
+    assert_eq!(view.key_count_label.as_deref(), Some("Key 1 of 3"));
+    assert_eq!(view.key_started_at, Some(now.to_rfc3339()));
+    assert_eq!(view.next_key_share, Some(1));
+}
+
+#[test]
+fn going_back_to_the_written_key_counts_its_earlier_time() {
+    let now = Utc::now();
+    let mut m = written_in_c_started(now);
+    switch_key(&mut m, "G major", now + chrono::Duration::seconds(200));
+    let back = now + chrono::Duration::seconds(260);
+    switch_key(&mut m, "C major", back);
+    let view = Intrada.view(&m).active_session.expect("active view");
+
+    assert_eq!(view.key_shares[0].played_secs, 200);
+    assert_eq!(view.key_shares[1].played_secs, 60);
+    assert!(view.key_shares[0].current);
+    assert_eq!(view.key_count_label.as_deref(), Some("Key 1 of 3"));
+    assert_eq!(
+        view.key_started_at,
+        Some((back - chrono::Duration::seconds(200)).to_rfc3339())
+    );
+    assert_eq!(view.next_key_share, Some(1));
+}
+
+#[test]
+fn the_written_key_chosen_in_the_builder_leads_today_s_keys() {
+    let mut m = scales_model();
+    if let Some(item) = m.items.iter_mut().next() {
+        item.key = Some(key("C major"));
+    }
+    let now = Utc::now();
+    tick(&mut m, "scales", &["C major", "G major", "D major"], now);
+    update(
+        &mut m,
+        Event::Session(SessionEvent::EditPlannedSession { now }),
+    );
+    let entry_id = session_entries(&m)[0].id.clone();
+    for name in ["D major", "C major"] {
+        update(
+            &mut m,
+            Event::Session(SessionEvent::SetEntryKey {
+                entry_id: entry_id.clone(),
+                key: Some(key(name)),
+            }),
+        );
+    }
+    assert_eq!(
+        session_entries(&m)[0].plan.keys,
+        vec![key("C major"), key("D major"), key("G major")]
+    );
+}

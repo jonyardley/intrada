@@ -1942,13 +1942,23 @@ mod tests {
             ..make_item("i1", "Scale", ItemKind::Exercise)
         };
         let item_index: HashMap<&str, &Item> = HashMap::from([("i1", &item)]);
-        let view = build_active_session_view(
+        let mut view = build_active_session_view(
             &active,
             &item_index,
             &PlayLabels::new(),
             &variants,
             &PracticeDefaults::default(),
         );
+        view.key_shares = vec![KeyShareView {
+            key: crate::domain::key::Key::parse("G major"),
+            label: "G major".to_string(),
+            share_secs: 180,
+            played_secs: 75,
+            current: true,
+        }];
+        view.key_count_label = Some("Key 2 of 3".to_string());
+        view.key_started_at = Some(Utc::now().to_rfc3339());
+        view.next_key_share = Some(2);
         assert_eq!(view.current_variations.len(), 1);
         assert_eq!(view.click_seed_opening, 0b1111);
         assert_eq!(

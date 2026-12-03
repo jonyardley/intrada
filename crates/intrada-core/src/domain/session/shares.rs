@@ -2,8 +2,7 @@ use super::*;
 use crate::domain::item::Item;
 use crate::domain::key::Key;
 
-/// One of today's keys on an item: its even share and the time its closed
-/// plays have used. The open play's time is the shell's to tick.
+/// The open play's time is the shell's to tick (#3010).
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct KeyShare {
     pub key: Key,
@@ -18,9 +17,7 @@ impl KeyShare {
     }
 }
 
-/// The item's minutes split evenly between today's keys; one key, or no
-/// planned minutes, gives none.
-pub(crate) fn share_secs(plan: &PlannedItem) -> Option<u32> {
+fn share_secs(plan: &PlannedItem) -> Option<u32> {
     let count = u32::try_from(plan.keys.len()).ok().filter(|n| *n > 1)?;
     plan.duration_secs
         .map(|secs| secs / count)
@@ -37,7 +34,7 @@ pub(crate) fn key_shares(entry: &SetlistEntry, item: &Item, sheet_open: bool) ->
         Some((_, before)) if !sheet_open => before,
         _ => &entry.plays[..],
     };
-    let last_key = last.and_then(|p| reads_as(item, p.key));
+    let last_key = last.and_then(|p| played_key(item, p.key));
     let current = last_key.and_then(|o| entry.plan.keys.iter().position(|k| k.same_key(&o)));
     entry
         .plan
@@ -49,15 +46,13 @@ pub(crate) fn key_shares(entry: &SetlistEntry, item: &Item, sheet_open: bool) ->
             share_secs: share,
             closed_secs: closed
                 .iter()
-                .filter(|p| reads_as(item, p.key).is_some_and(|k| k.same_key(key)))
+                .filter(|p| played_key(item, p.key).is_some_and(|k| k.same_key(key)))
                 .fold(0u64, |sum, p| sum.saturating_add(p.seconds)),
             current: current == Some(i),
         })
         .collect()
 }
 
-/// The first of today's keys after the open one whose share is not used up;
-/// none on the last key or off today's keys.
 pub(crate) fn next_share(shares: &[KeyShare]) -> Option<usize> {
     let at = shares.iter().position(|s| s.current)?;
     shares
@@ -160,6 +155,24 @@ mod tests {
         assert_eq!(shares[0].closed_secs, 100);
         assert!(shares[0].current);
         assert_eq!(shares[1].closed_secs, 50);
+    }
+
+    #[test]
+    fn plays_in_the_written_key_count_against_its_share() {
+        let mut item = scales();
+        item.key = Some(key("C major"));
+        let mut e = entry(
+            9,
+            &["C major", "G major", "D major"],
+            &[("C major", 100), ("G major", 50), ("C major", 0)],
+        );
+        e.plays[0].key = None;
+        e.plays[2].key = None;
+        let shares = key_shares(&e, &item, false);
+        assert!(shares[0].current);
+        assert_eq!(shares[0].closed_secs, 100);
+        assert_eq!(shares[1].closed_secs, 50);
+        assert_eq!(next_share(&shares), Some(1));
     }
 
     #[test]

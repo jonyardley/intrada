@@ -46,6 +46,18 @@ pub(crate) fn item_reads_as(model: &Model, item_id: &str, key: Option<Key>) -> O
     }
 }
 
+/// Spelt out, unlike `reads_as`, so the written key can match one of today's keys (#3010).
+pub(crate) fn played_key(item: &Item, key: Option<Key>) -> Option<Key> {
+    key.or(item.key).or_else(|| item.keys.first().copied())
+}
+
+fn item_played_key(model: &Model, item_id: &str, key: Option<Key>) -> Option<Key> {
+    match model.items.iter().find(|i| i.id == item_id) {
+        Some(item) => played_key(item, key),
+        None => key,
+    }
+}
+
 /// The way a plan starts in, so "Last time" is offered over it as over a
 /// plain play.
 pub(crate) fn opening_way(model: &Model, item_id: &str) -> PlayWay {
@@ -178,7 +190,7 @@ pub(super) fn set_entry_key(
     let key = item_id
         .as_deref()
         .and_then(|id| written_key_as_none(model, id, key));
-    let leads = item_id.and_then(|id| item_reads_as(model, &id, key));
+    let leads = item_id.and_then(|id| item_played_key(model, &id, key));
     set_planned(model, &entry_id, Ok(()), |entry| {
         entry.plan.key = key;
         lead_todays_keys(&mut entry.plan, leads);
@@ -202,7 +214,7 @@ pub(super) fn apply_last_time(model: &mut Model, entry_id: String) -> Command<Ef
         return crux_core::render::render();
     };
     let leads = entry_for_plan(model, &entry_id)
-        .and_then(|e| item_reads_as(model, &e.plan.item_id, way.key));
+        .and_then(|e| item_played_key(model, &e.plan.item_id, way.key));
     set_planned(model, &entry_id, Ok(()), |entry| {
         entry.plan.key = way.key;
         entry.plan.variation_ids = way.variation_ids;

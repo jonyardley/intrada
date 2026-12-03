@@ -824,7 +824,8 @@ mod tests;
 
 use building::Fitting;
 pub(crate) use building::{
-    item_reads_as, last_score, last_time, opening_way, reads_as, start_score, DEFAULT_START_SCORE,
+    item_reads_as, last_score, last_time, opening_way, played_key, reads_as, start_score,
+    DEFAULT_START_SCORE,
 };
 pub use record::Away;
 pub(crate) use record::*;
