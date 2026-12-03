@@ -40,7 +40,9 @@ review rule there.
    started outside the repo has no project agent types: spawn a
    general-purpose agent told to follow `.claude/agents/reviewer.md`); a second
    `reviewer` paired from the core diff on a sensitive diff, and on auth, which
-   is judged by hand; `/code-review` inline on agent instructions, saying
+   is judged by hand; a bridge change that only removes a value and its
+   readers takes that paired review alone, with the gates run by the lead and
+   no live check unless a screen changes (#3049); `/code-review` inline on agent instructions, saying
    "comment-policy violations are Blockers"; none on documentation only. A fix
    touching `ios/` reruns `just ios-test` and the UI class it touched (#1884).
    Read a fix agent's diff before the re-review; its report is not the diff.
