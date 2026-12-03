@@ -32,6 +32,8 @@ migrations, auth, and any bridge change that is not additive.
    table is the reference.
 2. **Pair the `reviewer` agent on the core diff before the screens**, whoever
    built it, spawned at the model and effort that table gives a second reviewer.
+   A field removed from a view type that is never saved takes one review
+   instead (`intrada-shipping`, Review).
 3. **One PR across the stack**: core commits first, `reviewer` reads them alone,
    then the screens commits. Lead-only work goes up at least one tier in
    ceremony but is still one PR: a merged core with no caller is shell-dead
