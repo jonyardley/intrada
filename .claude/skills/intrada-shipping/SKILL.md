@@ -59,14 +59,15 @@ review rule there.
    as the first comment, naming the agent.
 6. **CI**: stop once the draft is open; never wait on CI, in the background
    or otherwise. On the owner's next message read the checks and the PR's
-   mergeability, and on a red check only the failed job's last lines.
+   mergeability, and on a red check only the failed step's last lines.
    Reproduce a red UI test with `just ios-test-ui-class`. Compare Codecov's
    patch comment with the body's Coverage line; an unexpected gap gets a test
-   or a PR comment. Then go on to Ready once every check is green.
+   or a PR comment. Then go on to Ready once every check is green; checks
+   still running, or a fix just pushed, means say so and stop again.
 7. **Ready**: `just pr-ready <pr> <issue>` refuses until the route is done. A
    screen change also waits for the owner's yes on its pictures.
 8. **After ready**: stop; never wait on the merge. A lesson found after the
-   retro (gates, review or CI) is posted on the PR as a comment when found,
+   retro (gates, review, CI or after ready) is posted on the PR as a comment when found,
    first line "Late lesson", so it survives a session that ends early
    (#2968). On the owner's next message read the PR state. Merged: write the
    handover for the next issue from the main checkout (`just handover N`
