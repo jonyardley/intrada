@@ -8041,3 +8041,44 @@ fn finish_on_time_crosses_the_bridge() {
         detail: "4\u{a0}minutes over, so Bach drops to 1\u{a0}minute.".to_string(),
     });
 }
+
+#[test]
+fn key_shares_split_the_shortened_time() {
+    let now = Utc::now();
+    let mut m = scales_started(&["C major", "G major", "D major"], now);
+    if let SessionStatus::Active(active) = &mut m.session_status {
+        let mut over = SetlistEntry::fixture();
+        over.id = "done-1".to_string();
+        over.status = EntryStatus::Completed;
+        over.plan.duration_secs = Some(300);
+        over.plays = vec![Play {
+            seconds: 540,
+            ..Play::fixture()
+        }];
+        active.entries.insert(0, over);
+        active.current_index = 1;
+        active.length_mins = Some(20);
+    }
+    let view = Intrada.view(&m).active_session.expect("active view");
+    assert_eq!(view.current_planned_duration_secs, Some(300));
+    assert_eq!(
+        view.key_shares
+            .iter()
+            .map(|s| s.share_secs)
+            .collect::<Vec<_>>(),
+        vec![100, 100, 100]
+    );
+}
+
+#[test]
+fn skipping_an_item_gives_its_time_back() {
+    let (mut m, stopped) = three_timed_items_sheet_open();
+    next_item(&mut m, stopped);
+    update(
+        &mut m,
+        Event::Session(SessionEvent::SkipItem { now: stopped }),
+    );
+    let view = Intrada.view(&m).active_session.expect("active view");
+    assert_eq!(view.current_position, 2);
+    assert_eq!(view.current_planned_duration_secs, Some(300));
+}

@@ -7,12 +7,16 @@ use crate::model::FinishOnTimeView;
 /// comes off the rest, never below a minute each (#3011). Planned minutes on
 /// the entries are never rewritten, so switching it off restores them.
 pub(crate) fn planned_secs(active: &ActiveSession, done: usize) -> Vec<Option<u32>> {
+    planned_with(active, done, active.finish_on_time)
+}
+
+fn planned_with(active: &ActiveSession, done: usize, on: bool) -> Vec<Option<u32>> {
     let planned: Vec<Option<u32>> = active
         .entries
         .iter()
         .map(|e| e.plan.duration_secs)
         .collect();
-    let Some(cut) = cut(active, done) else {
+    let Some(cut) = cut(active, done, on) else {
         return planned;
     };
     let mut shorter = planned;
@@ -48,8 +52,8 @@ fn over_mins(active: &ActiveSession, done: usize) -> u32 {
     u32::try_from((over.max(0) + 30) / 60).unwrap_or(u32::MAX)
 }
 
-fn cut(active: &ActiveSession, done: usize) -> Option<Cut> {
-    if active.length_mins.is_none() || !active.finish_on_time {
+fn cut(active: &ActiveSession, done: usize, on: bool) -> Option<Cut> {
+    if active.length_mins.is_none() || !on {
         return None;
     }
     let over = over_mins(active, done);
@@ -59,21 +63,24 @@ fn cut(active: &ActiveSession, done: usize) -> Option<Cut> {
         return None;
     }
     let shorter = scale_to(&minutes, total.saturating_sub(over));
-    let taken = total - shorter.iter().flatten().sum::<u32>();
+    let taken = total.saturating_sub(shorter.iter().flatten().sum::<u32>());
     Some(Cut {
         minutes: shorter,
         late_mins: over.saturating_sub(taken),
     })
 }
 
-/// The item-complete row: shown with a length, an item at least a minute
-/// over its time, and a timed item still to come.
+/// The item is measured against its shortened time whichever way the switch
+/// is, so switching it off never takes the row away.
 pub(crate) fn finish_on_time(active: &ActiveSession) -> Option<FinishOnTimeView> {
     active.reflection.as_ref()?;
     active.length_mins?;
     let index = active.current_index;
     let entry = active.entries.get(index)?;
-    let shown = planned_secs(active, index).get(index).copied().flatten()?;
+    let shown = planned_with(active, index, true)
+        .get(index)
+        .copied()
+        .flatten()?;
     let item_over = (i64::try_from(item_seconds(entry)).ok()? - i64::from(shown) + 30) / 60;
     if item_over < 1 {
         return None;
@@ -88,7 +95,7 @@ pub(crate) fn finish_on_time(active: &ActiveSession) -> Option<FinishOnTimeView>
     }
     let names = named(&timed);
     let one = timed.len() == 1;
-    let detail = match cut(active, done) {
+    let detail = match cut(active, done, active.finish_on_time) {
         Some(cut) => {
             let mins: Vec<u32> = cut.minutes.iter().flatten().copied().collect();
             let drop = if one { "drops" } else { "drop" };
@@ -361,7 +368,10 @@ mod tests {
             Some("1 minute over, so Clair de lune drops to 2 minutes.")
         );
         active.finish_on_time = false;
-        assert_eq!(detail(&active), None, "4 of its full 5 minutes is not over");
+        assert_eq!(
+            detail(&active).as_deref(),
+            Some("Clair de lune keeps 5 minutes. You'll finish 3 minutes late.")
+        );
     }
 
     #[test]
