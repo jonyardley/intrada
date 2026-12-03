@@ -19,11 +19,11 @@ enum SessionClock {
     stoppedAt.flatMap(parseRFC3339) ?? reference
   }
 
-  /// Whole minutes an item has run past its planned time, `nil` under a minute
-  /// or with no plan (#3011).
+  /// Rounded to the nearest minute as the core rounds the sheet's figure, so
+  /// the player and item complete never show two numbers (#3011).
   static func overMinutes(elapsed: Int, planned: UInt32?) -> Int? {
     guard let planned else { return nil }
-    let minutes = (elapsed - Int(planned)) / 60
+    let minutes = (elapsed - Int(planned) + 30) / 60
     return minutes >= 1 ? minutes : nil
   }
 

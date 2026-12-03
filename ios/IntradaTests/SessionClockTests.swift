@@ -98,11 +98,12 @@ final class SessionClockTests: XCTestCase {
     XCTAssertEqual(reading?.spokenLabel, "Session so far")
   }
 
-  /// The player's "N min over" starts a whole minute past the plan (#3011).
-  func testAnItemReadsOverOnlyAWholeMinutePastItsPlan() {
-    XCTAssertNil(SessionClock.overMinutes(elapsed: 359, planned: 300))
-    XCTAssertEqual(SessionClock.overMinutes(elapsed: 360, planned: 300), 1)
+  /// Rounded as the core rounds item complete's figure: 9:31 on 5:00 reads 5 on both (#3011).
+  func testAnItemReadsOverInMinutesRoundedAsTheCoreRoundsThem() {
+    XCTAssertNil(SessionClock.overMinutes(elapsed: 329, planned: 300))
+    XCTAssertEqual(SessionClock.overMinutes(elapsed: 330, planned: 300), 1)
     XCTAssertEqual(SessionClock.overMinutes(elapsed: 540, planned: 300), 4)
+    XCTAssertEqual(SessionClock.overMinutes(elapsed: 571, planned: 300), 5)
     XCTAssertNil(SessionClock.overMinutes(elapsed: 120, planned: 300))
     XCTAssertNil(SessionClock.overMinutes(elapsed: 5400, planned: nil))
   }

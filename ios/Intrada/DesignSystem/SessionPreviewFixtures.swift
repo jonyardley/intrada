@@ -834,7 +834,7 @@
   }
 
   extension FinishOnTimeView {
-    /// Scales five minutes over in a twenty minute session, worded as the core words it (#3011).
+    /// Scales four minutes over in a twenty minute session, worded as the core words it (#3011).
     static var previewOn: FinishOnTimeView {
       FinishOnTimeView(
         on: true,
