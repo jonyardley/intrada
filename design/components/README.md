@@ -57,5 +57,4 @@ not exist. Rows without a link are still to be written.
 | [ProfileBadge](ProfileBadge/README.md) | The musician's instrument, the way into their profile |
 | [OutlineButton](OutlineButton/README.md) | A small outlined offer under the content it changes |
 | [MinutesUsedMeter](MinutesUsedMeter/README.md) | Minutes used against the session length, in words and as a bar |
-| [MoveOnLine](MoveOnLine/README.md) | A quiet line under the player's big button that moves on, naming where it goes |
-| [MoveOnCard](MoveOnCard/README.md) | A card under the player's pause button that moves on, naming where it goes (proposed) |
+| [MoveOnCard](MoveOnCard/README.md) | A card under the player's pause button that moves on, naming where it goes |

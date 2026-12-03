@@ -779,6 +779,27 @@
       keyShares(shareSecs: 180)
     }
 
+    /// Moved on to D, the last key, after full shares of C and G, and past
+    /// D's share too, so the card names the next item filled (#3010).
+    static var previewActiveLastKeyShareUsed: ActiveSessionView {
+      let shareSecs: UInt32 = 180
+      var active = keyShares(shareSecs: shareSecs)
+      let open = previewReferenceDate.timeIntervalSince(
+        active.keyStartedAt.flatMap(SessionClock.parseRFC3339) ?? previewReferenceDate)
+      active.currentItemStartedAt = ISO8601DateFormatter().string(
+        from: previewReferenceDate.addingTimeInterval(-(open + Double(shareSecs * 2))))
+      active.keyShares = active.keyShares.enumerated().map { index, share in
+        KeyShareView(
+          key: share.key, label: share.label, shareSecs: shareSecs,
+          playedSecs: index < 2 ? UInt64(shareSecs) : 0, current: index == 2)
+      }
+      active.currentKey = active.keyShares[2].key
+      active.currentKeyLabel = active.keyShares[2].label
+      active.keyCountLabel = "Key 3 of 3"
+      active.nextKeyShare = nil
+      return active
+    }
+
     private static func keyShares(shareSecs: UInt32) -> ActiveSessionView {
       let keys = [
         (Key(letter: .c, accidental: .natural, mode: .major), "C major"),

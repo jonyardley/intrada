@@ -257,3 +257,11 @@ and the button reads `Set up profile`, never `Get started` (rule 3).
 a heading on chrome, an exception to V2. It sits at a real decision (rule 6):
 the answer is the session length right under it, and the plan fills from it.
 No other heading follows it as precedent.
+
+### V10: `Time for the next key` on the player
+
+**Decided 2026-12-03 (the owner, #3010).** The move on card's caption once a
+key's share is up reads `Time for the next key`, or `Time for the next item`
+on the last key. It is allowed in session against rule 4 (close to `Time to`)
+and rule 9 (prose on the live view); the owner chose it over `Time up`. No
+other string follows it as precedent.

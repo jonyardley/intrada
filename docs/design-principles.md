@@ -478,6 +478,11 @@ section of `design/sketch-kit/design-system.md`. Rejected: bare signs (a minus
 reads as a dash), one filled strip per control (brings back the panel), and
 white boxes (heavier than the content).
 
+One exception, the owner's choice on 3 December 2026 (#3010): the player's
+move on card (`MoveOnCard`) is boxed so it reads as something to tap, and once
+a key's share is up it takes the highlighter fill with ink on it, a second
+marker use under the pause button beside the places T24 names.
+
 ### T40: A score left unchanged keeps last time's, taken as agreement
 
 **DECIDED 2026-11-25 (#3004).** Each key on the item-complete sheet starts on

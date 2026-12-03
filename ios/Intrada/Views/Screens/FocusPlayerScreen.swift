@@ -435,24 +435,15 @@ struct FocusPlayerScreen: View {
       onTap: { configuringClick = true })
   }
 
-  // ── Bottom: pause, then moving on as a quiet line ──
+  // ── Bottom: pause, then the card that moves on (#3010) ──
 
   private func controls(_ active: ActiveSessionView) -> some View {
-    VStack(spacing: IntradaSpacing.xSmall) {
+    VStack(spacing: IntradaSpacing.section) {
       pauseButton(active)
-      if let next = nextKeyShare(active) {
-        moveOn(active, to: next)
-      } else {
-        MoveOnLine(title: active.nextItemTitle.map { "Next - \($0)" } ?? "Finish session") {
-          presentReflection(active)
-        }
-        .accessibilityIdentifier("player.advance")
-      }
+      moveOn(active)
     }
     .padding(.bottom, IntradaSpacing.card)
   }
-
-  // ── Moving on to the next of today's keys (#3010) ──
 
   private func nextKeyShare(_ active: ActiveSessionView) -> KeyShareView? {
     guard let next = active.nextKeyShare else { return nil }
@@ -460,28 +451,38 @@ struct FocusPlayerScreen: View {
     return active.keyShares.indices.contains(index) ? active.keyShares[index] : nil
   }
 
-  @ViewBuilder private func moveOn(_ active: ActiveSessionView, to next: KeyShareView)
-    -> some View
-  {
+  @ViewBuilder private func moveOn(_ active: ActiveSessionView) -> some View {
     let start = active.keyStartedAt.flatMap(SessionClock.parseRFC3339)
     if let held = SessionClock.heldAt(stoppedAt: active.pausedAt, reference: referenceDate) {
-      moveOnLine(active, to: next, at: held)
+      moveOnCard(active, at: held)
     } else if let start {
       TimelineView(.periodic(from: start, by: 1)) { context in
-        moveOnLine(active, to: next, at: context.date)
+        moveOnCard(active, at: context.date)
       }
     } else {
-      moveOnLine(active, to: next, at: .now)
+      moveOnCard(active, at: .now)
     }
   }
 
-  private func moveOnLine(_ active: ActiveSessionView, to next: KeyShareView, at date: Date)
-    -> some View
-  {
-    MoveOnLine(title: "Move to \(next.label)", due: KeyShareClock.currentUsed(active, at: date)) {
-      _ = switchPlay(active, key: next.key, variationIds: active.currentVariationIds)
+  @ViewBuilder private func moveOnCard(_ active: ActiveSessionView, at date: Date) -> some View {
+    let used = KeyShareClock.currentUsed(active, at: date)
+    if let next = nextKeyShare(active) {
+      MoveOnCard(
+        caption: used ? "Time for the next key" : "Next key", name: next.label, timeUp: used
+      ) {
+        _ = switchPlay(active, key: next.key, variationIds: active.currentVariationIds)
+      }
+      .accessibilityIdentifier("player.moveOn")
+    } else {
+      MoveOnCard(
+        caption: active.nextItemTitle == nil
+          ? "Finish session" : used ? "Time for the next item" : "Next item",
+        name: active.nextItemTitle, timeUp: used
+      ) {
+        presentReflection(active)
+      }
+      .accessibilityIdentifier("player.advance")
     }
-    .accessibilityIdentifier("player.moveOn")
   }
 
   @ViewBuilder private func pauseButton(_ active: ActiveSessionView) -> some View {

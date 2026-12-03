@@ -235,16 +235,19 @@ final class ComponentSnapshotTests: SnapshotTestCase {
     assertSnapshot(of: host(strips), as: config)
   }
 
-  func testMoveOnLine() {
-    let lines = ZStack {
+  func testMoveOnCard() {
+    let cards = ZStack {
       PaperBackground()
-      VStack(spacing: IntradaSpacing.controlGap) {
-        MoveOnLine(title: "Move to G major") {}
-        MoveOnLine(title: "Move to G major", due: true) {}
+      VStack(spacing: IntradaSpacing.section) {
+        MoveOnCard(caption: "Next key", name: "G major") {}
+        MoveOnCard(caption: "Time for the next key", name: "G major", timeUp: true) {}
+        MoveOnCard(caption: "Time for the next item", name: "Hanon No. 1", timeUp: true) {}
+          .marker(.sky)
+        MoveOnCard(caption: "Finish session") {}
       }
       .padding(IntradaSpacing.section)
     }
-    assertSnapshot(of: host(lines), as: config)
+    assertSnapshot(of: host(cards), as: config)
   }
 
   func testSectionTitle() {

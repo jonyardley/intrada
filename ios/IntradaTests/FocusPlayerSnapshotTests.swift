@@ -49,7 +49,7 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
   }
 
   // C 4:12 into a 5:00 share: its part of the strip fills, the count sits under
-  // the chip and the line under pause names G (#3010).
+  // the chip and the card under pause names G (#3010).
   func testFocusPlayerKeyShares() {
     assertSnapshot(
       of: host(
@@ -58,12 +58,21 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
       as: config)
   }
 
-  // Past C's 3:00 share the line gains a dot and weight, not just colour (#3010).
+  // Past C's 3:00 share the card fills and its caption changes, not just colour (#3010).
   func testFocusPlayerKeyShareUsed() {
     assertSnapshot(
       of: host(
         FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate),
         store: Store(bridge: PreviewBridge(activeSession: .previewActiveKeyShareUsed))),
+      as: config)
+  }
+
+  // Past the last key's share the card fills and names the next item (#3010).
+  func testFocusPlayerLastKeyShareUsed() {
+    assertSnapshot(
+      of: host(
+        FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate),
+        store: Store(bridge: PreviewBridge(activeSession: .previewActiveLastKeyShareUsed))),
       as: config)
   }
 
