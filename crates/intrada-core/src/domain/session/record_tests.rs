@@ -368,6 +368,7 @@ fn every_field_set() -> ActiveSession {
             },
         }),
         length_mins: Some(30),
+        finish_on_time: true,
     }
 }
 

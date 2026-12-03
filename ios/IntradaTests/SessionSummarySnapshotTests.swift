@@ -52,6 +52,28 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
     }
   }
 
+  /// Item complete with Finish on time under Tempo reached, on then off (#3011).
+  func testReflectionSheetFinishOnTimeOn() {
+    assertSnapshot(of: host(finishOnTimeSheet(.previewOn)), as: config)
+  }
+
+  func testReflectionSheetFinishOnTimeOff() {
+    assertSnapshot(of: host(finishOnTimeSheet(.previewOff)), as: config)
+  }
+
+  private func finishOnTimeSheet(_ row: FinishOnTimeView) -> some View {
+    ZStack(alignment: .bottom) {
+      PaperBackground()
+      ReflectionSheet(
+        itemTitle: "Major scales", elapsedDisplay: "9:00",
+        tempoTarget: clickTempoWords(bpm: 104, unit: 4).text,
+        tempoRows: [.preview("p1", tempo: 104, lastScore: 6, startScore: 6)],
+        plays: [.preview("p1", nil, "9:00")],
+        limits: .preview, finishOnTime: row,
+        onSave: { _ in }, onSkip: {})
+    }
+  }
+
   func testReflectionSheetWithTempoTarget() {
     let sheet = ZStack(alignment: .bottom) {
       PaperBackground()

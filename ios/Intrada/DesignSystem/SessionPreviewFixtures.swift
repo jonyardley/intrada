@@ -833,6 +833,51 @@
     }
   }
 
+  extension FinishOnTimeView {
+    /// Scales four minutes over in a twenty minute session, worded as the core words it (#3011).
+    static var previewOn: FinishOnTimeView {
+      FinishOnTimeView(
+        on: true,
+        detail: "4\u{a0}minutes over, so Bach and Clair de lune drop to 3\u{a0}minutes each.")
+    }
+
+    static var previewOff: FinishOnTimeView {
+      FinishOnTimeView(
+        on: false,
+        detail: "Bach and Clair de lune keep 5\u{a0}minutes. You'll finish 4\u{a0}minutes late.")
+    }
+  }
+
+  extension ReflectionView {
+    static func fixture(
+      stoppedAt: String, tempos: [ReflectionTempoView] = [], elapsedSecs: UInt64 = 0,
+      finishOnTime: FinishOnTimeView? = nil
+    ) -> ReflectionView {
+      ReflectionView(
+        answers: ReflectionAnswers(marks: [], note: "", tempos: [], ways: [], notes: []),
+        reading: TempoReading(bpm: 72, clickSounding: false, click: nil),
+        stoppedAt: stoppedAt, tempos: tempos, elapsedSecs: elapsedSecs,
+        finishOnTime: finishOnTime)
+    }
+  }
+
+  extension ActiveSessionView {
+    /// Scales planned for five minutes and nine in, so the player reads "4 min over" (#3011).
+    static var previewActiveOver: ActiveSessionView {
+      var active = previewActive
+      active.currentItemTitle = "Major Scales"
+      active.currentItemType = .exercise
+      active.currentItemIntention = nil
+      active.currentPlannedDurationSecs = 300
+      active.currentItemStartedAt = SessionClock.nowRFC3339(
+        previewReferenceDate.addingTimeInterval(-540))
+      active.endsAt = SessionClock.nowRFC3339(
+        (SessionClock.parseRFC3339(previewSessionStartedAt) ?? .distantPast)
+          .addingTimeInterval(30 * 60))
+      return active
+    }
+  }
+
   extension FinishSheetView {
     /// Clair de Lune's keys, for changing what a row says was played (#2249).
     static var previewWayChoices: FinishSheetView {

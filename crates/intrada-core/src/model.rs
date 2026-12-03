@@ -19,8 +19,8 @@ mod summary;
 mod view_model;
 
 pub use active_session::{
-    ActiveRecordView, ActiveSessionView, AwayOfferView, FinishRowView, FinishSheetView,
-    KeyShareView, PickerVariationView, ReflectionTempoView, ReflectionView,
+    ActiveRecordView, ActiveSessionView, AwayOfferView, FinishOnTimeView, FinishRowView,
+    FinishSheetView, KeyShareView, PickerVariationView, ReflectionTempoView, ReflectionView,
 };
 pub use add_form::{FormErrorField, FormErrorTarget};
 pub use builder::{

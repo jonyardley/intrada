@@ -302,6 +302,71 @@ final class SessionBridgeTests: XCTestCase {
     XCTAssertNil(try bridge.rendered().error)
   }
 
+  /// Scales five minutes planned, played for nine, in a twenty minute session:
+  /// the row and its switch cross the wire both ways, and the next item starts
+  /// from its shorter time (#3011, #846).
+  func testRealBridgeFinishOnTimeShortensTheRestAndSwitchesBack() throws {
+    let bridge = RowsBridge()
+    _ = try bridge.update(.startApp)
+    let titles = ["Scales", "Bach", "Clair de lune"]
+    for title in titles {
+      _ = try bridge.update(
+        .item(
+          .add(
+            CreateItem(
+              title: title, kind: .piece, composer: nil, key: nil,
+              tempo: nil, notes: nil, tags: [], photoId: nil, variationLabels: []))))
+    }
+    let items = try bridge.rendered().items
+    _ = try bridge.update(.session(.startBuilding))
+    _ = try bridge.update(.session(.setSessionLength(lengthMins: 20)))
+    for title in titles {
+      let id = try XCTUnwrap(items.first { $0.title == title }?.id)
+      _ = try bridge.update(.session(.addToSetlist(itemId: id)))
+      let entryId = try XCTUnwrap(try bridge.rendered().buildingSetlist?.entries.last?.id)
+      _ = try bridge.update(.session(.setEntryDuration(entryId: entryId, durationSecs: 300)))
+    }
+    _ = try bridge.update(.session(.startSession(now: "2026-12-03T09:00:00Z")))
+    _ = try bridge.update(
+      .session(.prepareReflection(now: "2026-12-03T09:09:00Z", reading: .silent)))
+
+    let on = try XCTUnwrap(try bridge.rendered().activeSession?.reflection?.finishOnTime)
+    XCTAssertEqual(
+      on,
+      FinishOnTimeView(
+        on: true,
+        detail: "4\u{a0}minutes over, so Bach and Clair de lune drop to 3\u{a0}minutes each."))
+
+    let requests = try bridge.update(.session(.setFinishOnTime(on: false)))
+    let saved = try XCTUnwrap(
+      requests.lazy.compactMap { request -> ActiveSession? in
+        if case .app(.saveSessionInProgress(let active)) = request.effect { return active }
+        return nil
+      }.first, "the switch is saved for crash recovery")
+    XCTAssertFalse(saved.finishOnTime)
+    let off: FinishOnTimeView? = try bridge.rendered().activeSession?.reflection?.finishOnTime
+    XCTAssertEqual(off?.on, false)
+    XCTAssertEqual(
+      off?.detail, "Bach and Clair de lune keep 5\u{a0}minutes. You'll finish 4\u{a0}minutes late.")
+
+    _ = try bridge.update(.session(.setFinishOnTime(on: true)))
+    XCTAssertEqual(try bridge.rendered().activeSession?.reflection?.finishOnTime, on)
+
+    _ = try bridge.update(
+      .session(
+        .nextItem(
+          now: "2026-12-03T09:09:00Z", nextItemStartedAt: "2026-12-03T09:09:00Z",
+          reading: .silent)))
+    let bach = try XCTUnwrap(try bridge.rendered().activeSession)
+    XCTAssertEqual(bach.currentItemTitle, "Bach")
+    XCTAssertEqual(bach.currentPlannedDurationSecs, 180)
+    XCTAssertNil(bach.reflection)
+
+    _ = try bridge.update(.session(.setFinishOnTime(on: false)))
+    XCTAssertEqual(try bridge.rendered().activeSession?.currentPlannedDurationSecs, 300)
+    XCTAssertNil(try bridge.rendered().error)
+  }
+
   func testRealBridgeATimedSessionSendsItsEnd() throws {
     let bridge = RowsBridge()
     _ = try bridge.update(.startApp)
@@ -802,7 +867,7 @@ final class SessionBridgeTests: XCTestCase {
     let blob = ActiveSession(
       id: "recovered", entries: [blobEntry], currentIndex: 0,
       currentItemStartedAt: "2026-06-16T08:00:00Z", sessionStartedAt: "2026-06-16T08:00:00Z",
-      reflection: nil, lengthMins: nil)
+      reflection: nil, lengthMins: nil, finishOnTime: true)
     _ = try bridge.update(.session(.recoverSession(session: blob, now: "2026-06-16T11:00:00Z")))
     let recovered = try bridge.rendered()
     XCTAssertEqual(recovered.activeSession?.currentItemTitle, "Recovered Scales")

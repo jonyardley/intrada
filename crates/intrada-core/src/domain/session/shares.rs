@@ -17,16 +17,22 @@ impl KeyShare {
     }
 }
 
-fn share_secs(plan: &PlannedItem) -> Option<u32> {
+fn share_secs(plan: &PlannedItem, planned_secs: Option<u32>) -> Option<u32> {
     let count = u32::try_from(plan.keys.len()).ok().filter(|n| *n > 1)?;
-    plan.duration_secs
+    planned_secs
         .map(|secs| secs / count)
         .filter(|secs| *secs > 0)
 }
 
 /// A key counts all its plays on the item, so going back uses what is left of its share (#3010).
-pub(crate) fn key_shares(entry: &SetlistEntry, item: &Item, sheet_open: bool) -> Vec<KeyShare> {
-    let Some(share) = share_secs(&entry.plan) else {
+/// `planned_secs` is the entry's time after any overrun trim (#3011).
+pub(crate) fn key_shares(
+    entry: &SetlistEntry,
+    planned_secs: Option<u32>,
+    item: &Item,
+    sheet_open: bool,
+) -> Vec<KeyShare> {
+    let Some(share) = share_secs(&entry.plan, planned_secs) else {
         return Vec::new();
     };
     let last = entry.plays.last();
@@ -96,7 +102,7 @@ mod tests {
     #[test]
     fn nine_minutes_over_three_keys_is_three_minutes_each() {
         let e = entry(9, &["C major", "G major", "D major"], &[("C major", 0)]);
-        let shares = key_shares(&e, &scales(), false);
+        let shares = key_shares(&e, e.plan.duration_secs, &scales(), false);
         assert_eq!(
             shares.iter().map(|s| s.share_secs).collect::<Vec<_>>(),
             vec![180, 180, 180]
@@ -110,16 +116,16 @@ mod tests {
     #[test]
     fn one_key_or_no_minutes_gives_no_shares() {
         let one = entry(9, &["C major"], &[("C major", 0)]);
-        assert!(key_shares(&one, &scales(), false).is_empty());
+        assert!(key_shares(&one, one.plan.duration_secs, &scales(), false).is_empty());
         let mut unplanned = entry(9, &["C major", "G major"], &[("C major", 0)]);
         unplanned.plan.duration_secs = None;
-        assert!(key_shares(&unplanned, &scales(), false).is_empty());
+        assert!(key_shares(&unplanned, unplanned.plan.duration_secs, &scales(), false).is_empty());
     }
 
     #[test]
     fn next_is_the_key_after_the_open_one() {
         let e = entry(9, &["C major", "G major", "D major"], &[("C major", 0)]);
-        let shares = key_shares(&e, &scales(), false);
+        let shares = key_shares(&e, e.plan.duration_secs, &scales(), false);
         assert_eq!(next_share(&shares), Some(1));
     }
 
@@ -130,7 +136,7 @@ mod tests {
             &["C major", "G major", "D major"],
             &[("G major", 180), ("C major", 0)],
         );
-        let shares = key_shares(&e, &scales(), false);
+        let shares = key_shares(&e, e.plan.duration_secs, &scales(), false);
         assert_eq!(next_share(&shares), Some(2));
     }
 
@@ -141,7 +147,10 @@ mod tests {
             &["C major", "G major", "D major"],
             &[("C major", 180), ("G major", 180), ("D major", 0)],
         );
-        assert_eq!(next_share(&key_shares(&e, &scales(), false)), None);
+        assert_eq!(
+            next_share(&key_shares(&e, e.plan.duration_secs, &scales(), false)),
+            None
+        );
     }
 
     #[test]
@@ -151,7 +160,7 @@ mod tests {
             &["C major", "G major", "D major"],
             &[("C major", 100), ("G major", 50), ("C major", 0)],
         );
-        let shares = key_shares(&e, &scales(), false);
+        let shares = key_shares(&e, e.plan.duration_secs, &scales(), false);
         assert_eq!(shares[0].closed_secs, 100);
         assert!(shares[0].current);
         assert_eq!(shares[1].closed_secs, 50);
@@ -168,7 +177,7 @@ mod tests {
         );
         e.plays[0].key = None;
         e.plays[2].key = None;
-        let shares = key_shares(&e, &item, false);
+        let shares = key_shares(&e, e.plan.duration_secs, &item, false);
         assert!(shares[0].current);
         assert_eq!(shares[0].closed_secs, 100);
         assert_eq!(shares[1].closed_secs, 50);
@@ -182,7 +191,7 @@ mod tests {
             &["C major", "G major"],
             &[("C major", 60), ("D major", 0)],
         );
-        let shares = key_shares(&e, &scales(), false);
+        let shares = key_shares(&e, e.plan.duration_secs, &scales(), false);
         assert!(shares.iter().all(|s| !s.current));
         assert_eq!(shares[0].closed_secs, 60);
         assert_eq!(next_share(&shares), None);

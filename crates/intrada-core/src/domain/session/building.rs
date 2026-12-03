@@ -907,6 +907,7 @@ pub(super) fn start_session(model: &mut Model, now: DateTime<Utc>) -> Command<Ef
         session_started_at: now,
         reflection: None,
         length_mins: building.length_mins,
+        finish_on_time: true,
     };
 
     if let Some(entry) = active.entries.first_mut() {
