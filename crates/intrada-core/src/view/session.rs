@@ -626,7 +626,10 @@ pub fn build_active_session_view(
         current_key_label,
         current_variation_ids: open.map(|p| p.variation_ids.clone()).unwrap_or_default(),
         current_play_label: open.and_then(|p| labels.variations(p)),
-        current_planned_duration_secs: current.plan.duration_secs,
+        current_planned_duration_secs: session::planned_secs(active, safe_index)
+            .get(safe_index)
+            .copied()
+            .flatten(),
         next_item_title: active
             .entries
             .get(safe_index + 1)
@@ -647,6 +650,7 @@ pub fn build_active_session_view(
             reading: draft.reading.clone(),
             stopped_at: draft.now.to_rfc3339(),
             elapsed_secs: session::item_seconds(current),
+            finish_on_time: session::finish_on_time(active),
             // An untouched click sat on the item's own bar, so an unstamped
             // row in a quaver bar counts in quavers (#2304).
             tempos: reflection_tempos(
@@ -692,7 +696,11 @@ fn key_share_views(
     choices: &[KeyChoiceView],
 ) -> KeyShareFields {
     let current = active.current_entry();
-    let shares = session::key_shares(current, item, active.reflection.is_some());
+    let planned = session::planned_secs(active, active.current_index)
+        .get(active.current_index)
+        .copied()
+        .flatten();
+    let shares = session::key_shares(current, planned, item, active.reflection.is_some());
     let at = shares.iter().position(|s| s.current);
     let started_at = at
         .filter(|_| active.reflection.is_none())
@@ -1258,6 +1266,7 @@ mod tests {
             current_item_started_at: Utc::now(),
             reflection: None,
             length_mins: None,
+            finish_on_time: true,
         };
         assert_eq!(
             build_active_session_view(
@@ -1314,6 +1323,7 @@ mod tests {
             current_item_started_at: Utc::now(),
             reflection: None,
             length_mins: None,
+            finish_on_time: true,
         };
         let view = |active: &ActiveSession| {
             build_active_session_view(
@@ -1387,6 +1397,7 @@ mod tests {
             current_item_started_at: Utc::now(),
             reflection: None,
             length_mins: None,
+            finish_on_time: true,
         };
         let sounding = |index: usize, click: ClickStart| {
             let at = ActiveSession {
@@ -1424,6 +1435,7 @@ mod tests {
             current_item_started_at: Utc::now(),
             reflection: None,
             length_mins: None,
+            finish_on_time: true,
         };
         let defaults = PracticeDefaults {
             click: ClickStart::TwoAndFour,
@@ -1446,6 +1458,7 @@ mod tests {
             current_item_started_at: Utc::now(),
             reflection: None,
             length_mins: None,
+            finish_on_time: true,
         };
         let view = build_active_session_view(
             &active,
@@ -1470,6 +1483,7 @@ mod tests {
             current_item_started_at: Utc::now(),
             reflection: None,
             length_mins: None,
+            finish_on_time: true,
         };
         let view = build_active_session_view(
             &active,
@@ -1493,6 +1507,7 @@ mod tests {
             current_item_started_at: Utc::now(),
             reflection: None,
             length_mins: None,
+            finish_on_time: true,
         };
         let view = build_active_session_view(
             &active,
@@ -1520,6 +1535,7 @@ mod tests {
             current_item_started_at: Utc::now(),
             reflection: None,
             length_mins: None,
+            finish_on_time: true,
         };
         let view = build_active_session_view(
             &active,
@@ -1551,6 +1567,7 @@ mod tests {
             current_item_started_at: Utc::now(),
             reflection: None,
             length_mins: None,
+            finish_on_time: true,
         };
         let view = build_active_session_view(
             &active,
@@ -1578,6 +1595,7 @@ mod tests {
             current_item_started_at: Utc::now(),
             reflection: None,
             length_mins: None,
+            finish_on_time: true,
         };
         let view = build_active_session_view(
             &active,
@@ -1602,6 +1620,7 @@ mod tests {
             current_item_started_at: Utc::now(),
             reflection: None,
             length_mins: None,
+            finish_on_time: true,
         };
         let item = Item {
             id: "i1".to_string(),
@@ -1683,6 +1702,7 @@ mod tests {
             current_item_started_at: Utc::now(),
             reflection: None,
             length_mins: None,
+            finish_on_time: true,
         };
         let view = build_active_session_view(
             &active,
@@ -1709,6 +1729,7 @@ mod tests {
             current_item_started_at: Utc::now(),
             reflection: None,
             length_mins: None,
+            finish_on_time: true,
         };
         let item1 = Item {
             notes: Some("Watch the thumb crossing".to_string()),
@@ -1742,6 +1763,7 @@ mod tests {
             current_item_started_at: Utc::now(),
             reflection: None,
             length_mins: None,
+            finish_on_time: true,
         };
         let item = make_item("i1", "Scale", ItemKind::Exercise);
         let item_index: HashMap<&str, &Item> = HashMap::from([("i1", &item)]);
@@ -1768,6 +1790,7 @@ mod tests {
             current_item_started_at: Utc::now(),
             reflection: None,
             length_mins: None,
+            finish_on_time: true,
         }
     }
 
@@ -2152,6 +2175,7 @@ mod tests {
             current_item_started_at: Utc::now(),
             reflection: None,
             length_mins: None,
+            finish_on_time: true,
         };
         let player = build_active_session_view(
             &active,

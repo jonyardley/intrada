@@ -2113,6 +2113,7 @@ fn test_recover_session() {
         session_started_at: now,
         reflection: None,
         length_mins: None,
+        finish_on_time: true,
     };
 
     update(
@@ -2151,6 +2152,7 @@ fn a_recovered_timed_session_keeps_its_end() {
         session_started_at: started,
         reflection: None,
         length_mins: Some(30),
+        finish_on_time: true,
     };
     update(
         &mut model,
@@ -2185,6 +2187,7 @@ fn test_recover_session_reanchors_current_item_timer() {
         session_started_at: started_yesterday,
         reflection: None,
         length_mins: None,
+        finish_on_time: true,
     };
 
     update(
@@ -2231,6 +2234,7 @@ fn a_corrupt_play_time_in_the_saved_copy_resumes_from_now() {
                 session_started_at: now,
                 reflection: None,
                 length_mins: None,
+                finish_on_time: true,
             },
             now,
         }),
@@ -2266,6 +2270,7 @@ fn test_recover_session_reanchors_open_play_so_close_excludes_dead_time() {
         session_started_at: started_yesterday,
         reflection: None,
         length_mins: None,
+        finish_on_time: true,
     };
 
     update(
@@ -2336,6 +2341,7 @@ fn test_recover_session_reanchors_only_the_current_entry_play() {
         session_started_at: started_yesterday,
         reflection: None,
         length_mins: None,
+        finish_on_time: true,
     };
 
     update(
@@ -2374,6 +2380,7 @@ fn test_recover_session_when_not_idle() {
         session_started_at: now,
         reflection: None,
         length_mins: None,
+        finish_on_time: true,
     };
 
     update(
@@ -2402,6 +2409,7 @@ fn test_recover_session_refuses_empty_setlist_and_clears_blob() {
         session_started_at: now,
         reflection: None,
         length_mins: None,
+        finish_on_time: true,
     };
 
     let app = Intrada;
@@ -4828,6 +4836,7 @@ fn pinned_active_session() -> ActiveSession {
             },
         }),
         length_mins: Some(30),
+        finish_on_time: true,
     }
 }
 
@@ -4853,10 +4862,10 @@ const PINNED_ACTIVE_SESSION_HEX: &str = concat!(
     "790606000000000000007374656164790100000000000000070000000000000065322d706c6179",
     "9600000100000000000000070000000000000065322d706c617901010000000000000001000000",
     "0001000000000000000300000000000000762d310100000000000000070000000000000065322d",
-    "706c617907000000000000006c696768746572011e00",
+    "706c617907000000000000006c696768746572011e0001",
 );
 
-const PINNED_BLOB_VERSION: u32 = 14;
+const PINNED_BLOB_VERSION: u32 = 15;
 
 /// The blob is positional bincode written by one build and read by the
 /// next (#1345); the shell's storage key follows `BLOB_VERSION`, so a bump
@@ -7926,4 +7935,109 @@ fn the_written_key_chosen_in_the_builder_leads_today_s_keys() {
         session_entries(&m)[0].plan.keys,
         vec![key("C major"), key("D major"), key("G major")]
     );
+}
+
+// ── Finish on time (#3011) ─────────────────────────────────────────
+
+fn three_timed_items_sheet_open() -> (Model, DateTime<Utc>) {
+    let mut m = model_with_library();
+    let now = Utc::now();
+    update(&mut m, Event::Session(SessionEvent::StartBuilding));
+    for item_id in ["piece-1", "piece-2", "exercise-1"] {
+        update(
+            &mut m,
+            Event::Session(SessionEvent::AddToSetlist {
+                item_id: item_id.to_string(),
+            }),
+        );
+    }
+    let entry_ids: Vec<String> = session_entries(&m).iter().map(|e| e.id.clone()).collect();
+    for entry_id in entry_ids {
+        update(
+            &mut m,
+            Event::Session(SessionEvent::SetEntryDuration {
+                entry_id,
+                duration_secs: Some(300),
+            }),
+        );
+    }
+    update(
+        &mut m,
+        Event::Session(SessionEvent::SetSessionLength {
+            length_mins: Some(20),
+        }),
+    );
+    update(&mut m, Event::Session(SessionEvent::StartSession { now }));
+    let stopped = now + chrono::Duration::seconds(540);
+    update(
+        &mut m,
+        Event::Session(SessionEvent::PrepareReflection {
+            now: stopped,
+            reading: TempoReading::silent(),
+        }),
+    );
+    (m, stopped)
+}
+
+fn next_item(m: &mut Model, at: DateTime<Utc>) {
+    update(
+        m,
+        Event::Session(SessionEvent::NextItem {
+            now: at,
+            next_item_started_at: at,
+            reading: TempoReading::silent(),
+        }),
+    );
+}
+
+fn finish_on_time_row(m: &Model) -> Option<crate::model::FinishOnTimeView> {
+    Intrada
+        .view(m)
+        .active_session
+        .and_then(|v| v.reflection)
+        .and_then(|r| r.finish_on_time)
+}
+
+#[test]
+fn an_item_four_minutes_over_offers_to_finish_on_time_and_shortens_the_next() {
+    let (mut m, stopped) = three_timed_items_sheet_open();
+    let row = finish_on_time_row(&m).expect("the row");
+    assert!(row.on);
+    assert!(
+        row.detail.starts_with("4\u{a0}minutes over"),
+        "{}",
+        row.detail
+    );
+
+    next_item(&mut m, stopped);
+    let view = Intrada.view(&m).active_session.expect("active view");
+    assert_eq!(view.current_planned_duration_secs, Some(180));
+}
+
+#[test]
+fn switching_finish_on_time_off_is_saved_and_keeps_the_full_times() {
+    let (mut m, stopped) = three_timed_items_sheet_open();
+    let saves = run(
+        &mut m,
+        Event::Session(SessionEvent::SetFinishOnTime { on: false }),
+    );
+    assert_eq!(saves.len(), 1);
+    assert!(!saves[0].finish_on_time);
+    let row = finish_on_time_row(&m).expect("the row stays to switch back");
+    assert!(!row.on);
+
+    next_item(&mut m, stopped);
+    let view = Intrada.view(&m).active_session.expect("active view");
+    assert_eq!(view.current_planned_duration_secs, Some(300));
+}
+
+#[test]
+fn finish_on_time_crosses_the_bridge() {
+    crate::domain::types::assert_round_trips(Event::Session(SessionEvent::SetFinishOnTime {
+        on: false,
+    }));
+    crate::domain::types::assert_round_trips(crate::model::FinishOnTimeView {
+        on: true,
+        detail: "4\u{a0}minutes over, so Bach drops to 1\u{a0}minute.".to_string(),
+    });
 }

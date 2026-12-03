@@ -4297,6 +4297,7 @@ mod tests {
                     session_started_at: chrono::Utc::now(),
                     reflection: None,
                     length_mins: None,
+                    finish_on_time: true,
                 },
             )),
             active_query: Some(ListQuery {

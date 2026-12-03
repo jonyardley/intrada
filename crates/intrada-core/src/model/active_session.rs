@@ -170,6 +170,16 @@ pub struct ReflectionView {
     pub tempos: Vec<ReflectionTempoView>,
     /// The item's plays summed, so a resume cannot skew it (#2352).
     pub elapsed_secs: u64,
+    /// The Finish on time row; `None` when nothing ran over or nothing is left.
+    pub finish_on_time: Option<FinishOnTimeView>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+#[cfg_attr(feature = "facet_typegen", derive(facet::Facet))]
+pub struct FinishOnTimeView {
+    pub on: bool,
+    /// "4 minutes over, so Bach and Clair de lune drop to 3 minutes each."
+    pub detail: String,
 }
 
 /// A sheet row's tempo as it opens, counted in `click`'s unit (#2230).

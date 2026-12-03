@@ -475,17 +475,19 @@ pub struct ActiveSession {
     pub reflection: Option<ReflectionDraft>,
     /// Today's length; the clock counts down from it and `None` counts up (#2789).
     pub length_mins: Option<u16>,
+    /// When an item runs over, the rest shrink to end on time (#3011).
+    pub finish_on_time: bool,
 }
 
-const RETIRED_BLOB_VERSION_MAX: u32 = 13;
+const RETIRED_BLOB_VERSION_MAX: u32 = 14;
 const _: () = assert!(ActiveSession::BLOB_VERSION > RETIRED_BLOB_VERSION_MAX);
 
 impl ActiveSession {
     /// The crash-recovery blob is positional bincode, so a build reads only a
     /// blob of its own shape. The shell names its storage key by this number,
     /// so a shape change bumps it here and nowhere else (#1116). Versions 1 to
-    /// 13 named earlier shapes and are never reused.
-    pub const BLOB_VERSION: u32 = 14;
+    /// 14 named earlier shapes and are never reused.
+    pub const BLOB_VERSION: u32 = 15;
 
     /// `entries` is never empty during an active session, so this indexes
     /// unconditionally rather than returning an `Option`.
@@ -803,6 +805,12 @@ pub enum SessionEvent {
     Resume {
         at: DateTime<Utc>,
     },
+
+    // === Overrun (#3011), appended ===
+    /// The item-complete switch: shorten what is left to end on time, or not.
+    SetFinishOnTime {
+        on: bool,
+    },
 }
 
 mod active;
@@ -810,6 +818,7 @@ mod building;
 #[cfg(test)]
 mod fit_tests;
 mod live;
+mod overrun;
 mod plays;
 mod record;
 #[cfg(test)]
@@ -837,6 +846,7 @@ use plays::record_tempo_change;
 pub(crate) const RETIRED_SESSION_NOTICE: &str =
     "A practice left open before the update couldn't be picked up again.";
 
+pub(crate) use overrun::{finish_on_time, planned_secs};
 pub(crate) use plays::{item_seconds, play_would_survive_drop};
 pub(crate) use shares::{key_shares, next_share};
 pub(crate) use summary::{save_acknowledged, save_refused};
@@ -1030,5 +1040,7 @@ pub fn handle_session_event(event: SessionEvent, model: &mut Model) -> Command<E
         SessionEvent::Pause { at } => live::pause(model, at),
 
         SessionEvent::Resume { at } => live::resume(model, at),
+
+        SessionEvent::SetFinishOnTime { on } => overrun::set_finish_on_time(model, on),
     }
 }

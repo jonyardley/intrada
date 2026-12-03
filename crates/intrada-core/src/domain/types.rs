@@ -653,6 +653,7 @@ mod tests {
                 session_started_at: anchor,
                 reflection: None,
                 length_mins: None,
+                finish_on_time: true,
             },
             now: anchor,
         });
