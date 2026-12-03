@@ -1,4 +1,5 @@
-# Orca runs this in a workspace before removing it; it must never block the removal (#3072).
+# Orca runs this in a workspace before removing it; it must never block the removal, and an
+# app opened from the Dock may not have just on its PATH (#3072).
 scripts:
   archive: |
-    just ios-test-sim-clean || true
+    PATH="$HOME/.cargo/bin:/opt/homebrew/bin:$PATH" just ios-test-sim-clean || true

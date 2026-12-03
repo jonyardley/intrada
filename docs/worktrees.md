@@ -47,9 +47,9 @@ guard checks the same. Only `just worktree-done` runs that merged, clean and
 pushed check. A manual removal, `just worktree-rm <name>` or `git worktree
 remove`, and a forced removal do not: they remove what they are given, and
 `just worktree-rm` also cleans the simulator. Removing a workspace in Orca,
-the worktree manager app, runs the archive script in `orca.yaml`, which
-deletes that workspace's simulator but skips the merged and pushed checks, so
-finish worktrees with `just worktree-done` (#3072). The guard refuses the usual
+the worktree manager app, deletes its simulator through the archive script in
+`orca.yaml`. It skips the merged and pushed checks, so finish worktrees with
+`just worktree-done` (#3072). The guard refuses the usual
 removal commands when they name another live session's worktree; some unusual
 command shapes are known limits it does not catch, and the protection that
 holds is the merge lock on GitHub. A lead may launch helper agents that each
