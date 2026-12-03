@@ -1,0 +1,4 @@
+# Orca runs this in a workspace before removing it; it must never block the removal (#3072).
+scripts:
+  archive: |
+    just ios-test-sim-clean || true
