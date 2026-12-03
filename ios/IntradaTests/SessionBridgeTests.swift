@@ -615,14 +615,14 @@ final class SessionBridgeTests: XCTestCase {
   func testRealBridgeTodaysKeysShareTheItemInThePlayer() throws {
     let bridge = RowsBridge()
     _ = try bridge.update(.startApp)
+    let cMajor = Key(letter: .c, accidental: .natural, mode: .major)
     _ = try bridge.update(
       .item(
         .add(
           CreateItem(
-            title: "Scales", kind: .exercise, composer: nil, key: nil,
+            title: "Scales", kind: .exercise, composer: nil, key: cMajor,
             tempo: nil, notes: nil, tags: [], photoId: nil, variationLabels: []))))
     let itemId = try XCTUnwrap(try bridge.rendered().items.first?.id)
-    let cMajor = Key(letter: .c, accidental: .natural, mode: .major)
     let gMajor = Key(letter: .g, accidental: .natural, mode: .major)
     let dMajor = Key(letter: .d, accidental: .natural, mode: .major)
     _ = try bridge.update(.item(.updateKeys(id: itemId, keys: [cMajor, gMajor, dMajor])))
@@ -631,7 +631,7 @@ final class SessionBridgeTests: XCTestCase {
     _ = try bridge.update(.session(.startPlannedSession(now: "2026-06-16T10:00:00Z")))
     let started = try XCTUnwrap(try bridge.rendered().activeSession)
     let share = UInt32(minutes) * 60 / 3
-    XCTAssertEqual(started.keyShares.map(\KeyShareView.key), [cMajor, gMajor, dMajor])
+    XCTAssertEqual(started.keyShares.map(\KeyShareView.key), [nil, gMajor, dMajor])
     XCTAssertEqual(started.keyShares.map(\.label), ["C major", "G major", "D major"])
     XCTAssertEqual(started.keyShares.map(\.shareSecs), [share, share, share])
     XCTAssertEqual(started.keyShares.map(\.current), [true, false, false])

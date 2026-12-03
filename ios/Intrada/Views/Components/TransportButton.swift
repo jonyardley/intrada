@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The Focus Player's round ink pause and resume button.
 struct TransportButton: View {
   let systemImage: String
   let label: String
