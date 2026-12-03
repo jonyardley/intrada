@@ -177,57 +177,21 @@
   "enabledMcpjsonServers": [
     "xcode"
   ],
-  "deniedMcpServers": [
+  "allowedMcpServers": [
     {
-      "serverName": "claude.ai Meetings"
+      "serverUrl": "https://api.anthropic.com/v1/pages/mcp"
     },
     {
-      "serverName": "claude.ai Google Slides"
+      "serverUrl": "https://mcp.notion.com/mcp"
     },
     {
-      "serverName": "claude.ai Google Sheets"
+      "serverUrl": "https://mcp.context7.com/mcp"
     },
     {
-      "serverName": "claude.ai Google Docs"
-    },
-    {
-      "serverName": "claude.ai Excalidraw"
-    },
-    {
-      "serverName": "claude.ai Google Calendar"
-    },
-    {
-      "serverName": "claude.ai Miro"
-    },
-    {
-      "serverName": "claude.ai Atlassian Rovo"
-    },
-    {
-      "serverName": "claude.ai Granola"
-    },
-    {
-      "serverName": "claude.ai Krisp"
-    },
-    {
-      "serverName": "claude.ai Gmail"
-    },
-    {
-      "serverName": "claude.ai Google Drive"
-    },
-    {
-      "serverName": "claude.ai Slack"
-    },
-    {
-      "serverName": "plugin:raindrop:raindrop"
-    },
-    {
-      "serverName": "playwright"
-    },
-    {
-      "serverName": "finance"
-    },
-    {
-      "serverName": "excalidraw"
+      "serverCommand": [
+        "xcrun",
+        "mcpbridge"
+      ]
     }
   ]
 }
