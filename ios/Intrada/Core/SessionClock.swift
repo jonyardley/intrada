@@ -19,6 +19,14 @@ enum SessionClock {
     stoppedAt.flatMap(parseRFC3339) ?? reference
   }
 
+  /// Whole minutes an item has run past its planned time, `nil` under a minute
+  /// or with no plan (#3011).
+  static func overMinutes(elapsed: Int, planned: UInt32?) -> Int? {
+    guard let planned else { return nil }
+    let minutes = (elapsed - Int(planned)) / 60
+    return minutes >= 1 ? minutes : nil
+  }
+
   /// `MM:SS` (or `H:MM:SS` past an hour) for the live timers. Negative
   /// inputs clamp to zero.
   static func clockDisplay(_ seconds: Int) -> String {

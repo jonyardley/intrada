@@ -51,6 +51,8 @@ struct FocusPlayerScreen: View {
           tempoTarget: target.tempoTarget, tempoRows: target.tempos, plays: target.plays,
           limits: limits, finish: target.finish,
           variations: target.variations, plannedLabel: target.plannedLabel,
+          finishOnTime: active?.reflection?.finishOnTime,
+          onFinishOnTime: { store.send(.session(.setFinishOnTime(on: $0))) },
           refusal: reflectionRefusal, seed: target.seed,
           onSave: { answers in handleReflection(answers) },
           onSkip: { handleSkipRating(target) },
@@ -155,13 +157,32 @@ struct FocusPlayerScreen: View {
   }
 
   private func band(_ active: ActiveSessionView, at date: Date) -> some View {
-    SessionOrientationBand(
-      session: reading(active, at: date),
-      positionLabel: positionLabel(active),
-      types: active.entries.map(\.itemType),
-      filled: min(Int(active.currentPosition) + 1, Int(active.totalItems)),
-      parts: KeyShareClock.fills(active, at: date),
-      menu: { optionsMenu })
+    VStack(spacing: 0) {
+      SessionOrientationBand(
+        session: reading(active, at: date),
+        positionLabel: positionLabel(active),
+        types: active.entries.map(\.itemType),
+        filled: min(Int(active.currentPosition) + 1, Int(active.totalItems)),
+        parts: KeyShareClock.fills(active, at: date),
+        menu: { optionsMenu })
+      overLine(active, at: date)
+    }
+  }
+
+  /// Held where the ring holds, at the sheet's stamp, so the two agree (#3011).
+  @ViewBuilder private func overLine(_ active: ActiveSessionView, at date: Date) -> some View {
+    let itemDate = active.reflection.flatMap { SessionClock.parseRFC3339($0.stoppedAt) } ?? date
+    if let start = SessionClock.parseRFC3339(active.currentItemStartedAt),
+      let over = SessionClock.overMinutes(
+        elapsed: Int(itemDate.timeIntervalSince(start)), planned: active.currentPlannedDurationSecs)
+    {
+      Text("\(over) min over")
+        .font(IntradaFont.secondary)
+        .foregroundStyle(IntradaColor.inkSecondary)
+        .frame(maxWidth: .infinity)
+        .padding(.top, IntradaSpacing.controlGap)
+        .accessibilityLabel("This item, \(over) \(over == 1 ? "minute" : "minutes") over")
+    }
   }
 
   private func positionLabel(_ active: ActiveSessionView) -> String {

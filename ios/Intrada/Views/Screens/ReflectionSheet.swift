@@ -83,6 +83,9 @@ struct ReflectionSheet: View {
   /// The item's live variations, for changing what a row says was played (#2249).
   let variations: [PickerVariationView]
   let plannedLabel: String?
+  /// The core's Finish on time row, worded there; `nil` shows none (#3011).
+  let finishOnTime: FinishOnTimeView?
+  let onFinishOnTime: (Bool) -> Void
   /// Shown here because the player's banner sits under the sheet (#2009).
   let refusal: String?
   let onSave: (ReflectionAnswers) -> Void
@@ -113,6 +116,8 @@ struct ReflectionSheet: View {
     finish: FinishSheetView? = nil,
     variations: [PickerVariationView] = [],
     plannedLabel: String? = nil,
+    finishOnTime: FinishOnTimeView? = nil,
+    onFinishOnTime: @escaping (Bool) -> Void = { _ in },
     refusal: String? = nil,
     seed: ReflectionAnswers? = nil,
     onSave: @escaping (ReflectionAnswers) -> Void,
@@ -129,6 +134,8 @@ struct ReflectionSheet: View {
     self.finish = finish
     self.variations = variations
     self.plannedLabel = plannedLabel
+    self.finishOnTime = finishOnTime
+    self.onFinishOnTime = onFinishOnTime
     self.refusal = refusal
     self.onSave = onSave
     self.onSkip = onSkip
@@ -180,6 +187,11 @@ struct ReflectionSheet: View {
         } else if let only = plays.first, let row = tempoRow(for: only.id) {
           // The core gives every practised entry at least one play, and its sole play always predicts markable (#1758).
           singlePlayRows(only, row).padding(.top, IntradaSpacing.section)
+        }
+
+        if let finishOnTime {
+          HairlineDivider().padding(.top, IntradaSpacing.controlGap)
+          finishOnTimeRow(finishOnTime).padding(.top, IntradaSpacing.controlGap)
         }
 
         sectionTitle("Reflection · optional").padding(.top, IntradaSpacing.section)
@@ -286,6 +298,19 @@ struct ReflectionSheet: View {
       }
       .padding(.top, IntradaSpacing.controlGap)
     }
+  }
+
+  /// Bound to the core's value, so a refused write never shows (#1736).
+  private func finishOnTimeRow(_ row: FinishOnTimeView) -> some View {
+    Toggle(isOn: Binding(get: { row.on }, set: { onFinishOnTime($0) })) {
+      StepperRowLabel("Finish on time", detail: row.detail)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+    .tint(IntradaColor.accent)
+    .frame(minHeight: 44)
+    // The iOS 27 switch draws about 2pt past its frame, over the margin (#3011).
+    .padding(.trailing, IntradaSpacing.xxSmall)
+    .accessibilityIdentifier("reflection.shorten")
   }
 
   @ViewBuilder private func keyRow(_ play: ReflectionPlay) -> some View {
@@ -456,6 +481,20 @@ struct ReflectionSheet: View {
         )
         .presentationDetents([.medium, .large])
       }
+  }
+
+  #Preview("Reflection · finish on time") {
+    ZStack {
+      PaperBackground()
+      ReflectionSheet(
+        itemTitle: "Major scales", elapsedDisplay: "9:00",
+        tempoTarget: clickTempoWords(bpm: 104, unit: 4).text,
+        tempoRows: [.preview("p1", tempo: 104)],
+        plays: [ReflectionPlay.preview("p1", nil, "9:00")], limits: .preview,
+        finishOnTime: .previewOn,
+        onSave: { _ in }, onSkip: {}
+      )
+    }
   }
 
   #Preview("Reflection · three variations") {
