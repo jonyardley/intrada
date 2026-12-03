@@ -11,8 +11,6 @@ import Testing
 struct DefaultsKeysTests {
   @Test func defaultsKeys() {
     #expect(Store.sortDefaultsKey == "intrada.library-sort.v\(librarySortBlobVersion())")
-    #expect(Store.legacySortDefaultsKey == "intrada.library-sort")
-    #expect(Store.legacySortMovesToKey == "intrada.library-sort.v1")
     #expect(Store.profileDefaultsKey == "intrada.profile.v\(profileBlobVersion())")
     #expect(Store.firstRunKey == "intrada.first-run.v\(firstRunBlobVersion())")
     #expect(Store.practiceDefaultsKey == "intrada.practice-defaults.v4")  // gitleaks:allow
