@@ -237,6 +237,7 @@ fn entry(id: &str) -> SetlistEntry {
             group_id: None,
             variation_ids: vec![],
             key: None,
+            keys: vec![],
         },
         item_title: "Etude".into(),
         position: 0,

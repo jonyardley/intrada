@@ -125,6 +125,35 @@ pub struct ActiveSessionView {
     /// The pattern the item's own bar opens on when chosen again, since the table may not list it.
     pub click_seed_opening: u16,
     pub record: ActiveRecordView,
+    /// When the musician paused (RFC3339 UTC); the shell holds both clocks
+    /// there. `None` while playing (#1000).
+    pub paused_at: Option<String>,
+    /// Always true while paused, so resume is never locked out. Otherwise false
+    /// while the item-complete sheet is up or the time away cap is reached.
+    pub can_pause: bool,
+    /// Today's keys on the current item, each with an even share of its
+    /// minutes (#3010). Empty with one key or no planned minutes.
+    pub key_shares: Vec<KeyShareView>,
+    /// "Key 1 of 3" while the open play is in one of `key_shares`.
+    pub key_count_label: Option<String>,
+    /// Anchor (RFC3339 UTC) for the open key's time so far, as
+    /// `current_item_started_at` is for the item. `None` off `key_shares`.
+    pub key_started_at: Option<String>,
+    /// Where moving on goes, an index into `key_shares`: the first key after
+    /// the open one whose share is not used up.
+    pub next_key_share: Option<usize>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+#[cfg_attr(feature = "facet_typegen", derive(facet::Facet))]
+pub struct KeyShareView {
+    /// Spelt as its row in `current_key_choices`, so a switch can send it.
+    pub key: Option<crate::domain::key::Key>,
+    pub label: String,
+    pub share_secs: u32,
+    /// Closed plays only; the open key's time runs from `key_started_at`.
+    pub played_secs: u64,
+    pub current: bool,
 }
 
 /// The open sheet's saved answers, and the click at its stamp, which seeds

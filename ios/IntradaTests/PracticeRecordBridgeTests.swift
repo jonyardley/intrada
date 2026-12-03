@@ -107,6 +107,23 @@ final class PracticeRecordBridgeTests: XCTestCase {
     XCTAssertEqual(first.seconds, 1000 - 360, "six minutes left out")
   }
 
+  /// Pause and resume cross the bridge, and the paused view comes back (#1000).
+  func testRealBridgePauseHoldsTheClocksAndLeavesItsTimeOut() throws {
+    let (bridge, _, _) = try practising()
+    XCTAssertEqual(try bridge.rendered().activeSession?.canPause, true)
+    _ = try bridge.update(.session(.pause(at: at(60))))
+    XCTAssertEqual(
+      try bridge.rendered().activeSession?.pausedAt.flatMap(SessionClock.parseRFC3339),
+      SessionClock.parseRFC3339(at(60)))
+
+    _ = try bridge.update(.session(.resume(at: at(420))))
+    let active = try XCTUnwrap(try bridge.rendered().activeSession)
+    XCTAssertNil(active.pausedAt)
+    XCTAssertNil(active.record.awayOffer, "a pause is already left out")
+    XCTAssertEqual(
+      SessionClock.parseRFC3339(active.currentItemStartedAt), SessionClock.parseRFC3339(at(360)))
+  }
+
   /// The finish sheet's rows and a way changed on one cross the bridge both
   /// ways: the row names the play, and the drafted way lands on it (#2249).
   func testRealBridgeAWayChangedOnTheFinishSheetLandsOnThePlay() throws {
@@ -147,7 +164,7 @@ final class PracticeRecordBridgeTests: XCTestCase {
     let plan = PlannedItem(
       itemId: "i1", itemType: .exercise, intention: "A at 84", durationSecs: 1200,
       groupId: "block-1", variationIds: ["v-a", "v-b"],
-      key: Key(letter: .g, accidental: .natural, mode: .major))
+      key: Key(letter: .g, accidental: .natural, mode: .major), keys: [])
     let entry = SetlistEntry(
       id: "e1", plan: plan, itemTitle: "Nocturne", position: 0, durationSecs: 0,
       status: .notAttempted, notes: "bars 12-14 rough", plays: [play])

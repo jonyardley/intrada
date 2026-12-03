@@ -232,7 +232,7 @@
             id: "re1",
             plan: PlannedItem(
               itemId: "i1", itemType: .exercise, intention: nil, durationSecs: nil,
-              groupId: nil, variationIds: [], key: nil),
+              groupId: nil, variationIds: [], key: nil, keys: []),
             itemTitle: "Scales · D♭ major", position: 0, durationSecs: 180, status: .completed,
             notes: nil,
             plays: [
@@ -246,7 +246,7 @@
             id: "re2",
             plan: PlannedItem(
               itemId: "i2", itemType: .piece, intention: nil, durationSecs: nil,
-              groupId: nil, variationIds: [], key: nil),
+              groupId: nil, variationIds: [], key: nil, keys: []),
             itemTitle: "Clair de Lune", position: 1, durationSecs: 0, status: .notAttempted,
             notes: nil, plays: []),
         ],
@@ -277,7 +277,7 @@
                 caption: "Exercise", plannedDisplay: nil, relatedLabel: "piece only"),
             ],
             totalDurationDisplay: nil, totalDurationSummary: nil, lengthMins: 30,
-            lengthSummary: nil, entryVariations: [], lastTimes: [], entryKeys: [],
+            entryVariations: [], lastTimes: [], entryKeys: [],
             summary: "2 items", startTitle: "Start session",
             fit: FitView(
               usedMins: 0, lengthMins: 30, state: .under, summary: "0 of 30 min, plus 2 untimed",
@@ -291,7 +291,7 @@
           buildingSetlist: BuildingSetlistView(
             entries: [], itemCount: 0, blocks: [],
             totalDurationDisplay: nil, totalDurationSummary: nil, lengthMins: 30,
-            lengthSummary: nil, entryVariations: [], lastTimes: [], entryKeys: [],
+            entryVariations: [], lastTimes: [], entryKeys: [],
             summary: "0 items", startTitle: "Start session",
             fit: FitView(
               usedMins: 0, lengthMins: 30, state: .under, summary: "0 of 30 min",
@@ -307,7 +307,7 @@
           buildingSetlist: BuildingSetlistView(
             entries: [], itemCount: 0, blocks: [],
             totalDurationDisplay: nil, totalDurationSummary: nil, lengthMins: nil,
-            lengthSummary: nil, entryVariations: [], lastTimes: [], entryKeys: [],
+            entryVariations: [], lastTimes: [], entryKeys: [],
             summary: "0 items", startTitle: "Start session", fit: nil),
           recentlyPractisedIds: [
             LibraryItemView.previewPiece.id, LibraryItemView.previewExercise.id,
@@ -325,7 +325,7 @@
           buildingSetlist: BuildingSetlistView(
             entries: [], itemCount: 0, blocks: [],
             totalDurationDisplay: nil, totalDurationSummary: nil, lengthMins: nil,
-            lengthSummary: nil, entryVariations: [], lastTimes: [], entryKeys: [],
+            entryVariations: [], lastTimes: [], entryKeys: [],
             summary: "0 items", startTitle: "Start session", fit: nil),
           recentlyPractisedIds: [
             LibraryItemView.previewPiece.id, LibraryItemView.previewExercise.id,
@@ -357,7 +357,7 @@
                 caption: "Exercise", plannedDisplay: nil, relatedLabel: "piece only"),
             ],
             totalDurationDisplay: "12m 0s", totalDurationSummary: "12 min", lengthMins: 30,
-            lengthSummary: "12 of 30 min planned", entryVariations: [], lastTimes: [],
+            entryVariations: [], lastTimes: [],
             entryKeys: [],
             summary: "12 min \u{B7} 2 blocks \u{B7} 4 items",
             startTitle: "Start session \u{B7} 12 min",
@@ -393,7 +393,7 @@
                 caption: "Exercise", plannedDisplay: nil, relatedLabel: "piece only"),
             ],
             totalDurationDisplay: "12m 0s", totalDurationSummary: "12 min", lengthMins: nil,
-            lengthSummary: nil, entryVariations: [], lastTimes: [], entryKeys: [],
+            entryVariations: [], lastTimes: [], entryKeys: [],
             summary: "12 min \u{B7} 2 blocks \u{B7} 4 items",
             startTitle: "Start session \u{B7} 12 min", fit: nil)))
     }
@@ -417,7 +417,7 @@
                 relatedLabel: "+1 related")
             ],
             totalDurationDisplay: "12m 0s", totalDurationSummary: "12 min", lengthMins: nil,
-            lengthSummary: nil, entryVariations: [], lastTimes: [], entryKeys: [],
+            entryVariations: [], lastTimes: [], entryKeys: [],
             summary: "12 min \u{B7} 1 block \u{B7} 2 items",
             startTitle: "Start session \u{B7} 12 min", fit: nil)))
     }
@@ -445,7 +445,6 @@
                 plannedDisplay: $0.plannedDurationDisplay, relatedLabel: "piece only")
             },
             totalDurationDisplay: "22m 0s", totalDurationSummary: "22 min", lengthMins: lengthMins,
-            lengthSummary: "22 of \(lengthMins) min planned",
             entryVariations: [EntryVariationsView(entryId: first.id, variations: [])],
             lastTimes: [
               LastTimeView(

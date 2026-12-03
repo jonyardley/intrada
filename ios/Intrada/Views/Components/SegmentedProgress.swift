@@ -1,19 +1,19 @@
 import SharedTypes
 import SwiftUI
 
-/// Discrete position indicator: N filled segments of M. Stepped (not a
-/// continuous fill) so it reads as "which one", distinct from the timer's
-/// continuous target bar. Both kinds fill in ink (T24), so a setlist's types
-/// only set the segment count.
+/// Stepped, not a continuous fill, so it reads as "which one" beside the timer's bar (T24).
+/// The current item's segment splits into its parts when it has two or more (#3010).
 struct SegmentedProgress: View {
   private let fills: [Color]
   private let filled: Int
+  private let parts: [Double]
   private let spokenLabel: String
   private let height: CGFloat
 
-  init(types: [ItemKind], filled: Int) {
+  init(types: [ItemKind], filled: Int, parts: [Double] = []) {
     fills = types.map(\.accent)
     self.filled = filled
+    self.parts = parts
     spokenLabel = "Item \(filled) of \(types.count)"
     height = 4
   }
@@ -23,6 +23,7 @@ struct SegmentedProgress: View {
   init(count: Int, filled: Int, label: String) {
     fills = Array(repeating: IntradaColor.accent, count: max(count, 0))
     self.filled = filled
+    parts = []
     spokenLabel = label
     height = 6
   }
@@ -30,13 +31,34 @@ struct SegmentedProgress: View {
   var body: some View {
     HStack(spacing: IntradaSpacing.segmentGap) {
       ForEach(Array(fills.enumerated()), id: \.offset) { index, fill in
-        Capsule()
-          .fill(index < filled ? fill : IntradaColor.divider)
+        if index == filled - 1 && parts.count > 1 {
+          HStack(spacing: IntradaSpacing.xxSmall) {
+            ForEach(Array(parts.enumerated()), id: \.offset) { _, fraction in
+              part(fraction, fill: fill)
+            }
+          }
           .frame(height: height)
+        } else {
+          Capsule()
+            .fill(index < filled ? fill : IntradaColor.divider)
+            .frame(height: height)
+        }
       }
     }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(spokenLabel)
+  }
+
+  private func part(_ fraction: Double, fill: Color) -> some View {
+    GeometryReader { geo in
+      ZStack(alignment: .leading) {
+        Rectangle().fill(IntradaColor.divider)
+        Rectangle()
+          .fill(fill)
+          .frame(width: geo.size.width * min(max(fraction, 0), 1))
+      }
+    }
+    .clipShape(Capsule())
   }
 }
 
@@ -46,6 +68,7 @@ struct SegmentedProgress: View {
       PaperBackground()
       VStack(spacing: IntradaSpacing.card) {
         SegmentedProgress(types: [.piece, .exercise, .exercise, .piece, .piece], filled: 2)
+        SegmentedProgress(types: [.piece, .exercise, .piece], filled: 2, parts: [1, 0.4, 0])
         SegmentedProgress(count: 12, filled: 7, label: "7 of 12 solid")
       }
       .padding(IntradaSpacing.card)

@@ -1,7 +1,5 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "model": "opus[1m]",
-  "effortLevel": "medium",
   "permissions": {
     "allow": [
       "Bash(just check)",
@@ -178,5 +176,22 @@
   },
   "enabledMcpjsonServers": [
     "xcode"
+  ],
+  "allowedMcpServers": [
+    {
+      "serverUrl": "https://api.anthropic.com/v1/pages/mcp"
+    },
+    {
+      "serverUrl": "https://mcp.notion.com/mcp"
+    },
+    {
+      "serverUrl": "https://mcp.context7.com/mcp"
+    },
+    {
+      "serverCommand": [
+        "xcrun",
+        "mcpbridge"
+      ]
+    }
   ]
 }

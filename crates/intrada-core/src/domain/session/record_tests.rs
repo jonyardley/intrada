@@ -1770,3 +1770,343 @@ fn the_practice_view_with_its_key_choices_round_trips() {
 
     crate::domain::types::assert_round_trips(active_view(&m));
 }
+
+// ── Pause (#1000) ──
+
+fn paused_at(m: &Model) -> Option<String> {
+    active_view(m).paused_at
+}
+
+fn next_item(m: &mut Model, at: i64) {
+    send(
+        m,
+        SessionEvent::NextItem {
+            now: t(at),
+            next_item_started_at: t(at),
+            reading: TempoReading::silent(),
+        },
+    );
+}
+
+#[test]
+fn a_pause_leaves_its_time_out_with_nothing_to_offer() {
+    let mut m = practising_q();
+    send(&mut m, SessionEvent::Pause { at: t(60) });
+    assert_eq!(paused_at(&m), Some(t(60).to_rfc3339()));
+
+    send(&mut m, SessionEvent::Resume { at: t(420) });
+    assert_eq!(paused_at(&m), None);
+    assert_eq!(active_view(&m).record.away_offer, None);
+    assert_eq!(active_view(&m).current_item_started_at, t(360).to_rfc3339());
+
+    next_item(&mut m, 600);
+    assert_eq!(entries(&m)[0].plays[0].seconds, 240);
+}
+
+#[test]
+fn coming_back_from_the_background_keeps_the_pause() {
+    let mut m = practising_q();
+    send(&mut m, SessionEvent::Pause { at: t(60) });
+    away(&mut m, 100, 200);
+
+    assert_eq!(paused_at(&m), Some(t(60).to_rfc3339()));
+    assert_eq!(entries(&m)[0].plays[0].away.len(), 1);
+}
+
+#[test]
+fn a_pause_on_top_of_time_away_does_nothing() {
+    let mut m = practising_q();
+    send(&mut m, SessionEvent::WentAway { at: t(60) });
+    send(&mut m, SessionEvent::Pause { at: t(70) });
+
+    assert_eq!(paused_at(&m), None);
+    assert_eq!(entries(&m)[0].plays[0].away.len(), 1);
+}
+
+#[test]
+fn moving_on_while_paused_ends_the_pause_and_leaves_it_out() {
+    let mut m = practising_q();
+    send(&mut m, SessionEvent::Pause { at: t(60) });
+    next_item(&mut m, 300);
+
+    let play = &entries(&m)[0].plays[0];
+    assert_eq!(play.seconds, 60);
+    assert_eq!(play.away[0].back_at, Some(t(300)));
+}
+
+#[test]
+fn a_paused_session_reopens_paused_with_its_time_after_a_crash() {
+    let mut m = practising_q();
+    send(&mut m, SessionEvent::Pause { at: t(120) });
+    let saved = active(&m).clone();
+
+    let mut fresh = model();
+    send(
+        &mut fresh,
+        SessionEvent::RecoverSession {
+            session: saved,
+            now: t(5000),
+        },
+    );
+    assert_eq!(paused_at(&fresh), Some(t(120).to_rfc3339()));
+    assert_eq!(
+        active_view(&fresh).current_item_started_at,
+        t(0).to_rfc3339()
+    );
+
+    send(&mut fresh, SessionEvent::Resume { at: t(5060) });
+    assert_eq!(
+        active_view(&fresh).current_item_started_at,
+        t(4940).to_rfc3339()
+    );
+    next_item(&mut fresh, 5100);
+    assert_eq!(entries(&fresh)[0].plays[0].seconds, 160);
+}
+
+fn recover(m: &Model, now: i64) -> Model {
+    let saved = active(m).clone();
+    let mut fresh = model();
+    send(
+        &mut fresh,
+        SessionEvent::RecoverSession {
+            session: saved,
+            now: t(now),
+        },
+    );
+    fresh
+}
+
+fn with_length(m: &mut Model, mins: u16) {
+    if let SessionStatus::Active(active) = &mut m.session_status {
+        active.length_mins = Some(mins);
+    }
+}
+
+#[test]
+fn the_session_end_keeps_the_crash_as_paused_time() {
+    let mut m = practising_q();
+    with_length(&mut m, 30);
+    send(&mut m, SessionEvent::Pause { at: t(60) });
+    let mut fresh = recover(&m, 1000);
+    send(&mut fresh, SessionEvent::Resume { at: t(1060) });
+
+    assert_eq!(
+        active_view(&fresh).ends_at,
+        Some((t(1800) + chrono::Duration::seconds(1000)).to_rfc3339())
+    );
+}
+
+#[test]
+fn an_earlier_pause_is_not_taken_twice_after_a_crash() {
+    let mut m = practising_q();
+    send(&mut m, SessionEvent::Pause { at: t(50) });
+    send(&mut m, SessionEvent::Resume { at: t(60) });
+    send(&mut m, SessionEvent::Pause { at: t(100) });
+    let mut fresh = recover(&m, 100);
+    send(&mut fresh, SessionEvent::Resume { at: t(110) });
+    next_item(&mut fresh, 140);
+
+    assert_eq!(entries(&fresh)[0].plays[0].seconds, 120);
+}
+
+#[test]
+fn time_away_left_out_is_not_taken_twice_after_a_paused_crash() {
+    let mut m = practising_q();
+    away(&mut m, 500, 600);
+    send(&mut m, SessionEvent::LeaveAwayOut);
+    send(&mut m, SessionEvent::Pause { at: t(700) });
+    let mut fresh = recover(&m, 720);
+    send(&mut fresh, SessionEvent::Resume { at: t(780) });
+    next_item(&mut fresh, 900);
+
+    assert_eq!(entries(&fresh)[0].plays[0].seconds, 720);
+}
+
+fn switch_to_dotted(m: &mut Model, at: i64) {
+    let id = entry_id(m, 0);
+    send(
+        m,
+        SessionEvent::SwitchPlay {
+            entry_id: id,
+            key: None,
+            variation_ids: vec!["v-dot".to_string()],
+            now: t(at),
+            reading: TempoReading::silent(),
+        },
+    );
+}
+
+#[test]
+fn switching_the_way_while_paused_stays_paused() {
+    let mut m = practising_q();
+    send(&mut m, SessionEvent::Pause { at: t(60) });
+    switch_to_dotted(&mut m, 300);
+
+    assert_eq!(entries(&m)[0].plays[0].seconds, 60);
+    assert_eq!(paused_at(&m), Some(t(300).to_rfc3339()));
+    send(&mut m, SessionEvent::Resume { at: t(400) });
+    next_item(&mut m, 500);
+    assert_eq!(entries(&m)[0].plays[1].seconds, 100);
+}
+
+#[test]
+fn switching_the_way_while_playing_opens_no_pause() {
+    let mut m = practising_q();
+    switch_to_dotted(&mut m, 300);
+
+    assert_eq!(paused_at(&m), None);
+    assert!(entries(&m)[0].plays[1].away.is_empty());
+}
+
+#[test]
+fn a_pause_after_keeping_time_away_counts_that_time_as_practice() {
+    let mut m = practising_q();
+    away(&mut m, 100, 400);
+    assert!(active_view(&m).can_pause);
+
+    send(&mut m, SessionEvent::Pause { at: t(410) });
+    send(&mut m, SessionEvent::Resume { at: t(470) });
+    next_item(&mut m, 600);
+    assert_eq!(entries(&m)[0].plays[0].seconds, 540);
+}
+
+#[test]
+fn resume_stays_available_at_the_time_away_cap() {
+    let mut m = practising_q();
+    for i in 0..validation::MAX_TIMES_AWAY as i64 - 1 {
+        send(&mut m, SessionEvent::Pause { at: t(i * 10) });
+        send(&mut m, SessionEvent::Resume { at: t(i * 10 + 5) });
+    }
+    send(&mut m, SessionEvent::Pause { at: t(1000) });
+
+    assert!(active_view(&m).can_pause);
+    send(&mut m, SessionEvent::Resume { at: t(1010) });
+    assert_eq!(paused_at(&m), None);
+}
+
+#[test]
+fn a_corrupt_left_out_gap_keeps_the_planned_end() {
+    let mut m = practising_q();
+    with_length(&mut m, 30);
+    if let SessionStatus::Active(active) = &mut m.session_status {
+        active.entries[0].plays[0].away.push(Away {
+            left_at: DateTime::<Utc>::MIN_UTC,
+            back_at: Some(DateTime::<Utc>::MAX_UTC),
+            left_out: true,
+        });
+    }
+
+    assert_eq!(active_view(&m).ends_at, Some(t(1800).to_rfc3339()));
+}
+
+#[test]
+fn resume_does_not_end_time_in_the_background() {
+    let mut m = practising_q();
+    send(&mut m, SessionEvent::WentAway { at: t(60) });
+    send(&mut m, SessionEvent::Resume { at: t(100) });
+
+    assert_eq!(entries(&m)[0].plays[0].away[0].back_at, None);
+}
+
+#[test]
+fn resume_with_no_pause_does_nothing() {
+    let mut m = practising_q();
+    away(&mut m, 10, 20);
+    send(&mut m, SessionEvent::Resume { at: t(100) });
+
+    assert_eq!(entries(&m)[0].plays[0].away[0].back_at, Some(t(20)));
+}
+
+#[test]
+fn a_pause_cannot_begin_before_the_play() {
+    let mut m = practising_q();
+    send(&mut m, SessionEvent::Pause { at: t(-30) });
+
+    assert_eq!(paused_at(&m), Some(t(0).to_rfc3339()));
+}
+
+#[test]
+fn a_resume_cannot_end_before_the_pause() {
+    let mut m = practising_q();
+    send(&mut m, SessionEvent::Pause { at: t(60) });
+    send(&mut m, SessionEvent::Resume { at: t(30) });
+
+    assert_eq!(entries(&m)[0].plays[0].away[0].back_at, Some(t(60)));
+}
+
+#[test]
+fn skipping_while_paused_starts_the_next_item_playing() {
+    let mut m = building(&["p", "q"]);
+    send(&mut m, SessionEvent::StartSession { now: t(0) });
+    send(&mut m, SessionEvent::Pause { at: t(2) });
+    send(&mut m, SessionEvent::SkipItem { now: t(300) });
+
+    assert!(entries(&m)[0].plays.is_empty());
+    assert_eq!(paused_at(&m), None);
+    assert!(active_view(&m).can_pause);
+}
+
+#[test]
+fn skipping_while_paused_keeps_only_the_time_played() {
+    let mut m = building(&["p", "q"]);
+    send(&mut m, SessionEvent::StartSession { now: t(0) });
+    send(&mut m, SessionEvent::Pause { at: t(60) });
+    send(&mut m, SessionEvent::SkipItem { now: t(300) });
+
+    assert_eq!(entries(&m)[0].plays.len(), 1);
+    assert_eq!(entries(&m)[0].plays[0].seconds, 60);
+}
+
+#[test]
+fn the_session_end_moves_later_by_the_paused_time() {
+    let mut m = practising_q();
+    if let SessionStatus::Active(active) = &mut m.session_status {
+        active.length_mins = Some(30);
+    }
+    send(&mut m, SessionEvent::Pause { at: t(60) });
+    send(&mut m, SessionEvent::Resume { at: t(420) });
+
+    assert_eq!(
+        active_view(&m).ends_at,
+        Some((t(1800) + chrono::Duration::seconds(360)).to_rfc3339())
+    );
+}
+
+#[test]
+fn pause_is_unavailable_while_the_sheet_is_up() {
+    let mut m = practising_q();
+    assert!(active_view(&m).can_pause);
+    send(
+        &mut m,
+        SessionEvent::PrepareReflection {
+            now: t(300),
+            reading: TempoReading::silent(),
+        },
+    );
+
+    assert!(!active_view(&m).can_pause);
+    send(&mut m, SessionEvent::Pause { at: t(310) });
+    assert!(entries(&m)[0].plays[0].away.is_empty());
+}
+
+#[test]
+fn pause_is_unavailable_at_the_time_away_cap() {
+    let mut m = practising_q();
+    for i in 0..validation::MAX_TIMES_AWAY as i64 {
+        send(&mut m, SessionEvent::Pause { at: t(i * 10) });
+        send(&mut m, SessionEvent::Resume { at: t(i * 10 + 5) });
+    }
+
+    assert!(!active_view(&m).can_pause);
+    send(&mut m, SessionEvent::Pause { at: t(1000) });
+    assert_eq!(paused_at(&m), None);
+}
+
+#[test]
+fn a_paused_view_round_trips_on_ffi_bincode_wire() {
+    let mut m = practising_q();
+    send(&mut m, SessionEvent::Pause { at: t(60) });
+    let view = active_view(&m);
+    assert!(view.paused_at.is_some());
+    crate::domain::types::assert_round_trips(view);
+}

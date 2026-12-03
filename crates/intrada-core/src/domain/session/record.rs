@@ -23,6 +23,20 @@ pub const MIN_AWAY_SECS: i64 = 60;
 
 // ── Away ──
 
+/// A pause is the only away that opens already left out (#1000).
+pub(crate) fn pause_open(play: &Play) -> Option<&Away> {
+    play.away
+        .last()
+        .filter(|a| a.back_at.is_none() && a.left_out)
+}
+
+/// Every closed left-out gap in the session, which moves its end later.
+pub(crate) fn session_left_out_secs<'a>(plays: impl Iterator<Item = &'a Play>) -> u64 {
+    plays
+        .map(|p| left_out_secs(&p.away, DateTime::<Utc>::MIN_UTC, DateTime::<Utc>::MAX_UTC))
+        .fold(0u64, u64::saturating_add)
+}
+
 /// Only gaps that began at or after `from` count: a resume re-anchors the
 /// clock past the gaps its stamped seconds already left out.
 pub(crate) fn left_out_secs(gaps: &[Away], from: DateTime<Utc>, to: DateTime<Utc>) -> u64 {

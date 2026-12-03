@@ -14,9 +14,9 @@ use crate::domain::tempo_words::{self, TempoWords};
 use crate::domain::variation::Variation;
 use crate::model::{
     ActiveRecordView, ActiveSessionView, AwayOfferView, EntryKeysView, FinishRowView,
-    FinishSheetView, ItemPracticeSummary, KeyChoiceView, LastTimeView, PickerVariationView,
-    PlayView, PracticeSessionView, ReflectionTempoView, ReflectionView, SetlistBlockView,
-    SetlistEntryView, SummaryView, VariationView,
+    FinishSheetView, ItemPracticeSummary, KeyChoiceView, KeyShareView, LastTimeView,
+    PickerVariationView, PlayView, PracticeSessionView, ReflectionTempoView, ReflectionView,
+    SetlistBlockView, SetlistEntryView, SummaryView, VariationView,
 };
 
 /// Format seconds into a human-readable duration string.
@@ -42,13 +42,6 @@ pub fn format_planned_duration(secs: u64) -> String {
     } else {
         format_duration_display(secs)
     }
-}
-
-/// How the planned entries sit against today's length. Minutes round down, so
-/// a total never reads as filling a length it falls short of.
-pub fn format_length_summary(length_mins: Option<u16>, planned_total_secs: u64) -> Option<String> {
-    let length = length_mins?;
-    (planned_total_secs > 0).then(|| format!("{} of {length} min planned", planned_total_secs / 60))
 }
 
 /// Coarse "45m" / "2h 15m" total (Pencil's pattern) for session-summary lines:
@@ -569,6 +562,10 @@ pub fn build_active_session_view(
         .find(|c| c.key == current_key)
         .or_else(|| current_key_choices.first())
         .map(|c| c.label.clone());
+    let shares = item_index
+        .get(current.plan.item_id.as_str())
+        .map(|item| key_share_views(active, item, &current_key_choices))
+        .unwrap_or_default();
 
     // Breadcrumb only applies to a related exercise practiced inside a block,
     // not the anchor piece itself.
@@ -607,7 +604,16 @@ pub fn build_active_session_view(
         total_items: active.entries.len(),
         started_at: active.session_started_at.to_rfc3339(),
         ends_at: active.length_mins.map(|mins| {
-            (active.session_started_at + chrono::Duration::minutes(i64::from(mins))).to_rfc3339()
+            let left_out =
+                session::session_left_out_secs(active.entries.iter().flat_map(|e| &e.plays));
+            let end = active.session_started_at + chrono::Duration::minutes(i64::from(mins));
+            // A corrupt blob's gaps fall back to the planned end rather than panic.
+            i64::try_from(left_out)
+                .ok()
+                .and_then(chrono::Duration::try_seconds)
+                .and_then(|gap| end.checked_add_signed(gap))
+                .unwrap_or(end)
+                .to_rfc3339()
         }),
         current_item_started_at: shown_item_start(active).to_rfc3339(),
         entries: active
@@ -658,6 +664,65 @@ pub fn build_active_session_view(
         click_seed_opening: click_seed_metre.click_opening(),
         click_seed_metre,
         record: active_record_view(active),
+        paused_at: open
+            .and_then(session::pause_open)
+            .map(|a| a.left_at.to_rfc3339()),
+        can_pause: active.reflection.is_none()
+            && open.is_some_and(|p| {
+                session::pause_open(p).is_some() || p.away.len() < crate::validation::MAX_TIMES_AWAY
+            }),
+        key_count_label: shares.count_label,
+        key_started_at: shares.started_at,
+        next_key_share: shares.next,
+        key_shares: shares.views,
+    }
+}
+
+#[derive(Default)]
+struct KeyShareFields {
+    views: Vec<KeyShareView>,
+    count_label: Option<String>,
+    started_at: Option<String>,
+    next: Option<usize>,
+}
+
+fn key_share_views(
+    active: &ActiveSession,
+    item: &Item,
+    choices: &[KeyChoiceView],
+) -> KeyShareFields {
+    let current = active.current_entry();
+    let shares = session::key_shares(current, item, active.reflection.is_some());
+    let at = shares.iter().position(|s| s.current);
+    let started_at = at
+        .filter(|_| active.reflection.is_none())
+        .zip(current.open_play())
+        .and_then(|(i, open)| {
+            let before = chrono::Duration::seconds(i64::try_from(shares[i].closed_secs).ok()?);
+            open.started_at
+                .checked_sub_signed(before)
+                .map(|start| (start + open_left_out(active, open.started_at)).to_rfc3339())
+        });
+    KeyShareFields {
+        count_label: at.map(|i| format!("Key {} of {}", i + 1, shares.len())),
+        started_at,
+        next: session::next_share(&shares).filter(|_| active.reflection.is_none()),
+        views: shares
+            .iter()
+            .map(|s| {
+                let key = spelt_as(item, choices, Some(s.key));
+                KeyShareView {
+                    label: choices
+                        .iter()
+                        .find(|c| c.key == key)
+                        .map_or_else(|| s.key.label(), |c| c.label.clone()),
+                    key,
+                    share_secs: s.share_secs,
+                    played_secs: s.closed_secs,
+                    current: s.current,
+                }
+            })
+            .collect(),
     }
 }
 
@@ -881,26 +946,6 @@ mod tests {
     use super::*;
     use crate::domain::session::PlannedItem;
 
-    #[test]
-    fn the_length_line_counts_only_planned_minutes_against_today() {
-        let table: &[(Option<u16>, u64, Option<&str>)] = &[
-            (None, 0, None),
-            (None, 1200, None),
-            (Some(30), 0, None),
-            (Some(30), 1200, Some("20 of 30 min planned")),
-            (Some(30), 1530, Some("25 of 30 min planned")),
-            (Some(30), 1800, Some("30 of 30 min planned")),
-            (Some(30), 2100, Some("35 of 30 min planned")),
-            (Some(120), 60, Some("1 of 120 min planned")),
-        ];
-        for (length, planned, expected) in table {
-            assert_eq!(
-                format_length_summary(*length, *planned).as_deref(),
-                *expected,
-                "{length:?} min with {planned}s planned"
-            );
-        }
-    }
     use crate::domain::metre::Metre;
     use crate::domain::session::{ClickState, CompletionStatus};
     use crate::model::Model;
@@ -1870,13 +1915,23 @@ mod tests {
             ..make_item("i1", "Scale", ItemKind::Exercise)
         };
         let item_index: HashMap<&str, &Item> = HashMap::from([("i1", &item)]);
-        let view = build_active_session_view(
+        let mut view = build_active_session_view(
             &active,
             &item_index,
             &PlayLabels::new(),
             &variants,
             &PracticeDefaults::default(),
         );
+        view.key_shares = vec![KeyShareView {
+            key: crate::domain::key::Key::parse("G major"),
+            label: "G major".to_string(),
+            share_secs: 180,
+            played_secs: 75,
+            current: true,
+        }];
+        view.key_count_label = Some("Key 2 of 3".to_string());
+        view.key_started_at = Some(Utc::now().to_rfc3339());
+        view.next_key_share = Some(2);
         assert_eq!(view.current_variations.len(), 1);
         assert_eq!(view.click_seed_opening, 0b1111);
         assert_eq!(

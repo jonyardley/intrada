@@ -1,6 +1,6 @@
 ---
 name: intrada-shipping
-description: The route from finished code to merge in intrada, in order (retro when something went wrong, gates, review, draft, CI, ready, the merge wait), with the PR, issue and plan comment templates. Read before opening or updating any PR or writing an issue.
+description: The route from finished code to merge in intrada, in order (retro when something went wrong, gates, review, draft, CI, ready, after ready), with the PR, issue and plan comment templates. Read before opening or updating any PR or writing an issue.
 ---
 
 ## The route
@@ -40,7 +40,10 @@ review rule there.
    started outside the repo has no project agent types: spawn a
    general-purpose agent told to follow `.claude/agents/reviewer.md`); a second
    `reviewer` paired from the core diff on a sensitive diff, and on auth, which
-   is judged by hand; `/code-review` inline on agent instructions, saying
+   is judged by hand; removing a field, not an enum variant, from a view type
+   that is never saved, with only its readers, takes one `reviewer` on the
+   whole diff and no live check unless a screen changes (#3049);
+   `/code-review` inline on agent instructions, saying
    "comment-policy violations are Blockers"; none on documentation only. A fix
    touching `ios/` reruns `just ios-test` and the UI class it touched (#1884).
    Read a fix agent's diff before the re-review; its report is not the diff.
@@ -57,24 +60,23 @@ review rule there.
    body below, written to the scratchpad with the Write tool and passed as
    text, `"$(cat <scratchpad>/body.md)"`; the review summary goes on verbatim
    as the first comment, naming the agent.
-6. **Watch CI** to a conclusion in the same turn and read the PR's
-   mergeability. Reproduce a red UI test with `just ios-test-ui-class`. Compare
-   Codecov's patch comment with the body's Coverage line; an unexpected gap
-   gets a test or a PR comment.
+6. **CI**: stop once the draft is open; never wait on CI, in the background
+   or otherwise. On the owner's next message read the checks and the PR's
+   mergeability, and on a red check only the failed step's last lines.
+   Reproduce a red UI test with `just ios-test-ui-class`. Compare Codecov's
+   patch comment with the body's Coverage line; an unexpected gap gets a test
+   or a PR comment. Then go on to Ready once every check is green; checks
+   still running, or a fix just pushed, means say so and stop again.
 7. **Ready**: `just pr-ready <pr> <issue>` refuses until the route is done. A
    screen change also waits for the owner's yes on its pictures.
-8. **The merge wait**, in the background: poll every three minutes for up to
-   an hour, `for i in $(seq 20); do s=$(gh pr view PR --json state -q
-   .state); [ "$s" != OPEN ] && break; sleep 180; done; echo "$s"`
-   (`gh event listen` fails with HTTP 403 on this account). A lesson found
-   after the retro (gates, review, CI or the wait) is posted on the PR as a
-   comment when found, first line "Late lesson", so it survives a session
-   that ends early (#2968). Merged: write the handover for the next issue
-   from the main checkout (`just handover N` reads the current branch),
-   copying the PR's late lessons for the next retro, then
-   `just worktree-done`.
-   Closed unmerged: stop and say so. Timed out: read the PR state first on
-   the owner's next message. Never ask the owner to say merged.
+8. **After ready**: stop; never wait on the merge. A lesson found after the
+   retro (gates, review, CI or after ready) is posted on the PR as a comment when found,
+   first line "Late lesson", so it survives a session that ends early
+   (#2968). On the owner's next message read the PR state. Merged: write the
+   handover for the next issue from the main checkout (`just handover N`
+   reads the current branch), copying the PR's late lessons for the next
+   retro, then `just worktree-done`. Closed unmerged: say so. Never ask the
+   owner to say merged.
 
 **Retro outcomes** (#2934). After checking for a repeat as the lessons header
 says, each lesson gets one of two outcomes, and either one reshapes before it
@@ -117,7 +119,9 @@ names what a person does by hand.
 from `just pr-visuals`, run after the push since its URLs pin the pushed
 commit (#1631), and the line "Waiting for the owner's word on the
 screenshot", which becomes "Approved on YYYY-MM-DD" on a yes; a no is a push
-to the open PR (#1891). A change no snapshot shows has nothing for
+to the open PR (#1891). A screen built from an approved sketch is set beside
+the sketch's picture first, and its words and spacing match before asking
+(#1000). A change no snapshot shows has nothing for
 `pr-visuals`: capture the screens with a throwaway UI test, and take the
 "before" app code from `git merge-base origin/main HEAD`, since `origin/main`
 moves under you when another session fetches (#2519).

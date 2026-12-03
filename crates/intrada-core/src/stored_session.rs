@@ -355,6 +355,7 @@ impl Reader {
                 group_id: e.group_id.clone(),
                 variation_ids: e.planned_variation_ids.clone().unwrap_or_default(),
                 key: planned_key,
+                keys: Vec::new(),
             },
             item_title: e.item_title.clone(),
             position: usize::try_from(e.position).unwrap_or(usize::MAX),

@@ -1,13 +1,13 @@
 import SwiftUI
 
 extension View {
-  func cardSurface(cornerRadius: CGFloat = IntradaRadius.card) -> some View {
+  func cardSurface(cornerRadius: CGFloat = IntradaRadius.card, fill: Color? = nil) -> some View {
     self
-      .background(IntradaColor.cardFill)
+      .background(fill ?? IntradaColor.cardFill)
       .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
       .overlay(
         RoundedRectangle(cornerRadius: cornerRadius)
-          .stroke(IntradaColor.hairline, lineWidth: 1)
+          .stroke(fill == nil ? IntradaColor.hairline : .clear, lineWidth: 1)
       )
   }
 }

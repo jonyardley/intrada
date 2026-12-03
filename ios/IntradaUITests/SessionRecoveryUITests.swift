@@ -19,7 +19,7 @@ final class SessionRecoveryUITests: XCTestCase {
 
     app.startOneItemSession()
 
-    app.control("player.skip", spoken: "Skip this item", timeout: 10)
+    app.control("player.options", spoken: "Session options", timeout: 10)
 
     // Kill mid-session — the crash this feature exists for.
     app.terminate()
@@ -34,7 +34,7 @@ final class SessionRecoveryUITests: XCTestCase {
       .tap()
 
     XCTAssertTrue(
-      relaunch.element("player.skip").waitForExistence(timeout: 10),
+      relaunch.element("player.options").waitForExistence(timeout: 10),
       "Resume reopens the focus player on the interrupted session")
 
     // Leave the container clean for the next test.
