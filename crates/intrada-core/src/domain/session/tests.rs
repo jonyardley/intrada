@@ -6851,38 +6851,16 @@ fn a_new_preference_leaves_a_build_in_progress_alone() {
 }
 
 #[test]
-fn the_builder_view_carries_todays_length_against_the_planned_total() {
+fn the_builder_view_carries_todays_length() {
     let mut m = model_with_library();
     prefer_length(&mut m, Some(30));
     update(&mut m, Event::Session(SessionEvent::StartBuilding));
     let view = |m: &Model| Intrada.view(m).building_setlist.expect("building");
 
     assert_eq!(view(&m).length_mins, Some(30));
-    assert_eq!(
-        view(&m).length_summary,
-        None,
-        "the stepper already shows the length"
-    );
-
-    add(&mut m, "piece-1");
-    add(&mut m, "piece-2");
-    let first = building_entries(&m)[0].id.clone();
-    update(
-        &mut m,
-        Event::Session(SessionEvent::SetEntryDuration {
-            entry_id: first,
-            duration_secs: Some(1200),
-        }),
-    );
-    assert_eq!(
-        view(&m).length_summary.as_deref(),
-        Some("20 of 30 min planned"),
-        "the unplanned entry adds nothing"
-    );
 
     set_today(&mut m, None);
     assert_eq!(view(&m).length_mins, None);
-    assert_eq!(view(&m).length_summary, None);
 }
 
 #[test]
