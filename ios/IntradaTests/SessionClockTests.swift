@@ -98,14 +98,21 @@ final class SessionClockTests: XCTestCase {
     XCTAssertEqual(reading?.spokenLabel, "Session so far")
   }
 
-  /// Rounded as the core rounds item complete's figure: 9:31 on 5:00 reads 5 on both (#3011).
-  func testAnItemReadsOverInMinutesRoundedAsTheCoreRoundsThem() {
-    XCTAssertNil(SessionClock.overMinutes(elapsed: 329, planned: 300))
-    XCTAssertEqual(SessionClock.overMinutes(elapsed: 330, planned: 300), 1)
-    XCTAssertEqual(SessionClock.overMinutes(elapsed: 540, planned: 300), 4)
-    XCTAssertEqual(SessionClock.overMinutes(elapsed: 571, planned: 300), 5)
-    XCTAssertNil(SessionClock.overMinutes(elapsed: 120, planned: 300))
-    XCTAssertNil(SessionClock.overMinutes(elapsed: 5400, planned: nil))
+  /// Whole minutes rounded down as the core counts item complete's figure: 5:59 on
+  /// 5:00 reads nothing, 6:00 reads 1 (#3011).
+  func testAnItemReadsOverInWholeMinutesAsTheCoreCountsThem() {
+    let endsAt = "2026-12-03T09:20:00Z"
+    XCTAssertNil(SessionClock.overMinutes(elapsed: 359, planned: 300, endsAt: endsAt))
+    XCTAssertEqual(SessionClock.overMinutes(elapsed: 360, planned: 300, endsAt: endsAt), 1)
+    XCTAssertEqual(SessionClock.overMinutes(elapsed: 540, planned: 300, endsAt: endsAt), 4)
+    XCTAssertEqual(SessionClock.overMinutes(elapsed: 599, planned: 300, endsAt: endsAt), 4)
+    XCTAssertNil(SessionClock.overMinutes(elapsed: 120, planned: 300, endsAt: endsAt))
+    XCTAssertNil(SessionClock.overMinutes(elapsed: 5400, planned: nil, endsAt: endsAt))
+  }
+
+  /// No session length, no line: the plan says nothing changes there (#3011).
+  func testAnItemReadsNothingOverWithoutASessionLength() {
+    XCTAssertNil(SessionClock.overMinutes(elapsed: 540, planned: 300, endsAt: nil))
   }
 
   func testAnUnreadableEndShowsNoClock() {

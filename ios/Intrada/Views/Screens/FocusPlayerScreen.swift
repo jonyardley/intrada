@@ -174,7 +174,8 @@ struct FocusPlayerScreen: View {
     let itemDate = active.reflection.flatMap { SessionClock.parseRFC3339($0.stoppedAt) } ?? date
     if let start = SessionClock.parseRFC3339(active.currentItemStartedAt),
       let over = SessionClock.overMinutes(
-        elapsed: Int(itemDate.timeIntervalSince(start)), planned: active.currentPlannedDurationSecs)
+        elapsed: Int(itemDate.timeIntervalSince(start)), planned: active.currentPlannedDurationSecs,
+        endsAt: active.endsAt)
     {
       Text("\(over) min over")
         .font(IntradaFont.secondary)

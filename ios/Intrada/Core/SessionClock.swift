@@ -19,11 +19,12 @@ enum SessionClock {
     stoppedAt.flatMap(parseRFC3339) ?? reference
   }
 
-  /// Rounded to the nearest minute as the core rounds the sheet's figure, so
-  /// the player and item complete never show two numbers (#3011).
-  static func overMinutes(elapsed: Int, planned: UInt32?) -> Int? {
-    guard let planned else { return nil }
-    let minutes = (elapsed - Int(planned) + 30) / 60
+  /// Whole minutes, rounded down as the core counts the sheet's figure, so the
+  /// player and item complete never show two numbers; nothing without a session
+  /// length (#3011).
+  static func overMinutes(elapsed: Int, planned: UInt32?, endsAt: String?) -> Int? {
+    guard let planned, endsAt != nil else { return nil }
+    let minutes = (elapsed - Int(planned)) / 60
     return minutes >= 1 ? minutes : nil
   }
 

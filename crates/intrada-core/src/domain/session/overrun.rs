@@ -49,7 +49,7 @@ fn over_mins(active: &ActiveSession, done: usize) -> u32 {
             )
         })
         .fold(0i64, i64::saturating_add);
-    u32::try_from((over.max(0) + 30) / 60).unwrap_or(u32::MAX)
+    u32::try_from(over.max(0) / 60).unwrap_or(u32::MAX)
 }
 
 fn cut(active: &ActiveSession, done: usize, on: bool) -> Option<Cut> {
@@ -81,7 +81,7 @@ pub(crate) fn finish_on_time(active: &ActiveSession) -> Option<FinishOnTimeView>
         .get(index)
         .copied()
         .flatten()?;
-    let item_over = (i64::try_from(item_seconds(entry)).ok()? - i64::from(shown) + 30) / 60;
+    let item_over = (i64::try_from(item_seconds(entry)).ok()? - i64::from(shown)).div_euclid(60);
     if item_over < 1 {
         return None;
     }
@@ -408,6 +408,29 @@ mod tests {
         let mut playing = scales_over();
         playing.reflection = None;
         assert_eq!(finish_on_time(&playing), None);
+    }
+
+    #[test]
+    fn the_row_starts_at_a_whole_minute_over() {
+        let at = |played| {
+            sheet_open(
+                vec![entry("Scales", Some(5), played), entry("Bach", Some(5), 0)],
+                0,
+            )
+        };
+        assert_eq!(finish_on_time(&at(5 * 60 + 59)), None);
+        assert_eq!(
+            planned_secs(&at(5 * 60 + 59), 1),
+            vec![Some(300), Some(300)]
+        );
+        assert_eq!(
+            detail(&at(6 * 60)).as_deref(),
+            Some("1 minute over, so Bach drops to 4 minutes.")
+        );
+        assert_eq!(
+            detail(&at(7 * 60 + 59)).as_deref(),
+            Some("2 minutes over, so Bach drops to 3 minutes.")
+        );
     }
 
     #[test]
