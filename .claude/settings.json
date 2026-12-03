@@ -176,5 +176,22 @@
   },
   "enabledMcpjsonServers": [
     "xcode"
+  ],
+  "allowedMcpServers": [
+    {
+      "serverUrl": "https://api.anthropic.com/v1/pages/mcp"
+    },
+    {
+      "serverUrl": "https://mcp.notion.com/mcp"
+    },
+    {
+      "serverUrl": "https://mcp.context7.com/mcp"
+    },
+    {
+      "serverCommand": [
+        "xcrun",
+        "mcpbridge"
+      ]
+    }
   ]
 }
