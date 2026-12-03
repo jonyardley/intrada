@@ -45,7 +45,7 @@ Every caller names its track; there is no default.
 
 - Each pill is a button with the selected trait, so a screen reader says which is chosen.
 - `hint` adds a spoken hint to the label. Use it when the label alone is unclear.
-- The touch area reaches 44 points without the drawn pill growing; reaching it is #2686.
+- The touch area reaches 44 points without the drawn pill growing. The system already does this: on the iOS 26.5 simulator a plain pill button takes a tap up to 14 points beyond its drawn edge, so no extra code is needed (#2686). Checked on the simulator only.
 
 ## Do and don't
 
