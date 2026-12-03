@@ -164,7 +164,7 @@ final class PracticeRecordBridgeTests: XCTestCase {
     let plan = PlannedItem(
       itemId: "i1", itemType: .exercise, intention: "A at 84", durationSecs: 1200,
       groupId: "block-1", variationIds: ["v-a", "v-b"],
-      key: Key(letter: .g, accidental: .natural, mode: .major))
+      key: Key(letter: .g, accidental: .natural, mode: .major), keys: [])
     let entry = SetlistEntry(
       id: "e1", plan: plan, itemTitle: "Nocturne", position: 0, durationSecs: 0,
       status: .notAttempted, notes: "bars 12-14 rough", plays: [play])

@@ -2038,12 +2038,23 @@ fn a_resume_cannot_end_before_the_pause() {
 fn skipping_while_paused_starts_the_next_item_playing() {
     let mut m = building(&["p", "q"]);
     send(&mut m, SessionEvent::StartSession { now: t(0) });
-    send(&mut m, SessionEvent::Pause { at: t(60) });
+    send(&mut m, SessionEvent::Pause { at: t(2) });
     send(&mut m, SessionEvent::SkipItem { now: t(300) });
 
     assert!(entries(&m)[0].plays.is_empty());
     assert_eq!(paused_at(&m), None);
     assert!(active_view(&m).can_pause);
+}
+
+#[test]
+fn skipping_while_paused_keeps_only_the_time_played() {
+    let mut m = building(&["p", "q"]);
+    send(&mut m, SessionEvent::StartSession { now: t(0) });
+    send(&mut m, SessionEvent::Pause { at: t(60) });
+    send(&mut m, SessionEvent::SkipItem { now: t(300) });
+
+    assert_eq!(entries(&m)[0].plays.len(), 1);
+    assert_eq!(entries(&m)[0].plays[0].seconds, 60);
 }
 
 #[test]

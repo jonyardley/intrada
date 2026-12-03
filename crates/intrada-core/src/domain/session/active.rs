@@ -77,19 +77,30 @@ pub(super) fn next_item(
     persist
 }
 
+const SKIP_WHILE_SCORING: &str = "Finish scoring this item before you skip it.";
+
 pub(super) fn skip_item(model: &mut Model, now: DateTime<Utc>) -> Command<Effect, Event> {
     let SessionStatus::Active(ref mut active) = model.session_status else {
         model.raise_error("Not in active state".to_string());
         return crux_core::render::render();
     };
+    if active.reflection.is_some() {
+        model.raise_error(SKIP_WHILE_SCORING.to_string());
+        return crux_core::render::render();
+    }
 
     if let Some(entry) = active.entries.get_mut(active.current_index) {
-        entry.duration_secs = 0;
-        entry.status = EntryStatus::Skipped;
-        // Skipped means not practised, so its plays go (#1739 decision 3).
-        // Nothing marks a play before its entry completes, and time alone
-        // does not count: the clock ran while they decided to skip.
-        entry.plays.clear();
+        close_open_play(entry, now, &TempoReading::silent());
+        entry.plays.retain(|p| !p.is_incidental());
+        if entry.plays.is_empty() {
+            // Never started is not practised (#1739 decision 3); once played,
+            // skip keeps the time without the scoring sheet (#3010).
+            entry.duration_secs = 0;
+            entry.status = EntryStatus::Skipped;
+        } else {
+            entry.duration_secs = item_seconds(entry);
+            entry.status = EntryStatus::Completed;
+        }
     }
 
     if active.current_index >= active.entries.len() - 1 {

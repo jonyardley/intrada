@@ -232,7 +232,7 @@
             id: "re1",
             plan: PlannedItem(
               itemId: "i1", itemType: .exercise, intention: nil, durationSecs: nil,
-              groupId: nil, variationIds: [], key: nil),
+              groupId: nil, variationIds: [], key: nil, keys: []),
             itemTitle: "Scales · D♭ major", position: 0, durationSecs: 180, status: .completed,
             notes: nil,
             plays: [
@@ -246,7 +246,7 @@
             id: "re2",
             plan: PlannedItem(
               itemId: "i2", itemType: .piece, intention: nil, durationSecs: nil,
-              groupId: nil, variationIds: [], key: nil),
+              groupId: nil, variationIds: [], key: nil, keys: []),
             itemTitle: "Clair de Lune", position: 1, durationSecs: 0, status: .notAttempted,
             notes: nil, plays: []),
         ],

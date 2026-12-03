@@ -46,6 +46,18 @@ pub(crate) fn item_reads_as(model: &Model, item_id: &str, key: Option<Key>) -> O
     }
 }
 
+/// Spelt out, unlike `reads_as`, so the written key can match one of today's keys (#3010).
+pub(crate) fn played_key(item: &Item, key: Option<Key>) -> Option<Key> {
+    key.or(item.key).or_else(|| item.keys.first().copied())
+}
+
+fn item_played_key(model: &Model, item_id: &str, key: Option<Key>) -> Option<Key> {
+    match model.items.iter().find(|i| i.id == item_id) {
+        Some(item) => played_key(item, key),
+        None => key,
+    }
+}
+
 /// The way a plan starts in, so "Last time" is offered over it as over a
 /// plain play.
 pub(crate) fn opening_way(model: &Model, item_id: &str) -> PlayWay {
@@ -174,9 +186,25 @@ pub(super) fn set_entry_key(
     entry_id: String,
     key: Option<crate::domain::key::Key>,
 ) -> Command<Effect, Event> {
-    let key = entry_for_plan(model, &entry_id)
-        .and_then(|e| written_key_as_none(model, &e.plan.item_id, key));
-    set_planned(model, &entry_id, Ok(()), |entry| entry.plan.key = key)
+    let item_id = entry_for_plan(model, &entry_id).map(|e| e.plan.item_id.clone());
+    let key = item_id
+        .as_deref()
+        .and_then(|id| written_key_as_none(model, id, key));
+    let leads = item_id.and_then(|id| item_played_key(model, &id, key));
+    set_planned(model, &entry_id, Ok(()), |entry| {
+        entry.plan.key = key;
+        lead_todays_keys(&mut entry.plan, leads);
+    })
+}
+
+/// A key changed in the builder joins the front of today's keys, so the
+/// first play and the shares never disagree (#3010).
+fn lead_todays_keys(plan: &mut PlannedItem, key: Option<Key>) {
+    let Some(key) = key.filter(|_| !plan.keys.is_empty()) else {
+        return;
+    };
+    plan.keys.retain(|k| !k.same_key(&key));
+    plan.keys.insert(0, key);
 }
 
 pub(super) fn apply_last_time(model: &mut Model, entry_id: String) -> Command<Effect, Event> {
@@ -185,9 +213,12 @@ pub(super) fn apply_last_time(model: &mut Model, entry_id: String) -> Command<Ef
         model.raise_error("There's no last time to plan from".to_string());
         return crux_core::render::render();
     };
+    let leads = entry_for_plan(model, &entry_id)
+        .and_then(|e| item_played_key(model, &e.plan.item_id, way.key));
     set_planned(model, &entry_id, Ok(()), |entry| {
         entry.plan.key = way.key;
         entry.plan.variation_ids = way.variation_ids;
+        lead_todays_keys(&mut entry.plan, leads);
     })
 }
 
@@ -516,6 +547,12 @@ fn seed_from_plan(model: &mut Model, now: DateTime<Utc>) -> bool {
             Some(first) => written_key_as_none(model, &item.id, Some(first.key)),
             None => opening_key(item),
         };
+        entry.plan.keys = row
+            .keys
+            .iter()
+            .filter(|k| k.ticked)
+            .map(|k| k.key)
+            .collect();
         entry.plan.duration_secs = Some((row.minutes.saturating_mul(60)).clamp(
             validation::MIN_PLANNED_DURATION_SECS,
             validation::MAX_PLANNED_DURATION_SECS,

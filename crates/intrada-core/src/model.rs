@@ -20,7 +20,7 @@ mod view_model;
 
 pub use active_session::{
     ActiveRecordView, ActiveSessionView, AwayOfferView, FinishRowView, FinishSheetView,
-    PickerVariationView, ReflectionTempoView, ReflectionView,
+    KeyShareView, PickerVariationView, ReflectionTempoView, ReflectionView,
 };
 pub use add_form::{FormErrorField, FormErrorTarget};
 pub use builder::{

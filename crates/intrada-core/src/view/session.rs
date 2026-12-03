@@ -14,9 +14,9 @@ use crate::domain::tempo_words::{self, TempoWords};
 use crate::domain::variation::Variation;
 use crate::model::{
     ActiveRecordView, ActiveSessionView, AwayOfferView, EntryKeysView, FinishRowView,
-    FinishSheetView, ItemPracticeSummary, KeyChoiceView, LastTimeView, PickerVariationView,
-    PlayView, PracticeSessionView, ReflectionTempoView, ReflectionView, SetlistBlockView,
-    SetlistEntryView, SummaryView, VariationView,
+    FinishSheetView, ItemPracticeSummary, KeyChoiceView, KeyShareView, LastTimeView,
+    PickerVariationView, PlayView, PracticeSessionView, ReflectionTempoView, ReflectionView,
+    SetlistBlockView, SetlistEntryView, SummaryView, VariationView,
 };
 
 /// Format seconds into a human-readable duration string.
@@ -562,6 +562,10 @@ pub fn build_active_session_view(
         .find(|c| c.key == current_key)
         .or_else(|| current_key_choices.first())
         .map(|c| c.label.clone());
+    let shares = item_index
+        .get(current.plan.item_id.as_str())
+        .map(|item| key_share_views(active, item, &current_key_choices))
+        .unwrap_or_default();
 
     // Breadcrumb only applies to a related exercise practiced inside a block,
     // not the anchor piece itself.
@@ -667,6 +671,58 @@ pub fn build_active_session_view(
             && open.is_some_and(|p| {
                 session::pause_open(p).is_some() || p.away.len() < crate::validation::MAX_TIMES_AWAY
             }),
+        key_count_label: shares.count_label,
+        key_started_at: shares.started_at,
+        next_key_share: shares.next,
+        key_shares: shares.views,
+    }
+}
+
+#[derive(Default)]
+struct KeyShareFields {
+    views: Vec<KeyShareView>,
+    count_label: Option<String>,
+    started_at: Option<String>,
+    next: Option<usize>,
+}
+
+fn key_share_views(
+    active: &ActiveSession,
+    item: &Item,
+    choices: &[KeyChoiceView],
+) -> KeyShareFields {
+    let current = active.current_entry();
+    let shares = session::key_shares(current, item, active.reflection.is_some());
+    let at = shares.iter().position(|s| s.current);
+    let started_at = at
+        .filter(|_| active.reflection.is_none())
+        .zip(current.open_play())
+        .and_then(|(i, open)| {
+            let before = chrono::Duration::seconds(i64::try_from(shares[i].closed_secs).ok()?);
+            open.started_at
+                .checked_sub_signed(before)
+                .map(|start| (start + open_left_out(active, open.started_at)).to_rfc3339())
+        });
+    KeyShareFields {
+        count_label: at.map(|i| format!("Key {} of {}", i + 1, shares.len())),
+        started_at,
+        next: session::next_share(&shares).filter(|_| active.reflection.is_none()),
+        views: shares
+            .iter()
+            .map(|s| {
+                let key = spelt_as(item, choices, Some(s.key));
+                KeyShareView {
+                    label: choices
+                        .iter()
+                        .find(|c| c.key == key)
+                        .map_or_else(|| s.key.label(), |c| c.label.clone()),
+                    key,
+                    share_secs: s.share_secs,
+                    played_secs: s.closed_secs,
+                    current: s.current,
+                }
+            })
+            .collect(),
     }
 }
 
@@ -1859,13 +1915,23 @@ mod tests {
             ..make_item("i1", "Scale", ItemKind::Exercise)
         };
         let item_index: HashMap<&str, &Item> = HashMap::from([("i1", &item)]);
-        let view = build_active_session_view(
+        let mut view = build_active_session_view(
             &active,
             &item_index,
             &PlayLabels::new(),
             &variants,
             &PracticeDefaults::default(),
         );
+        view.key_shares = vec![KeyShareView {
+            key: crate::domain::key::Key::parse("G major"),
+            label: "G major".to_string(),
+            share_secs: 180,
+            played_secs: 75,
+            current: true,
+        }];
+        view.key_count_label = Some("Key 2 of 3".to_string());
+        view.key_started_at = Some(Utc::now().to_rfc3339());
+        view.next_key_share = Some(2);
         assert_eq!(view.current_variations.len(), 1);
         assert_eq!(view.click_seed_opening, 0b1111);
         assert_eq!(

@@ -1660,7 +1660,7 @@ fn test_end_session_early() {
 #[test]
 fn test_skip_item() {
     let (mut model, start) = model_with_active_session(3);
-    let now = start + chrono::Duration::seconds(10);
+    let now = start + chrono::Duration::seconds(2);
 
     update(&mut model, Event::Session(SessionEvent::SkipItem { now }));
 
@@ -1677,7 +1677,7 @@ fn test_skip_item() {
 #[test]
 fn test_skip_last_item_transitions_to_summary() {
     let (mut model, start) = model_with_active_session(1);
-    let now = start + chrono::Duration::seconds(10);
+    let now = start + chrono::Duration::seconds(2);
 
     update(&mut model, Event::Session(SessionEvent::SkipItem { now }));
 
@@ -2433,8 +2433,8 @@ fn test_recover_session_refuses_empty_setlist_and_clears_blob() {
 #[test]
 fn test_all_items_skipped() {
     let (mut model, start) = model_with_active_session(2);
-    let t1 = start + chrono::Duration::seconds(5);
-    let t2 = t1 + chrono::Duration::seconds(5);
+    let t1 = start + chrono::Duration::seconds(2);
+    let t2 = t1 + chrono::Duration::seconds(2);
 
     update(
         &mut model,
@@ -2530,7 +2530,7 @@ fn test_complete_lifecycle() {
     );
 
     // 5. Skip second item
-    let t2 = t1 + chrono::Duration::seconds(5);
+    let t2 = t1 + chrono::Duration::seconds(2);
     update(
         &mut model,
         Event::Session(SessionEvent::SkipItem { now: t2 }),
@@ -2672,7 +2672,7 @@ fn test_update_entry_score_toggle_clears_score() {
 fn test_update_entry_score_ignored_on_skipped_entry() {
     // Create a session where one item is skipped
     let (mut model, start) = model_with_active_session(2);
-    let t1 = start + chrono::Duration::seconds(5);
+    let t1 = start + chrono::Duration::seconds(2);
     let t2 = t1 + chrono::Duration::seconds(30);
 
     // Skip the first item
@@ -3071,7 +3071,7 @@ fn test_update_entry_score_rejected_on_skipped_entry_in_active_phase() {
     // status gate in the handlers should reject scoring a skipped
     // entry mid-session, just as it does in the summary phase.
     let (mut model, start) = model_with_active_session(2);
-    let t1 = start + chrono::Duration::seconds(5);
+    let t1 = start + chrono::Duration::seconds(2);
 
     update(
         &mut model,
@@ -3329,7 +3329,7 @@ fn a_skipped_entry_keeps_its_plan() {
     update(
         &mut model,
         Event::Session(SessionEvent::SkipItem {
-            now: now + chrono::Duration::seconds(5),
+            now: now + chrono::Duration::seconds(2),
         }),
     );
     update(
@@ -3990,10 +3990,9 @@ fn a_stamped_stray_tap_is_still_dropped() {
     assert_eq!(entry.plays[0].id, opened);
 }
 
-/// Only a completed entry carries a tempo or a play, so a skip keeps no play,
-/// even one a switch stamped.
+/// Once played, a skip keeps each key's time without the scoring sheet (#3010).
 #[test]
-fn a_skip_keeps_no_play_even_one_a_switch_stamped() {
+fn a_skip_after_playing_keeps_each_keys_time() {
     let (mut model, start) = model_with_variations();
     switch_to_d(
         &mut model,
@@ -4014,8 +4013,12 @@ fn a_skip_keeps_no_play_even_one_a_switch_stamped() {
     );
 
     let entry = only_entry(&model);
-    assert_eq!(entry.status, EntryStatus::Skipped);
-    assert!(entry.plays.is_empty(), "{:?}", entry.plays);
+    assert_eq!(entry.status, EntryStatus::Completed);
+    assert_eq!(
+        entry.plays.iter().map(|p| p.seconds).collect::<Vec<_>>(),
+        vec![60, 30]
+    );
+    assert_eq!(entry.duration_secs, 90);
 }
 
 #[test]
@@ -4283,7 +4286,7 @@ fn update_entry_tempo_round_trips_on_ffi_bincode_wire() {
 fn test_update_entry_tempo_rejected_on_skipped() {
     // Build a summary with a skipped entry: skip item 1, complete item 2
     let (mut model, start) = model_with_active_session(2);
-    let t1 = start + chrono::Duration::seconds(10);
+    let t1 = start + chrono::Duration::seconds(2);
     let t2 = t1 + chrono::Duration::seconds(30);
 
     // Skip first item
@@ -4719,6 +4722,7 @@ fn setlist_entry_with_group_id_round_trips_on_ffi_bincode_wire() {
             group_id: Some("g1".to_string()),
             variation_ids: vec!["v-2".to_string()],
             key: None,
+            keys: Vec::new(),
         },
         item_title: "Scales".to_string(),
         position: 0,
@@ -4757,6 +4761,7 @@ fn pinned_active_session() -> ActiveSession {
     touched.plan.group_id = Some("g1".to_string());
     touched.plan.variation_ids = vec!["v-1".to_string()];
     touched.plan.key = crate::domain::key::Key::parse("G major");
+    touched.plan.keys = vec![key("G major"), key("D major")];
     touched.plays = vec![Play {
         id: "e1-play".to_string(),
         key: crate::domain::key::Key::parse("C# minor"),
@@ -4829,28 +4834,29 @@ fn pinned_active_session() -> ActiveSession {
 const PINNED_ACTIVE_SESSION_HEX: &str = concat!(
     "020000000000000073310200000000000000020000000000000065310200000000000000703100",
     "0000000108000000000000006576656e6e657373012c0100000102000000000000006731010000",
-    "00000000000300000000000000762d3101040000000000000001000000000d0000000000000043",
-    "6c616972206465204c756e6500000000000000002c010000000000000000000001080000000000",
-    "00007068726173696e670100000000000000070000000000000065312d706c6179010000000001",
-    "000000010100000002000000000000000300000000000000762d310300000000000000762d3214",
-    "00000000000000323032362d30392d30335430393a30303a30305a2c0100000000000001000000",
-    "000000001400000000000000323032362d30392d30335430393a30303a32305a78000101780001",
-    "07080103000000000000000302022900010402000000000000001400000000000000323032362d",
-    "30392d30335430393a30313a30305a011400000000000000323032362d30392d30335430393a30",
-    "373a30305a011400000000000000323032362d30392d30335430393a30383a32305a0000010b00",
-    "0000000000007468756d6220756e64657202000000000000006532020000000000000078310100",
-    "000000000000000000000000000006000000000000005363616c65730100000000000000000000",
-    "00000000000200000000000000000000000001000000000000001400000000000000323032362d",
-    "30392d30335430393a30303a30305a1400000000000000323032362d30392d30335430383a3437",
-    "3a30305a011400000000000000323032362d30392d30335430393a30303a30305aa80001010708",
-    "01030000000000000003020229000100000000000000070000000000000065322d706c61790606",
-    "000000000000007374656164790100000000000000070000000000000065322d706c6179960000",
-    "0100000000000000070000000000000065322d706c617901010000000000000001000000000100",
-    "0000000000000300000000000000762d310100000000000000070000000000000065322d706c61",
-    "7907000000000000006c696768746572011e00",
+    "00000000000300000000000000762d310104000000000000000100000000020000000000000004",
+    "000000000000000100000000010000000000000001000000000d00000000000000436c61697220",
+    "6465204c756e6500000000000000002c0100000000000000000000010800000000000000706872",
+    "6173696e670100000000000000070000000000000065312d706c61790100000000010000000101",
+    "00000002000000000000000300000000000000762d310300000000000000762d32140000000000",
+    "0000323032362d30392d30335430393a30303a30305a2c01000000000000010000000000000014",
+    "00000000000000323032362d30392d30335430393a30303a32305a780001017800010708010300",
+    "0000000000000302022900010402000000000000001400000000000000323032362d30392d3033",
+    "5430393a30313a30305a011400000000000000323032362d30392d30335430393a30373a30305a",
+    "011400000000000000323032362d30392d30335430393a30383a32305a0000010b000000000000",
+    "007468756d6220756e646572020000000000000065320200000000000000783101000000000000",
+    "000000000000000000000000000000000006000000000000005363616c65730100000000000000",
+    "000000000000000002000000000000000000000000010000000000000014000000000000003230",
+    "32362d30392d30335430393a30303a30305a1400000000000000323032362d30392d3033543038",
+    "3a34373a30305a011400000000000000323032362d30392d30335430393a30303a30305aa80001",
+    "01070801030000000000000003020229000100000000000000070000000000000065322d706c61",
+    "790606000000000000007374656164790100000000000000070000000000000065322d706c6179",
+    "9600000100000000000000070000000000000065322d706c617901010000000000000001000000",
+    "0001000000000000000300000000000000762d310100000000000000070000000000000065322d",
+    "706c617907000000000000006c696768746572011e00",
 );
 
-const PINNED_BLOB_VERSION: u32 = 13;
+const PINNED_BLOB_VERSION: u32 = 14;
 
 /// The blob is positional bincode written by one build and read by the
 /// next (#1345); the shell's storage key follows `BLOB_VERSION`, so a bump
@@ -5538,7 +5544,7 @@ fn a_skipped_entry_that_recorded_nothing_keeps_no_play() {
     update(
         &mut model,
         Event::Session(SessionEvent::SkipItem {
-            now: start + chrono::Duration::seconds(60),
+            now: start + chrono::Duration::seconds(3),
         }),
     );
 
@@ -5672,7 +5678,7 @@ fn moving_to_the_next_item_saves_the_recovery_copy() {
 #[test]
 fn skipping_an_item_saves_the_recovery_copy() {
     let (mut model, start) = model_with_active_session(2);
-    let now = start + chrono::Duration::seconds(30);
+    let now = start + chrono::Duration::seconds(2);
 
     let saves = run(&mut model, Event::Session(SessionEvent::SkipItem { now }));
 
@@ -5900,7 +5906,7 @@ fn skipping_the_last_item_drops_the_play_that_recorded_nothing() {
     update(
         &mut model,
         Event::Session(SessionEvent::SkipItem {
-            now: t1 + chrono::Duration::seconds(40),
+            now: t1 + chrono::Duration::seconds(2),
         }),
     );
 
@@ -6345,21 +6351,6 @@ fn next_item_closes_with_the_drafts_instant_and_drops_it() {
     let finished = &session_entries(&model)[0];
     assert_eq!(finished.duration_secs, 30);
     assert_eq!(finished.plays[0].seconds, 30);
-}
-
-#[test]
-fn skip_item_drops_the_draft() {
-    let (mut model, start) = model_with_active_session(2);
-    prepare(&mut model, start + chrono::Duration::seconds(30));
-
-    update(
-        &mut model,
-        Event::Session(SessionEvent::SkipItem {
-            now: start + chrono::Duration::seconds(40),
-        }),
-    );
-
-    assert!(draft(&model).is_none());
 }
 
 #[test]
@@ -7539,4 +7530,400 @@ fn set_todays_keys_round_trips_on_ffi_bincode_wire() {
         keys: vec![key("F# minor"), key("Bb major")],
         now: Utc::now(),
     }));
+}
+
+// --- Even key shares (#3010) ---
+
+fn scales_started(names: &[&str], now: DateTime<Utc>) -> Model {
+    let mut m = scales_model();
+    tick(&mut m, "scales", names, now);
+    update(
+        &mut m,
+        Event::Session(SessionEvent::StartPlannedSession { now }),
+    );
+    if let SessionStatus::Active(active) = &mut m.session_status {
+        active.entries[0].plan.duration_secs = Some(540);
+    }
+    m
+}
+
+fn switch_key(m: &mut Model, name: &str, now: DateTime<Utc>) {
+    let entry_id = session_entries(m)[0].id.clone();
+    update(
+        m,
+        Event::Session(SessionEvent::SwitchPlay {
+            entry_id,
+            key: Some(key(name)),
+            variation_ids: Vec::new(),
+            now,
+            reading: TempoReading::silent(),
+        }),
+    );
+}
+
+#[test]
+fn start_carries_every_ticked_key_in_order() {
+    let now = Utc::now();
+    let m = scales_started(&["D major", "C major", "G major"], now);
+    assert_eq!(
+        session_entries(&m)[0].plan.keys,
+        vec![key("C major"), key("G major"), key("D major")]
+    );
+}
+
+#[test]
+fn an_item_with_no_keys_carries_none() {
+    let mut m = model_with_library();
+    let now = Utc::now();
+    update(
+        &mut m,
+        Event::Session(SessionEvent::StartPlannedSession { now }),
+    );
+    assert!(!session_entries(&m).is_empty());
+    assert!(session_entries(&m).iter().all(|e| e.plan.keys.is_empty()));
+}
+
+#[test]
+fn the_player_splits_the_item_between_today_s_keys() {
+    let now = Utc::now();
+    let m = scales_started(&["C major", "G major", "D major"], now);
+    let view = Intrada.view(&m).active_session.expect("active view");
+
+    assert_eq!(
+        view.key_shares
+            .iter()
+            .map(|s| (s.label.as_str(), s.share_secs))
+            .collect::<Vec<_>>(),
+        vec![("C major", 180), ("G major", 180), ("D major", 180)]
+    );
+    assert_eq!(view.key_count_label.as_deref(), Some("Key 1 of 3"));
+    assert_eq!(view.key_started_at, Some(now.to_rfc3339()));
+    assert_eq!(view.next_key_share, Some(1));
+}
+
+#[test]
+fn moving_to_the_next_key_records_the_time_on_the_one_before() {
+    let now = Utc::now();
+    let mut m = scales_started(&["C major", "G major", "D major"], now);
+    let later = now + chrono::Duration::seconds(200);
+    switch_key(&mut m, "G major", later);
+    let view = Intrada.view(&m).active_session.expect("active view");
+
+    assert_eq!(view.key_shares[0].played_secs, 200);
+    assert!(view.key_shares[1].current);
+    assert_eq!(view.key_count_label.as_deref(), Some("Key 2 of 3"));
+    assert_eq!(view.key_started_at, Some(later.to_rfc3339()));
+    assert_eq!(view.next_key_share, Some(2));
+}
+
+#[test]
+fn going_back_to_a_key_starts_its_clock_from_its_earlier_time() {
+    let now = Utc::now();
+    let mut m = scales_started(&["C major", "G major", "D major"], now);
+    switch_key(&mut m, "G major", now + chrono::Duration::seconds(100));
+    let back = now + chrono::Duration::seconds(150);
+    switch_key(&mut m, "C major", back);
+    let view = Intrada.view(&m).active_session.expect("active view");
+
+    assert_eq!(
+        view.key_started_at,
+        Some((back - chrono::Duration::seconds(100)).to_rfc3339())
+    );
+    assert_eq!(view.next_key_share, Some(1));
+}
+
+#[test]
+fn one_key_shows_the_player_as_before() {
+    let now = Utc::now();
+    let m = scales_started(&["G major"], now);
+    let view = Intrada.view(&m).active_session.expect("active view");
+    assert!(view.key_shares.is_empty());
+    assert_eq!(view.key_count_label, None);
+    assert_eq!(view.key_started_at, None);
+    assert_eq!(view.next_key_share, None);
+}
+
+#[test]
+fn a_key_changed_in_the_builder_leads_today_s_keys() {
+    let mut m = scales_model();
+    let now = Utc::now();
+    tick(&mut m, "scales", &["C major", "G major", "D major"], now);
+    update(
+        &mut m,
+        Event::Session(SessionEvent::EditPlannedSession { now }),
+    );
+    let entry_id = session_entries(&m)[0].id.clone();
+    update(
+        &mut m,
+        Event::Session(SessionEvent::SetEntryKey {
+            entry_id,
+            key: Some(key("D major")),
+        }),
+    );
+    assert_eq!(
+        session_entries(&m)[0].plan.keys,
+        vec![key("D major"), key("C major"), key("G major")]
+    );
+}
+
+#[test]
+fn today_s_keys_stay_out_of_a_synced_session_but_ride_the_wire() {
+    let mut plan = PlannedItem::new("scales", ItemKind::Exercise);
+    plan.keys = vec![key("C major"), key("G major")];
+
+    let json = serde_json::to_value(&plan).expect("encodes");
+    assert!(json.get("keys").is_none(), "{json}");
+    let back: PlannedItem = serde_json::from_value(json).expect("decodes");
+    assert!(back.keys.is_empty());
+
+    crate::domain::types::assert_round_trips(plan);
+}
+
+fn active_now(m: &Model) -> &ActiveSession {
+    let SessionStatus::Active(active) = &m.session_status else {
+        panic!("expected Active");
+    };
+    active
+}
+
+#[test]
+fn the_finish_sheet_counts_the_last_key_s_play() {
+    let now = Utc::now();
+    let mut m = scales_started(&["C major", "G major", "D major"], now);
+    switch_key(&mut m, "G major", now + chrono::Duration::seconds(200));
+    update(
+        &mut m,
+        Event::Session(SessionEvent::PrepareReflection {
+            now: now + chrono::Duration::seconds(260),
+            reading: TempoReading::silent(),
+        }),
+    );
+    let view = Intrada.view(&m).active_session.expect("active view");
+
+    assert!(view.key_shares[1].current);
+    assert_eq!(view.key_shares[1].played_secs, 60);
+    assert_eq!(view.key_shares[0].played_secs, 200);
+}
+
+#[test]
+fn skip_is_refused_while_the_finish_sheet_is_open() {
+    let now = Utc::now();
+    let mut m = scales_started(&["C major", "G major"], now);
+    update(
+        &mut m,
+        Event::Session(SessionEvent::PrepareReflection {
+            now: now + chrono::Duration::seconds(100),
+            reading: TempoReading::silent(),
+        }),
+    );
+    update(
+        &mut m,
+        Event::Session(SessionEvent::SkipItem {
+            now: now + chrono::Duration::seconds(400),
+        }),
+    );
+
+    let active = active_now(&m);
+    assert!(active.reflection.is_some());
+    assert_eq!(active.entries[0].plays[0].seconds, 100);
+    assert!(m.last_error.is_some());
+}
+
+#[test]
+fn a_single_key_item_skipped_after_thirty_seconds_keeps_them() {
+    let now = Utc::now();
+    let mut m = scales_started(&["G major"], now);
+    update(
+        &mut m,
+        Event::Session(SessionEvent::SkipItem {
+            now: now + chrono::Duration::seconds(30),
+        }),
+    );
+
+    let entry = &session_entries(&m)[0];
+    assert_eq!(entry.status, EntryStatus::Completed);
+    assert_eq!(entry.duration_secs, 30);
+    assert_eq!(entry.plays.len(), 1);
+    assert_eq!(entry.plays[0].seconds, 30);
+}
+
+#[test]
+fn last_time_on_a_ticked_item_leads_today_s_keys() {
+    let now = Utc::now();
+    let mut m = scales_model();
+    let at = now - chrono::Duration::days(1);
+    let mut played = SetlistEntry::fixture();
+    played.plan.item_id = "scales".to_string();
+    played.status = EntryStatus::Completed;
+    played.plays = vec![Play {
+        key: Some(key("D major")),
+        started_at: at,
+        seconds: 300,
+        ..Play::fixture()
+    }];
+    m.sessions = vec![PracticeSession {
+        entries: vec![played],
+        started_at: at,
+        completed_at: at,
+        ..PracticeSession::fixture("played-d")
+    }]
+    .into();
+    tick(&mut m, "scales", &["C major", "G major", "D major"], now);
+    update(
+        &mut m,
+        Event::Session(SessionEvent::EditPlannedSession { now }),
+    );
+    let entry_id = session_entries(&m)[0].id.clone();
+    update(
+        &mut m,
+        Event::Session(SessionEvent::ApplyLastTime { entry_id }),
+    );
+
+    assert_eq!(
+        session_entries(&m)[0].plan.keys,
+        vec![key("D major"), key("C major"), key("G major")]
+    );
+}
+
+#[test]
+fn a_pause_left_out_on_the_second_key_moves_its_clock_on() {
+    let now = Utc::now();
+    let mut m = scales_started(&["C major", "G major", "D major"], now);
+    let second = now + chrono::Duration::seconds(100);
+    switch_key(&mut m, "G major", second);
+    update(
+        &mut m,
+        Event::Session(SessionEvent::Pause {
+            at: second + chrono::Duration::seconds(50),
+        }),
+    );
+    update(
+        &mut m,
+        Event::Session(SessionEvent::Resume {
+            at: second + chrono::Duration::seconds(350),
+        }),
+    );
+    update(&mut m, Event::Session(SessionEvent::LeaveAwayOut));
+    let view = Intrada.view(&m).active_session.expect("active view");
+
+    assert_eq!(
+        view.key_started_at,
+        Some((second + chrono::Duration::seconds(300)).to_rfc3339())
+    );
+}
+
+#[test]
+fn a_builder_key_off_today_s_keys_leads_in_the_player() {
+    let mut m = scales_model();
+    let now = Utc::now();
+    tick(&mut m, "scales", &["C major", "G major"], now);
+    update(
+        &mut m,
+        Event::Session(SessionEvent::EditPlannedSession { now }),
+    );
+    let entry_id = session_entries(&m)[0].id.clone();
+    update(
+        &mut m,
+        Event::Session(SessionEvent::SetEntryKey {
+            entry_id,
+            key: Some(key("D major")),
+        }),
+    );
+    update(&mut m, Event::Session(SessionEvent::StartSession { now }));
+    if let SessionStatus::Active(active) = &mut m.session_status {
+        active.entries[0].plan.duration_secs = Some(540);
+    }
+    let view = Intrada.view(&m).active_session.expect("active view");
+
+    assert_eq!(view.key_count_label.as_deref(), Some("Key 1 of 3"));
+    assert_eq!(view.key_shares[0].label, "D major");
+    assert!(view.key_shares[0].current);
+}
+
+fn written_in_c_started(now: DateTime<Utc>) -> Model {
+    let mut m = scales_model();
+    if let Some(item) = m.items.iter_mut().next() {
+        item.key = Some(key("C major"));
+    }
+    tick(&mut m, "scales", &["C major", "G major", "D major"], now);
+    update(
+        &mut m,
+        Event::Session(SessionEvent::StartPlannedSession { now }),
+    );
+    if let SessionStatus::Active(active) = &mut m.session_status {
+        active.entries[0].plan.duration_secs = Some(540);
+    }
+    m
+}
+
+#[test]
+fn the_written_key_among_today_s_keys_is_the_current_share() {
+    let now = Utc::now();
+    let m = written_in_c_started(now);
+    assert_eq!(session_entries(&m)[0].plays[0].key, None);
+    let view = Intrada.view(&m).active_session.expect("active view");
+
+    assert_eq!(
+        view.key_shares
+            .iter()
+            .map(|s| (s.key, s.label.as_str()))
+            .collect::<Vec<_>>(),
+        vec![
+            (None, "C major"),
+            (Some(key("G major")), "G major"),
+            (Some(key("D major")), "D major")
+        ]
+    );
+    assert!(view.key_shares[0].current);
+    assert_eq!(view.key_count_label.as_deref(), Some("Key 1 of 3"));
+    assert_eq!(view.key_started_at, Some(now.to_rfc3339()));
+    assert_eq!(view.next_key_share, Some(1));
+}
+
+#[test]
+fn going_back_to_the_written_key_counts_its_earlier_time() {
+    let now = Utc::now();
+    let mut m = written_in_c_started(now);
+    switch_key(&mut m, "G major", now + chrono::Duration::seconds(200));
+    let back = now + chrono::Duration::seconds(260);
+    switch_key(&mut m, "C major", back);
+    let view = Intrada.view(&m).active_session.expect("active view");
+
+    assert_eq!(view.key_shares[0].played_secs, 200);
+    assert_eq!(view.key_shares[1].played_secs, 60);
+    assert!(view.key_shares[0].current);
+    assert_eq!(view.key_count_label.as_deref(), Some("Key 1 of 3"));
+    assert_eq!(
+        view.key_started_at,
+        Some((back - chrono::Duration::seconds(200)).to_rfc3339())
+    );
+    assert_eq!(view.next_key_share, Some(1));
+}
+
+#[test]
+fn the_written_key_chosen_in_the_builder_leads_today_s_keys() {
+    let mut m = scales_model();
+    if let Some(item) = m.items.iter_mut().next() {
+        item.key = Some(key("C major"));
+    }
+    let now = Utc::now();
+    tick(&mut m, "scales", &["C major", "G major", "D major"], now);
+    update(
+        &mut m,
+        Event::Session(SessionEvent::EditPlannedSession { now }),
+    );
+    let entry_id = session_entries(&m)[0].id.clone();
+    for name in ["D major", "C major"] {
+        update(
+            &mut m,
+            Event::Session(SessionEvent::SetEntryKey {
+                entry_id: entry_id.clone(),
+                key: Some(key(name)),
+            }),
+        );
+    }
+    assert_eq!(
+        session_entries(&m)[0].plan.keys,
+        vec![key("C major"), key("D major"), key("G major")]
+    );
 }
