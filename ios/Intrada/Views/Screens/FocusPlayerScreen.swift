@@ -455,7 +455,7 @@ struct FocusPlayerScreen: View {
     let start = active.keyStartedAt.flatMap(SessionClock.parseRFC3339)
     if let held = SessionClock.heldAt(stoppedAt: active.pausedAt, reference: referenceDate) {
       moveOnCard(active, at: held)
-    } else if let start {
+    } else if let start, !active.keyShares.isEmpty {
       TimelineView(.periodic(from: start, by: 1)) { context in
         moveOnCard(active, at: context.date)
       }

@@ -480,8 +480,8 @@ white boxes (heavier than the content).
 
 One exception, the owner's choice on 3 December 2026 (#3010): the player's
 move on card (`MoveOnCard`) is boxed so it reads as something to tap, and once
-a key's share is up it takes the highlighter fill with ink on it, a second
-marker use under the pause button beside the places T24 names.
+a key's share is up it takes the highlighter fill with ink on it. This adds
+the move on card to the places T24 lets the marker fill.
 
 ### T40: A score left unchanged keeps last time's, taken as agreement
 

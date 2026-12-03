@@ -4,7 +4,7 @@ status: stable
 ios_symbol: MoveOnCard
 ios_file: ios/Intrada/Views/Components/MoveOnCard.swift
 ios_snapshots: ComponentSnapshotTests/testMoveOnCard.1.png, FocusPlayerSnapshotTests/testFocusPlayerKeyShares.1.png, FocusPlayerSnapshotTests/testFocusPlayerKeyShareUsed.1.png, FocusPlayerSnapshotTests/testFocusPlayerLastKeyShareUsed.1.png
-decisions: T3, T39
+decisions: T3, T24, T39
 ---
 
 # MoveOnCard

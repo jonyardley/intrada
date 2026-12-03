@@ -26,8 +26,7 @@ The white surface every grouped block of content sits on, lifted faintly off the
 
 - **Card with lift** (`cardSurface()` with `cardShadow()`): use for every card on paper. This is the look T24 in [the design principles](../../../docs/design-principles.md) decided ("white cards with a 3pt corner and a faint lift").
 - **Card without lift** (`cardSurface()` alone): use only inside something already lifted, such as a sheet or a card in a card.
-
-- **Filled card** (`cardSurface(fill:)` with `cardShadow()`): use only where a card turns ready to tap and takes the musician's highlighter, read from `@Environment(\.marker)`. The fill replaces white and drops the hairline edge; the lift stays. Today only the player's `MoveOnCard` does this (#3010).
+- **Filled card** (`cardSurface(fill:)` with `cardShadow()`): use only where a card turns ready to tap and takes the musician's highlighter, read from `@Environment(\.marker)`. The fill replaces white and drops the hairline edge; the lift stays. The player's `MoveOnCard` does this (#3010).
 
 Every card has the same 3 point corner. The corner parameter goes in #2664.
 
