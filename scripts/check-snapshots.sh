@@ -38,7 +38,8 @@ is_large() {
       testFocusPlayerHoldsTheItemTimerWhileTheSheetIsOpen | testFocusPlayerPausedHoldsBothClocks | \
       testFocusPlayerSectionTimeUp | testFocusPlayerAwayOffer | testFocusPlayerLastTimeOffer | \
       testFocusPlayerKeyShares | testFocusPlayerKeyShareUsed | \
-      testStartOfKey | testTimeUpButter | testTimeUpSky | testLastKey | \
+      testStartOfKey | testTimeForTheNextKey | testTimeUp | testTimeUpSky | testLastKey | \
+      testLastKeyTimeUp | testFinishSession | testLongNameWraps | testLargestText | \
       testSessionSummaryCompleted | testSessionSummaryWithReflection | \
       testSessionSummaryWithVariations) return 0 ;;
     *) return 1 ;;
