@@ -88,6 +88,8 @@ struct ReflectionSheet: View {
   let onFinishOnTime: (Bool) -> Void
   /// Shown here because the player's banner sits under the sheet (#2009).
   let refusal: String?
+  /// Why Back was refused, shown under the Back bar so it is never below the fold (#3116).
+  let backRefusal: String?
   let onSave: (ReflectionAnswers) -> Void
   let onSkip: () -> Void
   /// Back to the item: drops the score, tempo and note on this screen (#3116).
@@ -121,6 +123,7 @@ struct ReflectionSheet: View {
     finishOnTime: FinishOnTimeView? = nil,
     onFinishOnTime: @escaping (Bool) -> Void = { _ in },
     refusal: String? = nil,
+    backRefusal: String? = nil,
     seed: ReflectionAnswers? = nil,
     onSave: @escaping (ReflectionAnswers) -> Void,
     onSkip: @escaping () -> Void,
@@ -140,6 +143,7 @@ struct ReflectionSheet: View {
     self.finishOnTime = finishOnTime
     self.onFinishOnTime = onFinishOnTime
     self.refusal = refusal
+    self.backRefusal = backRefusal
     self.onSave = onSave
     self.onSkip = onSkip
     self.onBack = onBack
@@ -169,6 +173,11 @@ struct ReflectionSheet: View {
   var body: some View {
     VStack(spacing: 0) {
       backBar
+      if let backRefusal {
+        FormErrorBanner(message: backRefusal)
+          .padding(.horizontal, IntradaSpacing.section)
+          .transition(.move(edge: .top).combined(with: .opacity))
+      }
       scrollContent
     }
   }

@@ -19,6 +19,7 @@ struct FocusPlayerScreen: View {
 
   /// Shown in the sheet, not the banner behind it (#2009); cleared when the core closes the sheet.
   @State private var reflectionRefusal: String?
+  @State private var backRefusal: String?
   @State private var click = ClickController()
   @State private var configuringClick = false
   @State private var switchingVariation = false
@@ -53,7 +54,7 @@ struct FocusPlayerScreen: View {
           variations: target.variations, plannedLabel: target.plannedLabel,
           finishOnTime: active?.reflection?.finishOnTime,
           onFinishOnTime: { store.send(.session(.setFinishOnTime(on: $0))) },
-          refusal: reflectionRefusal, seed: target.seed,
+          refusal: reflectionRefusal, backRefusal: backRefusal, seed: target.seed,
           onSave: { answers in handleReflection(answers) },
           onSkip: { handleSkipRating(target) },
           onBack: { handleBackToItem() },
@@ -89,7 +90,10 @@ struct FocusPlayerScreen: View {
     }
     .task { reseedClick() }
     .onChange(of: active?.reflection == nil) { _, closed in
-      if closed { reflectionRefusal = nil }
+      if closed {
+        reflectionRefusal = nil
+        backRefusal = nil
+      }
     }
     .onChange(of: active?.currentPosition) { _, _ in reseedClick() }
     // `initial: true` is what takes the hold for a session started in the
@@ -613,10 +617,18 @@ struct FocusPlayerScreen: View {
   }
 
   private func handleBackToItem() {
-    withAnimation { reflectionRefusal = nil }
+    withAnimation {
+      reflectionRefusal = nil
+      backRefusal = nil
+    }
     let accepted = store.sendAccepted(
       .session(.resumeFromReflection(now: SessionClock.nowRFC3339())))
-    if accepted { reseedClick() } else { refuse() }
+    if accepted { return }
+    let message = ReflectionHandoff.backRefusalMessage(halted: store.halted)
+    withAnimation { backRefusal = message }
+    store.send(.clearError)
+    Haptic.error.play()
+    UIAccessibility.post(notification: .announcement, argument: "Error: \(message)")
   }
 
   /// Cleared from the core so it does not also wait on the banner behind the sheet (#2009).

@@ -822,9 +822,7 @@ pub enum SessionEvent {
     },
 
     // === Back from item complete (#3116), appended ===
-    /// Back to the item from its open sheet: the draft goes, and a play the
-    /// same way opens at `now`, so the time on the sheet is not practice.
-    /// Without an open sheet it does nothing.
+    /// Back to the item (#3116): a play opens at `now`, so the sheet's time is not practice.
     ResumeFromReflection {
         now: DateTime<Utc>,
     },

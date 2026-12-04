@@ -26,7 +26,6 @@ final class ItemCompleteUITests: XCTestCase {
     note.tap()
 
     let typed = "Pedal clearer bar 12"
-    XCTAssertEqual(typed.count, 20)
     var rest = Substring(typed)
     while !rest.isEmpty {
       note.typeText(String(rest.prefix(5)))
