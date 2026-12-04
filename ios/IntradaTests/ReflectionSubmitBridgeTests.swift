@@ -188,4 +188,20 @@ struct ReflectionSubmitBridgeTests {
     #expect(row.lastScore == nil)
     #expect(row.startScore == 5)
   }
+
+  /// Back from item complete reopens the item without the sheet's time (#3116).
+  @Test func goingBackFromTheSheetReopensTheItem() throws {
+    let bridge = RowsBridge()
+    let playId = try sheetOpen(bridge)
+
+    _ = try bridge.update(.session(.resumeFromReflection(now: "2026-09-21T10:07:00Z")))
+
+    let active = try #require(try bridge.rendered().activeSession)
+    #expect(active.reflection == nil)
+    #expect(active.entries.first?.plays.map(\.id).first == playId)
+    #expect(active.entries.first?.plays.count == 2)
+    #expect(
+      SessionClock.parseRFC3339(active.currentItemStartedAt)
+        == SessionClock.parseRFC3339("2026-09-21T10:02:00Z"))
+  }
 }

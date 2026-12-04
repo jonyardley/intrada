@@ -38,6 +38,35 @@ pub(super) fn prepare_reflection(
     persist
 }
 
+pub(super) fn resume_from_reflection(
+    model: &mut Model,
+    now: DateTime<Utc>,
+) -> Command<Effect, Event> {
+    let SessionStatus::Active(ref mut active) = model.session_status else {
+        return crux_core::render::render();
+    };
+    if active.reflection.is_none() {
+        return crux_core::render::render();
+    }
+    let Some(entry) = active.entries.get_mut(active.current_index) else {
+        return crux_core::render::render();
+    };
+    if let Err(e) = validation::validate_play_capacity(entry) {
+        model.raise_error(e.to_string());
+        return crux_core::render::render();
+    }
+
+    let way = entry.open_play().map(Play::way).unwrap_or_default();
+    entry.plays.push(Play::opened(way, now));
+    let held = i64::try_from(item_seconds(entry)).unwrap_or(0);
+    active.current_item_started_at = now
+        .checked_sub_signed(chrono::Duration::seconds(held))
+        .unwrap_or(now);
+    active.reflection = None;
+    model.last_error = None;
+    persist_active(active)
+}
+
 pub(super) fn next_item(
     model: &mut Model,
     now: DateTime<Utc>,
