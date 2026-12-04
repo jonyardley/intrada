@@ -20,7 +20,14 @@ mkdir -p "$(dirname "$SHOT")"
 # that name, create one rather than take any iPhone: on GitHub's Mac that
 # fallback took a two-screen iPhone Duo, whose screenshot fails (#2747).
 SIM_DEVICE="${SIM_DEVICE:-iPhone 16}"
-UDID=$(xcrun simctl list devices available --json | python3 -c "
+# SIM_UDID names the device outright (`SIM_WORKTREE=1 just ios-run` passes the
+# worktree's own test simulator), so the name search below is skipped.
+UDID="${SIM_UDID:-}"
+if [ -n "$UDID" ] && ! grep -qF "$UDID" <<<"$(xcrun simctl list devices available)"; then
+    echo "✗ SIM_UDID $UDID is not an installed simulator (stale? see: xcrun simctl list devices)" >&2
+    exit 1
+fi
+[ -n "$UDID" ] || UDID=$(xcrun simctl list devices available --json | python3 -c "
 import json, re, sys
 want = sys.argv[1]
 runtimes = json.load(sys.stdin)['devices']

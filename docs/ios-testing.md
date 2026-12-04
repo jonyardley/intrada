@@ -18,7 +18,28 @@ regenerating bindings when the core changed.
 - `just ios-test-full`: every XCUITest, about five minutes; not in `/intrada-ship`,
   since CI runs them on every PR (#2114).
 
-### Xcode's tool server (driving the running app)
+### Orca's emulator (driving the running app, first choice)
+
+Inside Orca, `orca emulator` taps and reads the running app with no Xcode
+workspace and no per-worktree approval. One simulator per session, for this
+route and the next: two sessions on one simulator replace each other's app.
+
+1. `SIM_WORKTREE=1 just ios-run` launches on this worktree's own test
+   simulator; note the UDID on its `launched on <UDID>` line. Without
+   `SIM_WORKTREE`, it uses the shared iPhone 16. Its screenshot goes to
+   `/tmp/intrada-native.png` in every worktree, so two sessions at once pass
+   their own path: `SCREENSHOT=<path> just ios-run`.
+   The simulator is shut down 10 minutes after the last `ios-run`; rerun it to extend that.
+2. `orca emulator attach <UDID> --json`.
+3. `orca emulator ax --json` lists the elements. Frames run 0 to 1 across the
+   screen: tap `x + width/2`, `y + height/2` with `orca emulator tap X Y`.
+4. For a picture, `xcrun simctl io <UDID> screenshot <path>`; Orca has no
+   screenshot verb.
+5. `orca emulator kill` when done.
+
+Xcode's Device Hub open on the same simulator makes Orca drop input.
+
+### Xcode's tool server (the fallback)
 
 Xcode 27 serves its tools over MCP with `xcrun mcpbridge`, headless, registered
 in `.mcp.json` as `xcode`. Agents use it to tap, swipe and type in the running
@@ -31,7 +52,7 @@ regenerates the project from `ios/project.yml`.
 
 The flow:
 
-1. `SIM_DEVICE="iPhone 17" just ios-run`, and note the UDID on its
+1. `SIM_DEVICE="iPhone 17" just ios-run` (a simulator of your own, not another session's), and note the UDID on its
    `launched on <UDID>` line.
 2. The first time in a worktree, `XcodeOpenWorkspace` on that worktree's
    `ios/Intrada.xcodeproj` (absolute path).
