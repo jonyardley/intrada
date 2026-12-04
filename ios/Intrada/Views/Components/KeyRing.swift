@@ -8,7 +8,7 @@ enum KeyRingLayout {
   static let minStripPartWidth: CGFloat = 6
   static let timerSize: CGFloat = 48
   static let lineSize: CGFloat = 15
-  static let centreGap: CGFloat = 24
+  static let centreGap: CGFloat = 21
 
   /// The inked height of a zero, so the gaps are measured on what is drawn.
   static func digitHeight(font: String, size: CGFloat) -> CGFloat {
