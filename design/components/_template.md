@@ -24,7 +24,7 @@ tokens in Content rather than listing parts.
 
 # Card
 
-One sentence on what it is for. The Claude Design page shows this as the summary.
+One sentence on what it is for.
 
 ## When to use
 

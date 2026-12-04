@@ -80,7 +80,7 @@ orphans fail CI. Optimise before committing or **Snapshot Hygiene** fails.
 - **Find every reference by search before deleting any.** Grep every snapshot
   test file for each changed view, split views included: deleting classes by
   guess missed two split view references (#2793).
-- **No Xcode tools means no preview.** A sketch gets its picture from one
+- **No Xcode tools means no preview.** A design option gets its picture from one
   snapshot test and `just ios-snapshots-record <Class>`, about 70 seconds cold
   and 20 warm, since `RenderPreview` needs Xcode's tool server (#2931).
 
