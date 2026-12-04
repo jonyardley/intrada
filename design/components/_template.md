@@ -13,7 +13,7 @@ index. Keys sit one to a line so scripts/check-components.sh can read them:
 
 - status: stable, proposed or deprecated.
 - ios_symbol and ios_file: comma separated; each symbol must be declared in one of the files, and the files sit under ios/.
-- ios_snapshots: paths under ios/IntradaTests/__Snapshots__/.
+- ios_snapshots: paths under ios/IntradaTests/__Snapshots__/. The Pictures section and the index thumbnail are generated from this line by `just component-pictures`; never edit them.
 
 Delete any section below that has nothing to say, rather than filling it.
 The page is the lasting reference: its purpose, the one look and its rules.

@@ -16,7 +16,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(16)
     }
-    assertSnapshot(of: host(rings), as: config)
+    assertFitted(rings)
   }
 
   func testScoreRingHero() {
@@ -28,7 +28,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(16)
     }
-    assertSnapshot(of: host(hero), as: config)
+    assertFitted(hero)
   }
 
   func testScoreRingFollowsTheCoreLimits() {
@@ -53,7 +53,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       .environment(\.scoreRange, limits.scoreRange)
       .padding(16)
     }
-    assertSnapshot(of: host(rings), as: config)
+    assertFitted(rings)
   }
 
   func testScoreRingKeyLabels() {
@@ -66,7 +66,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(16)
     }
-    assertSnapshot(of: host(rings), as: config)
+    assertFitted(rings)
   }
 
   func testTagChip() {
@@ -88,7 +88,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(16)
     }
-    assertSnapshot(of: host(chips), as: config)
+    assertFitted(chips)
   }
 
   func testBottomSheet() {
@@ -121,7 +121,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.section)
     }
-    assertSnapshot(of: host(banners), as: config)
+    assertFitted(banners)
   }
 
   func testPlaceholderContent() {
@@ -157,7 +157,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
   }
 
   func testSectionHeader() {
-    assertSnapshot(of: host(sectionHeaders), as: config)
+    assertFitted(sectionHeaders)
   }
 
   private var sectionHeaders: some View {
@@ -191,7 +191,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       .cardSurface()
       .padding(IntradaSpacing.section)
     }
-    assertSnapshot(of: host(dividers), as: config)
+    assertFitted(dividers)
   }
 
   func testCard() {
@@ -203,7 +203,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(24)
     }
-    assertSnapshot(of: host(cards), as: config)
+    assertFitted(cards)
   }
 
   func testSegmentedPills() {
@@ -219,7 +219,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(16)
     }
-    assertSnapshot(of: host(pills), as: config)
+    assertFitted(pills)
   }
 
   func testSegmentedProgress() {
@@ -232,7 +232,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.section)
     }
-    assertSnapshot(of: host(strips), as: config)
+    assertFitted(strips)
   }
 
   func testMoveOnCard() {
@@ -247,7 +247,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.section)
     }
-    assertSnapshot(of: host(cards), as: config)
+    assertFitted(cards)
   }
 
   func testSectionTitle() {
@@ -261,7 +261,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.section)
     }
-    assertSnapshot(of: host(titles), as: config)
+    assertFitted(titles)
   }
 
   func testFieldCard() {
@@ -279,7 +279,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.section)
     }
-    assertSnapshot(of: host(cards), as: config)
+    assertFitted(cards)
   }
 
   func testFieldLabel() {
@@ -291,7 +291,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.section)
     }
-    assertSnapshot(of: host(labels), as: config)
+    assertFitted(labels)
   }
 
   func testSwitchRow() {
@@ -307,7 +307,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.section)
     }
-    assertSnapshot(of: host(rows), as: config)
+    assertFitted(rows)
   }
 
   func testFormField() {
@@ -329,7 +329,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.section)
     }
-    assertSnapshot(of: host(fields), as: config)
+    assertFitted(fields)
   }
 
   func testProfileBadge() {
@@ -342,7 +342,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.section)
     }
-    assertSnapshot(of: host(badges), as: config)
+    assertFitted(badges)
   }
 
   func testPrimaryButtons() {
@@ -357,7 +357,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(16)
     }
-    assertSnapshot(of: host(buttons), as: config)
+    assertFitted(buttons)
   }
 
   func testAddRowButtonVariants() {
@@ -369,7 +369,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(16)
     }
-    assertSnapshot(of: host(buttons), as: config)
+    assertFitted(buttons)
   }
 
   // The preview week the screens read ends on today, so this one is read mid-week (#2144).
@@ -380,7 +380,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       WeekStrip(days: week.days, selected: .constant(week.days[Int(week.openingDay)].date))
         .padding(IntradaSpacing.card)
     }
-    assertSnapshot(of: host(strip), as: config)
+    assertFitted(strip)
   }
 
   func testScoreSelector() {
@@ -395,7 +395,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.section)
     }
-    assertSnapshot(of: host(selectors), as: config)
+    assertFitted(selectors)
   }
 
   func testScoreStepper() {
@@ -414,7 +414,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.section)
     }
-    assertSnapshot(of: host(steppers), as: config)
+    assertFitted(steppers)
   }
 
   func testScoreStepperSessionLength() {
@@ -431,7 +431,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.section)
     }
-    assertSnapshot(of: host(steppers), as: config)
+    assertFitted(steppers)
   }
 
   func testOutlineButton() {
@@ -443,7 +443,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.section)
     }
-    assertSnapshot(of: host(buttons), as: config)
+    assertFitted(buttons)
   }
 
   func testMinutesUsedMeter() {
@@ -462,7 +462,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.section)
     }
-    assertSnapshot(of: host(meters), as: config)
+    assertFitted(meters)
   }
 
   func testTempoDrag() {
@@ -479,7 +479,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.section)
     }
-    assertSnapshot(of: host(steppers), as: config)
+    assertFitted(steppers)
   }
 
   func testLibraryItemCard() {
@@ -515,7 +515,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.card)
     }
-    assertSnapshot(of: host(rows), as: config)
+    assertFitted(rows)
   }
 
   func testMasteryDeltaToast() {
@@ -527,7 +527,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.section)
     }
-    assertSnapshot(of: host(toasts), as: config)
+    assertFitted(toasts)
   }
 }
 

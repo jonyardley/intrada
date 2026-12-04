@@ -60,6 +60,28 @@ class SnapshotTestCase: XCTestCase {
     .image(on: .iPhone13, perceptualPrecision: 0.98, traits: .init(displayScale: 2))
   }
 
+  /// A component picture: a fixed width and the height its content asks for, so
+  /// the reference reads as a thumbnail on the catalogue pages (#3097).
+  func assertFitted(
+    _ view: some View, width: CGFloat = 390,
+    fileID: StaticString = #fileID, file filePath: StaticString = #filePath,
+    testName: String = #function, line: UInt = #line, column: UInt = #column
+  ) {
+    let vc = host(view)
+    let height = vc.view.systemLayoutSizeFitting(
+      CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
+      withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel
+    ).height.rounded(.up)
+    let traits = UITraitCollection(displayScale: 2)
+    assertSnapshot(
+      of: vc,
+      as: .image(
+        on: ViewImageConfig(
+          safeArea: .zero, size: CGSize(width: width, height: height), traits: traits),
+        perceptualPrecision: 0.98, traits: traits),
+      fileID: fileID, file: filePath, testName: testName, line: line, column: column)
+  }
+
   /// A frame tall enough to hold the whole add form: the chart and the staged
   /// rows sit below an iPhone 13's fold, so a device-sized frame captures the
   /// banner and nothing the marks do (#1595). Scale 1 keeps the reference
