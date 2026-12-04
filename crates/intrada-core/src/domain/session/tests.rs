@@ -7742,6 +7742,26 @@ fn moving_to_the_next_key_records_the_time_on_the_one_before() {
 }
 
 #[test]
+fn a_finished_session_records_the_overrun_against_the_key_that_ran_over() {
+    let now = Utc::now();
+    let mut m = scales_started(&["C major", "G major", "D major"], now);
+    switch_key(&mut m, "G major", now + chrono::Duration::seconds(250));
+    update(
+        &mut m,
+        Event::Session(SessionEvent::SkipItem {
+            now: now + chrono::Duration::seconds(300),
+        }),
+    );
+
+    let plays = &session_entries(&m)[0].plays;
+    assert_eq!(
+        plays.iter().map(|p| (p.key, p.seconds)).collect::<Vec<_>>(),
+        vec![(Some(key("C major")), 250), (Some(key("G major")), 50)],
+        "C ran 70 seconds past its 180 second share and G is not charged for it"
+    );
+}
+
+#[test]
 fn going_back_to_a_key_starts_its_clock_from_its_earlier_time() {
     let now = Utc::now();
     let mut m = scales_started(&["C major", "G major", "D major"], now);

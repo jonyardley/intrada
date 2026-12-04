@@ -39,6 +39,7 @@ not exist. Rows without a link are still to be written.
 | [SectionHeader](SectionHeader/README.md) | A section's title with an optional action | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testSectionHeader.1.png" width="120" alt="SectionHeader"> |
 | [HairlineDivider](HairlineDivider/README.md) | The 1 point line between rows | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testHairlineDivider.1.png" width="120" alt="HairlineDivider"> |
 | [SegmentedProgress](SegmentedProgress/README.md) | Progress through a session's items | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testSegmentedProgress.1.png" width="120" alt="SegmentedProgress"> |
+| [KeyRing](KeyRing/README.md) | The player's timer ring, one arc per key | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testKeyRing.1.png" width="120" alt="KeyRing"> |
 | [SectionTitle](SectionTitle/README.md) | The secondary-ink label above a section | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testSectionTitle.1.png" width="120" alt="SectionTitle"> |
 | [FieldCard](FieldCard/README.md) | A form field with its label inside the card | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testFieldCard.1.png" width="120" alt="FieldCard"> |
 | [FieldLabel](FieldLabel/README.md) | A field's label, in secondary ink | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testFieldLabel.1.png" width="120" alt="FieldLabel"> |

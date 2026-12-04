@@ -41,4 +41,30 @@ struct KeyShareClockTests {
     #expect(KeyShareClock.fills(.fixture(), at: start).isEmpty)
     #expect(!KeyShareClock.currentUsed(.fixture(), at: start))
   }
+
+  @Test func theTimerReadsWhatTheCurrentKeyHasUsed() {
+    let first = active(played: [0, 0, 0], current: 0, anchor: "2026-06-16T10:00:00Z")
+    #expect(KeyShareClock.currentSecs(first, at: start.addingTimeInterval(70)) == 70)
+    let middle = active(played: [180, 60, 0], current: 1, anchor: "2026-06-16T10:00:00Z")
+    #expect(KeyShareClock.currentSecs(middle, at: start.addingTimeInterval(30)) == 90)
+    #expect(KeyShareClock.fills(middle, at: start.addingTimeInterval(30)) == [1, 0.5, 0])
+  }
+
+  @Test func goingBackToAKeyResumesFromWhatItUsed() {
+    let back = active(played: [0, 120, 0], current: 1, anchor: "2026-06-16T10:00:00Z")
+    #expect(KeyShareClock.currentSecs(back, at: start.addingTimeInterval(30)) == 150)
+    #expect(KeyShareClock.fills(back, at: start.addingTimeInterval(30)) == [0, 150.0 / 180, 0])
+  }
+
+  @Test func aKeyOverItsShareKeepsCountingWithItsPartFull() {
+    let over = active(played: [0, 0, 0], current: 0, anchor: "2026-06-16T10:00:00Z")
+    #expect(KeyShareClock.currentSecs(over, at: start.addingTimeInterval(250)) == 250)
+    #expect(KeyShareClock.fills(over, at: start.addingTimeInterval(250)) == [1, 0, 0])
+  }
+
+  @Test func oneKeyHasNoCurrentShare() {
+    var one = active(played: [0], current: 0, anchor: "2026-06-16T10:00:00Z")
+    one.keyShares = []
+    #expect(KeyShareClock.currentSecs(one, at: start.addingTimeInterval(30)) == nil)
+  }
 }

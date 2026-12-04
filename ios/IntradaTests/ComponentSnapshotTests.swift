@@ -235,6 +235,40 @@ final class ComponentSnapshotTests: SnapshotTestCase {
     assertFitted(strips)
   }
 
+  func testKeyRing() {
+    let rings = ZStack {
+      PaperBackground()
+      VStack(spacing: IntradaSpacing.section) {
+        HStack(spacing: IntradaSpacing.section) {
+          KeyRing(fills: [0.35, 0, 0], current: 0, keyName: "C major", elapsed: 70, share: 200)
+          KeyRing(
+            fills: [1, 0.58, 0, 0, 0], current: 1, keyName: "G major", elapsed: 70, share: 120)
+        }
+        HStack(spacing: IntradaSpacing.section) {
+          KeyRing(fills: [1, 1, 0], current: 1, keyName: "G major", elapsed: 330, share: 200)
+          KeyRing(
+            fills: [1, 1, 1, 1, 0.5, 0, 0, 0, 0, 0, 0, 0, 0], current: 4, keyName: "E major",
+            elapsed: 30, share: 60)
+        }
+      }
+      .padding(IntradaSpacing.section)
+    }
+    assertFitted(rings, width: 520)
+  }
+
+  func testKeyRingLargeText() {
+    let ring = ZStack {
+      PaperBackground()
+      KeyRing(
+        fills: [1, 1, 0], current: 1, keyName: "B\u{266d} harmonic minor", elapsed: 3_661,
+        share: 3_600
+      )
+      .padding(IntradaSpacing.section)
+    }
+    .dynamicTypeSize(.xxxLarge)
+    assertFitted(ring, width: 260)
+  }
+
   func testMoveOnCard() {
     let cards = ZStack {
       PaperBackground()
