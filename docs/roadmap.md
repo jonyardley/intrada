@@ -29,7 +29,7 @@ There is one sequence of milestones and no parallel streams. Where this list and
 issue's [horizon label](how-the-work-runs.md#horizons) disagree, this list
 wins.
 
-### Now: plan a session from the time you have
+### Now: the plan-a-session release
 
 **Plan a session from the time you have: say how long, get a plan that fills it, play and score each key.** iPhone only.
 

@@ -43,7 +43,7 @@ story.
 
 - **Ready**: the checks are written and the story is sized at one pull
   request, about 400 added lines or less, tests included. Over that, split
-  first. The cap is set from the estimate doubled, because last milestone's
+  first. Double the estimate before judging it against the cap, because last milestone's
   estimates ran at half the real size.
 - **Done**: merged, and its checks pass on a phone or simulator, with
   screenshots.
