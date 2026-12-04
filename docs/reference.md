@@ -142,10 +142,13 @@ belong here: they follow the plain-language rule (`docs/style-guide.md`).
   ships and is used before the next is built.
 - **stream**: one line of work in one worktree and session; *vertical* means
   core and shell together.
-- **tier**: how much ceremony a change gets. Tier 1 is built with no plan (a
-  bug fix, copy, a one-file change); tier 2 is a planned change; tier 3 is a
-  planned change that also needs a short spec (Crux core or non-additive bridge
-  changes, auth, schema).
+- **tier**: how much ceremony a change gets. Tier 1 is a small change off the
+  sensitive surfaces that builds straight after its plan is shown (a bug fix,
+  copy, a one-file change); anything on a sensitive surface, a migration
+  default for example, is at least tier 2. Tier 2 is a planned change; tier 3
+  is a planned change that also needs a short spec (a net-new top-level
+  feature, a non-additive bridge change, Crux core architecture, auth or
+  schema); an additive bridge change keeps its tier.
 - **fast tier / full tier**, the two iOS test gates: `just ios-test` (unit and
   snapshot) and `just ios-test-full` (adds XCUITests). CI runs the full tier on
   every PR; locally it is for debugging a UI failure (#2114). Not the ceremony

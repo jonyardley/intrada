@@ -158,7 +158,10 @@ nothing, so callers stay a grep job. Restart Claude Code after. Installs:
 ## 6. Review
 
 Who reviews, and when, is the review step of the route in the
-[shipping skill](../.claude/skills/intrada-shipping/SKILL.md#the-route).
+[shipping skill](../.claude/skills/intrada-shipping/SKILL.md#the-route). After
+the fixes the `checker` agent runs once on the last commit against the story's
+checks (the plan's Done looks like lines), with screenshots where there is a
+screen; those are the screenshots Jon gives his word on.
 
 ## 7. Ship
 
