@@ -55,7 +55,7 @@ User → Events → crux_core (Rust) → Effects (Persistence, App, Render, Sync
   read loads none: then read them by hand. Every rule binds either way.
 - Review, model, effort and lane size: `~/.claude/CLAUDE.md`, "Subagents, review and lane
   size" and "Speed and reliability"; here only the local detail.
-- Claim, worktree, tiers, plan comments and routing (unplanned work: discuss first):
+- Claim, worktree, plan, build and routing (unplanned work: discuss first):
   [`docs/working-with-agents.md`](docs/working-with-agents.md); epics:
   [`docs/how-the-work-runs.md`](docs/how-the-work-runs.md#epics).
 - Decisions whose records were removed: [`docs/decisions.md`](docs/decisions.md).
