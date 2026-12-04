@@ -255,18 +255,12 @@ struct PracticeScreen: View {
             .foregroundStyle(IntradaColor.inkSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        Text("\(row.minutes) min")
-          .font(IntradaFont.secondary)
-          .monospacedDigit()
-          .foregroundStyle(IntradaColor.inkSecondary)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+          [row.title, row.reason.replacingOccurrences(of: " · ", with: ", ")]
+            .joined(separator: ", "))
+        minutesStepper(row)
       }
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(
-        [
-          row.title, row.reason.replacingOccurrences(of: " · ", with: ", "),
-          minutesPhrase(row.minutes),
-        ]
-        .joined(separator: ", "))
       if !ticked.isEmpty {
         keysButton(row, ticked: ticked)
           .padding(.leading, Self.barWidth + IntradaSpacing.cardCompact)
@@ -276,6 +270,37 @@ struct PracticeScreen: View {
   }
 
   private static let barWidth: CGFloat = 4
+
+  @ViewBuilder private func minutesStepper(_ row: PlanRowView) -> some View {
+    let limits = store.viewModel?.limits
+    let minutes = Int(row.minutes)
+    HStack(spacing: 0) {
+      TempoStepButton(
+        systemImage: "minus", label: "Fewer minutes for \(row.title)",
+        isEnabled: limits.map { minutes > Int($0.plannedDurationMinMins) } ?? true
+      ) { setMinutes(minutes - 1, for: row) }
+      .accessibilityIdentifier("practice.plan.minutes.minus")
+      Text("\(row.minutes) min")
+        .font(IntradaFont.secondary)
+        .monospacedDigit()
+        .foregroundStyle(IntradaColor.inkSecondary)
+        .accessibilityLabel(minutesPhrase(minutes))
+        .accessibilityIdentifier("practice.plan.minutes.value")
+      TempoStepButton(
+        systemImage: "plus", label: "More minutes for \(row.title)",
+        isEnabled: limits.map { minutes < Int($0.plannedDurationMaxMins) } ?? true
+      ) { setMinutes(minutes + 1, for: row) }
+      .accessibilityIdentifier("practice.plan.minutes.plus")
+    }
+  }
+
+  private func setMinutes(_ minutes: Int, for row: PlanRowView) {
+    store.send(
+      .session(
+        .setTodaysMinutes(
+          itemId: row.itemId, minutes: UInt32(clamping: minutes),
+          now: SessionClock.nowRFC3339())))
+  }
 
   private func keysButton(_ row: PlanRowView, ticked: [String]) -> some View {
     Button {

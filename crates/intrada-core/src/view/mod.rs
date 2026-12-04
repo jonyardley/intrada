@@ -284,6 +284,7 @@ pub(crate) fn build_view_at(model: &Model, now: chrono::DateTime<chrono::Utc>) -
                 &model.practice_defaults,
                 model.plan_length(),
                 &model.todays_keys,
+                &model.todays_minutes,
                 clock,
             )
         } else {

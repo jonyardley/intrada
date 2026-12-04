@@ -510,6 +510,23 @@ pub(super) fn set_todays_keys(
     crux_core::render::render()
 }
 
+pub(super) fn set_todays_minutes(
+    model: &mut Model,
+    item_id: String,
+    minutes: u32,
+    now: DateTime<Utc>,
+) -> Command<Effect, Event> {
+    if !model.items.iter().any(|i| i.id == item_id) {
+        model.raise_error(LibraryError::NotFound { id: item_id }.to_string());
+        return crux_core::render::render();
+    }
+    let minutes = minutes.clamp(1, validation::MAX_PLANNED_DURATION_SECS / 60);
+    let day = crate::analytics::LocalClock::from_now(now, model.utc_offset_minutes).today;
+    model.todays_minutes.set(day, item_id, minutes);
+    model.last_error = None;
+    crux_core::render::render()
+}
+
 pub(super) fn edit_planned_session(
     model: &mut Model,
     now: DateTime<Utc>,
@@ -916,6 +933,7 @@ pub(super) fn start_session(model: &mut Model, now: DateTime<Utc>) -> Command<Ef
 
     if building.from_plan {
         model.todays_keys = Default::default();
+        model.todays_minutes = Default::default();
     }
     let persist = persist_active(&active);
     model.session_status = SessionStatus::Active(Box::new(active));
