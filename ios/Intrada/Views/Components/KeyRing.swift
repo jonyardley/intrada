@@ -1,9 +1,25 @@
 import SwiftUI
+import UIKit
 
 /// Where a key-split ring or strip stops splitting (#3102).
 enum KeyRingLayout {
   static let maxRingKeys = 12
   static let minStripPartWidth: CGFloat = 6
+  static let timerSize: CGFloat = 48
+  static let lineSize: CGFloat = 15
+  static let centreGap: CGFloat = 12
+
+  static func digitHeight(font: String, size: CGFloat) -> CGFloat {
+    UIFont(name: font, size: size)?.capHeight ?? size * 0.7
+  }
+
+  /// How far a centre line's middle sits from the circle's centre: half the
+  /// digits, the gap, then half the line's own digit height.
+  static func slotOffset(
+    timerDigits: CGFloat, lineDigits: CGFloat, gap: CGFloat = centreGap
+  ) -> CGFloat {
+    timerDigits / 2 + gap + lineDigits / 2
+  }
 
   static func ringParts(keyCount: Int) -> Int {
     keyCount > 1 && keyCount <= maxRingKeys ? keyCount : 1
@@ -29,6 +45,12 @@ enum KeyRingLayout {
   }
 }
 
+extension View {
+  fileprivate func digitsCentred(_ digits: CGFloat) -> some View {
+    alignmentGuide(VerticalAlignment.center) { $0[.firstTextBaseline] - digits / 2 }
+  }
+}
+
 private struct KeyRingArc: Shape {
   let from: Double
   let to: Double
@@ -49,6 +71,7 @@ struct KeyRing: View {
   let fills: [Double]
   let current: Int
   let keyName: String
+  var countLabel: String?
   let elapsed: Int
   let share: Int
 
@@ -63,21 +86,7 @@ struct KeyRing: View {
   var body: some View {
     ZStack {
       ring.padding(Self.inset)
-      VStack(spacing: IntradaSpacing.xSmall) {
-        Text(SessionClock.clockDisplay(elapsed))
-          .font(IntradaFont.timer(48))
-          .monospacedDigit()
-          .foregroundStyle(IntradaColor.ink)
-          .lineLimit(1)
-          .minimumScaleFactor(0.6)
-        Text("of \(SessionClock.clockDisplay(share))")
-          .font(IntradaFont.secondary)
-          .monospacedDigit()
-          .foregroundStyle(IntradaColor.inkSecondary)
-          .lineLimit(1)
-          .minimumScaleFactor(0.6)
-      }
-      .frame(width: centreWidth)
+      centre
     }
     .frame(width: Self.size, height: Self.size)
     .accessibilityElement(children: .ignore)
@@ -85,6 +94,47 @@ struct KeyRing: View {
     .accessibilityValue(
       "\(SessionClock.clockDisplay(elapsed)) of \(SessionClock.clockDisplay(share)), key \(current + 1) of \(fills.count)"
     )
+  }
+
+  private var timerDigits: CGFloat {
+    KeyRingLayout.digitHeight(font: IntradaFont.Hanken.semibold, size: KeyRingLayout.timerSize)
+  }
+  private var lineDigits: CGFloat {
+    KeyRingLayout.digitHeight(font: IntradaFont.Hanken.regular, size: KeyRingLayout.lineSize)
+  }
+
+  private var lineOffset: CGFloat {
+    KeyRingLayout.slotOffset(timerDigits: timerDigits, lineDigits: lineDigits)
+  }
+
+  private func line(_ text: String) -> some View {
+    Text(text)
+      .font(IntradaFont.secondary)
+      .monospacedDigit()
+      .foregroundStyle(IntradaColor.inkSecondary)
+      .lineLimit(1)
+      .minimumScaleFactor(0.6)
+      .digitsCentred(lineDigits)
+  }
+
+  private var centre: some View {
+    ZStack {
+      Text(SessionClock.clockDisplay(elapsed))
+        .font(IntradaFont.timer(KeyRingLayout.timerSize))
+        .monospacedDigit()
+        .foregroundStyle(IntradaColor.ink)
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .digitsCentred(timerDigits)
+      if let countLabel {
+        line(countLabel)
+          .offset(y: -lineOffset)
+      }
+      line("of \(SessionClock.clockDisplay(share))")
+        .offset(y: lineOffset)
+    }
+    .frame(width: centreWidth)
+    .dynamicTypeSize(.large)
   }
 
   private func fill(_ index: Int) -> Double {
@@ -131,8 +181,12 @@ struct KeyRing: View {
     ZStack {
       PaperBackground()
       VStack(spacing: IntradaSpacing.section) {
-        KeyRing(fills: [1, 0.35, 0], current: 1, keyName: "G major", elapsed: 70, share: 200)
-        KeyRing(fills: [1, 1, 0, 0, 0], current: 2, keyName: "D major", elapsed: 330, share: 120)
+        KeyRing(
+          fills: [1, 0.35, 0], current: 1, keyName: "G major", countLabel: "Key 2 of 3",
+          elapsed: 70, share: 200)
+        KeyRing(
+          fills: [1, 1, 0, 0, 0], current: 2, keyName: "D major", countLabel: "Key 3 of 5",
+          elapsed: 330, share: 120)
       }
     }
   }

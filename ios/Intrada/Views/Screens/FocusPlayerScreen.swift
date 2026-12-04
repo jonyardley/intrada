@@ -309,19 +309,11 @@ struct FocusPlayerScreen: View {
   @ViewBuilder private func keyChip(_ active: ActiveSessionView) -> some View {
     if let label = active.currentKeyLabel {
       if active.currentKeyChoices.count > 1 {
-        VStack(spacing: IntradaSpacing.controlGap) {
-          chip(label, muted: false) { switchingKey = true }
-            .accessibilityLabel("Key")
-            .accessibilityIdentifier("player.key")
-            .accessibilityValue(active.keyCountLabel.map { "\(label), \($0)" } ?? label)
-            .accessibilityHint("Switches to another key")
-          if let count = active.keyCountLabel {
-            Text(count)
-              .font(IntradaFont.secondary)
-              .foregroundStyle(IntradaColor.inkSecondary)
-              .accessibilityHidden(true)
-          }
-        }
+        chip(label, muted: false) { switchingKey = true }
+          .accessibilityLabel("Key")
+          .accessibilityIdentifier("player.key")
+          .accessibilityValue(active.keyCountLabel.map { "\(label), \($0)" } ?? label)
+          .accessibilityHint("Switches to another key")
       } else if !active.currentKeyChoices.isEmpty {
         Text(label)
           .font(IntradaFont.segment)
@@ -406,7 +398,7 @@ struct FocusPlayerScreen: View {
     {
       KeyRing(
         fills: KeyShareClock.fills(active, at: date), current: index,
-        keyName: active.keyShares[index].label, elapsed: secs,
+        keyName: active.keyShares[index].label, countLabel: active.keyCountLabel, elapsed: secs,
         share: Int(active.keyShares[index].shareSecs))
     } else {
       TimerRing(
