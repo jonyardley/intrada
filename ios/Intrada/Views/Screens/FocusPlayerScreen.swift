@@ -169,7 +169,8 @@ struct FocusPlayerScreen: View {
   /// Held where the ring holds, at the sheet's stamp, so the two agree (#3011).
   @ViewBuilder private func overLine(_ active: ActiveSessionView, at date: Date) -> some View {
     let itemDate = active.reflection.flatMap { SessionClock.parseRFC3339($0.stoppedAt) } ?? date
-    if active.keyShares.count < 2, let start = SessionClock.parseRFC3339(active.currentItemStartedAt),
+    if active.keyShares.count < 2,
+      let start = SessionClock.parseRFC3339(active.currentItemStartedAt),
       let over = SessionClock.overMinutes(
         elapsed: Int(itemDate.timeIntervalSince(start)), planned: active.currentPlannedDurationSecs,
         endsAt: active.endsAt)
