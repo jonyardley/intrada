@@ -143,6 +143,7 @@ cat >"$tmp/rtree/scripts/ios-run-sim.sh" <<'EOF'
 echo "SIM_UDID=${SIM_UDID:-unset}"
 EOF
 chmod +x "$tmp/rbin/xcodegen" "$tmp/rbin/just"
+cp "$root/scripts/ios-sim-lock.sh" "$tmp/rtree/scripts/"
 real_just="$(command -v just)"
 (cd "$root" && "$real_just" --show ios-run) | sed -n '/^ *#!/,$p' >"$tmp/recipe.sh"
 rrun() { (cd "$tmp/rtree" && PATH="$tmp/rbin:$PATH" bash "$tmp/recipe.sh") >"$tmp/stdout" 2>"$tmp/stderr"; }
@@ -156,6 +157,24 @@ SIM_WORKTREE=1 rrun
 expect "SIM_WORKTREE=1 creates one when none exists" true grep -qx "SIM_UDID=made-sim" "$tmp/stdout"
 SIM_WORKTREE=1 STUB_DEVICE_FAIL=1 expect "a failed create stops the recipe" false rrun
 expect "a failed create says what failed" true grep -q "could not create this worktree's test simulator" "$tmp/stderr"
+
+# ── SIM_WORKTREE=1 resets the idle marker and starts a fresh idle watcher (#3088) ──
+
+cat >"$tmp/rtree/scripts/ios-sim-idle-shutdown.sh" <<'EOF'
+#!/usr/bin/env bash
+echo "$1 $2" >>"$IDLE_LOG"
+EOF
+export IDLE_LOG="$tmp/idle.log"
+marker="$tmp/rtree/ios/build/.sim-last-run"
+rm -f "$marker" "$IDLE_LOG"
+rrun
+expect "without SIM_WORKTREE the marker is untouched" false test -e "$marker"
+expect "without SIM_WORKTREE no idle watcher starts" false test -e "$IDLE_LOG"
+echo 1 >"$marker"
+SIM_WORKTREE=1 STUB_WT_UDID=existing-wt rrun
+sleep 1
+expect "SIM_WORKTREE=1 refreshes the idle marker" false grep -qx 1 "$marker"
+expect "SIM_WORKTREE=1 starts an idle watcher for its simulator" true grep -qx "existing-wt ios/build/.sim-last-run" "$IDLE_LOG"
 
 # ── Only a Duo exists: an iPhone 16 is made on the newest iOS ──
 

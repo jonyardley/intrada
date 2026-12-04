@@ -539,6 +539,18 @@ ios-run: _ios-sync
             exit 1
         }
         export SIM_UDID="$udid"
+        # Earlier test runs left idle watchers on this simulator; a fresh mark
+        # now and after the run gives an agent driving it 10 minutes (#3088).
+        # ios-run-sim.sh holds and frees the run lock itself, so only the mark
+        # and the watcher are used here, never the lock release.
+        source scripts/ios-sim-lock.sh
+        ios_sim_mark_used
+        _ios_run_idle() {
+            ios_sim_mark_used
+            bash "$IOS_SIM_SCRIPTS_DIR/ios-sim-idle-shutdown.sh" "$udid" "$IOS_SIM_LAST_RUN_MARKER" \
+                </dev/null >/dev/null 2>&1 &
+        }
+        trap _ios_run_idle EXIT
     fi
     bash scripts/ios-run-sim.sh
 

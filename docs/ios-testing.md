@@ -29,6 +29,7 @@ route and the next: two sessions on one simulator replace each other's app.
    `SIM_WORKTREE`, it uses the shared iPhone 16. Its screenshot goes to
    `/tmp/intrada-native.png` in every worktree, so two sessions at once pass
    their own path: `SCREENSHOT=<path> just ios-run`.
+   The simulator is shut down 10 minutes after the last `ios-run`; rerun it to extend that.
 2. `orca emulator attach <UDID> --json`.
 3. `orca emulator ax --json` lists the elements. Frames run 0 to 1 across the
    screen: tap `x + width/2`, `y + height/2` with `orca emulator tap X Y`.
