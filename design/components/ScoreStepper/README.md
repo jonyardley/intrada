@@ -34,13 +34,13 @@ Nudges a number up or down from where it starts, with minus and plus in thin rin
 
 - **Stepper** (`ScoreStepper`): use for a score. The caller passes the score, where it came from, the range, a spoken label and what to do with the change.
 - **Session length** (`ScoreStepper` with a unit caption): Look B, 32 point, with typing, picked by the owner on 2026-11-26. The number is in the large clock font (`IntradaFont.timer(32)`) with "minutes" under it, the step is the core's length step, and a tap on the number opens the number pad.
-- **Ring button alone** (`TempoStepButton`): use for minus or plus beside another control, such as the metronome's readout while it sounds. The disabled state is an option on it. A plan row's minutes on Practice (#3089) use it too.
+- **Ring button alone** (`TempoStepButton`): use for minus or plus beside another control, or on its own as a round button, such as the metronome's settings button. It takes a ring size (the settings button is 44 points across) and a haptic, `selection` for a step and `impact` for a tap that opens something. The disabled state is an option on it. A plan row's minutes on Practice (#3089) use it too.
 
 ## Behaviour
 
 - Minus and plus move the number by the step (one for a score) and play the selection haptic. From a typed number off the step, such as 17 with a step of 5, plus gives 22: the stepper adds and clamps and never snaps.
 - At the bottom of the range minus is disabled, at the top plus is; the glyph turns `inkFainter` and the ring stays, so the control keeps its shape.
-- Holding minus or plus repeats the step after a moment, then faster, with the selection haptic on each step, and stops at the range end. Letting go after a hold adds no extra step. The metronome's rings do not repeat.
+- Holding minus or plus repeats the step after a moment, then faster, with the selection haptic on each step, and stops at the range end. Letting go after a hold adds no extra step.
 - For a score the number itself does nothing when tapped. Leaving a key's score unchanged keeps last time's score on save (decided on #3004), so no tap is needed to agree with it.
 - With typing on, a tap on the number opens the number pad in its place, with Done on the keyboard bar, as `DragValue` does. Each keystroke sends the typed number clamped to the range, so Start tapped while typing plays it; an empty entry changes nothing. A tap on minus or plus while typing ends the typing and steps from the typed number, or from the number before typing when the entry is empty.
 
@@ -89,4 +89,4 @@ ScoreStepper(
 
 ## Related
 
-The metronome's readout shares the ring buttons; `DragValue` sets a tempo. `ScoreSelector` gives a mark from nothing. `ScoreRing` shows a score already given.
+The metronome's settings button shares the ring button; `DragValue` sets a tempo. `ScoreSelector` gives a mark from nothing. `ScoreRing` shows a score already given.

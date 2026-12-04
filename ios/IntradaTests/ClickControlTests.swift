@@ -6,60 +6,65 @@ import Testing
 
 @MainActor
 struct ClickControlTests {
+  private let common = Metre(beats: 4, unit: 4, groups: nil)
+
   private func control(
-    bpm: Int = 96, running: Bool = false, unavailable: Bool = false, atSeed: Bool = true
+    bpm: Int = 96, metre: Metre? = nil, running: Bool = false, unavailable: Bool = false,
+    marking: String? = "Andante", atSeeded: Bool = true
   ) -> ClickControl {
     ClickControl(
-      bpm: bpm, step: 2, band: 40...208, isRunning: running, unavailable: unavailable,
-      atSeededTempo: atSeed,
-      targetDisplay: "Andante · ♩ = 66", targetSpoken: "Andante, 66 beats per minute",
+      bpm: bpm, metre: metre ?? common, step: 2, band: 40...208, isRunning: running,
+      unavailable: unavailable, atSeededTempo: atSeeded, marking: marking,
       onToggle: {}, onStep: { _ in }, onDragChange: { _ in })
   }
 
-  private func withoutTarget(bpm: Int = 96, running: Bool = false, atSeed: Bool = true)
-    -> ClickControl
-  {
-    ClickControl(
-      bpm: bpm, step: 2, band: 40...208, isRunning: running, unavailable: false,
-      atSeededTempo: atSeed,
-      targetDisplay: nil, targetSpoken: nil, onToggle: {}, onStep: { _ in },
-      onDragChange: { _ in })
+  @Test func theStoppedPillSpeaksTheMarkingTheTempoTheBeatValueAndTheTimeSignature() {
+    #expect(
+      control(bpm: 66).spokenValue == "Andante, 66 crotchet beats per minute, 4/4 time")
+    #expect(
+      control(bpm: 168, metre: Metre(beats: 7, unit: 8, groups: [3, 2, 2]), marking: nil)
+        .spokenValue == "168 quaver beats per minute, 7/8 time")
   }
 
-  @Test func atRestTheRowIsStillTheItemsDeclaredTempo() {
-    #expect(control(bpm: 66).readout == "Andante · ♩ = 66")
+  @Test func aSoundingPillSpeaksNoMarkingOnlyTheTempoItKeeps() {
+    #expect(
+      control(bpm: 72, running: true).spokenValue == "72 crotchet beats per minute, 4/4 time")
   }
 
-  @Test func aSoundingClickShowsTheTempoItIsKeepingAndNoMarking() {
-    #expect(control(bpm: 72, running: true, atSeed: false).readout == "♩ = 72")
+  @Test func aStoppedPillAtThePiecesTempoReadsItsMarking() {
+    #expect(control(bpm: 66).readoutText(shown: 66, dragging: false) == "Andante, 66")
   }
 
-  @Test func aStoppedClickStillShowsWhereItWasStepped() {
-    #expect(control(bpm: 76, atSeed: false).readout == "♩ = 76")
-    #expect(control(bpm: 76, atSeed: false).spokenValue == "76 beats per minute")
+  @Test func aStoppedPillWithNoMarkingReadsMetronomeUntilMoved() {
+    #expect(control(marking: nil).readoutText(shown: 96, dragging: false) == "Metronome")
+    #expect(
+      control(marking: nil, atSeeded: false).readoutText(shown: 100, dragging: false) == "♩ = 100")
   }
 
-  @Test func anItemWithNoDeclaredTempoNamesTheMetronomeInstead() {
-    #expect(withoutTarget().readout == "Metronome")
-    #expect(withoutTarget(bpm: 96, running: true, atSeed: true).readout == "♩ = 96")
+  @Test func aStoppedDragDropsTheMarkingOnceTheTempoLeavesThePiecesOwn() {
+    #expect(
+      control(bpm: 76, atSeeded: false).readoutText(shown: 76, dragging: false) == "♩ = 76")
+    #expect(
+      control(marking: nil).readoutText(shown: 98, dragging: true) == "♩ = 98",
+      "no marking: a drag that has begun reads the number")
+    #expect(
+      control(bpm: 76, metre: Metre(beats: 6, unit: 8, groups: [3, 3]), atSeeded: false)
+        .readoutText(shown: 76, dragging: false) == "♪ = 76")
+  }
+
+  @Test func theSpokenValueDropsTheMarkingOnceTheTempoLeavesThePiecesOwn() {
+    #expect(
+      control(bpm: 76, atSeeded: false).spokenValue == "76 crotchet beats per minute, 4/4 time")
+  }
+
+  @Test func aRunningPillReadsTheTempoWithNoMarking() {
+    #expect(control(bpm: 72, running: true).readoutText(shown: 72, dragging: false) == "♩ = 72")
   }
 
   @Test func aClickThatCouldNotStartSaysSoInPlace() {
-    #expect(control(unavailable: true).readout == "Metronome unavailable")
-  }
-
-  @Test func spokenTempoSpellsTheBpmOut() {
-    #expect(control(bpm: 66).spokenValue == "Andante, 66 beats per minute")
-    #expect(control(bpm: 72, running: true, atSeed: false).spokenValue == "72 beats per minute")
-    #expect(!control(bpm: 66).spokenValue.contains("♩"))
-  }
-
-  // Reached by a VoiceOver swipe up and back to the seed (#2021).
-  @Test func withNoTargetTheSpokenValueIsTheTempoTheNextTapPlays() {
-    #expect(withoutTarget(bpm: 88).spokenValue == "88 beats per minute")
-  }
-
-  @Test func spokenTempoCarriesTheFailure() {
+    #expect(
+      control(unavailable: true).readoutText(shown: 96, dragging: false)
+        == "Metronome unavailable")
     #expect(control(unavailable: true).spokenValue == "unavailable")
   }
 
@@ -67,8 +72,7 @@ struct ClickControlTests {
     var steps: [Int] = []
     let control = ClickControl(
       bpm: 96, step: 4, band: 40...208, isRunning: false, unavailable: false, atSeededTempo: true,
-      targetDisplay: nil, targetSpoken: nil, onToggle: {}, onStep: { steps.append($0) },
-      onDragChange: { _ in })
+      marking: nil, onToggle: {}, onStep: { steps.append($0) }, onDragChange: { _ in })
     control.adjust(.increment)
     control.adjust(.decrement)
     #expect(steps == [4, -4], "the step the core sends, not one of the row's own")
@@ -312,13 +316,34 @@ struct ClickBarTests {
     #expect(click.sounding == 0b111, "a new bar starts with every beat sounding")
   }
 
-  @Test func theBarLineSpeaksTheBeatsThatSound() {
-    let all = ClickBarLine(metre: common, sounding: 0b1111, currentBeat: nil, onTap: {})
-    #expect(all.spokenValue == "4 crotchet beats, metronome on every beat")
-    let four = ClickBarLine(metre: common, sounding: 0b1000, currentBeat: nil, onTap: {})
-    #expect(four.spokenValue == "4 crotchet beats, metronome on beat 4")
-    let groups = ClickBarLine(metre: sevenEight, sounding: 0b0101001, currentBeat: nil, onTap: {})
-    #expect(groups.spokenValue == "7 quaver beats, metronome on beats 1, 4, 6")
+  @Test func theSettingsButtonSpeaksTheBeatsThatSound() {
+    #expect(
+      ClickBeatDots.spokenValue(metre: common, sounding: 0b1111)
+        == "4 crotchet beats, metronome on every beat")
+    #expect(
+      ClickBeatDots.spokenValue(metre: common, sounding: 0b1000)
+        == "4 crotchet beats, metronome on beat 4")
+    #expect(
+      ClickBeatDots.spokenValue(metre: sevenEight, sounding: 0b0101001)
+        == "7 quaver beats, metronome on beats 1, 4, 6")
+  }
+
+  @Test func theDotsGroupTheBarAsDeclaredOrAsOneRun() {
+    #expect(ClickBeatDots.groupRanges(common) == [0..<4])
+    #expect(ClickBeatDots.groupRanges(sevenEight) == [0..<3, 3..<5, 5..<7])
+  }
+
+  /// The settings open before the click starts now, so a bar chosen in silence
+  /// must reach the hand-off or the reflection asks for a crotchet tempo (#1499, #1627).
+  @Test func aBarChosenWhileStoppedCarriesItsUnitToTheHandOff() {
+    let click = seededClick(bpm: 132)
+    #expect(!click.isRunning)
+    #expect(click.clickState == nil)
+
+    let sixEight = Metre(beats: 6, unit: 8, groups: [3, 3])
+    click.setMetre(sixEight)
+    #expect(click.clickState == ClickState(metre: sixEight, sounding: 0b111111))
+    #expect(click.metre.unit == 8)
   }
 
   @Test func aQuaverClickStepsPastTheCrotchetCeiling() {

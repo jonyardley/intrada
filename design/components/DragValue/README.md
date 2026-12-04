@@ -3,8 +3,8 @@ name: DragValue
 status: proposed
 ios_symbol: DragValue, TempoDrag
 ios_file: ios/Intrada/Views/Components/DragValue.swift
-ios_snapshots: ComponentSnapshotTests/testTempoDrag.1.png, FocusPlayerSnapshotTests/testClickControlStates.1.png, FocusPlayerSnapshotTests/testClickControlDraggingStates.1.png
-decisions: T16
+ios_snapshots: ComponentSnapshotTests/testTempoDrag.1.png, FocusPlayerSnapshotTests/testClickControlStates.1.png, FocusPlayerSnapshotTests/testClickControlDraggingStates.1.png, FocusPlayerSnapshotTests/testClickControlRunningQuaver.1.png, FocusPlayerSnapshotTests/testClickControlLongCase.1.png
+decisions: T16, T43
 ---
 
 # DragValue
@@ -19,11 +19,15 @@ A number dragged up or down in steps, with a faint up and down glyph saying it c
 ![DragValue: FocusPlayerSnapshotTests testClickControlStates](../../../ios/IntradaTests/__Snapshots__/FocusPlayerSnapshotTests/testClickControlStates.1.png)
 
 ![DragValue: FocusPlayerSnapshotTests testClickControlDraggingStates](../../../ios/IntradaTests/__Snapshots__/FocusPlayerSnapshotTests/testClickControlDraggingStates.1.png)
+
+![DragValue: FocusPlayerSnapshotTests testClickControlRunningQuaver](../../../ios/IntradaTests/__Snapshots__/FocusPlayerSnapshotTests/testClickControlRunningQuaver.1.png)
+
+![DragValue: FocusPlayerSnapshotTests testClickControlLongCase](../../../ios/IntradaTests/__Snapshots__/FocusPlayerSnapshotTests/testClickControlLongCase.1.png)
 <!-- pictures:end -->
 
 ## When to use
 
-- A tempo: the metronome's readout in the focus player, and the tempo reached on the reflection sheet and the key sheet (`TempoDrag`).
+- A tempo: the metronome's start button in the focus player (the start pill), and the tempo reached on the reflection sheet and the key sheet (`TempoDrag`).
 - Any number the musician moves by a few steps, where one compact readout reads better than minus and plus.
 
 ## When not to use
@@ -35,6 +39,7 @@ A number dragged up or down in steps, with a faint up and down glyph saying it c
 
 - **Drag value** (`DragValue`): use for any stepped number; the caller draws the readout.
 - **Tempo** (`TempoDrag`): use for a tempo the musician corrects; the core's readout in Hanken Grotesk with tabular digits, as the metronome sets it, typed on a tap.
+- **Start pill** (the metronome in the focus player): the drag value as the metronome's start and stop button. At rest it has a hairline border and no fill. While the metronome sounds the musician's highlighter fills it. Stopped it reads an outline play disc, the time signature, a thin divider, then the marking and tempo ("4/4 | Andante, 66"); sounding it reads a stop disc, the beat dots, a divider, then the tempo. A settings button sits beside it. The pill is only as wide as its content and animates between widths, with no animation under Reduce Motion.
 
 ## Behaviour
 
@@ -43,6 +48,11 @@ A number dragged up or down in steps, with a faint up and down glyph saying it c
 - The caller can cap how often a drag writes (the metronome keeps to its lead-in); the last step always lands on release.
 - A tap runs the caller's action with the impact haptic, as starting the metronome, or opens the number pad. A typed number is kept as typed and clamped to the range when typing ends, with Done above the keyboard.
 - The range comes from the core; the value never passes either end.
+- The start pill has no plus and minus. Tempo is set by dragging it, cued by the up and down arrow, or by VoiceOver's swipe. This is a named exception to the rule that no action is reachable only through a gesture (T4).
+- The tempo keeps a fixed three digit width, so the pill does not change width while the musician drags across 99 and 100.
+- Beat dots are 6 points. Every beat shows while it fits on the one line; past that, one dot per group of the bar's grouping. A marking too long for the line ends in an ellipsis and keeps its text size, and the tempo number always shows.
+- A stopped drag shows the dragged tempo. With no marking the stopped pill reads "Metronome".
+- Unavailable (the audio engine refused to start): the pill reads "Metronome unavailable" in the danger colour with no drag arrow, and the settings button is disabled.
 
 ## Content
 
@@ -56,11 +66,12 @@ A number dragged up or down in steps, with a faint up and down glyph saying it c
 - VoiceOver reads it as one adjustable control: the label, then the spoken value, "Tempo for D major, 88 crotchet beats per minute". Swiping up or down moves it by one step.
 - A drag and typing are for sight; VoiceOver adjusts instead.
 - The capsule is at least 44 points tall.
+- The spoken value for the start pill gives the tempo, the beat value and the time signature, for example "Andante, 66 crotchet beats per minute, 4/4 time".
 
 ## Do and don't
 
 - **Do** pass the core's step and range.
-- **Don't** put a white box or a filled panel round it at rest.
+- **Don't** put a white box or a filled panel round it at rest. A hairline border is fine.
 
 ## Usage
 

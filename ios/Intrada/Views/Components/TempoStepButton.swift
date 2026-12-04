@@ -1,12 +1,20 @@
 import SwiftUI
 
-/// Minus or plus in a thin ring, the stepper button every stepper shares (T39).
+/// Minus or plus in a thin ring, the stepper button every stepper shares (T39),
+/// or a lone round button such as the metronome's settings (T43).
 /// A stepper ignores its children for one adjustable value, so the label is
-/// inert there, not unused.
+/// inert there, not unused. A lone button speaks its value and hint when given.
 struct TempoStepButton: View {
   let systemImage: String
   let label: String
   var isEnabled = true
+  /// Across the drawn ring; the tap area is never smaller than 44.
+  var ringSize: CGFloat = 32
+  /// `selection` for a step, `impact` for a tap that opens something.
+  var haptic: Haptic = .selection
+  var accessibilityValue: String?
+  var accessibilityHint: String?
+  var accessibilityIdentifier: String?
   /// Called on each repeat while held, until it returns false or the press ends.
   var onHold: ((_ first: Bool) -> Bool)?
   let action: () -> Void
@@ -20,20 +28,24 @@ struct TempoStepButton: View {
         repeated = false
         return
       }
-      Haptic.selection.play()
+      haptic.play()
       action()
     } label: {
       Image(systemName: systemImage)
         .iconSize(.inline)
         .foregroundStyle(isEnabled ? IntradaColor.ink : IntradaColor.inkFainter)
-        .frame(width: 32, height: 32)
+        .frame(width: ringSize, height: ringSize)
         .overlay { Circle().strokeBorder(IntradaColor.divider, lineWidth: 1) }
-        .frame(width: 44, height: 44)
+        .frame(width: max(ringSize, 44), height: max(ringSize, 44))
         .contentShape(Rectangle())
     }
     .buttonStyle(PressDimming(onPress: pressChanged))
     .disabled(!isEnabled)
     .accessibilityLabel(label)
+    .modifier(
+      OptionalAccessibility(
+        value: accessibilityValue, hint: accessibilityHint, id: accessibilityIdentifier)
+    )
     .onDisappear { stopHolding() }
   }
 
@@ -82,5 +94,23 @@ private struct PressDimming: ButtonStyle {
     configuration.label
       .opacity(configuration.isPressed ? IntradaOpacity.soft : 1)
       .onChange(of: configuration.isPressed) { _, pressed in onPress(pressed) }
+  }
+}
+
+/// Applies each of a value, a hint and an identifier only when given, so a
+/// stepper's own identifier on a parent is never overwritten by an empty one.
+private struct OptionalAccessibility: ViewModifier {
+  let value: String?
+  let hint: String?
+  let id: String?
+
+  @ViewBuilder func body(content: Content) -> some View {
+    let withValue = value.map { AnyView(content.accessibilityValue($0)) } ?? AnyView(content)
+    let withHint = hint.map { AnyView(withValue.accessibilityHint($0)) } ?? withValue
+    if let id {
+      withHint.accessibilityIdentifier(id)
+    } else {
+      withHint
+    }
   }
 }
