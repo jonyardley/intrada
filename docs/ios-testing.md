@@ -86,8 +86,10 @@ orphans fail CI. Optimise before committing or **Snapshot Hygiene** fails.
 
 ## UI tests (gesture and interaction, what snapshots cannot cover)
 
-`ios/IntradaUITests/` drives the running app, seeded with the six-item demo set
-through `--seed-sample-data`. Use a UI test, not a snapshot, to prove an
+`ios/IntradaUITests/` and the live check drive the running app, seeded with the
+six-item demo set through `--seed-sample-data` (`crates/intrada-core/src/sample.rs`).
+Pick a seeded item that fits each check before typing new data, since simulator
+taps miss form fields (#3099). Use a UI test, not a snapshot, to prove an
 interaction works: a snapshot cannot catch a gesture that never fired.
 
 ## Host gotchas (these eat hours)
