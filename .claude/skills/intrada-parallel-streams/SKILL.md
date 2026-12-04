@@ -29,15 +29,13 @@ streams colliding in the same files.
   `ios/Intrada/DesignSystem/Theme.swift`, `ios/project.yml`. About half of
   shell-only pairs collide here, so check these files before assuming two are
   independent.
-- **One worktree per session, made by that session** with
-  `just worktree-new <name>`, which branches from fresh `origin/main` and
-  seeds `ios/generated` and the Swift packages (#2191). The session that does
-  the work starts inside the worktree with the command the recipe prints,
-  `cd <worktree> && claude`, so path rules load and no prefix is needed
-  (#2918; `docs/working-with-agents.md`). A subagent's brief names the
-  worktree's absolute path as its working folder. After the PR merges, the
-  session runs `just worktree-done` there, which removes the worktree only
-  when the PR is merged, the tree is clean and nothing is unpushed.
+- **One worktree per session**: Orca's workspace is the session's, and a
+  builder or fixer lane gets Claude Code's isolated worktree, named by absolute
+  path in its brief. `just worktree-new <name>` (fresh `origin/main`, seeds
+  `ios/generated` and the Swift packages, #2191) is for a session started outside
+  Orca, then `cd <worktree> && claude`. After the PR merges, `just worktree-done`
+  removes it once, when the PR is merged, the tree is clean and nothing is
+  unpushed (`docs/working-with-agents.md`).
 - **Once you have a worktree, edit only inside it.** A green run proves
   nothing about whose work is in the tree: read the diff before `git add`,
   and never `git add -A` on a shared checkout.

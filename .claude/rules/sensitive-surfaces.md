@@ -19,7 +19,7 @@ file sits, and `just review-route` names them (#2922); auth is judged by hand. B
 
 **Additive or not.** An additive bridge change adds a field, an event variant
 or a view type and renames, removes, reorders or retypes nothing. It keeps its
-tier, may be built by `task` or the lead, and ships with its LiveBridge
+tier, may be built by a `builder` or the lead, and ships with its LiveBridge
 round-trip test. Everything else here is lead-only: the `ActiveSession`
 crash-recovery blob, any type under a wire-pinned settings key (library sort,
 profile, practice defaults, first run: bincode on the device, like the blob), store

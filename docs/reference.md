@@ -142,8 +142,13 @@ belong here: they follow the plain-language rule (`docs/style-guide.md`).
   ships and is used before the next is built.
 - **stream**: one line of work in one worktree and session; *vertical* means
   core and shell together.
-- **tier**: ceremony level per `working-with-agents.md` step 4: 1 just do it, 2
-  plan comment, 3 spec first.
+- **tier**: how much ceremony a change gets. Tier 1 is a small change off the
+  sensitive surfaces that builds straight after its plan is shown (a bug fix,
+  copy, a one-file change); anything on a sensitive surface, a migration
+  default for example, is at least tier 2. Tier 2 is a planned change; tier 3
+  is a planned change that also needs a short spec (a net-new top-level
+  feature, a non-additive bridge change, Crux core architecture, auth or
+  schema); an additive bridge change keeps its tier.
 - **fast tier / full tier**, the two iOS test gates: `just ios-test` (unit and
   snapshot) and `just ios-test-full` (adds XCUITests). CI runs the full tier on
   every PR; locally it is for debugging a UI failure (#2114). Not the ceremony
@@ -178,19 +183,3 @@ belong here: they follow the plain-language rule (`docs/style-guide.md`).
 - **speed**, Jon's time from claiming an issue to its merged PR.
 - **rework**, the fix PRs, reverts and corrections a piece of work needed.
 - **spend**, tokens and dollars; the constraint rather than the goal.
-
-## Worked tier examples
-
-The tier rule is in `working-with-agents.md` step 4. These calls were arguable
-when it was written.
-
-|Task|Tier|Why|
-|---|---|---|
-|Fix typo in a label|1|Trivial copy change|
-|Bump a dependency with no API change|1|Dep bump|
-|New "Recently practised" view following existing list patterns|2|Established patterns|
-|Refactor `intrada-core/src/domain/session.rs` (no FFI change)|2|Single file, non-trivial|
-|Tweak a column default in a `crates/intrada-store` migration|2|Sensitivity override from Tier 1|
-|Add `notes` field to a piece (touches FFI + DB)|3|Override: FFI + schema|
-|Change what the crash-recovery blob stores|3|Blob graph + FFI, core first|
-|Migrate persistence layer|3|Architectural|

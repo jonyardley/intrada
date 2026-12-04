@@ -64,7 +64,7 @@ before anything else.
 
 ## What not to do
 
-- Do not run `just check`, the iOS tiers or the full suite; the lead runs the
+- Do not run `just check`, the iOS tiers or the full suite; the builder runs the
   gates and the simulator is machine-global.
 - Do not re-record snapshots, regenerate bindings or format code.
 - British English, no em or double dashes, in every finding.

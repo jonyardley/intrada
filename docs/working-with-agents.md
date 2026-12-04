@@ -13,7 +13,7 @@ enforce loses its prose in the same change.
 | You are | Do |
 |---|---|
 | Jon, picking the next unit | `just status` in the main checkout, not a session; open a session there with the epic's next child and one sentence |
-| Starting a unit of work | Make the worktree first, then `just claim N` from inside it, since the main checkout refuses it. It refuses, naming the other branch, when the issue is claimed or an open PR references it; otherwise it labels the issue and moves the board to In progress. Read the `intrada-shipping` skill next, before any code: its plan comment comes before the first commit and any retro before the gates (#2709). An issue found by an audit or by reading is reproduced on main first; one that no longer reproduces is closed with the measurement, not planned |
+| Starting a unit of work | Make the worktree first (section 2), then `just claim N` from inside it, since the main checkout refuses it. It refuses, naming the other branch, when the issue is claimed or an open PR references it; otherwise it labels the issue and moves the board to In progress. Read the `intrada-shipping` skill next, before any code. Measure the plan's main claim on main before the plan is shown: an issue found by an audit or by reading is reproduced first, and one that no longer reproduces is closed with the measurement, not planned |
 | Asked "what's next" or "what can run in parallel" | Answer from `just status` and the session-start claims list, with no further reads (#1836) |
 | Jon, losing track of the worktrees | `just worktree-status`: whose move each one is, and how many are safe to remove (#2783) |
 | About to start a third fix on one issue | Stop: two corrections on one point mean asking whether the approach is wrong, and `just claim` refuses a third claim at two merged PRs titled with the issue (#1890, #2593) |
@@ -32,34 +32,22 @@ branch (#1702).
 
 | You are | Do |
 |---|---|
-| About to edit anything | `just worktree-new <name>` from the main checkout, then the session that does the work starts inside the worktree with the command it prints, `cd <worktree> && claude`; a session Orca started in a worktree of its own works there and makes no second one |
-| Handing work to another session | `just handover [N]` prints the opener; add the stream by hand when there is more than one. For a fresh start, make the worktree with `just worktree-new` first and paste the opener into a session started inside it, not in the main checkout; the opener's first line says where it goes. The session that wrote the opener exits first, or its lease on the worktree blocks the next one (#2788) |
+| About to edit anything | Work in a worktree of your own. A session started in Orca's workspace is already in one and makes no second; outside Orca, `just worktree-new <name>` from the main checkout, then `cd <worktree> && claude` |
+| Handing work to another session | `just handover [N]` prints the opener; add the stream by hand when there is more than one. Paste it into a session started inside a worktree, never the main checkout; the session that wrote it exits first, or its lease blocks the next (#2788) |
 | Thinking of a second stream | Read `intrada-parallel-streams` first: two by default, at most one touching `crates/` (#1839) |
-| Spawning a subagent | One that edits gets its own worktree (Claude Code's, under `.claude/worktrees`) or works in yours; name the worktree by absolute path for its reads, or `reviewer` diffs the wrong tree (#1861); launch it inside that worktree (move yourself in with `EnterWorktree` first, or give it worktree isolation), since one launched in the main checkout can neither write nor move itself in (#2967) |
-| Your PR has merged | `just worktree-done` inside the worktree, then end the session |
+| Spawning a builder or fixer | Give it Claude Code's isolated worktree, or work in yours and name its absolute path in the brief; a fixer works in the builder's worktree on the same branch, so the worktree stays put between review and fix. Launch it inside that worktree, since one launched in the main checkout can neither write nor move itself in (#2967) |
+| Your PR has merged | `just worktree-done` inside the worktree, once, then end the session |
 
-Every session or helper agent that edits works in its own worktree (#1837,
-#2918). The main checkout is for status, claims and making worktrees:
-its working tree is read-only, a `cd <worktree> && ` prefix from it is
-refused for writes while reads pass, and `.claude/rules/` files load only when
-the session's folder is the worktree and it opens a matching file with the Read
-tool, never through the shell. A helper launched from such a session usually
-gets them the same way, and one launched by a lead in main often does not, so
-no helper counts on them. When rules do not load, read the rule file by hand. A session started in the main checkout
-moves into an existing worktree with Claude Code's `EnterWorktree` tool and
-the worktree's path, with no restart; `just worktree-new` makes one (#2967).
-Plain git commands pass there, though Claude Code may refuse a compound one
-it cannot check, so split it; every helper agent is told so at its start
-(`scripts/subagent-start.sh`, #2976). Worktrees branch from fresh `origin/main` into
-`.claude/worktrees/`, and the worktree lease still holds each one to one
-session. After its PR merges, the session removes its own worktree and
-simulator with `just worktree-done`, which refuses unless the PR is merged, the
-tree is clean and nothing is unpushed; the worktree guard checks the same and
-refuses the usual removal commands on another session's worktree, with some
-unusual command shapes as known limits. `just worktree-rm <name>` is the manual
-removal; it and forced removals skip the merged, clean and pushed check. The
-graphify graph lives only in the main checkout:
-query it there by path for architecture answers, never a full-repo read.
+The main checkout is for status, claims and making worktrees: never edit a
+worktree's files from it. `.claude/rules/` files load only when the session's
+folder is the worktree and it opens a matching file with the Read tool, never
+through the shell; a helper launched from main usually gets none, so when rules
+do not load, read the rule file by hand. Plain git commands pass in a worktree,
+though Claude Code may refuse a compound one it cannot check, so split it
+(`scripts/subagent-start.sh`, #2976). `just worktree-done` refuses unless the PR
+is merged, the tree is clean and nothing is unpushed; `just worktree-rm <name>`
+skips those checks. The graphify graph lives only in the main checkout: query it
+there by path, never a full-repo read.
 
 Read `just worktrees` before touching a worktree you did not create: a clean
 tree at main is not evidence it is free. The lease and what the guard allows
@@ -71,7 +59,7 @@ are in [`worktrees.md`](worktrees.md).
 |---|---|
 | Opening a session | The model and effort Jon's global user settings open it on |
 | Reaching work on the sensitive surfaces | Stay on the opening level, which is the role table's; never ask Jon to type `/effort`, and never a new chat |
-| Handing work down | Settled work goes to a subagent (step 5); a new chat only frees the session (#1836) |
+| Handing work down | Settled work goes to the builder (step 5); a new chat only frees the session (#1836) |
 
 A session opens on Jon's global user settings. Every spawn's model and effort
 come from the role table in
@@ -84,7 +72,7 @@ rounds, lane size and the one approved plan per change are in the same file's
 rate: use it only when latency matters, never to save money.
 
 Superpowers is disabled on purpose, because its "invoke a skill for anything"
-posture fights the tiers; four of its skills stay as globals
+posture fights this route; four of its skills stay as globals
 (`test-driven-development`, `requesting-code-review`, `receiving-code-review`,
 `using-git-worktrees`), and `/speckit-*` is deprecated.
 
@@ -96,67 +84,53 @@ the store or the FFI source, as `just review-route` names them (#2922); auth
 is judged by hand. That work, including
 any bridge change that is not additive (`.claude/rules/sensitive-surfaces.md`),
 runs at the role table's level for sensitive surfaces with `reviewer` paired
-from the core diff. A plan comment, direction
+from the core diff. A plan, direction
 call or unexplained bug counts only when its work is on that list (#1985).
 
 ## 4. Plan
 
-| You are | Do |
-|---|---|
-| Holding a Tier 2 or Tier 3 issue | Write the plan comment on the issue before the first commit and wait for Jon's approval, unless it is the next Tier 2 child of an epic whose body names it, off the sensitive surfaces, naming no choice Jon has not made |
-| Holding a plan comment older than a merge it waited on | Rewrite it against main before building: platforms, line numbers and blockers move (#2792) |
-| Holding a Tier 1 fix | No plan comment; build it |
+The plan is made in Plannotator, by the global rule in `~/.claude/CLAUDE.md`
+(Work): plan first, and a lane under about 150 added lines off the sensitive
+surfaces builds straight after the plan is shown. Once Jon approves it, post it
+to the issue unchanged as the plan comment, before the first commit; the story's
+"When I ..., I see ..." checks are its Done looks like lines for app work. A plan
+comment older than a merge it waited on is rewritten against main before
+building: platforms, line numbers and blockers move (#2792). Before researching
+or planning a topic, search issues and merged PRs for it, since it may have
+shipped already (#2934).
 
-Match ceremony to scope; if unsure, go one tier lighter and drift up. Before
-researching or planning a topic, search issues and merged PRs for it, since
-it may have shipped already (#2934).
-
-- **Tier 1, just do it**: bug fixes, copy, style, renames, lint, one-file
-  refactors, docs.
-- **Tier 2, plan comment** (the default for feature work): a component or
-  screen on existing patterns, an endpoint on established conventions, a field
-  on a model. A new screen gets SwiftUI options and Jon's pick first
-  (`docs/design-workflow.md`), and starts by reading an existing screen, which
-  loads the UI rules.
-- **Tier 3, lightweight spec** (architectural): net-new top-level features,
-  Crux core or non-additive bridge changes, auth or schema changes. The plan
-  comment, then one `specs/<feature>.md` of 100 to 200 lines riding as the
-  PR's first commit, never its own PR. The spec is deleted once the screens
-  ship, unless an open issue cites it (`specs/README.md`).
+A new screen gets SwiftUI options and Jon's pick first
+(`docs/design-workflow.md`), and starts by reading an existing screen, which
+loads the UI rules. A net-new top-level feature, Crux core or non-additive
+bridge change, or auth or schema change also gets one `specs/<feature>.md` of
+100 to 200 lines riding as the PR's first commit, never its own PR, deleted once
+the screens ship unless an open issue cites it (`specs/README.md`).
 
 A feature ships as one PR across the stack, core commits first, then iOS:
 a merged core with no caller is shell-dead (#1374). On the sensitive
 surfaces, `reviewer` reviews the core commits before the screens commits
-start, and lead-only work goes up a tier.
+start, and lead-only work goes up a model level.
 
-A plan comment is about 150 words on the shipping skill's
-[Plan comments](../.claude/skills/intrada-shipping/SKILL.md#plan-comments)
-skeleton; one that runs long means Tier 3. It names the issue's epic, and new
-issues go under it the same turn with `just epic-add`; three or more ordered
-issues with no epic are a new one ([Epics](how-the-work-runs.md#epics)).
-
-Every plan names, per task, whether it is on the sensitive surfaces, where it runs, and its streams and serialisation points per `intrada-parallel-streams`. Worked tier
-examples: [`reference.md`](reference.md).
+The plan names the issue's epic, and new issues go under it the same turn with
+`just epic-add`; three or more ordered issues with no epic are a new one
+([Epics](how-the-work-runs.md#epics)). It also names, per lane, whether it is on
+the sensitive surfaces, where it runs, and its streams and serialisation points
+per `intrada-parallel-streams`.
 
 ## 5. Build
 
 | You are | Do |
 |---|---|
-| Holding a settled plan on an existing pattern | One slice per `task` spawn, briefed by worktree, file and line; check its report against `reviewer` and the gate counts, never by re-reading its files (#1846) |
-| About to run a gate | `test-runner`, never in the lead or inside `task`; a fan-out runs the suites once at the end |
+| Holding an approved plan | One slice per `builder` spawn, briefed by worktree, file and line; the builder runs the gates and the review and hands its findings back; check its report against the gate counts, never by re-reading its files (#1846) |
 | Needing facts from many files | `Explore`, at the role table's level for searches; its findings are leads, not facts |
 | Looking at a file for the second time | grep, then a range; a screenshot is read once and described. The read guard denies a repeat whole-file read, by Read or `cat`, `sed`, `head` or `tail` (#1986), and one over 400 lines (#1844) |
-| Warned at 150k context | Finish the slice in hand; the rest goes to `task` |
-| At 200k | The rest of the unit goes to a subagent now |
+| Warned at 150k context | Finish the slice in hand; the rest goes to a builder |
 | At 400k | `/compact` now, then finish the unit |
-| Mid-task and the thread matters | `/compact`, not `/clear`: it keeps the decisions and drops the tool output |
 
 Context length sets the bill (#1985, #1849).
 
 - **One agent per vertical slice.** Fan out only on independent pieces; the
   lead integrates.
-- **`task` takes a settled slice of at most ten hand-written files**
-  (`.claude/agents/task.md`, #1888); the sensitive surfaces stay with the lead.
 - **Name model and effort on every spawn**, from the role table; agent
   definitions carry no pins. `guard-spawn.sh` brings a spawn with no model
   named, on Fable, or above medium effort to Jon as a permission prompt.
@@ -184,7 +158,10 @@ nothing, so callers stay a grep job. Restart Claude Code after. Installs:
 ## 6. Review
 
 Who reviews, and when, is the review step of the route in the
-[shipping skill](../.claude/skills/intrada-shipping/SKILL.md#the-route).
+[shipping skill](../.claude/skills/intrada-shipping/SKILL.md#the-route). After
+the fixes the `checker` agent runs once on the last commit against the story's
+checks (the plan's Done looks like lines), with screenshots where there is a
+screen; those are the screenshots Jon gives his word on.
 
 ## 7. Ship
 

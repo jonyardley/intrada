@@ -18,7 +18,7 @@ surface. The repo stays the source of truth.
 
 ## The route
 
-1. **Plan comment.** A UI issue's plan comment names the screens that need
+1. **Plan.** A UI issue's approved plan, posted to the issue, names the screens that need
    options. A screen made only of catalogue components on an existing pattern
    can go straight to the build; the plan says so.
 2. **Design brief.** Before anything is drawn, a few lines on the issue under
