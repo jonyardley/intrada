@@ -534,7 +534,10 @@ ios-run: _ios-sync
     # sessions never replace each other's app on the shared one.
     if [ "${SIM_WORKTREE:-}" = "1" ]; then
         udid="$(just _ios-test-sim-udid)"
-        [ -n "$udid" ] || udid="$(bash scripts/ios-sim-device.sh "$(just _ios-test-sim-name)")"
+        [ -n "$udid" ] || udid="$(bash scripts/ios-sim-device.sh "$(just _ios-test-sim-name)")" || {
+            echo "✗ SIM_WORKTREE=1: could not create this worktree's test simulator" >&2
+            exit 1
+        }
         export SIM_UDID="$udid"
     fi
     bash scripts/ios-run-sim.sh

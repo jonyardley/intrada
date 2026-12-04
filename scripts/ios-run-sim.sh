@@ -23,6 +23,10 @@ SIM_DEVICE="${SIM_DEVICE:-iPhone 16}"
 # SIM_UDID names the device outright (`SIM_WORKTREE=1 just ios-run` passes the
 # worktree's own test simulator), so the name search below is skipped.
 UDID="${SIM_UDID:-}"
+if [ -n "$UDID" ] && ! grep -qF "$UDID" <<<"$(xcrun simctl list devices available)"; then
+    echo "✗ SIM_UDID $UDID is not an installed simulator (stale? see: xcrun simctl list devices)" >&2
+    exit 1
+fi
 [ -n "$UDID" ] || UDID=$(xcrun simctl list devices available --json | python3 -c "
 import json, re, sys
 want = sys.argv[1]
