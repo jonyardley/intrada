@@ -26,7 +26,14 @@ expect() {
 
 fx="$tmp/fx"
 catalogue="$fx/design/components"
-mkdir -p "$catalogue/Card" "$catalogue/Duo" "$fx/ios/IntradaTests/__Snapshots__/TokenSwatchSnapshotTests"
+mkdir -p "$catalogue/Card" "$catalogue/Duo" "$fx/design/sketch-kit" "$fx/ios/IntradaTests/__Snapshots__/TokenSwatchSnapshotTests"
+cat >"$fx/design/sketch-kit/tokens.json" <<'TOKENS'
+{"color": {"tokens": [{"name": "ink"}, {"name": "accent"}, {"name": "marker-butter"}]}}
+TOKENS
+cat >"$fx/ios/IntradaTests/TokenSwatchSnapshotTests.swift" <<'SWIFT'
+  private static let colours = [("ink", IntradaColor.ink), ("accent", IntradaColor.accent)]
+  private static let highlighters = [("butter", .butter)]
+SWIFT
 touch "$fx/ios/IntradaTests/__Snapshots__/TokenSwatchSnapshotTests/testTokens.1.png"
 cat >"$catalogue/Card/README.md" <<'PAGE'
 ---
@@ -60,7 +67,8 @@ Intro.
 | Component | What it is for |
 |---|---|
 | [Card](Card/README.md) | The surface |
-| [Duo](Duo/README.md) | Two things |
+| [Duo](Duo/README.md) | Two things \| escaped | and a raw pipe |
+| [Renamed name](Card/README.md) | Same page, other link text |
 | Later | Not written yet |
 INDEX
 
@@ -84,9 +92,11 @@ expect "index has the picture column" 1 "$(count '^| Component | What it is for 
 expect "index separator has three columns" 1 "$(count '^|---|---|---|$' "$catalogue/README.md")"
 expect "thumbnail is the first snapshot, small" 1 "$(count '<img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testDuo.1.png" width="120" alt="Duo"> |$' "$catalogue/README.md")"
 expect "second snapshot is not a thumbnail" 0 "$(count 'testDuoShown' "$catalogue/README.md")"
+expect "link text may differ from the folder, the target decides" 1 "$(count '^| \[Renamed name\](Card/README.md) | Same page, other link text | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testCard.1.png" width="120" alt="Card"> |$' "$catalogue/README.md")"
+expect "a pipe in a description keeps the whole row" 1 "$(count '^| \[Duo\](Duo/README.md) | Two things \\| escaped | and a raw pipe | <img ' "$catalogue/README.md")"
 expect "unlinked row keeps an empty picture cell" 1 "$(count '^| Later | Not written yet |  |$' "$catalogue/README.md")"
 expect "tokens picture sits above the table" 1 "$(awk '/tokens:start/ {t=NR} /^\| Component/ {c=NR} END {print (t && t < c) ? 1 : 0}' "$catalogue/README.md")"
-expect "first column still reads as the component name" "Card Duo Later" "$(awk -F'|' '/^\|/ && !/^\|[ :|-]*$/ {c=$2; gsub(/^ +| +$/, "", c); sub(/^\[/, "", c); sub(/\].*$/, "", c); if (c != "Component") printf "%s ", c}' "$catalogue/README.md" | sed 's/ $//')"
+expect "first column still reads as the component name" "Card Duo Renamed name Later" "$(awk -F'|' '/^\|/ && !/^\|[ :|-]*$/ {c=$2; gsub(/^ +| +$/, "", c); sub(/^\[/, "", c); sub(/\].*$/, "", c); if (c != "Component") printf "%s ", c}' "$catalogue/README.md" | sed 's/ $//')"
 expect "fresh pictures pass --check" 0 "$(run --check)"
 
 cp -R "$fx" "$tmp/fx.good"
@@ -108,6 +118,41 @@ run >/dev/null
 swap '/^ios_snapshots:/d' "$catalogue/Duo/README.md"
 expect "page with no snapshots fails" 1 "$(run --check)"
 expect "names the page" 1 "$(count 'Duo/README.md: no ios_snapshots to draw' "$tmp/err")"
+
+cp -R "$tmp/fx.good" "$tmp/fx.work"
+rm -rf "$fx"
+mv "$tmp/fx.work" "$fx"
+run >/dev/null
+
+printf '| [Gone](Gone/README.md) | No such page |\n' >>"$catalogue/README.md"
+expect "a link to no page fails" 1 "$(run --check)"
+expect "names the row" 1 "$(count 'Gone/README.md, which is not a catalogue page' "$tmp/err")"
+swap '/Gone/d' "$catalogue/README.md"
+
+swap 's/<!-- pictures:end -->/<!-- pictures:end -->Z/' "$catalogue/Card/README.md"
+run >/dev/null
+expect "a character after the end marker survives" 1 "$(count '^Z' "$catalogue/Card/README.md")"
+swap 's/^Z//' "$catalogue/Card/README.md"
+
+swap '/<!-- pictures:end -->/d' "$catalogue/Card/README.md"
+expect "a lone start marker fails" 1 "$(run --check)"
+expect "names the lone marker" 1 "$(count 'Card/README.md: has one pictures marker without the other' "$tmp/err")"
+run >/dev/null || true
+cp "$tmp/fx.good/design/components/Card/README.md" "$catalogue/Card/README.md"
+swap '/<!-- pictures:start/d' "$catalogue/Card/README.md"
+expect "a lone end marker fails" 1 "$(run --check)"
+cp "$tmp/fx.good/design/components/Card/README.md" "$catalogue/Card/README.md"
+swap '/<!-- tokens:end -->/d' "$catalogue/README.md"
+expect "a lone tokens marker fails" 1 "$(run --check)"
+cp "$tmp/fx.good/design/components/README.md" "$catalogue/README.md"
+
+swap 's/("accent", IntradaColor.accent)//' "$fx/ios/IntradaTests/TokenSwatchSnapshotTests.swift"
+expect "a colour without a swatch fails" 1 "$(run --check)"
+expect "names the colour" 1 "$(count 'no swatch for: accent' "$tmp/err")"
+cp "$tmp/fx.good/ios/IntradaTests/TokenSwatchSnapshotTests.swift" "$fx/ios/IntradaTests/"
+swap 's/("butter", .butter)//' "$fx/ios/IntradaTests/TokenSwatchSnapshotTests.swift"
+expect "a highlighter without a swatch fails" 1 "$(run --check)"
+cp "$tmp/fx.good/ios/IntradaTests/TokenSwatchSnapshotTests.swift" "$fx/ios/IntradaTests/"
 
 echo "component-pictures-test: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
