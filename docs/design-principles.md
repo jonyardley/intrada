@@ -290,8 +290,8 @@ lift, and the highlighter as the one bright colour. Indigo and serif titles are
 retired.
 
 - **Interactive colour on paper is ink.** The marker is a fill, with ink on it
-  (11.3:1), on primary buttons, the hero's start button and the swipe under
-  page titles. The hero and celebration toast are dark ink with the marker as
+  (11.3:1), on primary buttons, the hero's start button, the swipe under
+  page titles and the sounding beats in the metronome settings (T44). The hero and celebration toast are dark ink with the marker as
   accent.
 - Type colours are duller than the marker, so a badge never reads as a button.
   A check or outline stays ink for both kinds, because a pastel border on white
@@ -578,3 +578,15 @@ pill, and names an exception to T4.
 - **T39 exception.** A lone ringed button is allowed for the settings button.
   The play and stop disc is an outline so pause stays the one dark disc on the
   player.
+
+### T44: Sounding beats in the metronome settings are filled with the highlighter
+
+**DECIDED 2026-12-04 (#3120).** The beat circles in the metronome settings
+showed a lot of black, because a sounding beat was filled with ink. A sounding
+beat now fills with the musician's highlighter, with ink on its number (11.3:1
+on butter). A silent beat stays a card fill with a hairline outline.
+
+- This extends T24's list of where the highlighter may be a fill. It stays a
+  fill with ink on it, never text or an outline.
+- The highlighter marks what is on, so the circles read as selected at a glance
+  without the weight of ink. The stepper beside them is untouched.

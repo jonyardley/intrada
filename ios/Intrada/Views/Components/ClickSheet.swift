@@ -10,6 +10,7 @@ struct ClickSheet: View {
   let bpm: Int
   let limits: LimitsView
 
+  @Environment(\.marker) private var marker
   @State private var choice: MetreChoice
   @State private var beats: Int
   @State private var unit: UInt8
@@ -184,11 +185,11 @@ struct ClickSheet: View {
               .buttonStyle(.plain)
               .font(IntradaFont.bodyMedium)
               .monospacedDigit()
-              .foregroundStyle(on ? IntradaColor.onAccent : IntradaColor.inkSecondary)
+              .foregroundStyle(on ? IntradaColor.onMarker : IntradaColor.inkSecondary)
               .frame(width: 44, height: 44)
               .contentShape(Rectangle())
               .background(
-                on ? IntradaColor.accent : IntradaColor.cardFill,
+                on ? marker : IntradaColor.cardFill,
                 in: Circle()
               )
               .overlay(
