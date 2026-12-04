@@ -105,14 +105,12 @@ private struct OptionalAccessibility: ViewModifier {
   let id: String?
 
   @ViewBuilder func body(content: Content) -> some View {
-    let described =
-      content
-      .accessibilityValue(value ?? "")
-      .accessibilityHint(hint ?? "")
+    let withValue = value.map { AnyView(content.accessibilityValue($0)) } ?? AnyView(content)
+    let withHint = hint.map { AnyView(withValue.accessibilityHint($0)) } ?? withValue
     if let id {
-      described.accessibilityIdentifier(id)
+      withHint.accessibilityIdentifier(id)
     } else {
-      described
+      withHint
     }
   }
 }
