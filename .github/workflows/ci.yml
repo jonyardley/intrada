@@ -777,7 +777,7 @@ jobs:
       # screen drift from the theme while every other check stays green (#2699).
       - name: Screens take colours and spacing from the theme
         run: bash scripts/check-theme-values.sh
-      # Sketches draw from the kit, so tokens or icons left behind a theme
+      # A canvas draws from the tokens and icons, so ones left behind a theme
       # change put the old look in every new mockup (#2700).
       - name: The sketch kit matches the theme and icons
         run: python3 scripts/sketch-kit.py --check

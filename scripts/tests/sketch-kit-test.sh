@@ -2,8 +2,7 @@
 # Self-test for scripts/sketch-kit.py (#2700): each Theme.swift construct it
 # reads lands in tokens.json with the right value, a line it cannot read fails
 # rather than dropping a token, tokens.css defines what the kit reads (#2772),
-# a stale kit fails --check, and a typed colour, font size, type style or token
-# the kit does not have fails.
+# a stale kit fails --check, and an icon mapped to a missing svg fails.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -96,7 +95,7 @@ struct IntradaShadow {
 }
 EOF
 
-mkdir -p "$tmp/drawable" "$tmp/kit/components"
+mkdir -p "$tmp/drawable" "$tmp/kit"
 cat >"$tmp/drawable/ic_plus.xml" <<'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
@@ -116,13 +115,6 @@ for n in paperTop cardFill ink accent marker marker-butter marker-coral shadow s
 done
 echo "$notes" >"$tmp/kit/token-notes.json"
 echo '{"symbols": {"plus": "plus", "music.note": null}}' >"$tmp/kit/icons.json"
-echo 'window.Intrada = { Card: function () {} };' >"$tmp/kit/components/kit.js"
-echo '.ik-card { background: var(--cardFill); color: var(--ik-own); }' >"$tmp/kit/components/bundle.css"
-for c in ScreenScaffold Card LibraryItemCard MarkerButton TabBar; do
-  mkdir -p "$tmp/kit/components/$c"
-  echo '<div class="pageTitle" style="background: var(--paperTop)"></div>' >"$tmp/kit/components/$c/preview.html"
-done
-
 run() {
   local status=0
   python3 "$script" --theme "$theme" --drawables "$tmp/drawable" --kit "$tmp/kit" "$@" \
@@ -157,8 +149,7 @@ d=json.load(open(sys.argv[1]))
 print(" ".join(":".join(str(s[k]) for k in ("name", "fontSize", "fontWeight", "family")) for s in d["type"]["groups"][0]["styles"]))' "$tmp/kit/tokens.json")"
 expect "icons, launcher skipped" "plus.svg star.svg" "$(ls "$tmp/kit/icons" | tr '\n' ' ' | sed 's/ $//')"
 expect "icon in ink" 1 "$(grep -c 'stroke="#2a2725"' "$tmp/kit/icons/plus.svg")"
-expect "bundle icon follows the text colour" 1 "$(grep -c 'stroke=\\"currentColor' "$tmp/kit/components/bundle.js")"
-css="$tmp/kit/components/tokens.css"
+css="$tmp/kit/tokens.css"
 expect "css alias reads the token" 1 "$(grep -cx '  --accent: var(--ink);' "$css")"
 expect "css marker case alias" 1 "$(grep -cx '  --marker-butter: var(--marker);' "$css")"
 expect "css plain value" 1 "$(grep -cx '  --spacing-card: 16px;' "$css")"
@@ -167,7 +158,7 @@ expect "css sans family" 1 "$(grep -cx '  --font-sans: "Hanken Grotesk", system-
 expect "css type class" 1 "$(grep -cx '.pageTitle { font-family: var(--font-sans); font-size: 30px; font-weight: 600; }' "$css")"
 expect "css mono type class" 1 "$(grep -cx '.figure { font-family: var(--font-mono); font-size: 15px; font-weight: 400; }' "$css")"
 expect "css font face per face" 3 "$(grep -c '^@font-face' "$css")"
-expect "css font from the published fonts folder" 1 "$(grep -c 'url("../fonts/DMMono-Regular.ttf")' "$css")"
+expect "css font from the fonts folder" 1 "$(grep -c 'url("fonts/DMMono-Regular.ttf")' "$css")"
 expect "fresh kit passes --check" 0 "$(run --check)"
 expect "alias left inside a css value fails" \
   'tokens.css: cannot turn `{ink} 50%` for glow into CSS' \
@@ -185,16 +176,16 @@ except kit.KitError as e:
 cp "$css" "$tmp/css.good"
 echo '.extra { color: inherit; }' >>"$css"
 expect "hand-edited tokens.css fails --check" 1 "$(run --check)"
-expect "names the stale tokens.css" 1 "$(grep -c 'stale, run `just sketch-kit`: components/tokens.css$' "$tmp/err")"
+expect "names the stale tokens.css" 1 "$(grep -c 'stale, run `just sketch-kit`: tokens.css$' "$tmp/err")"
 rm "$css"
 expect "missing tokens.css fails --check" 1 "$(run --check)"
-expect "names the missing tokens.css" 1 "$(grep -c 'stale, run `just sketch-kit`: components/tokens.css$' "$tmp/err")"
+expect "names the missing tokens.css" 1 "$(grep -c 'stale, run `just sketch-kit`: tokens.css$' "$tmp/err")"
 cp "$tmp/css.good" "$css"
 
 cp "$theme" "$tmp/Theme.good"
 sed -i.bak 's/0xF7F4EF/0xF7F4F0/' "$theme"
 expect "changed Theme.swift fails --check" 1 "$(run --check)"
-expect "names the stale files" 1 "$(grep -c 'stale, run `just sketch-kit`: tokens.json, components/tokens.css$' "$tmp/err")"
+expect "names the stale files" 1 "$(grep -c 'stale, run `just sketch-kit`: tokens.json, tokens.css$' "$tmp/err")"
 cp "$tmp/Theme.good" "$theme"
 
 sed -i.bak 's/static let ink = Color(hex: 0x2A2725)/static let ink = Color(hex: 0x2A2725)\n  static let glow = ink.mix(paperTop)/' "$theme"
@@ -249,39 +240,14 @@ expect "restored kit generates" 0 "$(run)"
 cp "$tmp/drawable/ic_plus.xml" "$tmp/plus.good"
 sed 's/M12,5L12,19/M12,4L12,20/' "$tmp/plus.good" >"$tmp/drawable/ic_plus.xml"
 expect "changed drawable fails --check" 1 "$(run --check)"
-expect "names the changed icon" 1 "$(grep -c 'stale, run `just sketch-kit`: components/bundle.js, icons/plus.svg$' "$tmp/err")"
+expect "names the changed icon" 1 "$(grep -c 'stale, run `just sketch-kit`: icons/plus.svg$' "$tmp/err")"
 cp "$tmp/plus.good" "$tmp/drawable/ic_plus.xml"
 
 mv "$tmp/drawable/ic_star.xml" "$tmp/star.good"
 expect "deleted drawable fails --check" 1 "$(run --check)"
-expect "names the deleted icon" 1 "$(grep -c 'stale, run `just sketch-kit`: components/bundle.js, icons/star.svg$' "$tmp/err")"
+expect "names the deleted icon" 1 "$(grep -c 'stale, run `just sketch-kit`: icons/star.svg$' "$tmp/err")"
 mv "$tmp/star.good" "$tmp/drawable/ic_star.xml"
 
-cp "$tmp/kit/components/kit.js" "$tmp/kit.good"
-echo 'var later = 1;' >>"$tmp/kit/components/kit.js"
-expect "kit.js left unregenerated fails --check" 1 "$(run --check)"
-expect "names the stale bundle" 1 "$(grep -c 'stale, run `just sketch-kit`: components/bundle.js$' "$tmp/err")"
-cp "$tmp/kit.good" "$tmp/kit/components/kit.js"
-
-echo 'h("b", { className: type("nope") });' >>"$tmp/kit/components/kit.js"
-expect "unknown type style fails" 1 "$(run --check)"
-expect "names the type style" 1 "$(grep -c 'components/kit.js:2: no type style nope' "$tmp/err")"
-cp "$tmp/kit.good" "$tmp/kit/components/kit.js"
-
-expect "kit passes --check again" 0 "$(run --check)"
-cp "$tmp/kit/components/bundle.css" "$tmp/bundle.good"
-echo '.ik-x { color: #2A2725; }' >>"$tmp/kit/components/bundle.css"
-expect "typed colour fails" 1 "$(run --check)"
-expect "names the typed colour" 1 "$(grep -c 'bundle.css:2: a typed colour' "$tmp/err")"
-cp "$tmp/bundle.good" "$tmp/kit/components/bundle.css"
-echo '.ik-x { font-size: 12px; }' >>"$tmp/kit/components/bundle.css"
-expect "typed font size fails" 1 "$(run --check)"
-expect "names the font size" 1 "$(grep -c 'bundle.css:2: a typed font size' "$tmp/err")"
-cp "$tmp/bundle.good" "$tmp/kit/components/bundle.css"
-echo '.ik-x { color: var(--brand); }' >>"$tmp/kit/components/bundle.css"
-expect "unknown token fails" 1 "$(run --check)"
-expect "names the token" 1 "$(grep -c -- '--brand is not in tokens.json' "$tmp/err")"
-cp "$tmp/bundle.good" "$tmp/kit/components/bundle.css"
 echo '{"symbols": {"plus": "plus", "timer": "tab_practice"}}' >"$tmp/kit/icons.json"
 expect "icon mapping to a missing svg fails" 1 "$(run --check)"
 expect "names the mapping" 1 "$(grep -c 'timer maps to tab_practice' "$tmp/err")"

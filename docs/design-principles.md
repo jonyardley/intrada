@@ -432,28 +432,29 @@ snapshot tests. The page comes first: a change to a
 component changes its page, then the SwiftUI version, then its pictures, in
 one PR. Where the audit found several looks for one job,
 the page picks one. `just check` fails when a page and the code disagree on a
-file, a symbol or a picture. The Claude Design system shows the same pages, published from the
-repo and never edited there. Rejected: the Claude Design system as the source
+file, a symbol or a picture. Rejected: a published design system as the source
 (two places that each look like the truth) and a hosted docs platform (no
 check against native code, and a cost).
 
-### T38: New screens are sketched on a small kit copied from the code
+### T38: SwiftUI options are the design surface; a canvas draws on tokens and icons from the code
 
 **DECIDED 2026-10-15 (#2698, #2700).**
 
-The code stays the kit the apps are built from, and the Claude Design system
-carries a small sketch kit so a new screen can be explored on the real look.
-The kit is the tokens and icons, made from `Theme.swift` and the kit's own
-vector drawables by `just sketch-kit`, phone frames at the snapshot devices' sizes,
-and web copies of five components: `ScreenScaffold`, `Card`,
-`LibraryItemCard`, `MarkerButton` and `TabBar`. Each copy names the files it
-copies, takes every colour and type style from the tokens, and changes in the
-same PR as its component. A built screen passes
+The code stays the kit the apps are built from. SwiftUI options built from
+the real components are the design surface, and an optional Claude Design
+canvas draws on tokens and icons made from `Theme.swift` and the kit's own
+vector drawables by `just sketch-kit`. A built screen passes
 `scripts/check-theme-values.sh`, so what was sketched on the tokens is built
-on them. The kit draws cards with the lift (T24) and the
-tab bar as it looks on a phone. Rejected: a full web kit of every component,
-checked against the code (too much to keep true for one person), and Figma (a
-second source and a cost).
+on them. Rejected: a full web kit of every component, checked against the code
+(too much to keep true for one person), and Figma (a second source and a cost).
+On 15 October 2026 the kit also held phone frames and web copies of five
+components; the amendment below retires them.
+
+**Amended 2026-12-04 (#3093).** The web copies of the five components and the
+published design system with its refresh are retired. SwiftUI options from the
+real components are the one design surface, and a canvas is an optional
+sketchpad that is never signed off. The tokens and icons made from the code
+stay for the canvas.
 
 ### T39: Steppers and single buttons are unboxed ink; a stepper's signs sit in thin rings
 
@@ -474,7 +475,7 @@ as one adjustable control. Last time's value differs from today's by a word
 as well as by `inkSecondary`. A small edit belonging to the screen underneath
 opens in a `BottomSheet` rather than expanding a row in place, as an entry is
 edited; the owner chose this on 25 November 2026 for #3004. The written rules are the Controls
-section of `design/sketch-kit/design-system.md`. Rejected: bare signs (a minus
+section of `docs/design-language.md`. Rejected: bare signs (a minus
 reads as a dash), one filled strip per control (brings back the panel), and
 white boxes (heavier than the content).
 

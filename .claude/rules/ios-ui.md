@@ -8,7 +8,7 @@ paths:
 Off-white paper, near-neutral ink, one highlighter as the only bright colour,
 the musician's choice of eight through `@Environment(\.marker)` (#1677);
 Hanken Grotesk for words, DM Mono for figures only. Every token lives in
-`ios/Intrada/DesignSystem/Theme.swift`; the published design system is
+`ios/Intrada/DesignSystem/Theme.swift`; the canvas tokens are
 derived from it.
 
 Read `docs/design-principles.md` before a new surface, layout, flow or
@@ -52,7 +52,7 @@ the allowlist holds only what existed on 18 October 2026 and shrinks
 under #2706.
 
 Deviation is allowed only in an explicit redesign, a flagged conversation
-(Claude Design first, then the plan comment) that updates the tokens and
+(options and Jon's pick first, then the plan comment) that updates the tokens and
 primitives in `Theme.swift`, not a clone in one view.
 
 ## Animated reveals need an opaque backing
@@ -70,8 +70,8 @@ emerges from behind is also opaque and sits on top (`.zIndex(1)`).
 - iPad list-to-detail screens use `ListDetailSplit`, built with the view.
 
 A new screen follows the route in `docs/design-workflow.md`: a design brief on
-the issue, options on a Design canvas, then a SwiftUI sketch from the real
-components, a design review by a fresh `design-reviewer` agent, Jon's word on
-it, then the build from the sketch branch. A new control gets its catalogue
+the issue, an optional canvas, two or three SwiftUI options from the real
+components, Jon's pick, one review of the picked option by a fresh
+`design-reviewer` agent, then the build from the options branch. A new control gets its catalogue
 page and a chosen look before any screen uses it. A new token goes into
 `Theme.swift` first.

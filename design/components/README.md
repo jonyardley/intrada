@@ -2,8 +2,7 @@
 
 Every component the screens are built from, with one page each: what it is
 for, how it looks and behaves, and pictures from the
-snapshot tests. Agents and people read the same pages; the Claude Design
-system shows a copy, published from here and never edited there (#2620).
+snapshot tests. Agents and people read the same pages (#2620).
 
 **Before building a screen,** reach for a component below. If one almost fits,
 add a parameter to it. Never ship a one-off copy: hand-rolled copies are the

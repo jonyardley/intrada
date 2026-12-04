@@ -99,7 +99,7 @@ building: platforms, line numbers and blockers move (#2792). Before researching
 or planning a topic, search issues and merged PRs for it, since it may have
 shipped already (#2934).
 
-A new screen gets a SwiftUI sketch and Jon's word on it first
+A new screen gets SwiftUI options and Jon's pick first
 (`docs/design-workflow.md`), and starts by reading an existing screen, which
 loads the UI rules. A net-new top-level feature, Crux core or non-additive
 bridge change, or auth or schema change also gets one `specs/<feature>.md` of
