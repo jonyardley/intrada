@@ -98,7 +98,7 @@ struct ClickBarLine: View {
   }
 }
 
-struct BeatDot: View {
+private struct BeatDot: View {
   let sounding: Bool
   let current: Bool
   // Scales with Dynamic Type, capped so a twelve-beat bar still fits the row (#1950).
