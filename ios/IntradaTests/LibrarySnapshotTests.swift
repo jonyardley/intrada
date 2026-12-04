@@ -95,7 +95,7 @@ final class LibrarySnapshotTests: SnapshotTestCase {
         store: .previewLibrary), as: config)
   }
 
-  /// The warm-up pill marks the switch only; a typed "warm-up" tag stays a plain tag (#3118).
+  /// The warm-up glyph marks the switch only; a typed "warm-up" tag stays a plain tag (#3118).
   func testLibraryScreenWarmUp() {
     var marked = LibraryItemView.previewPiece
     marked.includeInWarmUp = true
