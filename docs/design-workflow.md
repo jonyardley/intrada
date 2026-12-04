@@ -38,7 +38,10 @@ surface. The repo stays the source of truth.
 4. **Options in SwiftUI.** Two or three options in one debug only file,
    `ios/Intrada/Sketches/<Name>Sketch.swift`, wrapped in `#if DEBUG` because
    the app target takes in the whole folder, from the real catalogue
-   components, with fixture data and no core changes. One `#Preview` per
+   components, keeping the principles the brief names as written in
+   `docs/design-language.md`, with fixture data and no core changes; an
+   option that breaks one says which on the page, so the review after the
+   pick finds matters of taste, not rule breaches (#3099). One `#Preview` per
    option and state (empty, error, the longest content). Pictures come from
    `RenderPreview`; with no Xcode tool server, from one snapshot test at
    `ios/IntradaTests/<Name>SketchSnapshotTests.swift` (`just
