@@ -520,7 +520,10 @@ pub(super) fn set_todays_minutes(
         model.raise_error(LibraryError::NotFound { id: item_id }.to_string());
         return crux_core::render::render();
     }
-    let minutes = minutes.clamp(1, validation::MAX_PLANNED_DURATION_SECS / 60);
+    let minutes = minutes.clamp(
+        validation::MIN_PLANNED_DURATION_SECS / 60,
+        validation::MAX_PLANNED_DURATION_SECS / 60,
+    );
     let day = crate::analytics::LocalClock::from_now(now, model.utc_offset_minutes).today;
     model.todays_minutes.set(day, item_id, minutes);
     model.last_error = None;

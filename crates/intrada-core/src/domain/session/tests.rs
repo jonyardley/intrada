@@ -7606,6 +7606,28 @@ fn a_planned_start_uses_the_set_minutes_then_clears_them() {
 }
 
 #[test]
+fn ticked_keys_and_changed_minutes_both_reach_the_started_session() {
+    let mut m = scales_model();
+    let now = Utc::now();
+    tick(&mut m, "scales", &["D major", "G major"], now);
+    set_minutes(&mut m, "scales", 17, now);
+
+    assert_eq!(todays_labels(&m, now), ["G major", "D major"]);
+    assert_eq!(plan_minutes(&m, now).0, [17]);
+
+    update(
+        &mut m,
+        Event::Session(SessionEvent::StartPlannedSession { now }),
+    );
+
+    let first = &session_entries(&m)[0];
+    assert_eq!(first.plan.key, Some(key("G major")));
+    assert_eq!(first.plan.duration_secs, Some(17 * 60));
+    assert_eq!(m.todays_keys, crate::plan::TodaysKeys::default());
+    assert_eq!(m.todays_minutes, crate::plan::TodaysMinutes::default());
+}
+
+#[test]
 fn set_minutes_do_not_carry_to_the_next_day() {
     let mut m = scales_model();
     let now = Utc::now();
