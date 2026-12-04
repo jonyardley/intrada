@@ -1,10 +1,7 @@
 import SharedTypes
 import SwiftUI
 
-/// The bar as dots inside the start pill: one per beat, filled where the click
-/// sounds and hollow where it does not, with a ring travelling on the beat being
-/// heard. Filled and hollow, never colour alone (T3). A bar too wide for the
-/// line tightens its gaps, then shows one dot per group (T43, #2139).
+/// The bar as dots inside the start pill, filled where the click sounds (T3, T43).
 struct ClickBeatDots: View {
   enum Fit { case full, compact, grouped }
 

@@ -158,9 +158,10 @@ struct ClickControl: View {
     let colour =
       unavailable ? IntradaColor.danger : (dragging ? IntradaColor.accent : IntradaColor.ink)
     Group {
-      if unavailable {
+      switch reading(dragging: dragging) {
+      case .unavailable:
         Text("Metronome unavailable").lineLimit(1).fixedSize()
-      } else if !isRunning, let marking {
+      case .marking(let marking):
         HStack(spacing: 0) {
           if truncating {
             Text(marking).lineLimit(1).truncationMode(.tail)
@@ -170,9 +171,9 @@ struct ClickControl: View {
           Text(", ").fixedSize()
           tempoNumber(shown)
         }
-      } else if !isRunning && atSeededTempo && !dragging {
+      case .metronome:
         Text("Metronome").lineLimit(1).fixedSize()
-      } else {
+      case .tempo:
         HStack(spacing: 0) {
           Text(prefix(shown) + " ").fixedSize()
           tempoNumber(shown)
@@ -182,6 +183,28 @@ struct ClickControl: View {
     .font(IntradaFont.bodyMedium)
     .monospacedDigit()
     .foregroundStyle(colour)
+  }
+
+  private enum Reading: Equatable {
+    case unavailable, metronome, tempo
+    case marking(String)
+  }
+
+  /// The marking holds only while stopped on the piece's own tempo.
+  private func reading(dragging: Bool) -> Reading {
+    if unavailable { return .unavailable }
+    guard !isRunning, atSeededTempo else { return .tempo }
+    if let marking { return .marking(marking) }
+    return dragging ? .tempo : .metronome
+  }
+
+  func readoutText(shown: Int, dragging: Bool) -> String {
+    switch reading(dragging: dragging) {
+    case .unavailable: "Metronome unavailable"
+    case .marking(let marking): "\(marking), \(shown)"
+    case .metronome: "Metronome"
+    case .tempo: words(shown).text
+    }
   }
 
   /// Three digits wide whatever the tempo, so the pill keeps its width while a
@@ -211,7 +234,8 @@ struct ClickControl: View {
     if unavailable { return "unavailable" }
     let tempo = "\(bpm) \(TempoUnit.spokenName(metre.unit)) beats per minute"
     let time = "\(TempoUnit.metreLabel(metre)) time"
-    return [isRunning ? nil : marking, tempo, time].compactMap { $0 }.joined(separator: ", ")
+    let named = isRunning || !atSeededTempo ? nil : marking
+    return [named, tempo, time].compactMap { $0 }.joined(separator: ", ")
   }
 
   private func words(_ shown: Int) -> TempoWords {

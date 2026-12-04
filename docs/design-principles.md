@@ -217,6 +217,8 @@ play closed. Anything else is a default, and a default is not data.
 
 ### T19: The click can sound a subset of the bar, and then it must show the bar
 
+**Superseded in part by T43 (#1627).**
+
 **DECIDED 2026-09-02 (#1364, #1367, #1499;
 [`specs/practice-instruments.md`](../specs/practice-instruments.md)).** Partly
 reverses T14. Metre and pattern stay one or two layers down. The pass counter
@@ -228,8 +230,7 @@ it made resident went with #2791.
   gates which beats sound.
 - **The row never implies every beat.** Pattern dots, filled and hollow, never
   colour alone (T3).
-- **The bar gets its own line under the tempo** (superseded by T43: the beat
-  dots now sit inside the start pill, with a settings button beside it), while sounding, as a sunken
+- **The bar gets its own line under the tempo** while sounding, as a sunken
   pill with a settings glyph (#2139) that opens the pattern sheet, so T14's
   start/stop tap is never contested. On a bar too wide for the row, the pill
   tightens its groups, then drops the metre, before it overflows.

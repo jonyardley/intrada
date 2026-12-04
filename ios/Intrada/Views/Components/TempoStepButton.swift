@@ -3,7 +3,7 @@ import SwiftUI
 /// Minus or plus in a thin ring, the stepper button every stepper shares (T39),
 /// or a lone round button such as the metronome's settings (T43).
 /// A stepper ignores its children for one adjustable value, so the label is
-/// inert there, not unused.
+/// inert there, not unused. A lone button speaks its value and hint when given.
 struct TempoStepButton: View {
   let systemImage: String
   let label: String

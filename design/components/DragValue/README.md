@@ -4,7 +4,7 @@ status: proposed
 ios_symbol: DragValue, TempoDrag
 ios_file: ios/Intrada/Views/Components/DragValue.swift
 ios_snapshots: ComponentSnapshotTests/testTempoDrag.1.png, FocusPlayerSnapshotTests/testClickControlStates.1.png, FocusPlayerSnapshotTests/testClickControlDraggingStates.1.png, FocusPlayerSnapshotTests/testClickControlRunningQuaver.1.png, FocusPlayerSnapshotTests/testClickControlLongCase.1.png
-decisions: T16
+decisions: T16, T43
 ---
 
 # DragValue

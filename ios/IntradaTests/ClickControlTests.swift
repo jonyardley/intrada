@@ -10,11 +10,11 @@ struct ClickControlTests {
 
   private func control(
     bpm: Int = 96, metre: Metre? = nil, running: Bool = false, unavailable: Bool = false,
-    marking: String? = "Andante"
+    marking: String? = "Andante", atSeeded: Bool = true
   ) -> ClickControl {
     ClickControl(
       bpm: bpm, metre: metre ?? common, step: 2, band: 40...208, isRunning: running,
-      unavailable: unavailable, atSeededTempo: true, marking: marking,
+      unavailable: unavailable, atSeededTempo: atSeeded, marking: marking,
       onToggle: {}, onStep: { _ in }, onDragChange: { _ in })
   }
 
@@ -31,7 +31,40 @@ struct ClickControlTests {
       control(bpm: 72, running: true).spokenValue == "72 crotchet beats per minute, 4/4 time")
   }
 
+  @Test func aStoppedPillAtThePiecesTempoReadsItsMarking() {
+    #expect(control(bpm: 66).readoutText(shown: 66, dragging: false) == "Andante, 66")
+  }
+
+  @Test func aStoppedPillWithNoMarkingReadsMetronomeUntilMoved() {
+    #expect(control(marking: nil).readoutText(shown: 96, dragging: false) == "Metronome")
+    #expect(
+      control(marking: nil, atSeeded: false).readoutText(shown: 100, dragging: false) == "♩ = 100")
+  }
+
+  @Test func aStoppedDragDropsTheMarkingOnceTheTempoLeavesThePiecesOwn() {
+    #expect(
+      control(bpm: 76, atSeeded: false).readoutText(shown: 76, dragging: false) == "♩ = 76")
+    #expect(
+      control(marking: nil).readoutText(shown: 98, dragging: true) == "♩ = 98",
+      "no marking: a drag that has begun reads the number")
+    #expect(
+      control(bpm: 76, metre: Metre(beats: 6, unit: 8, groups: [3, 3]), atSeeded: false)
+        .readoutText(shown: 76, dragging: false) == "♪ = 76")
+  }
+
+  @Test func theSpokenValueDropsTheMarkingOnceTheTempoLeavesThePiecesOwn() {
+    #expect(
+      control(bpm: 76, atSeeded: false).spokenValue == "76 crotchet beats per minute, 4/4 time")
+  }
+
+  @Test func aRunningPillReadsTheTempoWithNoMarking() {
+    #expect(control(bpm: 72, running: true).readoutText(shown: 72, dragging: false) == "♩ = 72")
+  }
+
   @Test func aClickThatCouldNotStartSaysSoInPlace() {
+    #expect(
+      control(unavailable: true).readoutText(shown: 96, dragging: false)
+        == "Metronome unavailable")
     #expect(control(unavailable: true).spokenValue == "unavailable")
   }
 

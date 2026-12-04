@@ -405,11 +405,7 @@ struct FocusPlayerScreen: View {
     TimerRing(elapsed: elapsed, planned: planned.map(Int.init), size: 200)
   }
 
-  // A marking with no BPM, or one outside the click's range (crotchet = 240
-  // plays 208), names the click instead (#1942).
-  // The ring reads the audio's clock through the engine on every frame, so it
-  // cannot drift against the click the way a view timer would (T19). Snapshots
-  // and Reduce Motion get a settled frame with no ring.
+  // A marking with no BPM, or one outside the click's range, names the click instead (#1942).
   private func clickRow(_ active: ActiveSessionView) -> some View {
     let animated = referenceDate == nil && !reduceMotion
     return ClickControl(
