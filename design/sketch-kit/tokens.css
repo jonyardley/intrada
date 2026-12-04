@@ -64,7 +64,7 @@
   --spacing-cardCompact: 12px;
   --spacing-card: 16px;
   --spacing-section: 24px;
-  --radius-card: 3px;
+  --radius-card: 8px;
   --shadow-card: 0 1px 1px rgba(42, 39, 37, 0.05);
   --shadow-button: 0 1px 1px rgba(42, 39, 37, 0.06);
   --shadow-lifted: 0 3px 6px rgba(42, 39, 37, 0.05);

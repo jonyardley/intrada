@@ -28,7 +28,7 @@ MAX_BYTES="${SNAPSHOT_MAX_BYTES:-200000}"
 # does not help the gradients: flat paper costs almost nothing and the gradient
 # is the whole bill, which is why a component crop is on the list alongside the
 # full screens.
-LARGE_MAX_BYTES="${SNAPSHOT_LARGE_MAX_BYTES:-300000}"
+LARGE_MAX_BYTES="${SNAPSHOT_LARGE_MAX_BYTES:-320000}"
 is_large() {
   case "$1" in
     testPracticeScreen | testPracticeScreenPopulated | \

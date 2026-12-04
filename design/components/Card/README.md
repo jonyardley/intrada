@@ -30,11 +30,11 @@ The white surface every grouped block of content sits on, lifted faintly off the
 
 ## Variants
 
-- **Card with lift** (`cardSurface()` with `cardShadow()`): use for every card on paper. This is the look T24 in [the design principles](../../../docs/design-principles.md) decided ("white cards with a 3pt corner and a faint lift").
+- **Card with lift** (`cardSurface()` with `cardShadow()`): use for every card on paper. This is the look T24 in [the design principles](../../../docs/design-principles.md) decided (white cards with a faint lift; the corner was softened to 8 points later).
 - **Card without lift** (`cardSurface()` alone): use only inside something already lifted, such as a sheet or a card in a card.
 - **Filled card** (`cardSurface(fill:)` with `cardShadow()`): use only where a card turns ready to tap and takes the musician's highlighter, read from `@Environment(\.marker)`. The fill replaces white and drops the hairline edge; the lift stays. The player's `MoveOnCard` does this (#3010).
 
-Every card has the same 3 point corner. The corner parameter goes in #2664.
+Every card has the same 8 point corner. The corner parameter goes in #2664.
 
 ## Behaviour
 
@@ -44,7 +44,7 @@ No card in the app is drawn with the lift yet; restoring it everywhere is part o
 
 ## Content
 
-- The fill is `cardFill`, white, with a one point `hairline` edge, the `IntradaRadius.card` corner (3 points) and the `IntradaShadow.card` lift through `cardShadow()`.
+- The fill is `cardFill`, white, with a one point `hairline` edge, the `IntradaRadius.card` corner (8 points) and the `IntradaShadow.card` lift through `cardShadow()`.
 - Content sits `IntradaSpacing.card` (16) in from the edge, or `cardCompact` (12) in a dense list.
 - A card's lead line is `cardTitle`; secondary lines are `inkSecondary`.
 - A card has no states of its own; a filled card is the state of the control that draws it. A pressable card (a library row) uses the press style of the control inside it.

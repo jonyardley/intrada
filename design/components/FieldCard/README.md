@@ -39,7 +39,7 @@ No motion and no haptic.
 
 ## Content
 
-- The card is `cardSurface()`: white with a hairline edge and the 3 point corner.
+- The card is `cardSurface()`: white with a hairline edge and the 8 point corner.
 - The label is `FieldLabel`, 15 point medium, in `inkSecondary`.
 - The control sits `IntradaSpacing.controlGap` (8) under the label.
 - The content sits 16 in from the sides (`IntradaSpacing.card`) and 10 from the top and bottom. Moving the 10 onto a spacing token is #2237.
