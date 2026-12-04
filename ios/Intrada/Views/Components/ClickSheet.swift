@@ -186,6 +186,7 @@ struct ClickSheet: View {
               .monospacedDigit()
               .foregroundStyle(on ? IntradaColor.onAccent : IntradaColor.inkSecondary)
               .frame(width: 44, height: 44)
+              .contentShape(Rectangle())
               .background(
                 on ? IntradaColor.accent : IntradaColor.cardFill,
                 in: Circle()
