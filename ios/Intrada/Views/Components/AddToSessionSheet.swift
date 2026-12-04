@@ -37,14 +37,16 @@ struct AddToSessionSheet: View {
       ScrollView {
         VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
           recentlyPractisedSection
-          if showsRecentlyPractised && !libraryRows.isEmpty {
-            SectionHeader(title: "Library")
-          }
-          Text("Pieces bring their related exercises as a group.")
-            .font(IntradaFont.secondary)
-            .foregroundStyle(IntradaColor.inkSecondary)
-          LazyVStack(spacing: IntradaSpacing.cardCompact) {
-            ForEach(libraryRows, id: \.id) { libraryRow($0) }
+          if !libraryRows.isEmpty {
+            if showsRecentlyPractised {
+              SectionHeader(title: "Library")
+            }
+            Text("Pieces bring their related exercises as a group.")
+              .font(IntradaFont.secondary)
+              .foregroundStyle(IntradaColor.inkSecondary)
+            LazyVStack(spacing: IntradaSpacing.cardCompact) {
+              ForEach(libraryRows, id: \.id) { libraryRow($0) }
+            }
           }
         }
         .padding(IntradaSpacing.card)
