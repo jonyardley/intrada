@@ -121,9 +121,6 @@ struct FocusPlayerScreen: View {
       centerInfo(active).fadeUp(1)
       timer(active).fadeUp(2).padding(.top, IntradaSpacing.section)
       clickRow(active).padding(.top, IntradaSpacing.controlGap)
-      if click.isRunning {
-        barLine.padding(.top, IntradaSpacing.controlGap)
-      }
       Spacer(minLength: IntradaSpacing.card)
       controls(active).fadeUp(3)
     }
@@ -410,15 +407,19 @@ struct FocusPlayerScreen: View {
 
   // A marking with no BPM, or one outside the click's range (crotchet = 240
   // plays 208), names the click instead (#1942).
+  // The ring reads the audio's clock through the engine on every frame, so it
+  // cannot drift against the click the way a view timer would (T19). Snapshots
+  // and Reduce Motion get a settled frame with no ring.
   private func clickRow(_ active: ActiveSessionView) -> some View {
-    let declared = click.soundsTarget
+    let animated = referenceDate == nil && !reduceMotion
     return ClickControl(
-      bpm: click.bpm, unit: click.metre.unit, step: click.tempoStep, band: click.band,
+      bpm: click.bpm, metre: click.metre, step: click.tempoStep, band: click.band,
       isRunning: click.isRunning,
       unavailable: click.unavailable,
       atSeededTempo: click.isAtSeededTempo,
-      targetDisplay: declared ? active.currentItemTempoLine : nil,
-      targetSpoken: declared ? active.currentItemTempoLineSpoken : nil,
+      marking: click.soundsTarget ? active.currentItemTempoMarking : nil,
+      sounding: click.sounding,
+      currentBeat: animated ? { click.currentBeat() } : nil,
       onToggle: {
         click.toggle()
         recordTempoChange()
@@ -430,31 +431,13 @@ struct FocusPlayerScreen: View {
       onDragChange: {
         click.setBpm($0)
         recordTempoChange()
-      })
+      },
+      onSettings: { configuringClick = true })
   }
 
   /// The core keeps the tempo once it settles, so a drag sends each value it commits (#2107).
   private func recordTempoChange() {
     store.send(.session(.tempoChanged(now: SessionClock.nowRFC3339(), reading: tempoReading)))
-  }
-
-  // The indicator reads the audio's clock through the engine on every frame,
-  // so it cannot drift against the click the way a view timer would (T19).
-  // Snapshots and Reduce Motion get a settled frame with no ring.
-  @ViewBuilder private var barLine: some View {
-    if referenceDate != nil || reduceMotion {
-      barLineBody(currentBeat: nil)
-    } else {
-      TimelineView(.animation(minimumInterval: 1.0 / 30)) { _ in
-        barLineBody(currentBeat: click.currentBeat())
-      }
-    }
-  }
-
-  private func barLineBody(currentBeat: Int?) -> some View {
-    ClickBarLine(
-      metre: click.metre, sounding: click.sounding, currentBeat: currentBeat,
-      onTap: { configuringClick = true })
   }
 
   // ── Bottom: pause, then the card that moves on (#3010) ──

@@ -22,6 +22,10 @@ struct DragValue<Readout: View>: View {
   let accessibilityIdentifier: String
   /// The capsule's fill at rest; a drag always washes it in the accent.
   var restingFill: Color = .clear
+  /// A hairline round the capsule at rest; a drag hides it under the wash.
+  var restingBorder: Color = .clear
+  /// The up and down glyph; hidden where the value cannot be dragged.
+  var showsGlyph = true
   /// The least time between writes during a drag; the last step always lands on release.
   var commitInterval: Duration = .zero
   /// A VoiceOver swipe's step; by default it moves the value one step within the range.
@@ -45,8 +49,8 @@ struct DragValue<Readout: View>: View {
   init(
     value: Int, step: Int, range: ClosedRange<Int>, tap: Tap,
     accessibilityLabel: String, accessibilityValue: String, accessibilityIdentifier: String,
-    restingFill: Color = .clear, commitInterval: Duration = .zero,
-    initiallyDragging: Bool = false,
+    restingFill: Color = .clear, restingBorder: Color = .clear, showsGlyph: Bool = true,
+    commitInterval: Duration = .zero, initiallyDragging: Bool = false,
     onAdjust: ((Int) -> Void)? = nil,
     onChange: @escaping (Int) -> Void,
     @ViewBuilder readout: @escaping (Int, Bool) -> Readout
@@ -59,6 +63,8 @@ struct DragValue<Readout: View>: View {
     self.accessibilityValue = accessibilityValue
     self.accessibilityIdentifier = accessibilityIdentifier
     self.restingFill = restingFill
+    self.restingBorder = restingBorder
+    self.showsGlyph = showsGlyph
     self.commitInterval = commitInterval
     self.onAdjust = onAdjust
     self.onChange = onChange
@@ -90,7 +96,7 @@ struct DragValue<Readout: View>: View {
   private var capsule: some View {
     HStack(spacing: IntradaSpacing.controlGap / 2) {
       readout(displayed, isDragging)
-      if !isDragging {
+      if !isDragging && showsGlyph {
         Image(systemName: "arrow.up.and.down")
           .iconSize(.caption, weight: .semibold)
           .foregroundStyle(IntradaColor.inkFaintIcon)
@@ -100,7 +106,13 @@ struct DragValue<Readout: View>: View {
     .opacity(typing ? 0 : 1)
     .padding(.horizontal, IntradaSpacing.cardCompact)
     .frame(minHeight: 44)
-    .background(fill, in: Capsule())
+    .background(fill, in: Capsule(style: .circular))
+    // Circular, not the default continuous: a continuous capsule's inset stroke
+    // draws a straight tick outside each end.
+    .overlay {
+      Capsule(style: .circular)
+        .strokeBorder(isDragging ? .clear : restingBorder, lineWidth: 1)
+    }
     .dropShadow(isDragging ? .lifted : .none)
     .scaleEffect(isDragging ? 1.04 : 1)
   }

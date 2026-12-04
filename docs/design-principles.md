@@ -92,7 +92,8 @@ sole carrier of meaning.** Every type signal also carries a shape or text cue
 
 **DECIDED 2026-05-31.** The principle is **"the most direct affordance the
 platform offers"**, with one hard floor: **no action may be reachable *only*
-through a hidden gesture.** Gestures (swipe-to-delete, long-press menu) are
+through a hidden gesture** (one named exception: T43's drag-only tempo).
+Gestures (swipe-to-delete, long-press menu) are
 accelerators on top of a visible, non-gesture path, such as the
 action in the detail screen or a sheet, and offered to VoiceOver.
 Audit: #761.
@@ -142,6 +143,8 @@ Decided for the coach and retired with it on 2026-08-13 (#1344). The voice
 rules from T13 live in [`tone-of-voice.md`](tone-of-voice.md).
 
 ### T14: The click starts on a tap and only then offers a tempo
+
+**Superseded by T43 (#1627).**
 
 **DECIDED 2026-08-19 (#1398).** An instance of T2. Tapping the tempo line
 sounds a click at that tempo; only while it sounds does the row grow a
@@ -225,7 +228,8 @@ it made resident went with #2791.
   gates which beats sound.
 - **The row never implies every beat.** Pattern dots, filled and hollow, never
   colour alone (T3).
-- **The bar gets its own line under the tempo**, while sounding, as a sunken
+- **The bar gets its own line under the tempo** (superseded by T43: the beat
+  dots now sit inside the start pill, with a settings button beside it), while sounding, as a sunken
   pill with a settings glyph (#2139) that opens the pattern sheet, so T14's
   start/stop tap is never contested. On a bar too wide for the row, the pill
   tightens its groups, then drops the metre, before it overflows.
@@ -551,3 +555,25 @@ To tune it, change the numbers in the `tuning` block at the top of
 `ranking.rs`: the gap by score, the bonus for returns, and the multiples of the
 gap at which something goes cold. Library sort, recently practised and the
 Progress lists order things for browsing and stay outside it.
+
+### T43: The click is one start pill with a settings button beside it
+
+**DECIDED 2026-12-04 (#1627).** Retires T14, folds T19's beat row into the
+pill, and names an exception to T4.
+
+- **T14 is retired.** The time signature and which beats sound are reachable
+  before the click starts, from a round settings button beside the start pill.
+  The slower and faster buttons are removed.
+- **T19's beat row folds into the pill.** Stopped, the pill reads an outline
+  play disc, the time signature, a thin divider, then the marking and tempo.
+  Sounding, it reads a stop disc, the beat dots, a divider and the tempo, filled
+  with the musician's highlighter. The row keeps one height, so starting the
+  click moves nothing below it (closes #1737). Past six beats the dots become
+  one per group; a marking too long for the line ends in an ellipsis and the
+  tempo number always shows.
+- **T4 exception.** Tempo is set by dragging the pill, cued by the up and down
+  arrow, with VoiceOver's swipe as the other route. No action is reachable only
+  by a gesture except this one, on the owner's word.
+- **T39 exception.** A lone ringed button is allowed for the settings button.
+  The play and stop disc is an outline so pause stays the one dark disc on the
+  player.

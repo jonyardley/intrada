@@ -2,30 +2,34 @@ import IntradaCoreFFI
 import SharedTypes
 import SwiftUI
 
-/// The Focus Player's metronome row. The steppers exist only while the click
-/// sounds, so configuration stays one layer down (design-principles T14, T2).
+/// The Focus Player's metronome: one start pill and a round settings button
+/// beside it (T43). Tempo is set by dragging the pill or by VoiceOver's swipe.
 struct ClickControl: View {
   let bpm: Int
-  /// The metre's beat value: the readout says `♪ = 168` in 7/8, never `♩`.
-  var unit: UInt8 = 4
+  let metre: Metre
   let step: Int
-  /// The core's band in `unit`, which the drag stops at (#2225).
+  /// The core's band in the metre's beat value, which the drag stops at (#2225).
   let band: ClosedRange<Int>
   let isRunning: Bool
   let unavailable: Bool
-  /// False once `bpm` is stepped off what the item seeded: the row then reads as
-  /// the click, so stopping never advertises a tempo the next tap would not play.
+  /// False once `bpm` is moved off what the item seeded: a stopped pill with no
+  /// marking then reads the tempo rather than "Metronome".
   let atSeededTempo: Bool
-  /// The item's declared tempo. Nil when the row names the click instead.
-  let targetDisplay: String?
-  let targetSpoken: String?
+  /// The item's declared tempo marking, such as "Andante". Nil names the click instead.
+  let marking: String?
+  let sounding: UInt16
+  /// The audio clock's beat; nil settles the ring (snapshots, Reduce Motion).
+  let currentBeat: (() -> Int?)?
   let onToggle: () -> Void
   let onStep: (Int) -> Void
   /// The drag's absolute target, unlike `onStep`'s relative nudge (#1823).
   let onDragChange: (Int) -> Void
+  let onSettings: () -> Void
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.marker) private var marker
+  @ScaledMetric(relativeTo: .caption) private var dividerHeight: CGFloat = 16
+  @ScaledMetric(relativeTo: .body) private var disc: CGFloat = 28
   private let initiallyDragging: Bool
 
   /// Must stay at or above `ClickEngine.leadInSeconds`, or a commit inside
@@ -36,65 +40,165 @@ struct ClickControl: View {
     Int(ClickEngine.leadInSeconds * 1000) + 20)
 
   init(
-    bpm: Int, unit: UInt8 = 4, step: Int, band: ClosedRange<Int>, isRunning: Bool,
-    unavailable: Bool, atSeededTempo: Bool,
-    targetDisplay: String?, targetSpoken: String?, onToggle: @escaping () -> Void,
-    onStep: @escaping (Int) -> Void, onDragChange: @escaping (Int) -> Void,
+    bpm: Int, metre: Metre = Metre(beats: 4, unit: 4, groups: nil), step: Int,
+    band: ClosedRange<Int>, isRunning: Bool, unavailable: Bool, atSeededTempo: Bool,
+    marking: String?, sounding: UInt16 = 0b1111, currentBeat: (() -> Int?)? = nil,
+    onToggle: @escaping () -> Void, onStep: @escaping (Int) -> Void,
+    onDragChange: @escaping (Int) -> Void, onSettings: @escaping () -> Void = {},
     initiallyDragging: Bool = false
   ) {
     self.bpm = bpm
-    self.unit = unit
+    self.metre = metre
     self.step = step
     self.band = band
     self.isRunning = isRunning
     self.unavailable = unavailable
     self.atSeededTempo = atSeededTempo
-    self.targetDisplay = targetDisplay
-    self.targetSpoken = targetSpoken
+    self.marking = marking
+    self.sounding = sounding
+    self.currentBeat = currentBeat
     self.onToggle = onToggle
     self.onStep = onStep
     self.onDragChange = onDragChange
+    self.onSettings = onSettings
     self.initiallyDragging = initiallyDragging
   }
 
   var body: some View {
     HStack(spacing: IntradaSpacing.controlGap) {
-      if isRunning {
-        TempoStepButton(systemImage: "minus", label: "Slower") { onStep(-step) }
-          .transition(.opacity)
-      }
-      toggle
-      if isRunning {
-        TempoStepButton(systemImage: "plus", label: "Faster") { onStep(step) }
-          .transition(.opacity)
-      }
+      pill
+      TempoStepButton(
+        systemImage: "slider.horizontal.3", label: "Metronome settings",
+        isEnabled: !unavailable, ringSize: 44, haptic: .impact,
+        accessibilityValue: ClickBeatDots.spokenValue(metre: metre, sounding: sounding),
+        accessibilityHint: "Choose the time signature and which beats sound",
+        accessibilityIdentifier: "click.settings", action: onSettings
+      )
+      .layoutPriority(1)
     }
+    .frame(maxWidth: .infinity)
     .animation(reduceMotion ? nil : IntradaMotion.snappy, value: isRunning)
+    .animation(reduceMotion ? nil : IntradaMotion.snappy, value: bpm)
   }
 
-  private var toggle: some View {
+  // ── Start pill ──
+
+  private enum Layout { case roomy, tight, short }
+
+  private var pill: some View {
     DragValue(
-      value: bpm, step: step, range: band,
-      tap: .action(onToggle),
+      value: bpm, step: step, range: band, tap: .action(onToggle),
       accessibilityLabel: isRunning ? "Stop the metronome" : "Start the metronome",
       accessibilityValue: spokenValue, accessibilityIdentifier: "click.toggle",
       restingFill: isRunning ? marker : .clear,
+      restingBorder: isRunning ? .clear : IntradaColor.divider,
+      showsGlyph: !unavailable,
       commitInterval: Self.commitInterval, initiallyDragging: initiallyDragging,
       onAdjust: onStep, onChange: onDragChange
     ) { shown, dragging in
-      Label(readout(bpm: shown), systemImage: "metronome")
-        .font(dragging ? IntradaFont.title : IntradaFont.bodyMedium)
-        .monospacedDigit()
-        // "♩ = 208" is one notation token; at the largest text sizes it wraps
-        // between the glyph and the number, which reads as two facts.
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
-        .foregroundStyle(dragging ? IntradaColor.accent : tint)
+      ViewThatFits(in: .horizontal) {
+        content(.roomy, shown, dragging)
+        content(.tight, shown, dragging)
+        content(.short, shown, dragging)
+        content(.short, shown, dragging, truncating: true)
+      }
     }
   }
 
-  // The steppers are gone while the click is stopped and a drag is out of
-  // VoiceOver's reach, so a swipe is the only way to set the tempo (#1943).
+  private func content(
+    _ layout: Layout, _ shown: Int, _ dragging: Bool, truncating: Bool = false
+  ) -> some View {
+    HStack(spacing: layout == .roomy ? IntradaSpacing.cardCompact : IntradaSpacing.controlGap) {
+      startDisc
+      if !unavailable {
+        leading(layout)
+      }
+      readout(shown, dragging, truncating: truncating)
+    }
+  }
+
+  private var startDisc: some View {
+    let colour = unavailable ? IntradaColor.inkFainter : IntradaColor.ink
+    return Circle()
+      .strokeBorder(colour, lineWidth: 1)
+      .frame(width: disc, height: disc)
+      .overlay {
+        Image(systemName: isRunning ? "stop.fill" : "play.fill")
+          .iconSize(.caption)
+          .foregroundStyle(colour)
+      }
+  }
+
+  /// The time signature or the beat dots, then the divider before the tempo.
+  @ViewBuilder private func leading(_ layout: Layout) -> some View {
+    if isRunning {
+      ClickBeatDots(
+        metre: metre, sounding: sounding,
+        fit: layout == .roomy ? .full : (layout == .tight ? .compact : .grouped),
+        currentBeat: currentBeat)
+      divider
+    } else if layout != .short {
+      Text(TempoUnit.metreLabel(metre))
+        .font(IntradaFont.label)
+        .monospacedDigit()
+        .foregroundStyle(IntradaColor.inkSecondary)
+        .lineLimit(1)
+        .fixedSize()
+      divider
+    }
+  }
+
+  private var divider: some View {
+    Rectangle().fill(IntradaColor.divider).frame(width: 1, height: dividerHeight)
+  }
+
+  @ViewBuilder private func readout(_ shown: Int, _ dragging: Bool, truncating: Bool)
+    -> some View
+  {
+    let colour =
+      unavailable ? IntradaColor.danger : (dragging ? IntradaColor.accent : IntradaColor.ink)
+    Group {
+      if unavailable {
+        Text("Metronome unavailable").lineLimit(1).fixedSize()
+      } else if !isRunning, let marking {
+        HStack(spacing: 0) {
+          if truncating {
+            Text(marking).lineLimit(1).truncationMode(.tail)
+          } else {
+            Text(marking).lineLimit(1).fixedSize()
+          }
+          Text(", ").fixedSize()
+          tempoNumber(shown)
+        }
+      } else if !isRunning && atSeededTempo && !dragging {
+        Text("Metronome").lineLimit(1).fixedSize()
+      } else {
+        HStack(spacing: 0) {
+          Text(prefix(shown) + " ").fixedSize()
+          tempoNumber(shown)
+        }
+      }
+    }
+    .font(IntradaFont.bodyMedium)
+    .monospacedDigit()
+    .foregroundStyle(colour)
+  }
+
+  /// Three digits wide whatever the tempo, so the pill keeps its width while a
+  /// drag crosses 99 and 100.
+  private func tempoNumber(_ shown: Int) -> some View {
+    Text("000").hidden().overlay(alignment: .leading) { Text("\(shown)") }.fixedSize()
+  }
+
+  /// The core's readout without its number, "♩ =" or "♪ =".
+  private func prefix(_ shown: Int) -> String {
+    let text = words(shown).text
+    let number = String(shown)
+    guard text.hasSuffix(number) else { return text }
+    return String(text.dropLast(number.count)).trimmingCharacters(in: .whitespaces)
+  }
+
+  // A drag is out of VoiceOver's reach, so a swipe is the way to set the tempo (#1943).
   func adjust(_ direction: AccessibilityAdjustmentDirection) {
     switch direction {
     case .increment: onStep(step)
@@ -103,59 +207,29 @@ struct ClickControl: View {
     }
   }
 
-  var readout: String { readout(bpm: bpm) }
-
-  private func readout(bpm shown: Int) -> String {
-    if unavailable { return "Metronome unavailable" }
-    if showsBpmNumeral { return words(shown).text }
-    return targetDisplay ?? "Metronome"
-  }
-
-  private var showsBpmNumeral: Bool { isRunning || !atSeededTempo }
-
-  private var tint: Color {
-    if unavailable { return IntradaColor.danger }
-    return isRunning ? IntradaColor.accent : IntradaColor.inkSecondary
-  }
-
   var spokenValue: String {
     if unavailable { return "unavailable" }
-    if showsBpmNumeral { return words(bpm).spoken }
-    return targetSpoken ?? words(bpm).spoken
+    let tempo = "\(bpm) \(TempoUnit.spokenName(metre.unit)) beats per minute"
+    let time = "\(TempoUnit.metreLabel(metre)) time"
+    return [isRunning ? nil : marking, tempo, time].compactMap { $0 }.joined(separator: ", ")
   }
 
   private func words(_ shown: Int) -> TempoWords {
-    clickTempoWords(bpm: UInt16(clamping: shown), unit: unit)
+    clickTempoWords(bpm: UInt16(clamping: shown), unit: metre.unit)
   }
 }
 
 #if DEBUG
   #Preview("Click control") {
     VStack(spacing: 32) {
-      ClickControl(
-        bpm: 66, step: LimitsView.preview.clickStep,
-        band: LimitsView.preview.clickBand(unit: 4), isRunning: false, unavailable: false,
-        atSeededTempo: true,
-        targetDisplay: "Andante · ♩ = 66", targetSpoken: "Andante, 66 beats per minute",
-        onToggle: {}, onStep: { _ in }, onDragChange: { _ in })
-      ClickControl(
-        bpm: 72, step: LimitsView.preview.clickStep,
-        band: LimitsView.preview.clickBand(unit: 4), isRunning: true, unavailable: false,
-        atSeededTempo: false,
-        targetDisplay: "Andante · ♩ = 66", targetSpoken: "Andante, 66 beats per minute",
-        onToggle: {}, onStep: { _ in }, onDragChange: { _ in })
-      ClickControl(
-        bpm: 96, step: LimitsView.preview.clickStep,
-        band: LimitsView.preview.clickBand(unit: 4), isRunning: false, unavailable: false,
-        atSeededTempo: true,
-        targetDisplay: nil, targetSpoken: nil, onToggle: {}, onStep: { _ in },
-        onDragChange: { _ in })
-      ClickControl(
-        bpm: 96, step: LimitsView.preview.clickStep,
-        band: LimitsView.preview.clickBand(unit: 4), isRunning: false, unavailable: true,
-        atSeededTempo: true,
-        targetDisplay: nil, targetSpoken: nil, onToggle: {}, onStep: { _ in },
-        onDragChange: { _ in })
+      ForEach(0..<4, id: \.self) { state in
+        ClickControl(
+          bpm: state == 1 ? 72 : (state == 0 ? 66 : 96), step: LimitsView.preview.clickStep,
+          band: LimitsView.preview.clickBand(unit: 4), isRunning: state == 1,
+          unavailable: state == 3, atSeededTempo: state != 1,
+          marking: state < 2 ? "Andante" : nil,
+          onToggle: {}, onStep: { _ in }, onDragChange: { _ in })
+      }
     }
     .padding()
     .background(RadialGradient.playerPaper)

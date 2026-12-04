@@ -1,8 +1,8 @@
 import XCTest
 
-/// The bar line appears only while the click sounds, the sheet it opens changes
+/// The settings button opens before the click starts, the sheet it opens changes
 /// which beats sound, and the metre chosen there reaches the hand-off. The
-/// engine tests cover the grid; this covers the wiring from the row to the
+/// engine tests cover the grid; this covers the wiring from the button to the
 /// sheet and on to the reflection.
 ///
 /// One launch, not one per assertion: the UI tier is a merge gate, and each
@@ -14,39 +14,44 @@ final class ClickBarUITests: XCTestCase {
     continueAfterFailure = false
   }
 
-  func testTheBarFollowsTheSheetAndTheMetreReachesTheReflection() {
+  func testTheSettingsOpenBeforeTheClickStartsAndTheMetreReachesTheReflection() {
     let app = XCUIApplication()
     app.launchArguments = ["--seed-sample-data", "--disable-animations"]
     app.launch()
     app.startOneItemSession()
 
+    // Stopped: the start pill and the settings button are both there.
     let start = app.control("click.toggle", spoken: "Start the metronome", timeout: 10)
-    XCTAssertFalse(app.element("click.bar").exists, "no bar line while silent")
-    start.tap()
-
-    let bar = app.control("click.bar", spoken: "Metronome settings")
-    XCTAssertEqual(bar.value as? String, "4 crotchet beats, metronome on every beat")
+    let settings = app.control("click.settings", spoken: "Metronome settings")
+    XCTAssertEqual(settings.value as? String, "4 crotchet beats, metronome on every beat")
 
     // A pattern changes which beats sound, and nothing else.
-    bar.tap()
+    settings.tap()
     let done = app.control("sheet.done", spoken: "Done")
-    // BUG: a pause between choosing a pattern and Done leaves the bar line
+    // BUG: a pause between choosing a pattern and Done leaves the settings button
     // unable to reopen the sheet, so Done follows the pattern at once (#2122).
     app.control("clickSheet.pattern.downbeat", spoken: "Downbeat").tap()
     done.tap()
-    XCTAssertTrue(bar.waitForExistence(timeout: 5))
-    XCTAssertEqual(bar.value as? String, "4 crotchet beats, metronome on beat 1")
+    XCTAssertTrue(settings.waitForExistence(timeout: 5))
+    XCTAssertEqual(settings.value as? String, "4 crotchet beats, metronome on beat 1")
 
     // A new metre reads in its own unit and starts sounding every beat again.
-    bar.tap()
+    settings.tap()
     app.control("clickSheet.metre.6-8", spoken: "6/8").tap()
     app.control("sheet.done", spoken: "Done").tap()
-    XCTAssertTrue(bar.waitForExistence(timeout: 5))
-    XCTAssertEqual(bar.value as? String, "6 quaver beats, metronome on every beat")
+    XCTAssertTrue(settings.waitForExistence(timeout: 5))
+    XCTAssertEqual(settings.value as? String, "6 quaver beats, metronome on every beat")
+
+    // Starting leaves the settings button where it is, still answering.
+    start.tap()
+    XCTAssertTrue(
+      app.control("click.settings", spoken: "Metronome settings").exists,
+      "the settings button stays while the click sounds")
 
     app.control("click.toggle", spoken: "Stop the metronome").tap()
-    XCTAssertFalse(
-      app.element("click.bar").waitForExistence(timeout: 2), "the bar line leaves with the click")
+    XCTAssertTrue(
+      app.control("click.toggle", spoken: "Start the metronome").waitForExistence(timeout: 2),
+      "stopping puts the start label back")
 
     // The quaver metre has to survive the hand-off, or the reflection asks for
     // a crotchet tempo the player never played (#1499).

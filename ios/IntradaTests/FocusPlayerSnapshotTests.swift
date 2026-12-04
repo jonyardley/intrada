@@ -107,85 +107,74 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
       as: config)
   }
 
-  func testClickControlStates() {
+  private func clickPill(
+    bpm: Int, metre: Metre = Metre(beats: 4, unit: 4, groups: nil),
+    band: ClosedRange<Int> = 40...208,
+    running: Bool = false, unavailable: Bool = false, atSeed: Bool = true, marking: String? = nil,
+    sounding: UInt16 = 0b1111, currentBeat: (() -> Int?)? = nil, dragging: Bool = false
+  ) -> ClickControl {
+    ClickControl(
+      bpm: bpm, metre: metre, step: 2, band: band, isRunning: running, unavailable: unavailable,
+      atSeededTempo: atSeed, marking: marking, sounding: sounding, currentBeat: currentBeat,
+      onToggle: {}, onStep: { _ in }, onDragChange: { _ in }, initiallyDragging: dragging)
+  }
+
+  private func clickStates<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
     // Flat player paper, not the radial wash: the gradient is not what's under
     // test here and it is most of a reference's bytes (snapshot hygiene).
-    let states = ZStack {
+    ZStack {
       IntradaColor.paperTop
-      VStack(spacing: 32) {
-        ClickControl(
-          bpm: 66, step: 2, band: 40...208, isRunning: false, unavailable: false,
-          atSeededTempo: true,
-          targetDisplay: "Andante · ♩ = 66", targetSpoken: "Andante, 66 beats per minute",
-          onToggle: {}, onStep: { _ in }, onDragChange: { _ in })
-        ClickControl(
-          bpm: 72, step: 2, band: 40...208, isRunning: true, unavailable: false,
-          atSeededTempo: false,
-          targetDisplay: "Andante · ♩ = 66", targetSpoken: "Andante, 66 beats per minute",
-          onToggle: {}, onStep: { _ in }, onDragChange: { _ in })
-        ClickControl(
-          bpm: 96, step: 2, band: 40...208, isRunning: false, unavailable: false,
-          atSeededTempo: true,
-          targetDisplay: nil, targetSpoken: nil, onToggle: {}, onStep: { _ in },
-          onDragChange: { _ in })
-        ClickControl(
-          bpm: 96, step: 2, band: 40...208, isRunning: false, unavailable: true,
-          atSeededTempo: true,
-          targetDisplay: nil, targetSpoken: nil, onToggle: {}, onStep: { _ in },
-          onDragChange: { _ in })
-      }
-      .padding(.horizontal, IntradaSpacing.card)
+      VStack(spacing: 32) { content() }
+        .padding(.horizontal, IntradaSpacing.card)
+    }
+  }
+
+  // Stopped with a marking, running with the ring on the second beat, no marking
+  // and unavailable: the four states of the one row (#1627).
+  func testClickControlStates() {
+    let states = clickStates {
+      clickPill(bpm: 66, marking: "Andante")
+      clickPill(bpm: 72, running: true, atSeed: false, currentBeat: { 1 })
+      clickPill(bpm: 96)
+      clickPill(bpm: 96, unavailable: true)
     }
     assertSnapshot(of: host(states), as: config)
   }
 
-  /// The lifted, tinted, neighbour-flanked state a finger drag on the BPM
-  /// capsule produces (#1823). `initiallyDragging` stands in for the gesture,
-  /// which a snapshot host can't drive.
+  /// The lifted, tinted state a finger drag on the pill produces (#1823).
+  /// `initiallyDragging` stands in for the gesture, which a snapshot host can't drive.
   func testClickControlDraggingStates() {
-    let states = ZStack {
-      IntradaColor.paperTop
-      VStack(spacing: 32) {
-        ClickControl(
-          bpm: 96, step: 2, band: 40...208, isRunning: false, unavailable: false,
-          atSeededTempo: false,
-          targetDisplay: nil, targetSpoken: nil, onToggle: {}, onStep: { _ in },
-          onDragChange: { _ in }, initiallyDragging: true)
-        ClickControl(
-          bpm: 168, unit: 8, step: 2, band: 80...416, isRunning: true, unavailable: false,
-          atSeededTempo: false,
-          targetDisplay: nil, targetSpoken: nil, onToggle: {}, onStep: { _ in },
-          onDragChange: { _ in }, initiallyDragging: true)
-      }
-      .padding(.horizontal, IntradaSpacing.card)
+    let states = clickStates {
+      clickPill(bpm: 96, atSeed: false, dragging: true)
+      clickPill(
+        bpm: 168, metre: Metre(beats: 7, unit: 8, groups: [3, 2, 2]), band: 80...416,
+        running: true, atSeed: false, sounding: 0b0101001, dragging: true)
     }
     assertSnapshot(of: host(states), as: config)
   }
 
-  func testClickBarLineStates() {
-    let states = ZStack {
-      IntradaColor.paperTop
-      VStack(spacing: 24) {
-        ClickBarLine(
-          metre: Metre(beats: 4, unit: 4, groups: nil), sounding: 0b1111, currentBeat: 1,
-          onTap: {})
-        ClickBarLine(
-          metre: Metre(beats: 4, unit: 4, groups: nil), sounding: 0b1000, currentBeat: 3,
-          onTap: {})
-        ClickBarLine(
-          metre: Metre(beats: 7, unit: 8, groups: [3, 2, 2]), sounding: 0b0101001,
-          currentBeat: 0, onTap: {})
-        ClickBarLine(
-          metre: Metre(beats: 12, unit: 8, groups: [2, 2, 2, 2, 2, 2]),
-          sounding: 0b0101_0101_0101, currentBeat: 0, onTap: {})
-        ClickControl(
-          bpm: 168, unit: 8, step: 2, band: 80...416, isRunning: true, unavailable: false,
-          atSeededTempo: true,
-          targetDisplay: nil, targetSpoken: nil, onToggle: {}, onStep: { _ in },
-          onDragChange: { _ in })
-      }
-      .padding(.horizontal, IntradaSpacing.card)
+  // A running quaver click counts in quavers, with a bar that has hollow beats.
+  func testClickControlRunningQuaver() {
+    let states = clickStates {
+      clickPill(
+        bpm: 168, metre: Metre(beats: 7, unit: 8, groups: [3, 2, 2]), band: 80...416,
+        running: true, sounding: 0b0101001, currentBeat: { 0 })
     }
+    assertSnapshot(of: host(states), as: config)
+  }
+
+  // 12/8 with the longest marking at the largest text: one line stopped and running.
+  func testClickControlLongCase() {
+    let twelveEight = Metre(beats: 12, unit: 8, groups: [3, 3, 3, 3])
+    let states = clickStates {
+      clickPill(
+        bpm: 120, metre: twelveEight, band: 80...416, marking: "Allegro moderato",
+        sounding: 0b0100_1001_0010)
+      clickPill(
+        bpm: 168, metre: twelveEight, band: 80...416, running: true,
+        sounding: 0b0100_1001_0010, currentBeat: { 3 })
+    }
+    .dynamicTypeSize(.xxxLarge)
     assertSnapshot(of: host(states), as: config)
   }
 
