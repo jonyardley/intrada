@@ -189,7 +189,7 @@ enum IntradaSpacing {
 
 /// The one corner every rounded surface in the app uses, from badge to hero card.
 enum IntradaRadius {
-  static let card: CGFloat = 3
+  static let card: CGFloat = 8
 }
 
 /// Instrument icon sizes from the profile mock (#1690): the header button, a
