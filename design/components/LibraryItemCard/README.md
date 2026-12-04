@@ -36,14 +36,14 @@ One piece or exercise in a list, with what it is and how it is going at a glance
 
 - A 4 point bar on the left in the item type's colour, the only type signal; rows carry no type badge.
 - The title, then the composer, then key and tempo joined by a middle dot. The core writes the subtitle, key and tempo lines.
-- Then, when there are any: a star for a priority, a count chip for linked exercises, and the tags.
+- Then, when there are any: a warm-up glyph (`WarmUpGlyph`, drawn like the star) first, when the item is marked for the warm-up; a star for a priority, a count chip for linked exercises, and the tags.
 - A count chip for keys, and one for variations, shows only when there is more than one.
 - With no composer, key or tempo, the shell writes "Add composer, key and tempo" for a piece, or "Add key and tempo" for an exercise.
 - The mark ring on the right shows the latest mark, or the rest when it has none.
 
 ## Accessibility
 
-- One element, read as the type, the title, then what the row shows: priority, linked exercises, keys, variations, composer, key and tempo.
+- One element, read as the type, the title, then what the row shows: in the warm-up, priority, linked exercises, keys, variations, composer, key and tempo.
 - The iPhone label leaves out the mark and the tags; #2677 checks whether VoiceOver reads them.
 - Text wraps and scales with Dynamic Type. The card grows with it.
 

@@ -35,10 +35,14 @@ struct LibraryItemCard: View {
             .font(IntradaFont.secondary)
             .foregroundStyle(IntradaColor.inkSecondary)
         }
-        if item.priority || hasLinkedExercises || item.keys.count > 1 || item.variations.count > 1
+        if item.includeInWarmUp || item.priority || hasLinkedExercises || item.keys.count > 1
+          || item.variations.count > 1
           || !item.tags.isEmpty
         {
           HStack(spacing: IntradaSpacing.small) {
+            if item.includeInWarmUp {
+              WarmUpGlyph()
+            }
             if item.priority {
               Image(systemName: "star.fill")
                 .iconSize(.caption)
@@ -118,6 +122,7 @@ struct LibraryItemCard: View {
 
   private var accessibilityLabel: String {
     var parts = [item.itemType.label, item.title]
+    if item.includeInWarmUp { parts.append("in the warm-up") }
     if item.priority { parts.append("a priority") }
     if hasLinkedExercises {
       let n = item.linkedExercises.count

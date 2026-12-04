@@ -318,7 +318,8 @@ struct LibraryDetailScreen: View {
     SwitchRow(
       title: "Include in warm-up?",
       isOn: Binding(get: { liveRow.includeInWarmUp }, set: setIncludeInWarmUp),
-      identifier: "libraryDetail.warmUp.toggle"
+      identifier: "libraryDetail.warmUp.toggle",
+      leadingSymbol: WarmUpGlyph.symbol
     )
     .padding(IntradaSpacing.card)
     .cardSurface()

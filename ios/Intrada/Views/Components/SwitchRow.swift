@@ -6,10 +6,19 @@ struct SwitchRow: View {
   let title: String
   let isOn: Binding<Bool>
   let identifier: String
+  var leadingSymbol: String?
 
   var body: some View {
     Toggle(isOn: isOn) {
-      FieldLabel(title)
+      HStack(spacing: IntradaSpacing.small) {
+        if let leadingSymbol {
+          Image(systemName: leadingSymbol)
+            .iconSize(.inline)
+            .foregroundStyle(IntradaColor.accent)
+            .accessibilityHidden(true)
+        }
+        FieldLabel(title)
+      }
     }
     .tint(IntradaColor.accent)
     .accessibilityIdentifier(identifier)

@@ -301,6 +301,12 @@ final class ComponentSnapshotTests: SnapshotTestCase {
         SwitchRow(title: "Include in warm-up?", isOn: .constant(true), identifier: "on")
           .padding(IntradaSpacing.card)
           .cardSurface()
+        SwitchRow(
+          title: "Include in warm-up?", isOn: .constant(true), identifier: "glyph",
+          leadingSymbol: WarmUpGlyph.symbol
+        )
+        .padding(IntradaSpacing.card)
+        .cardSurface()
         SwitchRow(title: "Planned duration", isOn: .constant(false), identifier: "off")
           .padding(IntradaSpacing.card)
           .cardSurface()
@@ -486,6 +492,11 @@ final class ComponentSnapshotTests: SnapshotTestCase {
     var priority = LibraryItemView.previewPiece
     priority.priority = true
     priority.tags = ["recital", "memorised"]
+    var warmUp = LibraryItemView.previewPiece
+    warmUp.id = "warm-up"
+    warmUp.includeInWarmUp = true
+    warmUp.priority = true
+    warmUp.tags = ["warm-up"]
     var majorScales = LibraryItemView.previewExercise
     majorScales.id = "scales-twelve"
     majorScales.title = "Major scales"
@@ -501,6 +512,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       PaperBackground()
       VStack(spacing: IntradaSpacing.cardCompact) {
         LibraryItemCard(item: priority, showsMastery: true, showsMissingDetailsPrompt: true)
+        LibraryItemCard(item: warmUp, showsMastery: true, showsMissingDetailsPrompt: true)
         LibraryItemCard(item: majorScales, showsMastery: true, showsMissingDetailsPrompt: true)
         LibraryItemCard(
           item: .previewExerciseWithTwelveVariations, showsMastery: true,

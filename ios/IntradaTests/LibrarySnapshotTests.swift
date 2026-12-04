@@ -95,6 +95,19 @@ final class LibrarySnapshotTests: SnapshotTestCase {
         store: .previewLibrary), as: config)
   }
 
+  /// The warm-up pill marks the switch only; a typed "warm-up" tag stays a plain tag (#3118).
+  func testLibraryScreenWarmUp() {
+    var marked = LibraryItemView.previewPiece
+    marked.includeInWarmUp = true
+    var typedOnly = LibraryItemView.previewExercise
+    typedOnly.tags = ["warm-up"]
+    let store = Store(bridge: PreviewBridge(items: [marked, typedOnly]))
+    assertSnapshot(
+      of: host(
+        NavigationStack { LibraryScreen().navigationBarHiddenAtRoot() }, store: store),
+      as: config)
+  }
+
   func testLibraryScreenMastery() {
     assertSnapshot(
       of: host(
