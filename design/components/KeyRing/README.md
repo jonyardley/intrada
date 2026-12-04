@@ -4,7 +4,7 @@ status: stable
 ios_symbol: KeyRing, KeyRingLayout
 ios_file: ios/Intrada/Views/Components/KeyRing.swift
 ios_snapshots: ComponentSnapshotTests/testKeyRing.1.png, ComponentSnapshotTests/testKeyRingLargeText.1.png, FocusPlayerSnapshotTests/testFocusPlayerKeyShares.1.png
-decisions: T19
+decisions: #3102
 ---
 
 # KeyRing

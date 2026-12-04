@@ -800,17 +800,35 @@
       return active
     }
 
-    private static func keyShares(shareSecs: UInt32) -> ActiveSessionView {
-      let keys = [
+    /// Scales in thirteen keys, one more than the ring splits, so the player
+    /// falls back to the single ring for the key being played (#3102).
+    static var previewActiveThirteenKeyShares: ActiveSessionView {
+      let letters: [(Letter, Accidental, String)] = [
+        (.c, .natural, "C"), (.d, .flat, "D\u{266d}"), (.d, .natural, "D"),
+        (.e, .flat, "E\u{266d}"), (.e, .natural, "E"), (.f, .natural, "F"),
+        (.g, .flat, "G\u{266d}"), (.g, .natural, "G"), (.a, .flat, "A\u{266d}"),
+        (.a, .natural, "A"), (.b, .flat, "B\u{266d}"), (.b, .natural, "B"),
+        (.c, .sharp, "C\u{266f}"),
+      ]
+      let keys = letters.map {
+        (Key(letter: $0.0, accidental: $0.1, mode: .major), "\($0.2) major")
+      }
+      return keyShares(shareSecs: 60, keys: keys)
+    }
+
+    private static func keyShares(
+      shareSecs: UInt32,
+      keys: [(Key, String)] = [
         (Key(letter: .c, accidental: .natural, mode: .major), "C major"),
         (Key(letter: .g, accidental: .natural, mode: .major), "G major"),
         (Key(letter: .d, accidental: .natural, mode: .major), "D major"),
       ]
+    ) -> ActiveSessionView {
       var active = previewActive
       active.currentItemTitle = "Major Scales"
       active.currentItemType = .exercise
       active.currentItemIntention = nil
-      active.currentPlannedDurationSecs = shareSecs * 3
+      active.currentPlannedDurationSecs = shareSecs * UInt32(keys.count)
       active.currentKey = keys[0].0
       active.currentKeyLabel = keys[0].1
       active.currentKeyChoices = keys.map { KeyChoiceView(key: $0.0, label: $0.1, caption: nil) }
@@ -818,7 +836,7 @@
         KeyShareView(
           key: key.0, label: key.1, shareSecs: shareSecs, playedSecs: 0, current: index == 0)
       }
-      active.keyCountLabel = "Key 1 of 3"
+      active.keyCountLabel = "Key 1 of \(keys.count)"
       active.keyStartedAt = previewStartedAt
       active.nextKeyShare = 1
       return active
