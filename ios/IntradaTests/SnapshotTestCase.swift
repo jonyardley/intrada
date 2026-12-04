@@ -35,7 +35,7 @@ class SnapshotTestCase: XCTestCase {
   }
 
   func host(_ view: some View, store: Store = Store(bridge: SnapshotStubBridge()))
-    -> UIViewController
+    -> UIHostingController<some View>
   {
     // Pin locale + calendar so date-driven UI (SessionCard's date, the week
     // strip) is deterministic regardless of host region/timezone: CI runs
@@ -68,9 +68,8 @@ class SnapshotTestCase: XCTestCase {
     testName: String = #function, line: UInt = #line, column: UInt = #column
   ) {
     let vc = host(view)
-    let height = vc.view.systemLayoutSizeFitting(
-      CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
-      withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel
+    let height = vc.sizeThatFits(
+      in: CGSize(width: width, height: .greatestFiniteMagnitude)
     ).height.rounded(.up)
     let traits = UITraitCollection(displayScale: 2)
     assertSnapshot(
