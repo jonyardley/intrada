@@ -142,8 +142,10 @@ belong here: they follow the plain-language rule (`docs/style-guide.md`).
   ships and is used before the next is built.
 - **stream**: one line of work in one worktree and session; *vertical* means
   core and shell together.
-- **tier**: ceremony level named by the PR body's length cap and coverage line
-  (`intrada-shipping`); plans follow the global rule.
+- **tier**: how much ceremony a change gets. Tier 1 is built with no plan (a
+  bug fix, copy, a one-file change); tier 2 is a planned change; tier 3 is a
+  planned change that also needs a short spec (Crux core or non-additive bridge
+  changes, auth, schema).
 - **fast tier / full tier**, the two iOS test gates: `just ios-test` (unit and
   snapshot) and `just ios-test-full` (adds XCUITests). CI runs the full tier on
   every PR; locally it is for debugging a UI failure (#2114). Not the ceremony

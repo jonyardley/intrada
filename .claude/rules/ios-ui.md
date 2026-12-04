@@ -52,7 +52,7 @@ the allowlist holds only what existed on 18 October 2026 and shrinks
 under #2706.
 
 Deviation is allowed only in an explicit redesign, a flagged conversation
-(options and Jon's pick first, then the plan comment) that updates the tokens and
+(options and Jon's pick first, then the approved plan posted to the issue) that updates the tokens and
 primitives in `Theme.swift`, not a clone in one view.
 
 ## Animated reveals need an opaque backing
