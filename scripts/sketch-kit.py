@@ -438,7 +438,7 @@ def main():
                 shutil.move(os.path.join(tmp, "icons"), os.path.join(args.kit, "icons"))
             problems = lint(args.kit)
             if problems:
-                raise KitError("the kit strays from tokens.json:\n  " + "\n  ".join(problems))
+                raise KitError("icons.json maps a symbol to an icon that is missing:\n  " + "\n  ".join(problems))
             print(f"sketch kit: {len(tokens['color']['tokens'])} colours, "
                   f"{len(os.listdir(os.path.join(args.kit, 'icons')))} icons written to {KIT}")
             return 0

@@ -30,7 +30,9 @@ surface. The repo stays the source of truth.
    used in (#3018).
 3. **Canvas, optional.** For a wild idea only. A session starts a Design
    canvas with the Artifact tool's Design type and attaches `tokens.css` and
-   the icons from `design/sketch-kit/`. Parts are drawn freehand and named
+   the icons from `design/sketch-kit/`, plus the font files from
+   `ios/Intrada/Resources/Fonts/` at `fonts/` beside `tokens.css`, or the canvas
+   falls back to system fonts. Parts are drawn freehand and named
    after the catalogue component they stand for. A canvas is never signed off
    and never built from: Jon says which idea is worth drawing in SwiftUI.
 4. **Options in SwiftUI.** Two or three options in one debug only file,
@@ -57,8 +59,8 @@ surface. The repo stays the source of truth.
    that changes the look goes back to Jon.
 7. **Build** on the same branch: the picked option becomes the screen, from
    catalogue components and theme values only (`scripts/check-theme-values.sh`
-   fails a typed colour or spacing number). The sketch file, its snapshot test
-   and its images under `ios/IntradaTests/__Snapshots__/` go in the same
+   fails a typed colour or spacing number). The sketch file, the unpicked options and
+   their snapshot tests, and their images under `ios/IntradaTests/__Snapshots__/` go in the same
    commit as the real screen and its snapshots, or `scripts/check-snapshots.sh`
    fails on an orphan image. The sketch is never merged as it stands.
 8. **Jon's word on the screenshot.** "Eyes before ready" in

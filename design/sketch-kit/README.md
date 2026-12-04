@@ -4,7 +4,9 @@ The tokens and icons an optional Design canvas draws on, made from the code.
 SwiftUI is the one design surface; the canvas is a sketchpad for a wild idea
 and is never signed off (T38 in [the design principles](../../docs/design-principles.md),
 [the workflow](../../docs/design-workflow.md)). Attach `tokens.css` and the
-icons to a canvas; the written look is in
+icons to a canvas, and attach the font files from
+`ios/Intrada/Resources/Fonts/` at `fonts/` beside `tokens.css`, which is where
+its font faces look; without them the canvas falls back to system fonts; the written look is in
 [`docs/design-language.md`](../../docs/design-language.md).
 
 ## What is here
@@ -16,6 +18,9 @@ icons to a canvas; the written look is in
 | `token-notes.json` | The usage note shown beside each token | By hand; the recipe fails when a token has no note or a note has no token |
 | `icons/*.svg` | The app's icons, in ink | `just sketch-kit`, from the `ic_*.xml` vector drawables in `drawables/` |
 | `icons.json` | Each SF Symbol the iPhone app draws, and the icon that stands in for it | By hand; the recipe fails when a mapped icon is missing |
+
+Every file here is generated or a note read by the recipe, so there is no
+hand-written CSS to lint for typed colours or font sizes.
 
 Never edit a generated file. Change the code or the hand-written source, then
 run `just sketch-kit`. `just check` fails when a generated file is stale.
