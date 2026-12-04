@@ -104,6 +104,15 @@ expect "the iPhone 16 on the newest iOS is launched" true grep -qx "launch sixte
 expect "the Duo is never launched" false grep -Eq "^(install|launch) duo-" "$XCRUN_LOG"
 expect "nothing is created when an iPhone 16 exists" false grep -q "^create " "$XCRUN_LOG"
 
+# ── SIM_UDID names the device: no name search, no create ──
+
+fresh udid '{
+  "'$rt'.iOS-18-2": [{"name": "iPhone 16", "udid": "sixteen-new"}]
+}' "$runtimes"
+SIM_UDID=own-sim expect "a run with SIM_UDID succeeds" true run udid
+expect "SIM_UDID is the device launched, not the iPhone 16" true grep -qx "launch own-sim com.intrada.native --seed-sample-data" "$XCRUN_LOG"
+expect "the shared iPhone 16 is left alone" false grep -q "sixteen-new" "$XCRUN_LOG"
+
 # ── Only a Duo exists: an iPhone 16 is made on the newest iOS ──
 
 fresh duo-only '{

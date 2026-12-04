@@ -527,7 +527,16 @@ ios: (_ios-sync "all")
 [doc("Build, launch on a simulator and screenshot, regenerating bindings if the core changed")]
 [group('iOS')]
 ios-run: _ios-sync
-    cd ios && xcodegen generate --use-cache
+    #!/usr/bin/env bash
+    set -euo pipefail
+    (cd ios && xcodegen generate --use-cache)
+    # SIM_WORKTREE=1 runs on this worktree's own test simulator, so two
+    # sessions never replace each other's app on the shared one.
+    if [ "${SIM_WORKTREE:-}" = "1" ]; then
+        udid="$(just _ios-test-sim-udid)"
+        [ -n "$udid" ] || udid="$(bash scripts/ios-sim-device.sh "$(just _ios-test-sim-name)")"
+        export SIM_UDID="$udid"
+    fi
     bash scripts/ios-run-sim.sh
 
 # Stream the app's logs from the booted simulator, filtered to our subsystem —
