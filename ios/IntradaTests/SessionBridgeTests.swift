@@ -674,6 +674,35 @@ final class SessionBridgeTests: XCTestCase {
     XCTAssertEqual(vm.activeSession?.entries.first?.plannedKey, gMajor)
   }
 
+  /// Today's minutes (#3089): a row's minutes cross back with a timestamp, the
+  /// total follows, and Start plays them (#846).
+  func testRealBridgeTodaysMinutesChangeTheRowTheTotalAndTheStartedSession() throws {
+    let bridge = RowsBridge()
+    _ = try bridge.update(.startApp)
+    _ = try bridge.update(
+      .item(
+        .add(
+          CreateItem(
+            title: "Scales", kind: .exercise, composer: nil, key: nil,
+            tempo: nil, notes: nil, tags: [], photoId: nil, variationLabels: []))))
+    let itemId = try XCTUnwrap(try bridge.rendered().items.first?.id)
+    let before = try XCTUnwrap(try bridge.rendered().suggestedPlan)
+    let usual = try XCTUnwrap(before.rows.first).minutes
+
+    _ = try bridge.update(
+      .session(
+        .setTodaysMinutes(
+          itemId: itemId, minutes: usual + 2, now: SessionClock.nowRFC3339())))
+    let plan = try XCTUnwrap(try bridge.rendered().suggestedPlan)
+    XCTAssertEqual(plan.rows.first?.minutes, usual + 2)
+    XCTAssertEqual(plan.totalMins, before.totalMins + 2)
+
+    _ = try bridge.update(.session(.startPlannedSession(now: SessionClock.nowRFC3339())))
+    let vm = try bridge.rendered()
+    XCTAssertNil(vm.error)
+    XCTAssertEqual(vm.activeSession?.entries.first?.plannedDurationSecs, (usual + 2) * 60)
+  }
+
   /// Even key shares (#3010): today's keys reach the player as a share each,
   /// with the count, the open key's clock and the next key (#846).
   func testRealBridgeTodaysKeysShareTheItemInThePlayer() throws {
