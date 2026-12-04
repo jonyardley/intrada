@@ -29,7 +29,9 @@ There is one sequence of milestones and no parallel streams. Where this list and
 issue's [horizon label](how-the-work-runs.md#horizons) disagree, this list
 wins.
 
-### Now: v0.20.0, simpler practice
+### Now: plan a session from the time you have
+
+**Plan a session from the time you have: say how long, get a plan that fills it, play and score each key.** iPhone only.
 
 Which release is out is not written here; `gh release list` marks it (#1932).
 Each release's write-up is its
