@@ -55,8 +55,8 @@ struct KeyRingLayoutTests {
     #expect(bottomAbove == -29)
   }
 
-  @Test func theGapIsEighteenPoints() {
-    #expect(KeyRingLayout.centreGap == 18)
+  @Test func theGapIsTwentyFourPoints() {
+    #expect(KeyRingLayout.centreGap == 24)
   }
 
   @Test func aDigitsInkMiddleIsAboveItsBaselineByAboutHalfItsHeight() {
