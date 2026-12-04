@@ -43,8 +43,8 @@ struct FocusPlayerScreen: View {
         content(active)
       }
     }
-    // The core's draft decides whether the sheet is up, so a resume reopens it (#2137).
-    .sheet(item: Binding(get: { reflectionTarget }, set: { _ in })) { target in
+    // The core's draft decides whether item complete is up, so a resume reopens it (#2137).
+    .fullScreenCover(item: Binding(get: { reflectionTarget }, set: { _ in })) { target in
       if let limits = store.viewModel?.limits {
         ReflectionSheet(
           itemTitle: target.title, elapsedDisplay: target.elapsedDisplay,
@@ -56,13 +56,13 @@ struct FocusPlayerScreen: View {
           refusal: reflectionRefusal, seed: target.seed,
           onSave: { answers in handleReflection(answers) },
           onSkip: { handleSkipRating(target) },
+          onBack: { handleBackToItem() },
           onDraft: { answers in store.send(.session(.updateReflectionDraft(answers: answers))) },
           onKeyDraft: { answers in
             store.sendFromSheet(.session(.updateReflectionDraft(answers: answers)))
           }
         )
-        .presentationDetents([.medium, .large])
-        .interactiveDismissDisabled()
+        .presentationBackground(IntradaColor.paperTop)
       }
     }
     .sheet(isPresented: $configuringClick, onDismiss: recordTempoChange) {
@@ -610,6 +610,13 @@ struct FocusPlayerScreen: View {
     let accepted = store.sendAccepted(
       .session(.nextItem(now: now, nextItemStartedAt: now, reading: target.reading)))
     if !accepted { refuse() }
+  }
+
+  private func handleBackToItem() {
+    withAnimation { reflectionRefusal = nil }
+    let accepted = store.sendAccepted(
+      .session(.resumeFromReflection(now: SessionClock.nowRFC3339())))
+    if accepted { reseedClick() } else { refuse() }
   }
 
   /// Cleared from the core so it does not also wait on the banner behind the sheet (#2009).

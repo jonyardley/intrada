@@ -90,6 +90,8 @@ struct ReflectionSheet: View {
   let refusal: String?
   let onSave: (ReflectionAnswers) -> Void
   let onSkip: () -> Void
+  /// Back to the item: drops the score, tempo and note on this screen (#3116).
+  let onBack: () -> Void
   /// The answers so far, for the crash-recovery copy (#2137): a mark or tempo at
   /// once, the note after a pause in typing or on leaving the app.
   let onDraft: (ReflectionAnswers) -> Void
@@ -122,6 +124,7 @@ struct ReflectionSheet: View {
     seed: ReflectionAnswers? = nil,
     onSave: @escaping (ReflectionAnswers) -> Void,
     onSkip: @escaping () -> Void,
+    onBack: @escaping () -> Void = {},
     onDraft: @escaping (ReflectionAnswers) -> Void = { _ in },
     onKeyDraft: @escaping (ReflectionAnswers) -> String? = { _ in nil }
   ) {
@@ -139,6 +142,7 @@ struct ReflectionSheet: View {
     self.refusal = refusal
     self.onSave = onSave
     self.onSkip = onSkip
+    self.onBack = onBack
     self.onDraft = onDraft
     self.onKeyDraft = onKeyDraft
     _marks = State(
@@ -163,6 +167,33 @@ struct ReflectionSheet: View {
   }
 
   var body: some View {
+    VStack(spacing: 0) {
+      backBar
+      scrollContent
+    }
+  }
+
+  private var backBar: some View {
+    HStack {
+      Button(action: onBack) {
+        HStack(spacing: IntradaSpacing.xSmall) {
+          Image(systemName: "chevron.left").iconSize(.inline, weight: .semibold)
+            .accessibilityHidden(true)
+          Text("Back to item").font(IntradaFont.bodyMedium)
+        }
+        .foregroundStyle(IntradaColor.ink)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .accessibilityLabel("Back to item")
+      .accessibilityIdentifier("reflection.back")
+      Spacer()
+    }
+    .padding(.horizontal, IntradaSpacing.section)
+  }
+
+  private var scrollContent: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
         VStack(spacing: IntradaSpacing.controlGap) {
