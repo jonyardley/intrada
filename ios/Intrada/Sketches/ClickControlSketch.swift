@@ -44,10 +44,9 @@
       }
       .disabled(unavailable)
       .frame(minWidth: 0, maxWidth: .infinity, minHeight: 44)
-      .clipShape(Capsule())
       .background(isRunning ? marker : IntradaColor.surfaceSunken, in: Capsule())
       .overlay {
-        Capsule().inset(by: 0.5).stroke(
+        Capsule().strokeBorder(
           isRunning ? Color.clear : IntradaColor.divider, lineWidth: 1)
       }
     }
@@ -99,19 +98,30 @@
     // ── Beat dots ──
 
     private func dots(_ fit: Fit) -> some View {
-      let beatGap = fit == .full ? IntradaSpacing.controlGap : IntradaSpacing.controlGap / 2
       let ranges = groupRanges
-      return HStack(spacing: fit == .full ? IntradaSpacing.controlGap : IntradaSpacing.cardCompact)
-      {
+      let perGroup = metre.beats > 6
+      return HStack(
+        spacing: perGroup || fit == .full ? IntradaSpacing.controlGap : IntradaSpacing.cardCompact
+      ) {
         ForEach(ranges.indices, id: \.self) { g in
-          HStack(spacing: beatGap) {
-            ForEach(ranges[g], id: \.self) { beat in
-              BeatDot(sounding: sounding & (1 << UInt16(beat)) != 0, current: beat == currentBeat)
+          if perGroup {
+            BeatDot(
+              sounding: ranges[g].contains(where: sounds),
+              current: currentBeat.map(ranges[g].contains) ?? false)
+          } else {
+            HStack(
+              spacing: fit == .full ? IntradaSpacing.controlGap : IntradaSpacing.controlGap / 2
+            ) {
+              ForEach(ranges[g], id: \.self) { beat in
+                BeatDot(sounding: sounds(beat), current: beat == currentBeat)
+              }
             }
           }
         }
       }
     }
+
+    private func sounds(_ beat: Int) -> Bool { sounding & (1 << UInt16(beat)) != 0 }
 
     private var groupRanges: [Range<Int>] {
       let groups = metre.groups.map { $0.map(Int.init) } ?? [Int(metre.beats)]
@@ -192,6 +202,30 @@
       }
     }
 
+    static var longestDefaultSize: some View {
+      page {
+        ClickControlSketch(
+          metre: long, sounding: 0b0100_1001_0010, currentBeat: nil, bpm: 120,
+          marking: "Allegro moderato, 120")
+        ClickControlSketch(
+          metre: long, sounding: 0b0100_1001_0010, currentBeat: 3, bpm: 168, isRunning: true)
+      }
+    }
+
+    static var boundary: some View {
+      page {
+        ClickControlSketch(
+          metre: Metre(beats: 6, unit: 8, groups: [3, 3]), sounding: 0b111111, currentBeat: 3,
+          bpm: 144, isRunning: true)
+        ClickControlSketch(
+          metre: Metre(beats: 7, unit: 8, groups: [3, 2, 2]), sounding: 0b1111111, currentBeat: 3,
+          bpm: 168, isRunning: true)
+        ClickControlSketch(
+          metre: Metre(beats: 9, unit: 4, groups: [3, 3, 3]), sounding: 0b111111111,
+          currentBeat: 4, bpm: 96, isRunning: true)
+      }
+    }
+
     private static func page<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
       VStack(spacing: IntradaSpacing.section) { content() }
         .padding(IntradaSpacing.card)
@@ -204,6 +238,8 @@
   #Preview("Running") { ClickControlSketchStates.running }
   #Preview("Stopped and running, ring position") { ClickControlSketchStates.sideBySide }
   #Preview("Longest case, largest text") { ClickControlSketchStates.longest }
+  #Preview("Longest case, default text") { ClickControlSketchStates.longestDefaultSize }
+  #Preview("Beat dots up to six, one per group above") { ClickControlSketchStates.boundary }
   #Preview("No tempo marking") { ClickControlSketchStates.noTempo }
   #Preview("Unavailable") { ClickControlSketchStates.unavailable }
 #endif

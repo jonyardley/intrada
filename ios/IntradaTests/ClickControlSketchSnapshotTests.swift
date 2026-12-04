@@ -10,6 +10,8 @@
     func testRunning() { assertFitted(ClickControlSketchStates.running) }
     func testStoppedAndRunning() { assertFitted(ClickControlSketchStates.sideBySide) }
     func testLongestCaseLargestText() { assertFitted(ClickControlSketchStates.longest) }
+    func testLongestCaseDefaultText() { assertFitted(ClickControlSketchStates.longestDefaultSize) }
+    func testBeatDotBoundary() { assertFitted(ClickControlSketchStates.boundary) }
     func testNoTempoMarking() { assertFitted(ClickControlSketchStates.noTempo) }
     func testUnavailable() { assertFitted(ClickControlSketchStates.unavailable) }
   }
