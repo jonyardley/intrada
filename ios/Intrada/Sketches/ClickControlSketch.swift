@@ -20,6 +20,17 @@
 
     private enum Fit { case full, compact, bare }
 
+    enum LongBarRule {
+      /// Above six beats, one dot per group, on one row.
+      case grouped
+      /// Up to eight beats on one row; above eight, per-beat dots on a second line.
+      case rows
+    }
+
+    var longBar = LongBarRule.grouped
+
+    private var twoLine: Bool { isRunning && !unavailable && longBar == .rows && metre.beats > 8 }
+
     var body: some View {
       HStack(spacing: IntradaSpacing.controlGap) {
         startButton
@@ -30,6 +41,20 @@
     // ── Start button ──
 
     private var startButton: some View {
+      VStack(spacing: IntradaSpacing.small) {
+        dragValue
+        if twoLine { dotRows }
+      }
+      .padding(.vertical, twoLine ? IntradaSpacing.small : 0)
+      .frame(minWidth: 0, maxWidth: .infinity, minHeight: 44)
+      .background(isRunning ? marker : IntradaColor.surfaceSunken, in: Capsule())
+      .overlay {
+        Capsule().strokeBorder(
+          isRunning ? Color.clear : IntradaColor.divider, lineWidth: 1)
+      }
+    }
+
+    private var dragValue: some View {
       DragValue(
         value: bpm, step: 2, range: 40...208, tap: .action({}),
         accessibilityLabel: isRunning ? "Stop the metronome" : "Start the metronome",
@@ -43,11 +68,20 @@
         .frame(minWidth: 0)
       }
       .disabled(unavailable)
-      .frame(minWidth: 0, maxWidth: .infinity, minHeight: 44)
-      .background(isRunning ? marker : IntradaColor.surfaceSunken, in: Capsule())
-      .overlay {
-        Capsule().strokeBorder(
-          isRunning ? Color.clear : IntradaColor.divider, lineWidth: 1)
+    }
+
+    private var dotRows: some View {
+      let beats = Array(0..<Int(metre.beats))
+      let rowSize = (beats.count + 1) / 2
+      return VStack(spacing: IntradaSpacing.controlGap) {
+        ForEach([Array(beats.prefix(rowSize)), Array(beats.dropFirst(rowSize))], id: \.first) {
+          row in
+          HStack(spacing: IntradaSpacing.controlGap) {
+            ForEach(row, id: \.self) { beat in
+              BeatDot(sounding: sounds(beat), current: beat == currentBeat)
+            }
+          }
+        }
       }
     }
 
@@ -66,7 +100,7 @@
           }
         if !unavailable {
           if isRunning {
-            dots(fit)
+            if !twoLine { dots(fit) }
           } else if fit != .bare {
             Text(TempoUnit.metreLabel(metre))
               .font(IntradaFont.label)
@@ -75,7 +109,7 @@
               .lineLimit(1)
               .fixedSize()
           }
-          if fit == .full {
+          if fit == .full && !twoLine {
             HairlineDivider(axis: .vertical, colour: IntradaColor.divider)
               .frame(height: dividerHeight)
           }
@@ -99,7 +133,7 @@
 
     private func dots(_ fit: Fit) -> some View {
       let ranges = groupRanges
-      let perGroup = metre.beats > 6
+      let perGroup = longBar == .grouped && metre.beats > 6
       return HStack(
         spacing: perGroup || fit == .full ? IntradaSpacing.controlGap : IntradaSpacing.cardCompact
       ) {
@@ -202,28 +236,51 @@
       }
     }
 
-    static var longestDefaultSize: some View {
-      page {
-        ClickControlSketch(
-          metre: long, sounding: 0b0100_1001_0010, currentBeat: nil, bpm: 120,
-          marking: "Allegro moderato, 120")
-        ClickControlSketch(
-          metre: long, sounding: 0b0100_1001_0010, currentBeat: 3, bpm: 168, isRunning: true)
+    static var shortDefault: some View { compare(longBars: false) }
+    static var shortLargest: some View { compare(longBars: false).dynamicTypeSize(.xxxLarge) }
+    static var longDefault: some View { compare(longBars: true) }
+    static var longLargest: some View { compare(longBars: true).dynamicTypeSize(.xxxLarge) }
+
+    private static func compare(longBars: Bool) -> some View {
+      let metres: [(String, Metre, UInt16, Int)] = [
+        ("4/4", common, 0b1111, 1),
+        ("3/4", Metre(beats: 3, unit: 4, groups: nil), 0b111, 1),
+        ("5/4", Metre(beats: 5, unit: 4, groups: [3, 2]), 0b11111, 3),
+        ("6/8", Metre(beats: 6, unit: 8, groups: [3, 3]), 0b111111, 3),
+        ("7/8", Metre(beats: 7, unit: 8, groups: [3, 2, 2]), 0b1111111, 3),
+        ("8/8", Metre(beats: 8, unit: 8, groups: [3, 3, 2]), 0b11111111, 3),
+        ("9/8", Metre(beats: 9, unit: 8, groups: [3, 3, 3]), 0b111111111, 4),
+        ("12/8", long, 0b1111_1111_1111, 4),
+      ]
+      let shown = metres.filter { ($0.1.beats > 8) == longBars }
+      return flatPage {
+        ForEach(shown, id: \.0) { name, metre, sounding, beat in
+          let same = metre.beats <= 6
+          caption(same ? "\(name), both rules" : "\(name), rule A (grouped dots)")
+          ClickControlSketch(
+            metre: metre, sounding: sounding, currentBeat: beat, bpm: 120, isRunning: true)
+          if !same {
+            caption("\(name), rule D (rows)")
+            ClickControlSketch(
+              metre: metre, sounding: sounding, currentBeat: beat, bpm: 120, isRunning: true,
+              longBar: .rows)
+          }
+        }
       }
     }
 
-    static var boundary: some View {
-      page {
-        ClickControlSketch(
-          metre: Metre(beats: 6, unit: 8, groups: [3, 3]), sounding: 0b111111, currentBeat: 3,
-          bpm: 144, isRunning: true)
-        ClickControlSketch(
-          metre: Metre(beats: 7, unit: 8, groups: [3, 2, 2]), sounding: 0b1111111, currentBeat: 3,
-          bpm: 168, isRunning: true)
-        ClickControlSketch(
-          metre: Metre(beats: 9, unit: 4, groups: [3, 3, 3]), sounding: 0b111111111,
-          currentBeat: 4, bpm: 96, isRunning: true)
-      }
+    private static func caption(_ text: String) -> some View {
+      Text(text).font(IntradaFont.small).foregroundStyle(IntradaColor.inkSecondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private static func flatPage<Content: View>(@ViewBuilder _ content: () -> Content)
+      -> some View
+    {
+      VStack(spacing: IntradaSpacing.controlGap) { content() }
+        .padding(IntradaSpacing.card)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(IntradaColor.paperTop)
     }
 
     private static func page<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
@@ -238,8 +295,18 @@
   #Preview("Running") { ClickControlSketchStates.running }
   #Preview("Stopped and running, ring position") { ClickControlSketchStates.sideBySide }
   #Preview("Longest case, largest text") { ClickControlSketchStates.longest }
-  #Preview("Longest case, default text") { ClickControlSketchStates.longestDefaultSize }
-  #Preview("Beat dots up to six, one per group above") { ClickControlSketchStates.boundary }
+  #Preview("Bars to eight beats, rules A and D, default text") {
+    ClickControlSketchStates.shortDefault
+  }
+  #Preview("Bars to eight beats, rules A and D, largest text") {
+    ClickControlSketchStates.shortLargest
+  }
+  #Preview("Nine and twelve beats, rules A and D, default text") {
+    ClickControlSketchStates.longDefault
+  }
+  #Preview("Nine and twelve beats, rules A and D, largest text") {
+    ClickControlSketchStates.longLargest
+  }
   #Preview("No tempo marking") { ClickControlSketchStates.noTempo }
   #Preview("Unavailable") { ClickControlSketchStates.unavailable }
 #endif
