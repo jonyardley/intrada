@@ -89,13 +89,17 @@ A change runs in this order, in one PR (#2620, T37):
    enough.
 2. **SwiftUI.** Change the iPhone component.
 3. **Snapshots.** Record the pictures the page names, and look at them.
+   The page's pictures and the index thumbnail are generated from its
+   `ios_snapshots` line: run `just component-pictures`.
 4. **`just check`.** `scripts/check-components.sh` fails when a page and the
-   code disagree on a file, a symbol or a snapshot.
+   code disagree on a file, a symbol or a snapshot, and
+   `scripts/component-pictures.py --check` when the pictures are stale.
 
 A new icon needs an `ic_*.xml` vector drawable in
 `design/sketch-kit/drawables/`. A new token goes into `Theme.swift` in the
 same PR, before any screen uses it, with its usage note in
-`design/sketch-kit/token-notes.json`. A changed token runs in this order:
+`design/sketch-kit/token-notes.json` and its swatch in
+`TokenSwatchSnapshotTests`. A changed token runs in this order:
 
 1. **The theme.** Change the value in `Theme.swift`, and its note if it is no
    longer true.

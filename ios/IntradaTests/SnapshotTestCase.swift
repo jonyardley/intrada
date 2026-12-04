@@ -35,7 +35,7 @@ class SnapshotTestCase: XCTestCase {
   }
 
   func host(_ view: some View, store: Store = Store(bridge: SnapshotStubBridge()))
-    -> UIViewController
+    -> UIHostingController<some View>
   {
     // Pin locale + calendar so date-driven UI (SessionCard's date, the week
     // strip) is deterministic regardless of host region/timezone: CI runs
@@ -58,6 +58,27 @@ class SnapshotTestCase: XCTestCase {
 
   var config: Snapshotting<UIViewController, UIImage> {
     .image(on: .iPhone13, perceptualPrecision: 0.98, traits: .init(displayScale: 2))
+  }
+
+  /// A component picture: a fixed width and the height its content asks for, so
+  /// the reference reads as a thumbnail on the catalogue pages (#3097).
+  func assertFitted(
+    _ view: some View, width: CGFloat = 390,
+    fileID: StaticString = #fileID, file filePath: StaticString = #filePath,
+    testName: String = #function, line: UInt = #line, column: UInt = #column
+  ) {
+    let vc = host(view)
+    let height = vc.sizeThatFits(
+      in: CGSize(width: width, height: .greatestFiniteMagnitude)
+    ).height.rounded(.up)
+    let traits = UITraitCollection(displayScale: 2)
+    assertSnapshot(
+      of: vc,
+      as: .image(
+        on: ViewImageConfig(
+          safeArea: .zero, size: CGSize(width: width, height: height), traits: traits),
+        perceptualPrecision: 0.98, traits: traits),
+      fileID: fileID, file: filePath, testName: testName, line: line, column: column)
   }
 
   /// A frame tall enough to hold the whole add form: the chart and the staged

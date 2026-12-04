@@ -63,7 +63,7 @@ coverage:
 # justfile or .github/ (scripts/lib/diff-scope.sh, #2734); CI runs its own list directly.
 # A check whose tool is absent prints a line starting "skipped:" and passes;
 # those lines are echoed on a green run so a skip never reads as a pass.
-[doc("Run the hygiene checks in parallel: spelling, unused deps, workflow lint, links, comment density, dashes, snapshots, cargo-deny, Gitleaks, the script self-tests when tooling changed, and the release-name, app-version, faint-ink, theme-value, sketch-kit, haptics, lessons, bridge-test and grep pipe checks")]
+[doc("Run the hygiene checks in parallel: spelling, unused deps, workflow lint, links, comment density, dashes, snapshots, cargo-deny, Gitleaks, the script self-tests when tooling changed, and the release-name, app-version, faint-ink, theme-value, sketch-kit, component-pictures, haptics, lessons, bridge-test and grep pipe checks")]
 hygiene:
     #!/usr/bin/env bash
     set -uo pipefail
@@ -80,6 +80,7 @@ hygiene:
         "check-theme-values:bash scripts/check-theme-values.sh"
         "check-components:bash scripts/check-components.sh"
         "check-sketch-kit:python3 scripts/sketch-kit.py --check"
+        "check-component-pictures:python3 scripts/component-pictures.py --check"
         "check-haptics:bash scripts/check-haptics.sh"
         "check-lessons:bash scripts/check-lessons.sh"
         "check-bridge-tests:bash scripts/check-bridge-tests.sh"
@@ -115,6 +116,7 @@ hygiene:
         "audit-sweep-test:bash scripts/tests/audit-sweep-test.sh"
         "sync-if-changed-test:bash scripts/tests/sync-if-changed-test.sh"
         "sketch-kit-test:bash scripts/tests/sketch-kit-test.sh"
+        "component-pictures-test:bash scripts/tests/component-pictures-test.sh"
         "runner-health-test:bash scripts/tests/runner-health-test.sh"
     )
     source scripts/lib/diff-scope.sh
@@ -183,6 +185,12 @@ audit-sweep *args:
 [doc("Regenerate the sketch kit in design/sketch-kit from Theme.swift and its own icon drawables")]
 sketch-kit:
     python3 scripts/sketch-kit.py
+
+# The component pages and index show their snapshots as pictures on GitHub; the
+# page's ios_snapshots line is the only thing to edit (#3097).
+[doc("Regenerate the pictures on the component pages and the catalogue index from the pages' snapshot lists")]
+component-pictures:
+    python3 scripts/component-pictures.py
 
 [doc("Show what is in flight: open PRs, claimed issues, epics and recent merges")]
 status:
