@@ -119,8 +119,8 @@ names what a person does by hand.
 from `just pr-visuals`, run after the push since its URLs pin the pushed
 commit (#1631), and the line "Waiting for the owner's word on the
 screenshot", which becomes "Approved on YYYY-MM-DD" on a yes; a no is a push
-to the open PR (#1891). A screen built from an approved sketch is set beside
-the sketch's picture first, and its words and spacing match before asking
+to the open PR (#1891). A screen built from a picked option is set beside
+the option's picture first, and its words and spacing match before asking
 (#1000). A change no snapshot shows has nothing for
 `pr-visuals`: capture the screens with a throwaway UI test, and take the
 "before" app code from `git merge-base origin/main HEAD`, since `origin/main`
@@ -168,7 +168,7 @@ it is on the sensitive surfaces or names a choice the owner has not made.
 **Decisions taken**: each choice, with the option rejected and why; "storage unchanged" names the writes checked, since a new default is a stored value (#2788).
 **Files**: the files and lines it touches, core and `ios/`.
 **Tests**: what proves it, and the line a deletion should break.
-**Sketch**: for a new screen, the SwiftUI sketch page and the owner's word on it, or why none is needed.
+**Options**: for a new screen, the SwiftUI options page, the owner's pick and the review of the picked option, or why none is needed.
 **Rabbit holes**: the risk most likely to eat the budget, and how it is avoided.
 **Out of scope**: what it deliberately leaves alone.
 **Routing**: the epic from `just claim`, sensitive surfaces or not, and any

@@ -178,7 +178,7 @@ gitleaks:
 audit-sweep *args:
     bash scripts/audit-sweep.sh {{args}}
 
-# The Claude Design sketch kit's tokens, icons and bundle come from the code,
+# The canvas tokens, CSS and icons come from the code,
 # never typed by hand (#2700); docs/design-workflow.md says when to run it.
 [doc("Regenerate the sketch kit in design/sketch-kit from Theme.swift and its own icon drawables")]
 sketch-kit:

@@ -1,4 +1,4 @@
-Intrada is a practice notebook for musicians, with an iPhone app. This is a published copy of the component catalogue in the repo (`design/components/` in jonyardley/intrada); the commit it was taken from is at the end of this page. The repo is the source: change a page there, never here (T37 in [the design principles](../../docs/design-principles.md)).
+Intrada is a practice notebook for musicians, with an iPhone app. This is the written look of the app, beside the component catalogue in `design/components/` (T37 in [the design principles](design-principles.md)). A design option and its review read it; `Theme.swift` and the catalogue pages stay the source.
 
 ## Paper, ink and one highlighter
 
@@ -29,7 +29,7 @@ Intrada is a practice notebook for musicians, with an iPhone app. This is a publ
 - A tempo is a drag value (DragValue): the readout in Hanken Grotesk with tabular digits, as the metronome sets it, with a faint up and down glyph, dragged up or down in steps, typed on a tap. No rings.
 - When last time's value is shown beside today's, a word tells them apart as well as `inkSecondary`.
 - A small edit that belongs to the screen underneath, such as a key's tempo and note, opens in a BottomSheet rather than expanding a row in place.
-- Rejected: white boxed buttons on a grey filled panel (#3004, T39 in [the design principles](../../docs/design-principles.md)).
+- Rejected: white boxed buttons on a grey filled panel (#3004, T39 in [the design principles](design-principles.md)).
 
 ## Type
 
@@ -51,7 +51,7 @@ Plain British English in sentence case. A button starts with a verb, in two or t
 
 ## Components
 
-**Before drawing a screen,** build it from the components below. If one almost fits, the change starts on its page in the repo; never draw a one-off copy. Each component's page gives its purpose, when to use it and when not, its variants, the tokens it is drawn with, its accessibility rules and its code, with pictures from the app's snapshot tests. These are native SwiftUI components: the pictures are the real thing. Five of them, ScreenScaffold, Card, LibraryItemCard, MarkerButton and TabBar, also have a web copy for sketching new screens (the sketch kit, below).
+**Before drawing a screen,** build it from the components below. If one almost fits, the change starts on its page in the repo; never draw a one-off copy. Each component's page gives its purpose, when to use it and when not, its variants, the tokens it is drawn with, its accessibility rules and its code, with pictures from the app's snapshot tests. These are native SwiftUI components: the pictures are the real thing.
 
 | Group | Component | What it is for |
 |---|---|---|
@@ -92,82 +92,3 @@ Plain British English in sentence case. A button starts with a verb, in two or t
 The Library screen card shows how they sit together on a real screen.
 
 Where a component still falls short of its page, the page says so in one line naming the GitHub issue that settles it.
-
-## Sketching a screen
-
-The sketch kit is a web copy of five components, `ScreenScaffold`, `Card`, `LibraryItemCard`, `MarkerButton` and `TabBar`, drawn from the tokens so a Claude Design canvas shows the real look of the app. It is a copy of the code, never the source (T38). A sketch that needs anything else draws it from the tokens and names the catalogue component it stands for, so the build knows what to reach for.
-
-Where the kit follows a decision rather than the code (Jon, 15 October 2026):
-
-- **Cards have the lift**, as T24 decided. The kit draws it by default (`lift={false}` turns it off); the app does not draw it until #2638 lands.
-- **The tab bar is drawn as it looks on a real iPhone**, an opaque bar in `surfaceSunken`. The white bar in the iPhone snapshot is a test artefact (#2607). Its labels use `smallMedium`, the smallest type style, though the phone draws them a little smaller in the system font: the kit keeps to the theme's type.
-
-### Phone frames
-
-`ScreenScaffold` takes `device: "ios"` and then draws the whole phone: the status bar, the screen, and the tab bar when `tab` names one. The sizes are the device the snapshot tests use.
-
-| | iPhone 13 |
-|---|---|
-| Screen | 390 by 844 points |
-| Status bar | 47 |
-| Navigation bar | 44 on a pushed screen, none at a tab's root |
-| Tab bar | 49, then 34 for the home indicator |
-
-```js
-const { ScreenScaffold, LibraryItemCard, MarkerButton } = window.Intrada;
-
-<ScreenScaffold device="ios" tab="library" title="Library" subtitle="8 pieces, 4 exercises" addLabel="Add item">
-  <LibraryItemCard kind="piece" title="Clair de lune" subtitle="Debussy" score={7} />
-</ScreenScaffold>
-```
-
-### Pushed screens
-
-A screen opened from another one sits in its parent's tab. Pass `pushed` and the parent's `tab`: the tab bar stays, with the parent tab selected, and a back chevron sits above the title.
-
-```js
-<ScreenScaffold device="ios" tab="practice" pushed title="Session" />
-```
-
-### Consuming
-
-How a Claude Design canvas uses the kit. The canvas type's own reference on design system components governs how files reach a canvas; this section says what the kit needs. The files are `project/components/tokens.css`, `bundle.css`, `bundle.js` and `index.d.ts`, and the fonts in `project/fonts/`.
-
-1. **Make sure `window.React` and `window.ReactDOM` are React 18.** The kit reads `window.React.createElement`, so an ES module import is not enough. Only when the canvas does not already provide React 18, load React 18.3.1 and ReactDOM 18.3.1 as UMD scripts; never load a second copy.
-2. **Link `tokens.css`, then `bundle.css`**, and load `bundle.js` after React. A canvas takes each as an uploaded file and links the address the upload returns. Upload the fonts in `project/fonts/` too and point the font faces in `tokens.css` at their uploaded addresses, or the text falls back to the system font.
-3. **Take the components from `window.Intrada`.** Set the canvas page on `var(--paperTop)` in `var(--font-sans)`.
-
-Text styles are CSS classes: `tokens.css` defines a class per type style, with general names such as `.body`, `.title`, `.label`, `.button` and `.small`, and they apply to the whole canvas page, not only the kit's components.
-
-| Component | Props (`index.d.ts`) | Children |
-|---|---|---|
-| `ScreenScaffold` | `title`; optional `subtitle`, `device` (`"ios"`), `tab` (`"library"`, `"practice"`, `"routines"`, `"progress"`), `pushed`, `addLabel`, `actions`, `marker`, `noSwipe`, `reserveSubtitle` | The screen's content, under the header rule |
-| `Card` | Optional `lift` (on unless `false`), `compact`, `style` | What the card holds |
-| `LibraryItemCard` | `title`, `kind` (`"piece"` or `"exercise"`); optional `subtitle`, `keyName`, `tempo`, `priority`, `linkedExercises`, `keys`, `variations`, `tags`, `score` (0 to 10, or `null`), `showsMastery` | None |
-| `MarkerButton` | `label`; optional `marker` | None |
-| `TabBar` | Optional `device`, `selected` | None |
-
-`marker` is one of `butter`, `coral`, `mint`, `sky`, `lavender`, `sage`, `peach` or `powder`; butter by default.
-
-```html
-<!-- Only when the canvas does not already provide React 18. -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
-<link rel="stylesheet" href="TOKENS_CSS">
-<link rel="stylesheet" href="BUNDLE_CSS">
-<script src="BUNDLE_JS"></script>
-<div id="root"></div>
-<script>
-  var h = React.createElement, I = window.Intrada;
-  ReactDOM.createRoot(document.getElementById("root")).render(
-    h(I.ScreenScaffold, { device: "ios", tab: "practice", title: "Practice" },
-      h(I.Card, null, h("div", { className: "cardTitle" }, "Today")))
-  );
-</script>
-```
-
-`TOKENS_CSS`, `BUNDLE_CSS` and `BUNDLE_JS` stand for the addresses the canvas's uploads return.
-
-### Icons
-
-The kit's icons come from vector drawables kept in the repo (`design/sketch-kit/drawables/`, moved there from the old Android app); each draws the same job as an SF Symbol, and `bundle.js` carries them. A symbol with no drawable is named in words on a sketch; SF Symbols themselves cannot be shipped as files. Inside the components the icons take the text colour.
