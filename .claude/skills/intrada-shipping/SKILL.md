@@ -94,7 +94,7 @@ recipe output) so it names the right move; any doc line comes after (#2967):
 - **Issue** under the harness epic #1983: anything bigger, and any change to a
   script, recipe, hook, settings, CI workflow, `CLAUDE.md`, app code,
   frontmatter or a sensitive surface path. The lesson stays under Lessons
-  ending "(issue #N)" while the issue is open. Its What to do comes from
+  ending "(issue #N)" while the issue is open. Its first check comes from
   rerunning the failing command or reading the saved output, not from memory,
   and Where it lives says when the file is machine-local, outside the repo:
   #2997 blamed a script that already read crashes, and #3021 a `/dev/null`
@@ -129,8 +129,9 @@ moves under you when another session fetches (#2519).
 ## PR bodies and issues
 
 Both are read cold, months later; the headings in
-`.github/pull_request_template.md` and `.github/ISSUE_TEMPLATE/issue.md` are
-fixed.
+`.github/pull_request_template.md`, and `story.md` and `epic.md` under
+`.github/ISSUE_TEMPLATE/`, are fixed. Every issue, harness and audit ones
+included, uses one of the two.
 
 - **Look at**: one line naming the decision or risk the owner should judge;
   on Tier 3 or a sensitive surface, each residual risk ending in its issue or
@@ -148,9 +149,11 @@ A Tier 1 or 2 body runs at most 350 words before the checklist; `just
 pr-open` enforces it (`SKIP_BODY_CHECK=1` for a justified case). Checklist
 lines that do not apply are deleted.
 
-Issues: what you would notice, why it matters, what to do, done looks like,
-where it lives. A bug gives the steps, what was expected and what happened,
-the build and the device; logs and measurements go last.
+Stories: "As a musician, I want ..., so that ...", two to four checks written
+"When I ..., I see ...", the size (about 400 added lines or less, one pull
+request), where it lives. Epics: the goal and the order of stories. How goes in
+the plan comment. A bug's first check is the steps, what was expected and what
+happened, the build and the device; logs and measurements go last.
 
 ## Plan comments
 

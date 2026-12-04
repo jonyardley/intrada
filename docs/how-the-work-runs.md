@@ -31,29 +31,40 @@ Where a horizon label disagrees with the roadmap's ranking, fix the label.
 
 ## Epics
 
-An epic holds a body of work: a roadmap line, an audit's backlog, a spec's
-phases or a tooling programme. The next piece of work is picked from an epic,
-never from the flat list of issues; `just status` shows each open epic's done
-count and next unclaimed child.
+Issues sit at three levels. An **epic** is a goal a musician can try on the
+phone, and it owns the order of its stories: the walking skeleton first, the
+thinnest version that works end to end, then the stories that thicken it. A
+**story** is "As a musician, I want to do this, so that reason", with two to
+four checks, each tried on the phone and written "When I ..., I see ...". The
+**plan** is how: files, lanes and estimates stay in the plan comment, never in
+the story. The next piece of work is picked from an epic, never from the flat
+list; `just status` shows each open epic's done count and next unclaimed
+story.
 
-- **What earns one**: three or more issues that ship as separate PRs in an
-  order worth writing down. A layer or journey label is only a filter, not an
-  epic. Tidy-ups with no order stay single issues.
+- **Ready**: the checks are written and the story is sized at one pull
+  request, about 400 added lines or less, tests included. Over that, split
+  first. Double the estimate before judging it against the cap, because last milestone's
+  estimates ran at half the real size.
+- **Done**: merged, and its checks pass on a phone or simulator, with
+  screenshots.
+- **File only two or three stories ahead** of the one being built; later ones
+  are a line each in the epic.
+- **What earns an epic**: three or more stories that ship as separate PRs in
+  an order worth writing down. A layer or journey label is only a filter.
+  Tidy-ups with no order stay single issues.
 - **Membership is a GitHub sub-issue**, attached with
   `just epic-add EPIC N...` in working order; `just epic-move` takes an issue
   from the epic that holds it. A checklist in the body does not count. The
-  parent carries the `epic` label, and no epic sits under another.
-- **One parent per issue**, which GitHub enforces. Where two epics fit, the
-  one that says when to build it holds the issue and the other names it in
-  prose. An audit epic keeps its
-  findings until it closes.
-- **The body** follows the issue template; its What to do section names the
-  working order the sub-issue list mirrors. The title names the outcome, with
-  no "Epic:" prefix. #1967 is the model.
-- **Horizon stays on each issue.** The epic carries its children's nearest.
-- **Closing**: the session that closes the last child closes the epic in the
+  parent carries the `epic` label, and no epic sits under another. One parent
+  per story; where two epics fit, the one that says when to build it holds the
+  story and the other names it in prose. An audit epic keeps its findings
+  until it closes.
+- **The body** follows `.github/ISSUE_TEMPLATE/epic.md` or `story.md`. The
+  epic's title names the outcome, with no "Epic:" prefix. #1967 is the model.
+- **Horizon stays on each story.** The epic carries its children's nearest.
+- **Closing**: the session that closes the last story closes the epic in the
   same turn, after checking the body for work that never became an issue. An
-  epic never closes with children open. When the direction changes, Jon closes
+  epic never closes with stories open. When the direction changes, Jon closes
   it with a comment naming where the rest went.
 
 ## The board
