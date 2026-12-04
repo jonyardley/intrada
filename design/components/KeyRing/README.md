@@ -42,7 +42,7 @@ No motion, no pulse, no glow: the player sits still while practice runs. The cur
 ## Content
 
 - Arcs and track in `ink` and `track`, `lineWidth` 10 points. No colour of its own, and no key name inside the ring: the pill names the key.
-- The middle is three lines on a fixed layout. The digits of the time, in `IntradaFont.timer`, have their middle on the circle's centre line. "Key n of m" above and "of" the share below are both `IntradaFont.secondary` in `inkSecondary`, each `centreGap` (12 points) from the digits' top and bottom edges. `KeyRingLayout.slotOffset` holds the sum. All figures have even-width digits, so they do not shift as they tick.
+- The middle is three lines on a fixed layout. The digits of the time, in `IntradaFont.timer`, have their middle on the circle's centre line. "Key n of m" above and "of" the share below are both `IntradaFont.secondary` in `inkSecondary`, each `centreGap` (18 points) from the digits' inked top and bottom edges, the line above measured from its baseline. `KeyRingLayout.slotOffset` holds the sum. All figures have even-width digits, so they do not shift as they tick.
 - The middle is sized to the ring, not by Dynamic Type, as `ScoreRing` is: it holds its text at the default size and shrinks a line to fit, so it never touches an arc at the largest text size.
 - The same middle serves the single ring (13 keys or more).
 

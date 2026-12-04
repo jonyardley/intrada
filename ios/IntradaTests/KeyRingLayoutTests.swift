@@ -55,6 +55,16 @@ struct KeyRingLayoutTests {
     #expect(bottomAbove == -29)
   }
 
+  @Test func theGapIsEighteenPoints() {
+    #expect(KeyRingLayout.centreGap == 18)
+  }
+
+  @Test func aDigitsInkMiddleIsAboveItsBaselineByAboutHalfItsHeight() {
+    let height = KeyRingLayout.digitHeight(font: IntradaFont.Hanken.semibold, size: 48)
+    let mid = KeyRingLayout.digitMid(font: IntradaFont.Hanken.semibold, size: 48)
+    #expect(abs(mid - height / 2) < 1)
+  }
+
   @Test func theDigitHeightIsRealFontMetrics() {
     let height = KeyRingLayout.digitHeight(font: IntradaFont.Hanken.semibold, size: 48)
     #expect(height > 30 && height < 40)

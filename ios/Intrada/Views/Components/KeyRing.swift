@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 import UIKit
 
@@ -7,10 +8,26 @@ enum KeyRingLayout {
   static let minStripPartWidth: CGFloat = 6
   static let timerSize: CGFloat = 48
   static let lineSize: CGFloat = 15
-  static let centreGap: CGFloat = 12
+  static let centreGap: CGFloat = 18
 
+  /// The inked height of a zero, so the gaps are measured on what is drawn.
   static func digitHeight(font: String, size: CGFloat) -> CGFloat {
-    UIFont(name: font, size: size)?.capHeight ?? size * 0.7
+    digitInk(font: font, size: size).height
+  }
+
+  /// How far a zero's ink middle sits above its baseline.
+  static func digitMid(font: String, size: CGFloat) -> CGFloat {
+    let ink = digitInk(font: font, size: size)
+    return ink.maxY - ink.height / 2
+  }
+
+  private static func digitInk(font: String, size: CGFloat) -> CGRect {
+    guard let uiFont = UIFont(name: font, size: size) else {
+      return CGRect(x: 0, y: 0, width: size * 0.5, height: size * 0.7)
+    }
+    let path = CTFontCreatePathForGlyph(
+      uiFont as CTFont, CTFontGetGlyphWithName(uiFont as CTFont, "zero" as CFString), nil)
+    return path?.boundingBoxOfPath ?? CGRect(x: 0, y: 0, width: size * 0.5, height: size * 0.7)
   }
 
   /// How far a centre line's middle sits from the circle's centre: half the
@@ -46,8 +63,8 @@ enum KeyRingLayout {
 }
 
 extension View {
-  fileprivate func digitsCentred(_ digits: CGFloat) -> some View {
-    alignmentGuide(VerticalAlignment.center) { $0[.firstTextBaseline] - digits / 2 }
+  fileprivate func digitsCentred(_ mid: CGFloat) -> some View {
+    alignmentGuide(VerticalAlignment.center) { $0[.firstTextBaseline] - mid }
   }
 }
 
@@ -103,6 +120,13 @@ struct KeyRing: View {
     KeyRingLayout.digitHeight(font: IntradaFont.Hanken.regular, size: KeyRingLayout.lineSize)
   }
 
+  private var timerMid: CGFloat {
+    KeyRingLayout.digitMid(font: IntradaFont.Hanken.semibold, size: KeyRingLayout.timerSize)
+  }
+  private var lineMid: CGFloat {
+    KeyRingLayout.digitMid(font: IntradaFont.Hanken.regular, size: KeyRingLayout.lineSize)
+  }
+
   private var lineOffset: CGFloat {
     KeyRingLayout.slotOffset(timerDigits: timerDigits, lineDigits: lineDigits)
   }
@@ -114,7 +138,7 @@ struct KeyRing: View {
       .foregroundStyle(IntradaColor.inkSecondary)
       .lineLimit(1)
       .minimumScaleFactor(0.6)
-      .digitsCentred(lineDigits)
+      .digitsCentred(lineMid)
   }
 
   private var centre: some View {
@@ -125,7 +149,7 @@ struct KeyRing: View {
         .foregroundStyle(IntradaColor.ink)
         .lineLimit(1)
         .minimumScaleFactor(0.6)
-        .digitsCentred(timerDigits)
+        .digitsCentred(timerMid)
       if let countLabel {
         line(countLabel)
           .offset(y: -lineOffset)
