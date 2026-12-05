@@ -200,6 +200,11 @@ only once the other lane's gates and its CI runs are done.
 reboot someone must log in (FileVault, launchd user agent):
 `sudo fdesetup authrestart` over SSH, then Screen Sharing.
 
+**Every branch's UI tests fail at once** (often `kAXErrorAPIDisabled`): the
+test simulators have gone bad. Run Runner housekeeping by hand (`gh workflow
+run runner-housekeeping.yml`), which erases them in its own job slot (#3131).
+The screen is locked by design and the tests pass with it locked.
+
 **Away for longer**, move the gate to GitHub's Xcode 27 Mac: set the repository
 variable `IOS_RUNNER` to `hosted` (`gh variable set IOS_RUNNER --body hosted`),
 and delete it to come back (`gh variable delete IOS_RUNNER`). A run there takes
