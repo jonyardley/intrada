@@ -121,8 +121,10 @@ from `just pr-visuals`, run after the push since its URLs pin the pushed
 commit (#1631), and the line "Waiting for the owner's word on the
 screenshot", which becomes "Approved on YYYY-MM-DD" on a yes; a no is a push
 to the open PR (#1891). A screen built from a picked option is set beside
-the option's picture first, and its words and spacing match before asking
-(#1000). A change no snapshot shows has nothing for
+the option's picture by the checker, which lists every difference in
+position, spacing and wording before the owner sees it; the plan's Done lines
+carry the option's numbers, a centre line or a gap (#1000, #3102). A change
+no snapshot shows has nothing for
 `pr-visuals`: capture the screens with a throwaway UI test, and take the
 "before" app code from `git merge-base origin/main HEAD`, since `origin/main`
 moves under you when another session fetches (#2519).
