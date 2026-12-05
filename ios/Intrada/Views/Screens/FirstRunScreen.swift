@@ -20,9 +20,11 @@ struct FirstRunScreen: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.intradaMotionDisabled) private var motionDisabled
   @State private var step: Step
-  @State private var introStart: Date?
+  @State private var playing: Bool
+  @State private var clock = SplashClock()
   @State private var faded: Bool
   @State private var height: CGFloat = 0
+  @State private var titleTop: CGFloat = 0
   private let frozenAt: Double?
   /// `true` when a first piece was added, so the app opens on Practice.
   let onFinish: (_ added: Bool) -> Void
@@ -39,7 +41,7 @@ struct FirstRunScreen: View {
     case .play: plays = true
     case .frozen(let t): frozenAt = t
     }
-    _introStart = State(initialValue: plays ? .now : nil)
+    _playing = State(initialValue: plays)
     _faded = State(initialValue: !plays)
     self.frozenAt = frozenAt
     self.onFinish = onFinish
@@ -50,7 +52,7 @@ struct FirstRunScreen: View {
   }
 
   var body: some View {
-    TimelineView(.animation(paused: introStart == nil || motionOff)) { context in
+    TimelineView(.animation(paused: !playing || motionOff)) { context in
       content(intro: introFrame(at: context.date))
     }
     .opacity(faded ? 1 : 0)
@@ -62,10 +64,19 @@ struct FirstRunScreen: View {
         faded = true
       }
     }
-    .task(id: introStart) {
-      guard introStart != nil else { return }
+    .task(id: playing) {
+      guard playing else { return }
+      if motionOff {
+        playing = false
+        return
+      }
+      await clock.started()
       try? await Task.sleep(for: .seconds(SplashFrame.duration))
-      introStart = nil
+      playing = false
+    }
+    .task(id: playing) {
+      guard playing, !motionOff else { return }
+      await SplashFrame.playHaptics(SplashFrame.hapticCues, since: clock)
     }
   }
 
@@ -78,6 +89,7 @@ struct FirstRunScreen: View {
           WelcomeStep(
             intro: intro,
             splashWordTop: LaunchSplashLayer.wordTop(in: height),
+            titleTop: $titleTop,
             onSetUpProfile: { advance(to: .profile) },
             onSkip: {
               store.send(.firstRun(.skipWelcome))
@@ -96,11 +108,14 @@ struct FirstRunScreen: View {
       }
       .frame(maxWidth: Self.readableWidth)
       .transition(.opacity)
-      if let intro {
-        LaunchSplashLayer(frame: intro)
-          .contentShape(Rectangle())
-          .onTapGesture { introStart = nil }
-          .allowsHitTesting(intro.splashOpacity > 0)
+      if let intro, height > 0 {
+        LaunchSplashLayer(
+          frame: intro,
+          rise: (LaunchSplashLayer.wordTop(in: height) - titleTop) * intro.wordTravel
+        )
+        .contentShape(Rectangle())
+        .onTapGesture { playing = false }
+        .allowsHitTesting(intro.splashOpacity > 0)
       }
     }
     .coordinateSpace(.named(Self.space))
@@ -113,8 +128,8 @@ struct FirstRunScreen: View {
 
   private func introFrame(at date: Date) -> SplashFrame? {
     if let frozenAt { return .at(frozenAt) }
-    guard let introStart, !motionOff else { return nil }
-    let t = date.timeIntervalSince(introStart)
+    guard playing, !motionOff else { return nil }
+    let t = clock.elapsed(at: date)
     return t < SplashFrame.duration ? .at(t) : nil
   }
 
@@ -134,9 +149,9 @@ private struct WelcomeStep: View {
   let intro: SplashFrame?
   /// Where the wordmark's top sits under the splash's icon.
   let splashWordTop: CGFloat
+  @Binding var titleTop: CGFloat
   let onSetUpProfile: () -> Void
   let onSkip: () -> Void
-  @State private var titleTop: CGFloat = 0
 
   var body: some View {
     VStack(spacing: 0) {

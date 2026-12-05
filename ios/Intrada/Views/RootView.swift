@@ -67,11 +67,13 @@ struct RootView: View {
     .fullScreenCover(isPresented: $showingFirstRun) {
       FirstRunScreen(intro: .play) { added in
         showingFirstRun = false
+        if launch == .welcome { launch = .done }
         if added { selectedTab = .practice }
       }
       .environment(store)
       .marker(markerColour)
       .presentationBackground(IntradaColor.paperTop)
+      .onAppear { if launch == .welcome { launch = .done } }
     }
     .onChange(of: store.viewModel?.firstRun.showsWelcome == true, initial: true) { _, shows in
       // No slide-up, so the splash starts on the paper the launch screen showed.
@@ -87,10 +89,10 @@ struct RootView: View {
     }
     .overlay {
       if !motionDisabled {
-        switch launch {
-        case .deciding: PaperBackground()
-        case .playing: ReturningSplash { launch = .done }
-        case .done: EmptyView()
+        if launch.holdsPaper {
+          PaperBackground()
+        } else if launch == .playing {
+          ReturningSplash { launch = .done }
         }
       }
     }
