@@ -201,12 +201,12 @@ private struct WelcomeStep: View {
     let travel = intro.map { (splashWordTop - titleTop) * (1 - $0.wordTravel) + $0.wordRise } ?? 0
     return Wordmark(swipe: intro?.swipe ?? 1)
       .opacity(intro?.wordOpacity ?? 1)
+      .offset(y: travel)
       .onGeometryChange(for: CGFloat.self) {
         $0.frame(in: .named(FirstRunScreen.space)).minY
       } action: {
         titleTop = $0
       }
-      .offset(y: travel)
       .accessibilityAddTraits(.isHeader)
   }
 }
