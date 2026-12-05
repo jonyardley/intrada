@@ -27,7 +27,8 @@ while IFS= read -r dir; do
   [ -n "$dir" ] || continue
   name="$(bash "$root/scripts/ios-sim-name.sh" "$dir")" \
     || { echo "✗ sim sweep: no sim name for $dir, nothing deleted" >&2; exit 1; }
-  live+="$name"$'\n'
+  # Parallel `ios-test` runs add `-2` to `-6` to the name (see ios-test-sim-clean).
+  for suffix in "" -2 -3 -4 -5 -6; do live+="$name$suffix"$'\n'; done
 done <<<"$paths"
 
 devices="$(xcrun simctl list devices --json | python3 -c '

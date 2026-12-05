@@ -46,6 +46,7 @@ reseed() {
   seed intrada-test-26-5-main Shutdown
   seed intrada-test-26-5-live-wt Shutdown
   seed intrada-test-26-5-gone-wt Shutdown
+  seed intrada-test-26-5-live-wt-2 Shutdown
   seed intrada-test-26-5-booted-orphan Booted
   seed intrada-template-iPhone-16-iOS26-5 Shutdown
   seed other-device Shutdown
@@ -72,7 +73,7 @@ expect() {
 
 reseed
 out="$(sweep --dry-run)"
-expect "a dry run deletes nothing" true test "$(find "$SIM_STATE" -type f | wc -l)" -eq 8
+expect "a dry run deletes nothing" true test "$(find "$SIM_STATE" -type f | wc -l)" -eq 9
 expect "a dry run names the orphan" true grep -q "would delete intrada-test-26-5-orphan " <<<"$out"
 
 out="$(sweep)"
@@ -82,6 +83,7 @@ expect "each deletion is printed" true test "$(grep -c '^deleted' <<<"$out")" -e
 expect "the main checkout's sim is kept" true present intrada-test-26-5-main
 expect "a live worktree's sim is kept" true present intrada-test-26-5-live-wt
 expect "a registered worktree with a missing folder keeps its sim" true present intrada-test-26-5-gone-wt
+expect "a live worktree's parallel-run sim is kept" true present intrada-test-26-5-live-wt-2
 expect "a booted orphan is kept" true present intrada-test-26-5-booted-orphan
 expect "the template is kept" true present intrada-template-iPhone-16-iOS26-5
 expect "another name is kept" true present other-device
