@@ -177,9 +177,10 @@ struct SplashFrame {
 extension SplashFrame {
   private static let stretch = 4.0 / 3.0
   static let returningStrumCue = 0.55 * stretch
+  private static let returningHold = 0.5
 
   static func returningDuration(reduceMotion: Bool) -> Double {
-    reduceMotion ? IntradaMotion.reduceFade : 2.0
+    reduceMotion ? IntradaMotion.reduceFade : 2.0 + returningHold
   }
 
   static func returning(at t: Double, reduceMotion: Bool) -> SplashFrame {
@@ -194,7 +195,7 @@ extension SplashFrame {
     let strum = 0.55
     let dip =
       f > strum - 0.03 && f < strum + 0.25 ? sin(.pi * progress(f, strum - 0.03, strum + 0.25)) : 0
-    let out = tween(t, 1.5, 1.8, Ease.enter)
+    let out = tween(t, 1.5 + returningHold, 1.8 + returningHold, Ease.enter)
     return SplashFrame(
       staff: (0..<5).map { i in
         let delay = Double(4 - i) * 0.03
@@ -214,7 +215,7 @@ extension SplashFrame {
       splashLift: lerp(0, -12, out),
       wordTravel: 0,
       items: [],
-      paperOpacity: 1 - tween(t, 1.65, 2.0, Ease.enter),
+      paperOpacity: 1 - tween(t, 1.65 + returningHold, 2.0 + returningHold, Ease.enter),
       bends: (0..<5).map { i in
         guard f < 1.45 else { return [] }
         return [

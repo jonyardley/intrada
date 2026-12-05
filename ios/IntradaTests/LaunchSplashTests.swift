@@ -188,19 +188,19 @@ struct ReturningSplashTests {
     #expect(frame(1.47).swipe == 1)
   }
 
-  @Test(arguments: [1.47, 1.5])
+  @Test(arguments: [1.47, 1.5, 1.75, 2.0])
   func everythingHoldsBeforeTheLift(t: Double) {
     #expect(frame(t).splashOpacity == 1)
     #expect(frame(t).splashLift == 0)
     #expect(frame(t).paperOpacity == 1)
   }
 
-  @Test func theSplashLiftsAwayAndThePaperClearsInTwoSeconds() {
-    #expect(frame(1.8).splashOpacity == 0)
-    #expect(near(frame(1.8).splashLift, -12))
-    #expect(frame(1.65).paperOpacity == 1)
-    #expect(frame(2.0).paperOpacity == 0)
-    #expect(SplashFrame.returningDuration(reduceMotion: false) == 2.0)
+  @Test func theSplashLiftsAwayAndThePaperClearsInTwoAndAHalfSeconds() {
+    #expect(frame(2.3).splashOpacity == 0)
+    #expect(near(frame(2.3).splashLift, -12))
+    #expect(frame(2.15).paperOpacity == 1)
+    #expect(frame(2.5).paperOpacity == 0)
+    #expect(SplashFrame.returningDuration(reduceMotion: false) == 2.5)
   }
 
   @Test func reduceMotionOnlyFadesThePaper() {
