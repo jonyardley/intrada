@@ -22,6 +22,11 @@ final class FirstRunSnapshotTests: SnapshotTestCase {
     assertSnapshot(of: host(FirstRunScreen(intro: .frozen(at: 3.0)) { _ in }), as: config)
   }
 
+  /// The group nearly at the welcome's title, so the rise offset and the title's measured top show.
+  func testLaunchSplashNearTitle() {
+    assertSnapshot(of: host(FirstRunScreen(intro: .frozen(at: 3.2)) { _ in }), as: config)
+  }
+
   /// The third string ringing under a non-default highlighter, dot still showing.
   func testLaunchSplashMidPluck() {
     assertSnapshot(

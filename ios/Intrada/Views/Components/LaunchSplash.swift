@@ -1,9 +1,6 @@
 import SwiftUI
 
-/// One moment of the first-launch splash (#2277): the five staff lines are
-/// strings, plucked bottom to top, then strummed as the icon comes in. The
-/// wordmark appears and swipes, the group rises to the welcome's title, and the
-/// staff and icon clear as the welcome builds.
+/// One moment of the first-launch splash (#2277).
 struct SplashFrame {
   struct Item {
     var opacity: Double
@@ -20,7 +17,6 @@ struct SplashFrame {
     }
   }
 
-  /// The highlighter dot under a finger about to pluck `line`.
   struct Dot {
     var line: Int
     var x: CGFloat
@@ -38,13 +34,9 @@ struct SplashFrame {
   var swipe: CGFloat
   var splashOpacity: Double
   var splashLift: CGFloat
-  /// 0 with the wordmark under the icon in the middle, 1 with it at the welcome's title.
   var wordTravel: CGFloat
-  /// Tagline, the three pillars, Skip, then the button.
   var items: [Item]
-  /// The returning splash's paper, which fades to show the app beneath.
   var paperOpacity: Double = 1
-  /// Per staff line, top to bottom, every bend it is ringing with.
   var bends: [[Bend]] = []
   var dots: [Dot] = []
 
@@ -108,7 +100,6 @@ struct SplashFrame {
       })
   }
 
-  /// A string pulled up to its pluck point, let go, then ringing and dying away.
   private static func ring(
     _ t: Double, at cue: Double, amplitude: Double, pull: Double, decay: Double, point: CGFloat
   ) -> Bend {
@@ -148,10 +139,12 @@ struct SplashFrame {
   @MainActor
   static func playHaptics(_ cues: [Double], since start: Date) async {
     for cue in cues {
+      guard !Task.isCancelled else { return }
       let wait = start.addingTimeInterval(cue).timeIntervalSinceNow
       if wait > 0 {
         guard (try? await Task.sleep(for: .seconds(wait))) != nil else { return }
       }
+      guard !Task.isCancelled else { return }
       Haptic.impact.play()
     }
   }
@@ -160,7 +153,6 @@ struct SplashFrame {
 // ── Returning launch (#2278) ──
 
 extension SplashFrame {
-  /// The film's 1.5 second launch, stretched by a third.
   private static let stretch = 4.0 / 3.0
   static let returningStrumCue = 0.55 * stretch
 
@@ -168,7 +160,6 @@ extension SplashFrame {
     reduceMotion ? IntradaMotion.reduceFade : 2.0
   }
 
-  /// Under Reduce Motion only the paper fades, and nothing moves.
   static func returning(at t: Double, reduceMotion: Bool) -> SplashFrame {
     guard !reduceMotion else {
       return SplashFrame(
@@ -213,7 +204,6 @@ extension SplashFrame {
   }
 }
 
-/// Plays once over the app on a returning cold launch, and a tap skips it.
 struct ReturningSplash: View {
   enum Phase { case deciding, playing, done }
 
@@ -269,7 +259,6 @@ struct ReturningSplashLayer: View {
   }
 }
 
-/// The app's name in the highlighter, as both splashes and the welcome draw it.
 struct Wordmark: View {
   let swipe: CGFloat
 
@@ -281,16 +270,11 @@ struct Wordmark: View {
   }
 }
 
-/// The staff and icon of both splashes. Each draws its own wordmark: on first
-/// launch it is the welcome's title, moved by the same frame.
 struct LaunchSplashLayer: View {
   let frame: SplashFrame
-  /// How far the group has risen from the middle towards the welcome's title.
   var rise: CGFloat = 0
   @Environment(\.marker) private var marker
 
-  /// The icon sits this far above the middle, and the wordmark's top this far
-  /// below the icon's centre, as on the 390 by 844 design canvas.
   private static let centreLift: CGFloat = 42
   private static let wordGap: CGFloat = 82
 
@@ -335,7 +319,6 @@ struct LaunchSplashLayer: View {
     .accessibilityHidden(true)
   }
 
-  /// One staff line, bent by whatever it is ringing with.
   private func string(_ line: Int, y: CGFloat, scale: CGFloat) -> Path {
     let bends = line < frame.bends.count ? frame.bends[line] : []
     var path = Path()
@@ -351,8 +334,6 @@ struct LaunchSplashLayer: View {
   }
 }
 
-/// The app icon's art: a piano keyboard on a highlighter tile, one key of it
-/// optionally pressed in the highlighter.
 struct AppIconTile: View {
   let keyFill: Double
   let keyDip: CGFloat
@@ -372,7 +353,6 @@ struct AppIconTile: View {
       .dropShadow(.appIcon)
   }
 
-  /// Drawn on the icon's 24-unit grid.
   private var keyboard: some View {
     Canvas { context, size in
       context.scaleBy(x: size.width / 24, y: size.height / 24)
@@ -400,7 +380,6 @@ struct AppIconTile: View {
 }
 
 extension View {
-  /// A welcome item held hidden by the splash until its turn; nil is at rest.
   func splashItem(_ frame: SplashFrame?, _ index: Int) -> some View {
     opacity(frame?.items[index].opacity ?? 1)
       .offset(y: frame?.items[index].offset ?? 0)

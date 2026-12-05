@@ -3,7 +3,7 @@ import Testing
 
 @testable import Intrada
 
-/// The splash's values at the film's key times (#2277).
+/// The splash's values at its key times (#2277).
 struct LaunchSplashTests {
   private func near(_ a: Double, _ b: Double) -> Bool { abs(a - b) < 0.001 }
 
@@ -118,7 +118,7 @@ struct LaunchSplashTests {
   }
 }
 
-/// The returning launch's values at the film's cue times, stretched by a third (#2278).
+/// The returning launch's values at its cue times, stretched by a third (#2278).
 struct ReturningSplashTests {
   private func near(_ a: Double, _ b: Double) -> Bool { abs(a - b) < 0.001 }
   private func frame(_ t: Double) -> SplashFrame { .returning(at: t, reduceMotion: false) }
