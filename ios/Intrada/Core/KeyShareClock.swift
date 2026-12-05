@@ -18,6 +18,11 @@ enum KeyShareClock {
     }
   }
 
+  static func currentSecs(_ active: ActiveSessionView, at date: Date) -> Int? {
+    guard let share = active.keyShares.first(where: \.current) else { return nil }
+    return Int(Double(share.playedSecs) + openSecs(active, at: date))
+  }
+
   static func currentUsed(_ active: ActiveSessionView, at date: Date) -> Bool {
     guard let share = active.keyShares.first(where: \.current), share.shareSecs > 0 else {
       return false

@@ -83,6 +83,7 @@ Plain British English in sentence case. A button starts with a verb, in two or t
 | Feedback | PlaceholderContent | An empty screen or list, with what to do next |
 | Progress | ScoreRing | A score from 1 to 10, or none yet |
 | Progress | SegmentedProgress | Progress through a session's items |
+| Progress | KeyRing | The player's timer ring, one arc per key |
 | Progress | RecentSessions | An item's marks from its last few sessions, with the trend |
 | Progress | MasteryDial | The average mark across the library, as a ring |
 | Progress | ConsistencyBars | Minutes practised each week, as bars |

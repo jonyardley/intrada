@@ -38,7 +38,7 @@ is_large() {
       testFocusPlayerKeyAndVariationChipsWithLastTime | \
       testFocusPlayerHoldsTheItemTimerWhileTheSheetIsOpen | testFocusPlayerPausedHoldsBothClocks | \
       testFocusPlayerSectionTimeUp | testFocusPlayerAwayOffer | testFocusPlayerLastTimeOffer | \
-      testFocusPlayerKeyShares | testFocusPlayerKeyShareUsed | testFocusPlayerLastKeyShareUsed | \
+      testFocusPlayerKeyShares | testFocusPlayerThirteenKeysDrawOneRing | testFocusPlayerKeyShareUsed | testFocusPlayerLastKeyShareUsed | \
       testFocusPlayerShowsTheTimeOverUnderTheStrip | \
       testSessionSummaryCompleted | testSessionSummaryWithReflection | \
       testSessionSummaryWithVariations | testTokens) return 0 ;;

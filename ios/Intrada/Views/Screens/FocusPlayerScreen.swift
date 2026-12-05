@@ -169,7 +169,8 @@ struct FocusPlayerScreen: View {
   /// Held where the ring holds, at the sheet's stamp, so the two agree (#3011).
   @ViewBuilder private func overLine(_ active: ActiveSessionView, at date: Date) -> some View {
     let itemDate = active.reflection.flatMap { SessionClock.parseRFC3339($0.stoppedAt) } ?? date
-    if let start = SessionClock.parseRFC3339(active.currentItemStartedAt),
+    if active.keyShares.count < 2,
+      let start = SessionClock.parseRFC3339(active.currentItemStartedAt),
       let over = SessionClock.overMinutes(
         elapsed: Int(itemDate.timeIntervalSince(start)), planned: active.currentPlannedDurationSecs,
         endsAt: active.endsAt)
@@ -308,19 +309,11 @@ struct FocusPlayerScreen: View {
   @ViewBuilder private func keyChip(_ active: ActiveSessionView) -> some View {
     if let label = active.currentKeyLabel {
       if active.currentKeyChoices.count > 1 {
-        VStack(spacing: IntradaSpacing.controlGap) {
-          chip(label, muted: false) { switchingKey = true }
-            .accessibilityLabel("Key")
-            .accessibilityIdentifier("player.key")
-            .accessibilityValue(active.keyCountLabel.map { "\(label), \($0)" } ?? label)
-            .accessibilityHint("Switches to another key")
-          if let count = active.keyCountLabel {
-            Text(count)
-              .font(IntradaFont.secondary)
-              .foregroundStyle(IntradaColor.inkSecondary)
-              .accessibilityHidden(true)
-          }
-        }
+        chip(label, muted: false) { switchingKey = true }
+          .accessibilityLabel("Key")
+          .accessibilityIdentifier("player.key")
+          .accessibilityValue(active.keyCountLabel.map { "\(label), \($0)" } ?? label)
+          .accessibilityHint("Switches to another key")
       } else if !active.currentKeyChoices.isEmpty {
         Text(label)
           .font(IntradaFont.segment)
@@ -389,20 +382,29 @@ struct FocusPlayerScreen: View {
     if let held = SessionClock.heldAt(
       stoppedAt: active.reflection?.stoppedAt ?? active.pausedAt, reference: referenceDate)
     {
-      timerBody(
-        elapsed: Int(held.timeIntervalSince(start)),
-        planned: active.currentPlannedDurationSecs)
+      timerBody(active, start: start, at: held)
     } else {
       TimelineView(.periodic(from: start, by: 1)) { context in
-        timerBody(
-          elapsed: Int(context.date.timeIntervalSince(start)),
-          planned: active.currentPlannedDurationSecs)
+        timerBody(active, start: start, at: context.date)
       }
     }
   }
 
-  @ViewBuilder private func timerBody(elapsed: Int, planned: UInt32?) -> some View {
-    TimerRing(elapsed: elapsed, planned: planned.map(Int.init), size: 200)
+  @ViewBuilder private func timerBody(_ active: ActiveSessionView, start: Date, at date: Date)
+    -> some View
+  {
+    if active.keyShares.count > 1, let index = active.keyShares.firstIndex(where: \.current),
+      let secs = KeyShareClock.currentSecs(active, at: date)
+    {
+      KeyRing(
+        fills: KeyShareClock.fills(active, at: date), current: index,
+        keyName: active.keyShares[index].label, countLabel: active.keyCountLabel, elapsed: secs,
+        share: Int(active.keyShares[index].shareSecs))
+    } else {
+      TimerRing(
+        elapsed: Int(date.timeIntervalSince(start)),
+        planned: active.currentPlannedDurationSecs.map(Int.init), size: 200)
+    }
   }
 
   // A marking with no BPM, or one outside the click's range, names the click instead (#1942).
