@@ -83,6 +83,16 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
       as: config)
   }
 
+  // Thirteen keys is past the ring's split, so the player draws one ring for the key
+  // being played; the three key test above draws the arcs (#3102).
+  func testFocusPlayerThirteenKeysDrawOneRing() {
+    assertSnapshot(
+      of: host(
+        FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate),
+        store: Store(bridge: PreviewBridge(activeSession: .previewActiveThirteenKeyShares))),
+      as: config)
+  }
+
   func testFocusPlayerOneKeyReadsAsText() {
     assertSnapshot(
       of: host(

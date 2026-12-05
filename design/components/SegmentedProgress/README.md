@@ -34,7 +34,7 @@ A row of equal segments, some filled: which item of a session you are on, or how
 
 ## Variants
 
-- **Session position** (`init(types:filled:parts:)`): use on the player. 4 points tall. It takes the session's item kinds, but both kinds fill in ink, so the kinds do not show. With two or more `parts`, the current item's segment splits into them, `xxSmall` (2 points) apart, each filling from 0 to 1 over its share: today's keys, the current one filling as it is played.
+- **Session position** (`init(types:filled:parts:)`): use on the player. 4 points tall. It takes the session's item kinds, but both kinds fill in ink, so the kinds do not show. With two or more `parts`, the current item's segment splits into them, `xxSmall` (2 points) apart, each filling from 0 to 1 over its share: today's keys, the current one filling as it is played. The split stops when a part would be under 6 points wide (`KeyRingLayout`): then the playing item shows as one segment and "Key n of m" carries the key.
 - **Solid count** (`init(count:filled:label:)`): use for a count of a set. 6 points tall.
 
 The height is fixed by the variant.

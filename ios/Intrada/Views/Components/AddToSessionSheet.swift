@@ -28,6 +28,8 @@ struct AddToSessionSheet: View {
 
   @ViewBuilder private var library: some View {
     let rows = visibleItems
+    let libraryRows =
+      showsRecentlyPractised ? rows.excluding(ids: recentlyPractised.map(\.id)) : rows
     if rows.isEmpty {
       PlaceholderContent(systemImage: emptyIcon, message: emptyMessage)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -35,12 +37,16 @@ struct AddToSessionSheet: View {
       ScrollView {
         VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
           recentlyPractisedSection
-          if showsRecentlyPractised { SectionHeader(title: "Library") }
-          Text("Pieces bring their related exercises as a group.")
-            .font(IntradaFont.secondary)
-            .foregroundStyle(IntradaColor.inkSecondary)
-          LazyVStack(spacing: IntradaSpacing.cardCompact) {
-            ForEach(rows, id: \.id) { libraryRow($0) }
+          if !libraryRows.isEmpty {
+            if showsRecentlyPractised {
+              SectionHeader(title: "Library")
+            }
+            Text("Pieces bring their related exercises as a group.")
+              .font(IntradaFont.secondary)
+              .foregroundStyle(IntradaColor.inkSecondary)
+            LazyVStack(spacing: IntradaSpacing.cardCompact) {
+              ForEach(libraryRows, id: \.id) { libraryRow($0) }
+            }
           }
         }
         .padding(IntradaSpacing.card)

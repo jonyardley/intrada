@@ -2,7 +2,8 @@ import SharedTypes
 import SwiftUI
 
 /// Stepped, not a continuous fill, so it reads as "which one" beside the timer's bar (T24).
-/// The current item's segment splits into its parts when it has two or more (#3010).
+/// The current item's segment splits into its parts when it has two or more and each
+/// part stays wide enough to read (#3010, #3102).
 struct SegmentedProgress: View {
   private let fills: [Color]
   private let filled: Int
@@ -29,24 +30,32 @@ struct SegmentedProgress: View {
   }
 
   var body: some View {
-    HStack(spacing: IntradaSpacing.segmentGap) {
-      ForEach(Array(fills.enumerated()), id: \.offset) { index, fill in
-        if index == filled - 1 && parts.count > 1 {
-          HStack(spacing: IntradaSpacing.xxSmall) {
-            ForEach(Array(parts.enumerated()), id: \.offset) { _, fraction in
-              part(fraction, fill: fill)
+    GeometryReader { geo in
+      HStack(spacing: IntradaSpacing.segmentGap) {
+        ForEach(Array(fills.enumerated()), id: \.offset) { index, fill in
+          if index == filled - 1 && splits(width: geo.size.width) {
+            HStack(spacing: IntradaSpacing.xxSmall) {
+              ForEach(Array(parts.enumerated()), id: \.offset) { _, fraction in
+                part(fraction, fill: fill)
+              }
             }
-          }
-          .frame(height: height)
-        } else {
-          Capsule()
-            .fill(index < filled ? fill : IntradaColor.divider)
             .frame(height: height)
+          } else {
+            Capsule()
+              .fill(index < filled ? fill : IntradaColor.divider)
+              .frame(height: height)
+          }
         }
       }
     }
+    .frame(height: height)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(spokenLabel)
+  }
+
+  private func splits(width: CGFloat) -> Bool {
+    parts.count > 1
+      && KeyRingLayout.stripSplits(keyCount: parts.count, itemCount: fills.count, width: width)
   }
 
   private func part(_ fraction: Double, fill: Color) -> some View {
