@@ -37,9 +37,11 @@ route and the next: two sessions on one simulator replace each other's app.
    screenshot verb.
 5. `orca emulator kill` when done.
 
-Before a run, uninstall the app so the seed is fresh, and never end and save a
-session, which wipes the seeded keys. A plan row holds one key per 3 minutes,
-so use the seeded 10 minutes for a multi-key check (#3102).
+For a clean run, `xcrun simctl uninstall <UDID> com.intrada.native` before step
+1 so the seed is fresh. Ending and saving a practice session in the app wipes
+the seeded keys, so leave it running and kill the emulator. A Practice row
+holds one key per 3 minutes (a 10 minute Major Scales has three), so keep the
+seeded 10 minutes for a multi-key check (#3102).
 
 Xcode's Device Hub open on the same simulator makes Orca drop input.
 
