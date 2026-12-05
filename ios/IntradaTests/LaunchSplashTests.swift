@@ -85,6 +85,15 @@ struct LaunchSplashTests {
     #expect(SplashFrame.at(3.0).splashLift == 0)
   }
 
+  @Test func theIconAndStaffFadeOutBeforeTheyHaveRisenFar() {
+    #expect(SplashFrame.at(2.3).riseOpacity == 1)
+    #expect(SplashFrame.at(2.8).riseOpacity == 0)
+    #expect(SplashFrame.at(3.3).riseOpacity == 0)
+    let fade = stride(from: 2.3, through: 2.8, by: 0.05).map { SplashFrame.at($0).riseOpacity }
+    #expect(fade == fade.sorted(by: >))
+    #expect(SplashFrame.at(2.8).wordTravel <= 0.5)
+  }
+
   @Test func theWelcomeBuildsOneItemAtATime() {
     let items = SplashFrame.at(3.5).items.map(\.opacity)
     #expect(items == items.sorted(by: >))
@@ -115,6 +124,31 @@ struct LaunchSplashTests {
   @Test func theLaunchScreenIsPaper() {
     let screen = Bundle.main.object(forInfoDictionaryKey: "UILaunchScreen") as? [String: Any]
     #expect(screen?["UIColorName"] as? String == "LaunchPaper")
+  }
+}
+
+/// A slow launch must not eat the animation (#3133).
+@MainActor
+struct SplashClockTests {
+  @Test func theClockStartsAtTheFirstFrameNotWhenTheViewIsBuilt() {
+    let built = Date(timeIntervalSince1970: 1_000)
+    let clock = SplashClock()
+    let firstFrame = built.addingTimeInterval(3)
+    #expect(clock.start == nil)
+    #expect(clock.elapsed(at: firstFrame) == 0)
+    #expect(clock.elapsed(at: firstFrame.addingTimeInterval(1.25)) == 1.25)
+    #expect(clock.start == firstFrame)
+  }
+
+  @Test func hapticsWaitForTheFirstFrame() async {
+    let clock = SplashClock()
+    let waiting = Task {
+      await clock.started()
+      return clock.start
+    }
+    try? await Task.sleep(for: .milliseconds(60))
+    _ = clock.elapsed(at: .now)
+    #expect(await waiting.value != nil)
   }
 }
 

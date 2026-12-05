@@ -20,7 +20,8 @@ struct FirstRunScreen: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.intradaMotionDisabled) private var motionDisabled
   @State private var step: Step
-  @State private var introStart: Date?
+  @State private var playing: Bool
+  @State private var clock = SplashClock()
   @State private var faded: Bool
   @State private var height: CGFloat = 0
   @State private var titleTop: CGFloat = 0
@@ -40,7 +41,7 @@ struct FirstRunScreen: View {
     case .play: plays = true
     case .frozen(let t): frozenAt = t
     }
-    _introStart = State(initialValue: plays ? .now : nil)
+    _playing = State(initialValue: plays)
     _faded = State(initialValue: !plays)
     self.frozenAt = frozenAt
     self.onFinish = onFinish
@@ -51,7 +52,7 @@ struct FirstRunScreen: View {
   }
 
   var body: some View {
-    TimelineView(.animation(paused: introStart == nil || motionOff)) { context in
+    TimelineView(.animation(paused: !playing || motionOff)) { context in
       content(intro: introFrame(at: context.date))
     }
     .opacity(faded ? 1 : 0)
@@ -63,14 +64,15 @@ struct FirstRunScreen: View {
         faded = true
       }
     }
-    .task(id: introStart) {
-      guard introStart != nil else { return }
+    .task(id: playing) {
+      guard playing else { return }
+      await clock.started()
       try? await Task.sleep(for: .seconds(SplashFrame.duration))
-      introStart = nil
+      playing = false
     }
-    .task(id: introStart) {
-      guard let introStart, !motionOff else { return }
-      await SplashFrame.playHaptics(SplashFrame.hapticCues, since: introStart)
+    .task(id: playing) {
+      guard playing, !motionOff else { return }
+      await SplashFrame.playHaptics(SplashFrame.hapticCues, since: clock)
     }
   }
 
@@ -108,7 +110,7 @@ struct FirstRunScreen: View {
           rise: (LaunchSplashLayer.wordTop(in: height) - titleTop) * intro.wordTravel
         )
         .contentShape(Rectangle())
-        .onTapGesture { introStart = nil }
+        .onTapGesture { playing = false }
         .allowsHitTesting(intro.splashOpacity > 0)
       }
     }
@@ -122,8 +124,8 @@ struct FirstRunScreen: View {
 
   private func introFrame(at date: Date) -> SplashFrame? {
     if let frozenAt { return .at(frozenAt) }
-    guard let introStart, !motionOff else { return nil }
-    let t = date.timeIntervalSince(introStart)
+    guard playing, !motionOff else { return nil }
+    let t = clock.elapsed(at: date)
     return t < SplashFrame.duration ? .at(t) : nil
   }
 

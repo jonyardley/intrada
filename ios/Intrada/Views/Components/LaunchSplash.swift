@@ -1,6 +1,24 @@
 import SwiftUI
 
 /// One moment of the first-launch splash (#2277).
+/// Starts at the first frame the timeline draws, not when the view is built:
+/// a launch that stalls before its first frame must still play from the top.
+@MainActor
+final class SplashClock {
+  private(set) var start: Date?
+
+  func elapsed(at date: Date) -> Double {
+    if start == nil { start = date }
+    return date.timeIntervalSince(start ?? date)
+  }
+
+  func started() async {
+    while start == nil {
+      guard (try? await Task.sleep(for: .milliseconds(16))) != nil else { return }
+    }
+  }
+}
+
 struct SplashFrame {
   struct Item {
     var opacity: Double
@@ -37,6 +55,7 @@ struct SplashFrame {
   var wordTravel: CGFloat
   var items: [Item]
   var paperOpacity: Double = 1
+  var riseOpacity: Double = 1
   var bends: [[Bend]] = []
   var dots: [Dot] = []
 
@@ -78,6 +97,7 @@ struct SplashFrame {
         let p = tween(t, start, start + itemDuration, Ease.enter)
         return Item(opacity: p, offset: lerp(6, 0, p))
       },
+      riseOpacity: 1 - tween(t, 2.3, 2.8, Ease.enter),
       bends: (0..<5).map { i in
         guard t < 3.85 else { return [] }
         let n = 4 - i
@@ -137,7 +157,9 @@ struct SplashFrame {
   }
 
   @MainActor
-  static func playHaptics(_ cues: [Double], since start: Date) async {
+  static func playHaptics(_ cues: [Double], since clock: SplashClock) async {
+    await clock.started()
+    guard let start = clock.start else { return }
     for cue in cues {
       guard !Task.isCancelled else { return }
       let wait = start.addingTimeInterval(cue).timeIntervalSinceNow
@@ -218,21 +240,22 @@ struct ReturningSplash: View {
 
   let onFinish: () -> Void
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @State private var start = Date.now
+  @State private var clock = SplashClock()
 
   var body: some View {
     TimelineView(.animation) { context in
       ReturningSplashLayer(
-        frame: .returning(at: context.date.timeIntervalSince(start), reduceMotion: reduceMotion))
+        frame: .returning(at: clock.elapsed(at: context.date), reduceMotion: reduceMotion))
     }
     .contentShape(Rectangle())
     .onTapGesture(perform: onFinish)
     .task {
       guard !reduceMotion else { return }
-      await SplashFrame.playHaptics([SplashFrame.returningStrumCue], since: start)
+      await SplashFrame.playHaptics([SplashFrame.returningStrumCue], since: clock)
     }
     .task {
       let duration = SplashFrame.returningDuration(reduceMotion: reduceMotion)
+      await clock.started()
       guard (try? await Task.sleep(for: .seconds(duration))) != nil else { return }
       onFinish()
     }
@@ -313,7 +336,7 @@ struct LaunchSplashLayer: View {
           .opacity(frame.iconOpacity)
           .position(x: geo.size.width / 2, y: centreY)
       }
-      .opacity(frame.splashOpacity)
+      .opacity(frame.splashOpacity * frame.riseOpacity)
       .offset(y: frame.splashLift - rise)
     }
     .accessibilityHidden(true)
