@@ -820,6 +820,12 @@ pub enum SessionEvent {
     SetFinishOnTime {
         on: bool,
     },
+
+    // === Back from item complete (#3116), appended ===
+    /// Back to the item (#3116): a play opens at `now`, so the sheet's time is not practice.
+    ResumeFromReflection {
+        now: DateTime<Utc>,
+    },
 }
 
 mod active;
@@ -1056,5 +1062,7 @@ pub fn handle_session_event(event: SessionEvent, model: &mut Model) -> Command<E
         SessionEvent::Resume { at } => live::resume(model, at),
 
         SessionEvent::SetFinishOnTime { on } => overrun::set_finish_on_time(model, on),
+
+        SessionEvent::ResumeFromReflection { now } => active::resume_from_reflection(model, now),
     }
 }

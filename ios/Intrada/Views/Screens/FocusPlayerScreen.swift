@@ -19,6 +19,7 @@ struct FocusPlayerScreen: View {
 
   /// Shown in the sheet, not the banner behind it (#2009); cleared when the core closes the sheet.
   @State private var reflectionRefusal: String?
+  @State private var backRefusal: String?
   @State private var click = ClickController()
   @State private var configuringClick = false
   @State private var switchingVariation = false
@@ -43,8 +44,8 @@ struct FocusPlayerScreen: View {
         content(active)
       }
     }
-    // The core's draft decides whether the sheet is up, so a resume reopens it (#2137).
-    .sheet(item: Binding(get: { reflectionTarget }, set: { _ in })) { target in
+    // The core's draft decides whether item complete is up, so a resume reopens it (#2137).
+    .fullScreenCover(item: Binding(get: { reflectionTarget }, set: { _ in })) { target in
       if let limits = store.viewModel?.limits {
         ReflectionSheet(
           itemTitle: target.title, elapsedDisplay: target.elapsedDisplay,
@@ -53,16 +54,16 @@ struct FocusPlayerScreen: View {
           variations: target.variations, plannedLabel: target.plannedLabel,
           finishOnTime: active?.reflection?.finishOnTime,
           onFinishOnTime: { store.send(.session(.setFinishOnTime(on: $0))) },
-          refusal: reflectionRefusal, seed: target.seed,
+          refusal: reflectionRefusal, backRefusal: backRefusal, seed: target.seed,
           onSave: { answers in handleReflection(answers) },
           onSkip: { handleSkipRating(target) },
+          onBack: { handleBackToItem() },
           onDraft: { answers in store.send(.session(.updateReflectionDraft(answers: answers))) },
           onKeyDraft: { answers in
             store.sendFromSheet(.session(.updateReflectionDraft(answers: answers)))
           }
         )
-        .presentationDetents([.medium, .large])
-        .interactiveDismissDisabled()
+        .presentationBackground(IntradaColor.paperTop)
       }
     }
     .sheet(isPresented: $configuringClick, onDismiss: recordTempoChange) {
@@ -89,7 +90,10 @@ struct FocusPlayerScreen: View {
     }
     .task { reseedClick() }
     .onChange(of: active?.reflection == nil) { _, closed in
-      if closed { reflectionRefusal = nil }
+      if closed {
+        reflectionRefusal = nil
+        backRefusal = nil
+      }
     }
     .onChange(of: active?.currentPosition) { _, _ in reseedClick() }
     // `initial: true` is what takes the hold for a session started in the
@@ -612,6 +616,21 @@ struct FocusPlayerScreen: View {
     let accepted = store.sendAccepted(
       .session(.nextItem(now: now, nextItemStartedAt: now, reading: target.reading)))
     if !accepted { refuse() }
+  }
+
+  private func handleBackToItem() {
+    withAnimation {
+      reflectionRefusal = nil
+      backRefusal = nil
+    }
+    let accepted = store.sendAccepted(
+      .session(.resumeFromReflection(now: SessionClock.nowRFC3339())))
+    if accepted { return }
+    let message = ReflectionHandoff.backRefusalMessage(halted: store.halted)
+    withAnimation { backRefusal = message }
+    store.send(.clearError)
+    Haptic.error.play()
+    UIAccessibility.post(notification: .announcement, argument: "Error: \(message)")
   }
 
   /// Cleared from the core so it does not also wait on the banner behind the sheet (#2009).

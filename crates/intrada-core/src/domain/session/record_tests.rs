@@ -2111,3 +2111,210 @@ fn a_paused_view_round_trips_on_ffi_bincode_wire() {
     assert!(view.paused_at.is_some());
     crate::domain::types::assert_round_trips(view);
 }
+
+// ── Back from item complete (#3116) ──
+
+fn sheet_up_after_dotted(m: &mut Model) {
+    let id = entry_id(m, 0);
+    send(
+        m,
+        SessionEvent::SwitchPlay {
+            entry_id: id,
+            key: crate::domain::key::Key::parse("D major"),
+            variation_ids: vec!["v-dot".to_string()],
+            now: t(100),
+            reading: TempoReading::silent(),
+        },
+    );
+    send(
+        m,
+        SessionEvent::PrepareReflection {
+            now: t(300),
+            reading: sounding(90),
+        },
+    );
+}
+
+fn saves(m: &mut Model, event: SessionEvent) -> usize {
+    let mut cmd = Intrada.update(Event::Session(event), m);
+    cmd.effects()
+        .filter(|e| {
+            matches!(e, crate::app::Effect::App(req)
+                if matches!(req.operation, crate::app::AppEffect::SaveSessionInProgress(_)))
+        })
+        .count()
+}
+
+#[test]
+fn going_back_drops_the_draft_and_reopens_the_same_way() {
+    let mut m = practising_q();
+    sheet_up_after_dotted(&mut m);
+    send(
+        &mut m,
+        SessionEvent::UpdateReflectionDraft {
+            answers: ReflectionAnswers {
+                note: "rushed".to_string(),
+                ..ReflectionAnswers::default()
+            },
+        },
+    );
+
+    let saved = saves(&mut m, SessionEvent::ResumeFromReflection { now: t(400) });
+
+    let plays = &entries(&m)[0].plays;
+    let reopened = plays.last().expect("a play");
+    assert_eq!(active(&m).reflection, None);
+    assert_eq!(saved, 1);
+    assert_eq!(plays.len(), 3);
+    assert_eq!(
+        (reopened.key, reopened.variation_ids.clone()),
+        (
+            crate::domain::key::Key::parse("D major"),
+            vec!["v-dot".to_string()]
+        )
+    );
+    assert_eq!((reopened.started_at, reopened.seconds), (t(400), 0));
+    assert_eq!((plays[1].seconds, plays[1].achieved_tempo), (200, Some(90)));
+}
+
+#[test]
+fn going_back_without_a_sheet_changes_nothing() {
+    let mut m = practising_q();
+    let before = active(&m).clone();
+
+    let saved = saves(&mut m, SessionEvent::ResumeFromReflection { now: t(400) });
+
+    assert_eq!((active(&m), saved), (&before, 0));
+    assert_eq!(m.last_error, None);
+}
+
+#[test]
+fn going_back_outside_a_practice_changes_nothing() {
+    let mut m = building(&["q"]);
+    let before = building_view(&m);
+
+    send(&mut m, SessionEvent::ResumeFromReflection { now: t(400) });
+
+    assert_eq!(building_view(&m), before);
+    assert_eq!(m.last_error, None);
+}
+
+#[test]
+fn the_time_on_the_sheet_is_not_shown_as_practice() {
+    let mut m = practising_q();
+    sheet_up_after_dotted(&mut m);
+
+    send(&mut m, SessionEvent::ResumeFromReflection { now: t(400) });
+
+    assert_eq!(active_view(&m).current_item_started_at, t(100).to_rfc3339());
+    assert_eq!(active(&m).current_item_started_at, t(100));
+}
+
+#[test]
+fn finishing_after_going_back_counts_only_the_played_time() {
+    let mut m = building(&["q", "p"]);
+    send(&mut m, SessionEvent::StartSession { now: t(0) });
+    sheet_up_after_dotted(&mut m);
+    send(&mut m, SessionEvent::ResumeFromReflection { now: t(400) });
+    send(
+        &mut m,
+        SessionEvent::NextItem {
+            now: t(500),
+            next_item_started_at: t(500),
+            reading: TempoReading::silent(),
+        },
+    );
+
+    let entry = &entries(&m)[0];
+    let plays: Vec<u64> = entry.plays.iter().map(|p| p.seconds).collect();
+    assert_eq!((entry.duration_secs, plays), (400, vec![100, 200, 100]));
+    assert_eq!(entry.status, EntryStatus::Completed);
+}
+
+#[test]
+fn the_sheet_after_going_back_stamps_only_the_played_time() {
+    let mut m = practising_q();
+    sheet_up_after_dotted(&mut m);
+    send(&mut m, SessionEvent::ResumeFromReflection { now: t(400) });
+    send(
+        &mut m,
+        SessionEvent::PrepareReflection {
+            now: t(460),
+            reading: TempoReading::silent(),
+        },
+    );
+    send(
+        &mut m,
+        SessionEvent::NextItem {
+            now: t(460),
+            next_item_started_at: t(900),
+            reading: TempoReading::silent(),
+        },
+    );
+
+    let SessionStatus::Summary(summary) = &m.session_status else {
+        panic!("expected Summary");
+    };
+    assert_eq!(summary.entries[0].duration_secs, 360);
+}
+
+#[test]
+fn going_straight_back_neither_loses_nor_adds_time() {
+    let mut m = practising_q();
+    sheet_up_after_dotted(&mut m);
+    send(&mut m, SessionEvent::ResumeFromReflection { now: t(300) });
+    send(
+        &mut m,
+        SessionEvent::NextItem {
+            now: t(302),
+            next_item_started_at: t(302),
+            reading: TempoReading::silent(),
+        },
+    );
+
+    let SessionStatus::Summary(summary) = &m.session_status else {
+        panic!("expected Summary");
+    };
+    let plays: Vec<u64> = summary.entries[0].plays.iter().map(|p| p.seconds).collect();
+    assert_eq!(
+        (summary.entries[0].duration_secs, plays),
+        (302, vec![100, 200])
+    );
+}
+
+#[test]
+fn going_back_on_a_full_item_keeps_the_sheet() {
+    let mut m = practising_q();
+    let id = entry_id(&m, 0);
+    for i in 1..validation::MAX_PLAYS_PER_ENTRY as i64 {
+        let variation_ids = if i % 2 == 1 {
+            vec!["v-dot".to_string()]
+        } else {
+            vec![]
+        };
+        send(
+            &mut m,
+            SessionEvent::SwitchPlay {
+                entry_id: id.clone(),
+                key: None,
+                variation_ids,
+                now: t(i * 10),
+                reading: TempoReading::silent(),
+            },
+        );
+    }
+    send(
+        &mut m,
+        SessionEvent::PrepareReflection {
+            now: t(1000),
+            reading: TempoReading::silent(),
+        },
+    );
+    assert_eq!(entries(&m)[0].plays.len(), validation::MAX_PLAYS_PER_ENTRY);
+
+    send(&mut m, SessionEvent::ResumeFromReflection { now: t(1100) });
+
+    assert!(active(&m).reflection.is_some());
+    assert_eq!(entries(&m)[0].plays.len(), validation::MAX_PLAYS_PER_ENTRY);
+    assert!(m.last_error.is_some());
+}

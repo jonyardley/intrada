@@ -41,7 +41,7 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
   }
 
   private var onePlaySheet: some View {
-    ZStack(alignment: .bottom) {
+    ZStack(alignment: .top) {
       PaperBackground()
       ReflectionSheet(
         itemTitle: "Scales · D♭", elapsedDisplay: "7:00", tempoTarget: nil,
@@ -62,7 +62,7 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
   }
 
   private func finishOnTimeSheet(_ row: FinishOnTimeView) -> some View {
-    ZStack(alignment: .bottom) {
+    ZStack(alignment: .top) {
       PaperBackground()
       ReflectionSheet(
         itemTitle: "Major scales", elapsedDisplay: "9:00",
@@ -75,7 +75,7 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
   }
 
   func testReflectionSheetWithTempoTarget() {
-    let sheet = ZStack(alignment: .bottom) {
+    let sheet = ZStack(alignment: .top) {
       PaperBackground()
       ReflectionSheet(
         itemTitle: "Scales · D♭", elapsedDisplay: "7:00",
@@ -94,7 +94,7 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
   }
 
   private var threeVariationsSheet: some View {
-    ZStack(alignment: .bottom) {
+    ZStack(alignment: .top) {
       PaperBackground()
       ReflectionSheet(
         itemTitle: "Major scales", elapsedDisplay: "11:20", tempoTarget: nil,
@@ -118,7 +118,7 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
 
   /// A key never scored starts on the core's suggestion, beside one scored before (#3004).
   func testReflectionSheetWithANeverScoredKey() {
-    let sheet = ZStack(alignment: .bottom) {
+    let sheet = ZStack(alignment: .top) {
       PaperBackground()
       ReflectionSheet(
         itemTitle: "Major scales", elapsedDisplay: "8:00", tempoTarget: nil,
@@ -160,7 +160,7 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
   }
 
   func testReflectionSheetWithADroppedPlay() {
-    let sheet = ZStack(alignment: .bottom) {
+    let sheet = ZStack(alignment: .top) {
       PaperBackground()
       ReflectionSheet(
         itemTitle: "Major Scales", elapsedDisplay: "4:12", tempoTarget: nil,
@@ -176,7 +176,7 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
   }
 
   func testReflectionSheetWithARefusedSave() {
-    let sheet = ZStack(alignment: .bottom) {
+    let sheet = ZStack(alignment: .top) {
       PaperBackground()
       ReflectionSheet(
         itemTitle: "Scales · D♭", elapsedDisplay: "7:00", tempoTarget: nil,
@@ -192,7 +192,7 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
   /// A stamped row counts in its own metre (7/8, quavers); an unstamped one counts in crotchets (#1761 rule 6).
   func testReflectionSheetWithTempoPerRow() {
     let sevenEight = Metre(beats: 7, unit: 8, groups: [3, 2, 2])
-    let sheet = ZStack(alignment: .bottom) {
+    let sheet = ZStack(alignment: .top) {
       PaperBackground()
       ReflectionSheet(
         itemTitle: "Major Scales", elapsedDisplay: "12:40", tempoTarget: nil,

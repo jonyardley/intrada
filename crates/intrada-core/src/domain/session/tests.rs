@@ -330,6 +330,13 @@ fn prepare_reflection_round_trips_on_ffi_bincode_wire() {
     }));
 }
 
+#[test]
+fn resume_from_reflection_round_trips_on_ffi_bincode_wire() {
+    crate::domain::types::assert_round_trips(Event::Session(SessionEvent::ResumeFromReflection {
+        now: Utc::now(),
+    }));
+}
+
 // ── Building the setlist ─────────────────────────────────────────
 
 #[test]
