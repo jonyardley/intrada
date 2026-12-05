@@ -5,7 +5,7 @@ Intrada is a practice notebook for musicians, with an iPhone app. This is the wr
 - Set every screen on `paperTop`, an off-white paper.
 - Set text and anything you can press in `ink`. Interactive colour on paper is ink; there is no brand hue (`accent` is `ink`).
 - Set secondary lines and every label in `inkSecondary`.
-- The only bright colour is the musician's highlighter: one of eight pastels they choose (`marker-butter` to `marker-powder`), `marker` (butter) by default. Use it only as a fill with `ink` on it (11.3:1 on butter): the one primary button on a screen (MarkerButton), the swipe under page titles and the celebration glyph. Never set text or an outline in it; butter on paper is about 1.1:1.
+- The only bright colour is the musician's highlighter: one of eight pastels they choose (`marker-butter` to `marker-powder`), `marker` (butter) by default. Use it only as a fill with `ink` on it (11.3:1 on butter): the one primary button on a screen (MarkerButton), the swipe under page titles, the celebration glyph and the sounding beats in the metronome settings. Never set text or an outline in it; butter on paper is about 1.1:1.
 - Danger is `danger`, a brick red; success is `success`, an olive green. Both lean warm.
 - A piece is blue-grey (`pieceBadgeBg`), an exercise is sand (`exerciseBadgeBg`), with ink on both. Colour helps you spot the kind but is never the only signal.
 

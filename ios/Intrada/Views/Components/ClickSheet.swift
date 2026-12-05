@@ -10,6 +10,7 @@ struct ClickSheet: View {
   let bpm: Int
   let limits: LimitsView
 
+  @Environment(\.marker) private var marker
   @State private var choice: MetreChoice
   @State private var beats: Int
   @State private var unit: UInt8
@@ -180,23 +181,28 @@ struct ClickSheet: View {
         HStack(spacing: IntradaSpacing.controlGap) {
           ForEach(rows[r], id: \.self) { beat in
             let on = click.sounding & (1 << UInt16(beat)) != 0
-            Button("\(beat + 1)") { click.toggleBeat(beat) }
-              .buttonStyle(.plain)
-              .font(IntradaFont.bodyMedium)
-              .monospacedDigit()
-              .foregroundStyle(on ? IntradaColor.onAccent : IntradaColor.inkSecondary)
-              .frame(width: 44, height: 44)
-              .background(
-                on ? IntradaColor.accent : IntradaColor.cardFill,
-                in: RoundedRectangle(cornerRadius: IntradaRadius.card)
-              )
-              .overlay(
-                RoundedRectangle(cornerRadius: IntradaRadius.card)
-                  .stroke(IntradaColor.hairline, lineWidth: on ? 0 : 1)
-              )
-              .accessibilityLabel("Beat \(beat + 1)")
-              .accessibilityValue(on ? "sounds" : "silent")
-              .accessibilityAddTraits(on ? .isSelected : [])
+            Button {
+              click.toggleBeat(beat)
+            } label: {
+              Text("\(beat + 1)")
+                .font(IntradaFont.bodyMedium)
+                .monospacedDigit()
+                .foregroundStyle(on ? IntradaColor.onMarker : IntradaColor.inkSecondary)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+                .background(
+                  on ? marker : IntradaColor.cardFill,
+                  in: Circle()
+                )
+                .overlay(
+                  Circle()
+                    .stroke(IntradaColor.hairline, lineWidth: on ? 0 : 1)
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Beat \(beat + 1)")
+            .accessibilityValue(on ? "sounds" : "silent")
+            .accessibilityAddTraits(on ? .isSelected : [])
           }
         }
       }
