@@ -1132,7 +1132,7 @@ _ios-test-guard:
 # the iOS 26.5 runtime affects the pixels — so any distinct device is safe.
 [private]
 _ios-test-sim-name:
-    @printf 'intrada-test-26-5-%s\n' "$(basename "$(git rev-parse --show-toplevel)" | tr -c 'A-Za-z0-9_-' '-' | sed 's/-*$//')"
+    @bash "{{justfile_directory()}}/scripts/ios-sim-name.sh" "$(git rev-parse --show-toplevel)"
 
 # UDID of THIS worktree's snapshot sim, or of the named one (the CI gate's
 # extra devices), or empty if it doesn't exist yet.

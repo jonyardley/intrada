@@ -18,12 +18,14 @@ esac
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-paths="$(bash "$root/scripts/worktree-path.sh")" || { echo "✗ sim sweep: cannot list worktrees" >&2; exit 1; }
+# Every worktree git still registers counts as live, folder present or not: an
+# unmounted volume must not cost its owner the simulator.
+paths="$(git worktree list --porcelain | sed -n 's/^worktree //p')" || { echo "✗ sim sweep: cannot list worktrees" >&2; exit 1; }
+[ -n "$paths" ] || { echo "✗ sim sweep: no worktrees listed, nothing deleted" >&2; exit 1; }
 live=$'\n'
 while IFS= read -r dir; do
   [ -n "$dir" ] || continue
-  # The one place the sim name rule lives is `_ios-test-sim-name` in the justfile.
-  name="$(just --justfile "$root/justfile" --working-directory "$dir" _ios-test-sim-name)" \
+  name="$(bash "$root/scripts/ios-sim-name.sh" "$dir")" \
     || { echo "✗ sim sweep: no sim name for $dir, nothing deleted" >&2; exit 1; }
   live+="$name"$'\n'
 done <<<"$paths"
