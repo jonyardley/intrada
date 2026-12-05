@@ -66,6 +66,10 @@ struct FirstRunScreen: View {
     }
     .task(id: playing) {
       guard playing else { return }
+      if motionOff {
+        playing = false
+        return
+      }
       await clock.started()
       try? await Task.sleep(for: .seconds(SplashFrame.duration))
       playing = false

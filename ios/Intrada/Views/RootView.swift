@@ -113,7 +113,10 @@ struct RootView: View {
         if UITestFlags.skipWelcome { store.send(.firstRun(.skipWelcome)) }
         store.loadRecoverableSession()
       }
-      if launch == .deciding { launch = await ReturningSplash.decide(for: store) }
+      if launch == .deciding {
+        let decided = await ReturningSplash.decide(for: store)
+        launch = decided == .welcome && showingFirstRun ? .done : decided
+      }
     }
     // Re-report on foreground: the offset moves under a resident app on DST
     // turnover or travel, and analytics' day boundary must move with it.
