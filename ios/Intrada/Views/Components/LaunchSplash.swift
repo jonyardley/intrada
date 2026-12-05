@@ -228,7 +228,12 @@ extension SplashFrame {
 }
 
 struct ReturningSplash: View {
-  enum Phase { case deciding, playing, done }
+  enum Phase {
+    case deciding, playing, welcome, done
+
+    /// `welcome` keeps the paper up until the first-run cover has appeared.
+    var holdsPaper: Bool { self == .deciding || self == .welcome }
+  }
 
   /// The welcome has its own splash, and a session to reopen never waits on
   /// one. The core only knows the welcome is due once the library and history
@@ -236,7 +241,11 @@ struct ReturningSplash: View {
   static func decide(for store: Store) async -> Phase {
     guard store.recoverableSession == nil else { return .done }
     await store.settle()
-    return store.viewModel?.firstRun.showsWelcome == false ? .playing : .done
+    switch store.viewModel?.firstRun.showsWelcome {
+    case false: return .playing
+    case true: return .welcome
+    case nil: return .done
+    }
   }
 
   let onFinish: () -> Void

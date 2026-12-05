@@ -104,7 +104,7 @@ struct FirstRunScreen: View {
       }
       .frame(maxWidth: Self.readableWidth)
       .transition(.opacity)
-      if let intro {
+      if let intro, height > 0 {
         LaunchSplashLayer(
           frame: intro,
           rise: (LaunchSplashLayer.wordTop(in: height) - titleTop) * intro.wordTravel

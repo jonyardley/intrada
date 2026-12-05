@@ -227,7 +227,16 @@ struct ReturningSplashLaunchTests {
   @Test func aFreshInstallWaitsForTheWelcomeInstead() async {
     let store = Store(bridge: LiveBridge(), sortDefaults: defaults())
     store.send(.startApp)
-    #expect(await ReturningSplash.decide(for: store) == .done)
+    let phase = await ReturningSplash.decide(for: store)
+    #expect(phase == .welcome)
+    #expect(phase.holdsPaper)
+  }
+
+  @Test func thePaperStaysUntilTheWelcomeHasAppeared() {
+    #expect(ReturningSplash.Phase.deciding.holdsPaper)
+    #expect(ReturningSplash.Phase.welcome.holdsPaper)
+    #expect(!ReturningSplash.Phase.playing.holdsPaper)
+    #expect(!ReturningSplash.Phase.done.holdsPaper)
   }
 
   @Test func aReturningMusicianSeesIt() async {
