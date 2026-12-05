@@ -23,6 +23,7 @@ struct FirstRunScreen: View {
   @State private var introStart: Date?
   @State private var faded: Bool
   @State private var height: CGFloat = 0
+  @State private var titleTop: CGFloat = 0
   private let frozenAt: Double?
   /// `true` when a first piece was added, so the app opens on Practice.
   let onFinish: (_ added: Bool) -> Void
@@ -67,6 +68,10 @@ struct FirstRunScreen: View {
       try? await Task.sleep(for: .seconds(SplashFrame.duration))
       introStart = nil
     }
+    .task(id: introStart) {
+      guard let introStart, !motionOff else { return }
+      await SplashFrame.playHaptics(SplashFrame.hapticCues, since: introStart)
+    }
   }
 
   private func content(intro: SplashFrame?) -> some View {
@@ -78,6 +83,7 @@ struct FirstRunScreen: View {
           WelcomeStep(
             intro: intro,
             splashWordTop: LaunchSplashLayer.wordTop(in: height),
+            titleTop: $titleTop,
             onSetUpProfile: { advance(to: .profile) },
             onSkip: {
               store.send(.firstRun(.skipWelcome))
@@ -97,10 +103,13 @@ struct FirstRunScreen: View {
       .frame(maxWidth: Self.readableWidth)
       .transition(.opacity)
       if let intro {
-        LaunchSplashLayer(frame: intro)
-          .contentShape(Rectangle())
-          .onTapGesture { introStart = nil }
-          .allowsHitTesting(intro.splashOpacity > 0)
+        LaunchSplashLayer(
+          frame: intro,
+          rise: (LaunchSplashLayer.wordTop(in: height) - titleTop) * intro.wordTravel
+        )
+        .contentShape(Rectangle())
+        .onTapGesture { introStart = nil }
+        .allowsHitTesting(intro.splashOpacity > 0)
       }
     }
     .coordinateSpace(.named(Self.space))
@@ -134,9 +143,9 @@ private struct WelcomeStep: View {
   let intro: SplashFrame?
   /// Where the wordmark's top sits under the splash's icon.
   let splashWordTop: CGFloat
+  @Binding var titleTop: CGFloat
   let onSetUpProfile: () -> Void
   let onSkip: () -> Void
-  @State private var titleTop: CGFloat = 0
 
   var body: some View {
     VStack(spacing: 0) {
@@ -192,12 +201,12 @@ private struct WelcomeStep: View {
     let travel = intro.map { (splashWordTop - titleTop) * (1 - $0.wordTravel) + $0.wordRise } ?? 0
     return Wordmark(swipe: intro?.swipe ?? 1)
       .opacity(intro?.wordOpacity ?? 1)
-      .offset(y: travel)
       .onGeometryChange(for: CGFloat.self) {
         $0.frame(in: .named(FirstRunScreen.space)).minY
       } action: {
         titleTop = $0
       }
+      .offset(y: travel)
       .accessibilityAddTraits(.isHeader)
   }
 }

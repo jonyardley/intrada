@@ -3,65 +3,97 @@ import Testing
 
 @testable import Intrada
 
-/// The splash's values at the handoff's key times (#2277).
+/// The splash's values at the film's key times (#2277).
 struct LaunchSplashTests {
   private func near(_ a: Double, _ b: Double) -> Bool { abs(a - b) < 0.001 }
 
+  @Test func theStaffLinesDrawInFromTheBottomUp() {
+    let early = SplashFrame.at(0.1).staff
+    #expect(early == early.sorted(by: <))
+    #expect(early[4] > early[0])
+    #expect(SplashFrame.at(0.75).staff == [1, 1, 1, 1, 1])
+  }
+
+  @Test func theLinesArePluckedBottomToTopFiveTimes() {
+    #expect(SplashFrame.pluckCues.count == 5)
+    #expect(near(SplashFrame.pluckCues[0], 0.6))
+    #expect(near(SplashFrame.pluckCues[1] - SplashFrame.pluckCues[0], 0.22))
+    for (n, cue) in SplashFrame.pluckCues.enumerated() {
+      let line = 4 - n
+      let held = SplashFrame.at(cue).bends[line][0]
+      #expect(near(held.amount, -6))
+      #expect(SplashFrame.at(cue - 0.2).bends[line][0].amount == 0)
+    }
+  }
+
+  @Test func aPluckedStringRingsAndSettles() {
+    let cue = SplashFrame.pluckCues[0]
+    let ringing = (1...8).map { SplashFrame.at(cue + Double($0) * 0.05).bends[4][0].amount }
+    #expect(ringing.contains { $0 > 0 })
+    #expect(abs(SplashFrame.at(cue + 1.5).bends[4][0].amount) < 0.05)
+    #expect(SplashFrame.at(3.9).bends.allSatisfy { $0.isEmpty })
+  }
+
+  @Test func theStringIsPulledSixPointsAtItsPluckPoint() {
+    let bend = SplashFrame.Bend(amount: -6, at: 90)
+    #expect(near(bend.offset(at: 90), -6))
+    #expect(near(bend.offset(at: -4), 0))
+    #expect(near(bend.offset(at: 396), 0))
+    #expect(bend.offset(at: 40) < bend.offset(at: 10))
+  }
+
+  @Test func eachPluckShowsItsDotThenFadesIt() {
+    let cue = SplashFrame.pluckCues[2]
+    let before = SplashFrame.at(cue - 0.05).dots[2]
+    #expect(before.line == 2)
+    #expect(before.opacity > 0)
+    #expect(before.pull > 0)
+    #expect(SplashFrame.at(cue - 0.3).dots[2].opacity == 0)
+    #expect(SplashFrame.at(cue + 0.3).dots[2].opacity == 0)
+  }
+
+  @Test func oneStrumBringsTheIconInAndPressesTheKey() {
+    let strum = SplashFrame.strumCue
+    #expect(near(SplashFrame.at(strum).iconOpacity, 1))
+    #expect(SplashFrame.at(strum - 0.3).iconOpacity == 0)
+    #expect(near(SplashFrame.at(strum - 0.25).iconScale, 0.94))
+    #expect(near(SplashFrame.at(strum + 0.06).keyFill, 1))
+    #expect(SplashFrame.at(strum - 0.1).keyFill == 0)
+    #expect(SplashFrame.at(strum + 0.15).keyDip > 0)
+    #expect(SplashFrame.at(strum + 0.5).keyDip == 0)
+    #expect(SplashFrame.at(strum).bends[0].count == 2)
+  }
+
+  @Test func theWordAppearsThenSwipes() {
+    #expect(SplashFrame.at(2.3).wordOpacity == 0)
+    #expect(SplashFrame.at(2.85).wordOpacity == 1)
+    #expect(SplashFrame.at(2.9).swipe == 0)
+    #expect(SplashFrame.at(3.1).swipe > 0)
+    #expect(SplashFrame.at(3.35).swipe == 1)
+  }
+
   @Test(arguments: [
-    (0.9, 0.55), (1.45, 1.0), (3.0, 1.0),
+    (2.3, 0.0), (2.8, 0.5), (3.3, 1.0),
   ])
-  func theIconPopsFromItsSmallSizeToFull(t: Double, scale: Double) {
-    #expect(near(SplashFrame.at(t).iconScale, scale))
-  }
-
-  @Test func theIconOvershootsBeforeItSettles() {
-    #expect(SplashFrame.at(1.3).iconScale > 1)
-  }
-
-  @Test(arguments: [
-    (1.45, 0.0), (1.65, 0.5), (1.9, 0.0),
-  ])
-  func oneKeyDipsAndComesBackUp(t: Double, dip: Double) {
-    #expect(near(SplashFrame.at(t).keyDip, dip))
-  }
-
-  @Test func thePressedKeyStaysInTheHighlighter() {
-    #expect(SplashFrame.at(1.5).keyFill == 0)
-    #expect(SplashFrame.at(2.5).keyFill == 1)
-  }
-
-  @Test func theStaffLinesDrawOneAfterAnother() {
-    let early = SplashFrame.at(0.4).staff
-    #expect(early == early.sorted(by: >))
-    #expect(early[0] > early[4])
-    #expect(SplashFrame.at(1.03).staff == [1, 1, 1, 1, 1])
-  }
-
-  @Test(arguments: [
-    (3.1, 0.0), (3.85, 1.0),
-  ])
-  func theWordmarkRisesToTheWelcomeDuringTheHandoff(t: Double, travel: Double) {
+  func theGroupRisesToTheTitleBetweenTwoPointThreeAndThreePointThree(t: Double, travel: Double) {
     #expect(near(SplashFrame.at(t).wordTravel, travel))
   }
 
-  @Test func theWordmarkAppearsBeforeTheSwipeFinishes() {
-    let frame = SplashFrame.at(2.4)
-    #expect(frame.wordOpacity == 1)
-    #expect(frame.swipe < 1)
-    #expect(SplashFrame.at(2.8).swipe == 1)
-  }
-
-  @Test func theSplashClearsAsTheHandoffStarts() {
-    #expect(SplashFrame.at(3.0).splashOpacity == 1)
-    #expect(SplashFrame.at(3.45).splashOpacity == 0)
-    #expect(near(SplashFrame.at(3.45).splashLift, -20))
+  @Test func onlyTheTitleStaysAsTheWelcomeBuilds() {
+    #expect(SplashFrame.at(SplashFrame.itemsCue).splashOpacity == 1)
+    #expect(SplashFrame.at(SplashFrame.itemsCue + 0.45).splashOpacity == 0)
+    #expect(SplashFrame.at(3.0).splashLift == 0)
   }
 
   @Test func theWelcomeBuildsOneItemAtATime() {
-    let items = SplashFrame.at(3.9).items.map(\.opacity)
+    let items = SplashFrame.at(3.5).items.map(\.opacity)
     #expect(items == items.sorted(by: >))
     #expect(items[0] > 0)
     #expect(items[5] == 0)
+  }
+
+  @Test func theOpeningTakesAboutFourSeconds() {
+    #expect(near(SplashFrame.duration, 4.0))
   }
 
   @Test func everythingIsAtRestWhenTheSplashEnds() {
@@ -70,6 +102,13 @@ struct LaunchSplashTests {
     #expect(end.wordTravel == 1)
     #expect(end.wordRise == 0)
     #expect(end.splashOpacity == 0)
+    #expect(end.keyFill == 0)
+    #expect(end.dots.allSatisfy { $0.opacity == 0 })
+  }
+
+  @Test func aHapticTapsOnEachPluckAndTheStrum() {
+    #expect(SplashFrame.hapticCues == SplashFrame.pluckCues + [SplashFrame.strumCue])
+    #expect(SplashFrame.hapticCues.count == 6)
   }
 
   /// The generated plist overwrites this key if `UILaunchScreen_Generation` comes back.
@@ -79,50 +118,55 @@ struct LaunchSplashTests {
   }
 }
 
-/// The returning launch's values at the design's cue times (#2278).
+/// The returning launch's values at the film's cue times, stretched by a third (#2278).
 struct ReturningSplashTests {
   private func near(_ a: Double, _ b: Double) -> Bool { abs(a - b) < 0.001 }
   private func frame(_ t: Double) -> SplashFrame { .returning(at: t, reduceMotion: false) }
 
-  @Test func theStaveDrawsTopToBottomInHalfASecond() {
+  @Test func theLinesAppearBottomFirstAndAreDownByTheStrum() {
     let early = frame(0.2).staff
-    #expect(early == early.sorted(by: >))
-    #expect(early[0] > early[4])
-    #expect(frame(0.51).staff == [1, 1, 1, 1, 1])
+    #expect(early == early.sorted(by: <))
+    #expect(early[4] > early[0])
+    #expect(frame(SplashFrame.returningStrumCue).staff == [1, 1, 1, 1, 1])
   }
 
-  @Test func theIconSettlesWithoutOvershooting() {
-    #expect(near(frame(0).iconScale, 0.92))
-    #expect(stride(from: 0.0, through: 0.3, by: 0.01).allSatisfy { frame($0).iconScale <= 1 })
-    #expect(frame(0.3).iconScale == 1)
-    #expect(frame(0.3).iconOpacity == 1)
+  @Test func oneSoftStrumAtAboutThreeQuartersOfASecond() {
+    #expect(near(SplashFrame.returningStrumCue, 0.7333))
+    #expect(frame(0.3).bends.allSatisfy { $0[0].amount == 0 })
+    let pulled = frame(SplashFrame.returningStrumCue - 0.03).bends.map { $0[0].amount }
+    #expect(pulled.allSatisfy { $0 < 0 && $0 >= -3 })
+    #expect(frame(1.95).bends.allSatisfy { $0.isEmpty })
   }
 
-  @Test func theKeyIsAlreadyLit() {
-    #expect(frame(0.1).keyFill == 1)
-    #expect(frame(0.1).keyDip == 0)
+  @Test func theIconComesInOnTheStrum() {
+    #expect(frame(0.4).iconOpacity == 0)
+    #expect(near(frame(SplashFrame.returningStrumCue).iconOpacity, 1))
+    #expect(near(frame(SplashFrame.returningStrumCue + 0.07).keyFill, 1))
+    #expect(frame(1.9).keyFill == 0)
   }
 
-  @Test func theWordmarkSettlesBeforeTheSwipeFinishes() {
-    #expect(frame(0.4).wordOpacity == 1)
-    #expect(frame(0.4).wordRise == 0)
-    #expect(frame(0.4).swipe < 1)
-    #expect(frame(0.55).swipe == 1)
+  @Test func theNameIsHighlightedFromAboutASecond() {
+    #expect(near(frame(0.6).wordOpacity, 0))
+    #expect(frame(1.14).wordOpacity == 1)
+    #expect(frame(1.0).swipe == 0)
+    #expect(frame(1.2).swipe > 0)
+    #expect(frame(1.2).swipe < 1)
+    #expect(frame(1.47).swipe == 1)
   }
 
-  @Test(arguments: [0.55, 0.75])
+  @Test(arguments: [1.47, 1.5])
   func everythingHoldsBeforeTheLift(t: Double) {
     #expect(frame(t).splashOpacity == 1)
     #expect(frame(t).splashLift == 0)
     #expect(frame(t).paperOpacity == 1)
   }
 
-  @Test func theSplashLiftsAwayAndThePaperClears() {
-    #expect(frame(1.05).splashOpacity == 0)
-    #expect(near(frame(1.05).splashLift, -12))
-    #expect(frame(0.85).paperOpacity == 1)
-    #expect(frame(1.2).paperOpacity == 0)
-    #expect(SplashFrame.returningDuration(reduceMotion: false) == 1.2)
+  @Test func theSplashLiftsAwayAndThePaperClearsInTwoSeconds() {
+    #expect(frame(1.8).splashOpacity == 0)
+    #expect(near(frame(1.8).splashLift, -12))
+    #expect(frame(1.65).paperOpacity == 1)
+    #expect(frame(2.0).paperOpacity == 0)
+    #expect(SplashFrame.returningDuration(reduceMotion: false) == 2.0)
   }
 
   @Test func reduceMotionOnlyFadesThePaper() {
@@ -130,6 +174,7 @@ struct ReturningSplashTests {
     #expect(start.iconOpacity == 0)
     #expect(start.wordOpacity == 0)
     #expect(start.staff == [0, 0, 0, 0, 0])
+    #expect(start.bends.isEmpty)
     #expect(start.paperOpacity == 1)
     let end = SplashFrame.returning(at: IntradaMotion.reduceFade, reduceMotion: true)
     #expect(end.paperOpacity == 0)
