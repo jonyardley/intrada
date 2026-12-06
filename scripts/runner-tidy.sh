@@ -11,10 +11,21 @@ fi
 
 # Xcode's test helper (DTServiceHub) left behind with its xcodebuild gone, so
 # its parent is launchd (pid 1), hung every later UI-test listing (#3171). A
-# helper with a live parent belongs to a running test and is never touched.
+# helper with a live parent belongs to a running test and is never touched. Only
+# the executable is matched, as simulator-side helpers live under a runtime path.
+orphans() {
+  ps -axo pid=,ppid=,command= | awk '$2 == 1 && $3 ~ /\/DTServiceHub$/ {print $1}'
+}
+found="$(orphans)"
+for pid in $found; do env kill -TERM "$pid" 2>/dev/null || true; done
+[ -z "$found" ] || sleep "${TIDY_GRACE:-3}"
+left="$(orphans)"
 ended=0
-for pid in $(ps -axo pid=,ppid=,command= | awk '$2 == 1 && $0 ~ /DTServiceHub/ {print $1}'); do
-  if env kill "$pid" 2>/dev/null; then ended=$((ended + 1)); fi
+for pid in $found; do
+  if grep -qx "$pid" <<<"$left"; then
+    env kill -KILL "$pid" 2>/dev/null || { echo "::warning::Could not end DTServiceHub $pid."; continue; }
+  fi
+  ended=$((ended + 1))
 done
 echo "ended $ended orphaned DTServiceHub process(es)"
 [ "${1:-}" != "orphans" ] || exit 0

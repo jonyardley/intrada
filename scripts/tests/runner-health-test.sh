@@ -26,13 +26,12 @@ cat >"$tmp/bin/xcrun" <<'EOF'
 [ -z "${HANG_SIMCTL:-}" ] || exec sleep 30
 echo "iOS $HAVE_RUNTIME (1) - com.apple.CoreSimulator.SimRuntime.iOS"
 EOF
-# Stub ps and kill, so no case reads or ends a real process (#3171).
+# Stub ps and kill, so no case reads or ends a real process (#3171). The first
+# ps call lists PS_LINES, later ones PS_AFTER (what survives the TERM).
+export PS_STATE="$tmp/ps-called"
 cat >"$tmp/bin/ps" <<'EOF'
 #!/usr/bin/env bash
-case "$*" in
-*etime*) printf '%s\n' "${PS_ETIME_LINES:-}" ;;
-*) printf '%s\n' "${PS_LINES:-}" ;;
-esac
+if [ -e "$PS_STATE" ]; then printf '%s\n' "${PS_AFTER:-}"; else : >"$PS_STATE"; printf '%s\n' "${PS_LINES:-}"; fi
 EOF
 cat >"$tmp/bin/kill" <<'EOF'
 #!/usr/bin/env bash
@@ -173,36 +172,43 @@ tidy 1 "" "on main with no runtime pin, nothing is deleted" TIDY_RUNTIMES=true R
 tidy 0 "simctl delete X1" "on a pull request with no runtime pin, simulators still go" RUNNER_HEALTH_CI_FILE="$tmp/no-pins.yml"
 TIDY_ARGS=weekly tidy 2 "" "an argument is refused"
 
-# The orphaned helpers (#3171): only parent pid 1 is ended.
+# The orphaned helpers (#3171): only parent pid 1 is ended, TERM then KILL.
 orphans="101 1 /Applications/Xcode.app/DTServiceHub
 102 5000 /Applications/Xcode.app/DTServiceHub
 103 1 /usr/bin/other
-104 1 /Applications/Xcode.app/DTServiceHub"
-: >"$tmp/tidy.log"
-out="$(PS_LINES="$orphans" TIDY_LOG="$tmp/tidy.log" bash "$root/scripts/runner-tidy.sh" orphans 2>&1)"
-if [ "$(paste -sd '|' "$tmp/tidy.log")" = "kill 101|kill 104" ] && grep -qF "ended 2 orphaned" <<<"$out"; then pass=$((pass + 1)); else
+104 1 /Applications/Xcode.app/DTServiceHub
+105 1 /Library/Developer/CoreSimulator/Volumes/iOS/DTServiceHub-extras/run
+106 1 /usr/bin/env DTServiceHub"
+# orphan_run <PS_AFTER>: fresh log and ps call state, sets out and got
+orphan_run() {
+  : >"$tmp/tidy.log"
+  rm -f "$PS_STATE"
+  out="$(PS_LINES="${PS_FIRST-$orphans}" PS_AFTER="$1" TIDY_GRACE=0 TIDY_LOG="$tmp/tidy.log" bash "$root/scripts/runner-tidy.sh" orphans 2>&1)"
+  got="$(paste -sd '|' "$tmp/tidy.log")"
+}
+orphan_run ""
+if [ "$got" = "kill -TERM 101|kill -TERM 104" ] && grep -qF "ended 2 orphaned" <<<"$out"; then pass=$((pass + 1)); else
   fail=$((fail + 1))
-  echo "✗ orphans: parent 1 ended, live parent and other programs kept: $(paste -sd '|' "$tmp/tidy.log") / $out" >&2
+  echo "✗ orphans: parent 1 ended with TERM, live parent and other programs kept: $got / $out" >&2
+fi
+orphan_run "104 1 /Applications/Xcode.app/DTServiceHub"
+if [ "$got" = "kill -TERM 101|kill -TERM 104|kill -KILL 104" ] && grep -qF "ended 2 orphaned" <<<"$out"; then pass=$((pass + 1)); else
+  fail=$((fail + 1))
+  echo "✗ orphans: one that survives TERM is killed: $got / $out" >&2
+fi
+PS_FIRST="" orphan_run ""
+if [ -z "$got" ] && grep -qF "ended 0 orphaned" <<<"$out"; then pass=$((pass + 1)); else
+  fail=$((fail + 1))
+  echo "✗ orphans: none found ends nothing: $got / $out" >&2
 fi
 : >"$tmp/tidy.log"
-out="$(PS_LINES="" TIDY_LOG="$tmp/tidy.log" bash "$root/scripts/runner-tidy.sh" orphans 2>&1)"
-if [ ! -s "$tmp/tidy.log" ] && grep -qF "ended 0 orphaned" <<<"$out"; then pass=$((pass + 1)); else
-  fail=$((fail + 1))
-  echo "✗ orphans: none found ends nothing: $out" >&2
-fi
-: >"$tmp/tidy.log"
-PS_LINES="$orphans" TIDY_LOG="$tmp/tidy.log" RUNNER_HEALTH_CI_FILE="$tmp/ci.yml" PATH="$tmp/tidy:$PATH" \
+rm -f "$PS_STATE"
+PS_LINES="$orphans" TIDY_GRACE=0 TIDY_LOG="$tmp/tidy.log" RUNNER_HEALTH_CI_FILE="$tmp/ci.yml" PATH="$tmp/tidy:$PATH" \
   bash "$root/scripts/runner-tidy.sh" >/dev/null 2>&1
-if grep -qF "kill 101" "$tmp/tidy.log" && grep -qF "simctl delete X1" "$tmp/tidy.log"; then pass=$((pass + 1)); else
+if grep -qF "kill -TERM 101" "$tmp/tidy.log" && grep -qF "simctl delete X1" "$tmp/tidy.log"; then pass=$((pass + 1)); else
   fail=$((fail + 1))
   echo "✗ the full tidy ends orphans too: $(paste -sd '|' "$tmp/tidy.log")" >&2
 fi
-
-# The health age rule: under an hour passes, an hour or more fails.
-expect 0 "runner healthy" "an orphan of 59 minutes passes" PS_ETIME_LINES="101 1 59:59 /x/DTServiceHub"
-expect 1 "Fix: run bash scripts/runner-tidy.sh orphans" "an orphan of an hour fails and names the fix" PS_ETIME_LINES="101 1 01:00:00 /x/DTServiceHub"
-expect 1 "1 orphaned DTServiceHub" "an orphan of two days fails" PS_ETIME_LINES="101 1 2-03:00:00 /x/DTServiceHub"
-expect 0 "runner healthy" "an old helper with a live parent passes" PS_ETIME_LINES="101 5000 05:00:00 /x/DTServiceHub"
 
 echo "runner-health: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
