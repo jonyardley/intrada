@@ -18,39 +18,10 @@ regenerating bindings when the core changed.
 - `just ios-test-full`: every XCUITest, about five minutes; not in `/intrada-ship`,
   since CI runs them on every PR (#2114).
 
-### Orca's emulator (driving the running app, first choice)
+One simulator per session, for both routes below: two sessions on one simulator
+replace each other's app.
 
-Inside Orca, `orca emulator` taps and reads the running app with no Xcode
-workspace and no per-worktree approval. One simulator per session, for this
-route and the next: two sessions on one simulator replace each other's app.
-
-1. `SIM_WORKTREE=1 just ios-run` launches on this worktree's own test
-   simulator; note the UDID on its `launched on <UDID>` line. Without
-   `SIM_WORKTREE`, it uses the shared iPhone 16. Its screenshot goes to
-   `/tmp/intrada-native.png` in every worktree, so two sessions at once pass
-   their own path: `SCREENSHOT=<path> just ios-run`.
-   The simulator is shut down 10 minutes after the last `ios-run`; rerun it to extend that.
-2. `orca emulator attach <UDID> --json`.
-3. `orca emulator ax --json` lists the elements. Frames run 0 to 1 across the
-   screen: tap `x + width/2`, `y + height/2` with `orca emulator tap X Y`.
-4. For a picture, `xcrun simctl io <UDID> screenshot <path>`; Orca has no
-   screenshot verb.
-   A live check on any animation uses `just ios-record` (`just ios-record fresh` reinstalls first)
-   and reads its contact sheet, one frame every 0.1 s, in `build/recordings/`.
-   The arguments run in order: `just ios-record <fresh|no> <seconds, default 8>`. After `fresh`,
-   the recorded relaunch still shows the first-launch animation, since the welcome and its
-   opening animation play on every launch until the welcome is dismissed.
-5. `orca emulator kill` when done.
-
-For a clean run, `xcrun simctl uninstall <UDID> com.intrada.native` before step
-1 so the seed is fresh. Ending and saving a practice session in the app wipes
-the seeded keys, so leave it running and kill the emulator. A Practice row
-holds one key per 3 minutes (a 10 minute Major Scales has three), so keep the
-seeded 10 minutes for a multi-key check (#3102).
-
-Xcode's Device Hub open on the same simulator makes Orca drop input.
-
-### Xcode's tool server (the fallback)
+### Xcode's tool server (first choice)
 
 Xcode 27 serves its tools over MCP with `xcrun mcpbridge`, headless, registered
 in `.mcp.json` as `xcode`. Agents use it to tap, swipe and type in the running
@@ -79,6 +50,37 @@ The device tools need an iOS 27 simulator; tests stay on iPhone 16 / iOS 26.5.
 Xcode asks Jon to approve each agent once per folder, so a new worktree asks
 again. `RenderPreview` takes paths relative to `ios/`
 (`Intrada/Views/Screens/LibraryScreen.swift`).
+
+### Orca's emulator (the fallback)
+
+Inside Orca, `orca emulator` taps and reads the running app with no Xcode
+workspace and no per-worktree approval. Use it when Xcode's tools are unavailable.
+
+1. `SIM_WORKTREE=1 just ios-run` launches on this worktree's own test
+   simulator; note the UDID on its `launched on <UDID>` line. Without
+   `SIM_WORKTREE`, it uses the shared iPhone 16. Its screenshot goes to
+   `/tmp/intrada-native.png` in every worktree, so two sessions at once pass
+   their own path: `SCREENSHOT=<path> just ios-run`.
+   The simulator is shut down 10 minutes after the last `ios-run`; rerun it to extend that.
+2. `orca emulator attach <UDID> --json`.
+3. `orca emulator ax --json` lists the elements. Frames run 0 to 1 across the
+   screen: tap `x + width/2`, `y + height/2` with `orca emulator tap X Y`.
+4. For a picture, `xcrun simctl io <UDID> screenshot <path>`; Orca has no
+   screenshot verb.
+   A live check on any animation uses `just ios-record` (`just ios-record fresh` reinstalls first)
+   and reads its contact sheet, one frame every 0.1 s, in `build/recordings/`.
+   The arguments run in order: `just ios-record <fresh|no> <seconds, default 8>`. After `fresh`,
+   the recorded relaunch still shows the first-launch animation, since the welcome and its
+   opening animation play on every launch until the welcome is dismissed.
+5. `orca emulator kill` when done.
+
+For a clean run, `xcrun simctl uninstall <UDID> com.intrada.native` before step
+1 so the seed is fresh. Ending and saving a practice session in the app wipes
+the seeded keys, so leave it running and kill the emulator. A Practice row
+holds one key per 3 minutes (a 10 minute Major Scales has three), so keep the
+seeded 10 minutes for a multi-key check (#3102).
+
+Xcode's Device Hub open on the same simulator makes Orca drop input.
 
 ## Snapshot tests (the per-PR UI regression gate)
 
@@ -208,6 +210,11 @@ only once the other lane's gates and its CI runs are done.
 **Offline means queued** for up to 24 hours: check the runner first. After a
 reboot someone must log in (FileVault, launchd user agent):
 `sudo fdesetup authrestart` over SSH, then Screen Sharing.
+
+**Every branch's UI tests fail at once** (often `kAXErrorAPIDisabled`): the
+test simulators have gone bad. Run Runner housekeeping by hand (`gh workflow
+run runner-housekeeping.yml`), which erases them in its own job slot (#3131).
+The screen is locked by design and the tests pass with it locked.
 
 **Away for longer**, move the gate to GitHub's Xcode 27 Mac: set the repository
 variable `IOS_RUNNER` to `hosted` (`gh variable set IOS_RUNNER --body hosted`),
