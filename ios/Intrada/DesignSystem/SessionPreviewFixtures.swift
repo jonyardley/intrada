@@ -437,7 +437,8 @@
       clickSeedSoundsTarget: Bool = true, clickSeedPresets: [ClickPresetOption] = [],
       clickSeedOpening: UInt16 = 0b1111, record: ActiveRecordView = .empty,
       pausedAt: String? = nil, canPause: Bool = true, keyShares: [KeyShareView] = [],
-      keyCountLabel: String? = nil, keyStartedAt: String? = nil, nextKeyShare: UInt64? = nil
+      keyCountLabel: String? = nil, keyStartedAt: String? = nil, nextKeyShare: UInt64? = nil,
+      canGoBack: Bool = false
     ) -> ActiveSessionView {
       ActiveSessionView(
         currentItemTitle: currentItemTitle, currentItemType: currentItemType,
@@ -457,7 +458,7 @@
         clickSeedSoundsTarget: clickSeedSoundsTarget, clickSeedPresets: clickSeedPresets,
         clickSeedOpening: clickSeedOpening, record: record, pausedAt: pausedAt,
         canPause: canPause, keyShares: keyShares, keyCountLabel: keyCountLabel,
-        keyStartedAt: keyStartedAt, nextKeyShare: nextKeyShare)
+        keyStartedAt: keyStartedAt, nextKeyShare: nextKeyShare, canGoBack: canGoBack)
     }
 
     static var previewActive: ActiveSessionView {

@@ -783,6 +783,15 @@ final class SessionBridgeTests: XCTestCase {
     XCTAssertEqual(moved.keyShares.map(\.playedSecs), [180, 0, 0])
     XCTAssertEqual(moved.keyCountLabel, "Key 2 of 3")
     XCTAssertEqual(moved.nextKeyShare, 2)
+    XCTAssertTrue(moved.canGoBack)
+
+    // Go back (#3066): the key before reopens with its earlier time, G keeps its own.
+    _ = try bridge.update(.session(.goBack(now: "2026-06-16T10:03:05Z", reading: .silent)))
+    let back = try XCTUnwrap(try bridge.rendered().activeSession)
+    XCTAssertEqual(back.keyCountLabel, "Key 1 of 3")
+    XCTAssertEqual(back.keyShares.map(\.playedSecs), [180, 5, 0])
+    XCTAssertEqual(back.keyStartedAt, "2026-06-16T10:00:05+00:00")
+    XCTAssertFalse(back.canGoBack, "the first key of the only item")
   }
 
   /// An item's usual time crosses the wire as the starting time, then as what
