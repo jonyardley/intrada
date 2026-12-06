@@ -132,7 +132,11 @@ struct SessionSummaryScreen: View {
     if unfinished {
       name.foregroundStyle(IntradaColor.inkSecondary)
     } else {
-      name.foregroundStyle(IntradaColor.ink).markerSwipe(lastLineOnly: true)
+      let ink = name.foregroundStyle(IntradaColor.ink)
+      ViewThatFits(in: .horizontal) {
+        ink.lineLimit(1).markerSwipe()
+        ink
+      }
     }
   }
 
