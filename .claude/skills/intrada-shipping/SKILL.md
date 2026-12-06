@@ -90,10 +90,14 @@ line reaches "(seen again 1)") always takes Issue, and that issue first
 changes what the session saw when it went wrong (the message, refusal or
 recipe output) so it names the right move; any doc line comes after (#2967):
 
-- **Fixed here**: a prose change of about 30 lines or fewer to the doc, rule,
-  skill, agent brief or command that would have prevented it, in its own
-  commit, named on the body's Process fixes line. The lesson goes straight to
-  the archive with "fix:" and the file in front.
+- **Queued**: a prose change of about 30 lines or fewer to the doc, rule,
+  skill, agent brief or command that would have prevented it. It waits for
+  the weekly change (`/retro week`, due at 30 merges since the last, see
+  [the guide](https://github.com/jonyardley/conductor/blob/main/docs/claude-code/weekly-change.md))
+  and is not built now; the Process fixes line says "queued". The lesson stays
+  under Lessons, so every session start still prints it, until the weekly
+  change moves it to the archive with "fix:" and the file in front. A guard
+  gap, a broken gate or red main is out of band and lands at once.
 - **Issue** under the harness epic #1983: anything bigger, and any change to a
   script, recipe, hook, settings, CI workflow, `CLAUDE.md`, app code,
   frontmatter or a sensitive surface path. The lesson stays under Lessons
@@ -140,7 +144,8 @@ included, uses one of the two.
 - **Look at**: one line naming the decision or risk the owner should judge;
   on Tier 3 or a sensitive surface, each residual risk ending in its issue or
   "deliberate, not tracked", never spelling out an exploitable gap. Under it,
-  **Process fixes**: each retro fix with its lesson, or "none", the usual case.
+  **Process fixes**: each queued retro fix with its lesson, as "queued", or
+  "none", the usual case; the weekly change adds the harness log row.
 - **What this fixes**: what the affected person notices, in the first
   sentence, then one sentence on why this approach over the obvious other. No
   paths, symbols or code.

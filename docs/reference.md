@@ -171,8 +171,9 @@ belong here: they follow the plain-language rule (`docs/style-guide.md`).
 - **shell-dead**: core code no screen calls any more; a deletion candidate
   (#1374).
 - **harness**, the machinery around the model: rules, skills, agents, hooks,
-  settings, the recipes agents drive, and memory. Every change to it gets a row
-  in [`harness-log.md`](harness-log.md).
+  settings, the recipes agents drive, and memory. A weekly change or an out of
+  band change gets a row in [`harness-log.md`](harness-log.md); a process change
+  is queued until the weekly change.
 - **process**, the steps one unit of work takes: claim, isolate, route, plan,
   build, review, ship.
 - **isolation**, worktrees and who may edit where
