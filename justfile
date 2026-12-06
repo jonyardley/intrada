@@ -121,6 +121,7 @@ hygiene:
         "sketch-kit-test:bash scripts/tests/sketch-kit-test.sh"
         "component-pictures-test:bash scripts/tests/component-pictures-test.sh"
         "runner-health-test:bash scripts/tests/runner-health-test.sh"
+        "runner-diagnose-test:bash scripts/tests/runner-diagnose-test.sh"
     )
     source scripts/lib/diff-scope.sh
     selected=()
@@ -973,6 +974,7 @@ _ios-test-without-building filters retry parallel="0":
     #!/usr/bin/env bash
     set -euo pipefail
     cd ios
+    started="$(date '+%Y-%m-%d %H:%M:%S')"
     name="$(just _ios-test-sim-name)"
     udid="$(just _ios-test-sim-udid)"
     [ -n "$udid" ] || udid=$(bash ../scripts/ios-sim-device.sh "$name")
@@ -1118,6 +1120,7 @@ _ios-test-without-building filters retry parallel="0":
         # two bogus issues (#1536, #1537).
         if [ ! -d "$latest" ]; then
             echo "✗ no result bundle at ios/$latest: the run never got going." >&2
+            bash ../scripts/runner-diagnose.sh --since "$started" || true
             latest=""
             [ "$status" -ne 0 ] || status=1
             return "$status"

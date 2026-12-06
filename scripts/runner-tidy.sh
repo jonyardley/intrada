@@ -17,6 +17,8 @@ orphans() {
   ps -axo pid=,ppid=,command= | awk '$2 == 1 && $3 ~ /\/DTServiceHub$/ {print $1}'
 }
 found="$(orphans)"
+# Recorded before anything is ended, since ending them erases the evidence (#3174).
+[ -z "$found" ] || bash "${RUNNER_DIAGNOSE:-$(dirname "${BASH_SOURCE[0]}")/runner-diagnose.sh}" $found || true
 for pid in $found; do env kill -TERM "$pid" 2>/dev/null || true; done
 [ -z "$found" ] || sleep "${TIDY_GRACE:-3}"
 left="$(orphans)"
