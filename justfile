@@ -585,16 +585,38 @@ ios-record fresh="no" secs="8":
     fi
     udid="$(just _ios-test-sim-udid)"
     [ -n "$udid" ] || udid="$(bash scripts/ios-sim-device.sh "$(just _ios-test-sim-name)")"
+    source scripts/ios-sim-lock.sh
+    ios_sim_lock_acquire_for_run
+    rec=""
+    _ios_record_done() {
+        if [ -n "$rec" ] && kill -0 "$rec" 2>/dev/null; then
+            kill -INT "$rec" 2>/dev/null || true
+            wait "$rec" 2>/dev/null || true
+        fi
+        ios_sim_lock_release_with_idle_shutdown "$udid"
+    }
+    trap _ios_record_done EXIT
+    ios_sim_boot_wait "$udid" "" || exit 1
     out="build/recordings/$(date +%Y%m%d-%H%M%S)"
     mkdir -p "$out/frames"
     xcrun simctl terminate "$udid" com.intrada.native 2>/dev/null || true
-    xcrun simctl io "$udid" recordVideo --codec h264 --force "$out/launch.mp4" 2>/dev/null &
+    xcrun simctl io "$udid" recordVideo --codec h264 --force "$out/launch.mp4" 2>"$out/recorder.log" &
     rec=$!
-    sleep 1
+    waited=0
+    until grep -q "Recording started" "$out/recorder.log" 2>/dev/null; do
+        if ! kill -0 "$rec" 2>/dev/null || [ "$waited" -ge 100 ]; then
+            echo "✗ the recorder did not start within 10 s:" >&2
+            sed 's/^/    /' "$out/recorder.log" >&2
+            exit 1
+        fi
+        sleep 0.1
+        waited=$((waited + 1))
+    done
     xcrun simctl launch "$udid" com.intrada.native >/dev/null
     sleep "{{secs}}"
     kill -INT "$rec"
     wait "$rec" || true
+    rec=""
     swift scripts/ios-record-frames.swift "$out/launch.mp4" "$out/frames" 0.1 "$out/sheet.png" 10
     echo "✓ video: $out/launch.mp4"
     echo "✓ contact sheet: $out/sheet.png"
