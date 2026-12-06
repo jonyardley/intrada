@@ -376,15 +376,29 @@ fn scale_entries(entries: &mut [SetlistEntry], length_mins: u32) {
     }
 }
 
-/// The clock counts the length, so the rows are fitted to it first (#3112).
-fn fit_to_session_length(entries: &mut [SetlistEntry], length_mins: Option<u16>) {
+/// The clock counts the length, so rows are fitted to it first (#3112). An untimed
+/// row keeps spare minutes as its room; rows at one minute raise the length.
+fn fit_to_session_length(entries: &mut [SetlistEntry], length_mins: &mut Option<u16>) {
     let Some(length) = length_mins.map(u32::from) else {
         return;
     };
-    let used: u32 = crate::fit::row_minutes(entries).iter().flatten().sum();
-    if used != length {
+    let used = timed_secs(entries);
+    let has_untimed = entries.iter().any(|e| e.plan.duration_secs.is_none());
+    if used > length * 60 || (used < length * 60 && !has_untimed) {
         scale_entries(entries, length);
     }
+    let fitted = timed_secs(entries).div_ceil(60);
+    if fitted > length {
+        if let Ok(total) = u16::try_from(fitted) {
+            if validation::validate_plan_length(&Some(total)).is_ok() {
+                *length_mins = Some(total);
+            }
+        }
+    }
+}
+
+fn timed_secs(entries: &[SetlistEntry]) -> u32 {
+    entries.iter().filter_map(|e| e.plan.duration_secs).sum()
 }
 
 pub(super) fn set_length_to_plan(model: &mut Model) -> Command<Effect, Event> {
@@ -405,18 +419,6 @@ pub(super) fn set_length_to_plan(model: &mut Model) -> Command<Effect, Event> {
             building.length_mins = Some(total);
         }
     }
-    model.last_error = None;
-    crux_core::render::render()
-}
-
-pub(super) fn drop_last_item(model: &mut Model) -> Command<Effect, Event> {
-    let SessionStatus::Building(ref mut building) = model.session_status else {
-        model.raise_error(FIT_NEEDS_BUILDING.to_string());
-        return crux_core::render::render();
-    };
-    let keep = building.entries.len() - crate::fit::last_unit(&building.entries).len();
-    building.entries.truncate(keep);
-    reindex_entries(&mut building.entries);
     model.last_error = None;
     crux_core::render::render()
 }
@@ -967,7 +969,7 @@ pub(super) fn start_session(model: &mut Model, now: DateTime<Utc>) -> Command<Ef
         finish_on_time: true,
     };
 
-    fit_to_session_length(&mut active.entries, active.length_mins);
+    fit_to_session_length(&mut active.entries, &mut active.length_mins);
     if let Some(entry) = active.entries.first_mut() {
         open_first_play(entry, now);
     }

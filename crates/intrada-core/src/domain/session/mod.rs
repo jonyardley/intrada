@@ -793,8 +793,7 @@ pub enum SessionEvent {
     FillWithSuggestions {
         now: DateTime<Utc>,
     },
-    /// Remove the last unit: its whole block, or the last entry alone.
-    /// Building only.
+    /// No longer sent (#3112); kept for its place on the wire.
     DropLastItem,
 
     // === Today's minutes (#3089), appended ===
@@ -828,8 +827,7 @@ pub enum SessionEvent {
     },
 
     // === Length to the plan (#3112), appended ===
-    /// Set today's length to the timed rows' total. Building only; a plan
-    /// that is not over is left alone.
+    /// Only lengthens: shortening the session is Trim to fit's job.
     SetLengthToPlan,
 }
 
@@ -1055,7 +1053,7 @@ pub fn handle_session_event(event: SessionEvent, model: &mut Model) -> Command<E
         SessionEvent::TrimToFit => building::fit_to_length(model, Fitting::Trim),
         SessionEvent::StretchToFit => building::fit_to_length(model, Fitting::Stretch),
         SessionEvent::FillWithSuggestions { now } => building::fill_with_suggestions(model, now),
-        SessionEvent::DropLastItem => building::drop_last_item(model),
+        SessionEvent::DropLastItem => crux_core::render::render(),
         SessionEvent::SetLengthToPlan => building::set_length_to_plan(model),
         SessionEvent::SetTodaysMinutes {
             item_id,

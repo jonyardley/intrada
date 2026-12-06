@@ -513,10 +513,13 @@ overdue first, each at its usual minutes. Start
 session plays that plan and names the length the clock counts. Amended
 2026-12-06 (#3112): Start, here and in the builder, first fits the timed rows
 to the length, trimming when over and stretching when under, and leaves
-untimed rows alone; an over plan also offers "Make session N min". This replaces the Up next
-hero, the "Practise your priorities" text action, "Build my own instead" with
-"Show suggestion", and "Change it first": any change to the plan opens the
-session builder filled with it. The length is a `ScoreStepper` in the clock
+untimed rows alone; an under plan with an untimed row is not stretched, so the
+spare minutes are that row's room; an over plan offers "Make session N min" before Trim to
+fit. Rows stop at one minute, so a plan still over after trimming raises the
+length to its total, up to the longest session. This replaces the Up next hero,
+the "Practise your priorities" text action, "Build my own instead" with "Show
+suggestion", and "Change it first": any change to the plan opens the session
+builder filled with it. The length is a `ScoreStepper` in the clock
 font at 32 point that can also be typed, picked on 2026-11-26.
 The warm-up slot takes the neediest item marked for the warm-up, so a starred
 one wins it; another warm-up item joins the rows only when starred or going

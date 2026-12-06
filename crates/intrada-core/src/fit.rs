@@ -120,21 +120,6 @@ pub(crate) fn suggestions_for<'a>(
     fill_suggestions(ranked.iter().map(|r| r.item), &planned, room)
 }
 
-/// The trailing run of one group, or the last entry alone.
-pub(crate) fn last_unit(entries: &[SetlistEntry]) -> &[SetlistEntry] {
-    let Some(last) = entries.last() else {
-        return entries;
-    };
-    let start = match last.plan.group_id.as_deref() {
-        Some(group) => entries
-            .iter()
-            .rposition(|e| e.plan.group_id.as_deref() != Some(group))
-            .map_or(0, |i| i + 1),
-        None => entries.len() - 1,
-    };
-    &entries[start..]
-}
-
 /// `None` without a length.
 pub(crate) fn fit_view(
     entries: &[SetlistEntry],
@@ -165,8 +150,8 @@ pub(crate) fn fit_view(
         .collect(),
         FitState::Exact => Vec::new(),
         FitState::Over => [
-            can_trim.then_some(FitOffer::TrimToFit),
             can_lengthen.then_some(FitOffer::SetLengthToPlan),
+            can_trim.then_some(FitOffer::TrimToFit),
         ]
         .into_iter()
         .flatten()
@@ -298,29 +283,7 @@ mod tests {
         assert_eq!(fit.used_mins, 72);
         assert_eq!(fit.length_mins, 60);
         assert_eq!(fit.state, FitState::Over);
-        assert_eq!(fit.offers, [FitOffer::TrimToFit, FitOffer::SetLengthToPlan]);
-    }
-
-    fn block(
-        group: &str,
-        exercise_mins: Option<u32>,
-        piece_mins: Option<u32>,
-    ) -> [SetlistEntry; 2] {
-        let mut related = entry(exercise_mins);
-        related.plan.item_type = ItemKind::Exercise;
-        related.plan.group_id = Some(group.to_string());
-        let mut piece = entry(piece_mins);
-        piece.plan.group_id = Some(group.to_string());
-        [related, piece]
-    }
-
-    #[test]
-    fn the_last_unit_is_the_trailing_run_of_one_group() {
-        let [related, piece] = block("g1", Some(5), Some(10));
-        let entries = [entry(Some(3)), related, piece];
-        assert_eq!(last_unit(&entries).len(), 2);
-        assert_eq!(last_unit(&entries[..1]).len(), 1);
-        assert!(last_unit(&[]).is_empty());
+        assert_eq!(fit.offers, [FitOffer::SetLengthToPlan, FitOffer::TrimToFit]);
     }
 
     #[test]

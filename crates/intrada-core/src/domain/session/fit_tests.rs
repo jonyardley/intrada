@@ -87,7 +87,7 @@ fn a_full_plan_with_one_more_item_reads_over_and_trims_back_to_the_length() {
     assert_eq!(over.state, FitState::Over);
     assert_eq!(
         over.offers,
-        [FitOffer::TrimToFit, FitOffer::SetLengthToPlan]
+        [FitOffer::SetLengthToPlan, FitOffer::TrimToFit]
     );
 
     send(&mut m, SessionEvent::TrimToFit);
@@ -171,53 +171,6 @@ fn fill_adds_nothing_when_nothing_fits_and_is_then_not_offered() {
     assert_eq!(planned(&m), [row("a", Some(10))]);
 }
 
-fn group_last_two_as_a_block(m: &mut Model) {
-    let SessionStatus::Building(b) = &mut m.session_status else {
-        panic!("not building");
-    };
-    let n = b.entries.len();
-    for e in &mut b.entries[n - 2..] {
-        e.plan.group_id = Some("g1".to_string());
-    }
-    b.entries[n - 1].plan.item_type = ItemKind::Piece;
-}
-
-#[test]
-fn drop_last_item_drops_the_whole_block_when_the_last_row_is_a_grouped_piece() {
-    let mut m = building(Some(30));
-    add_timed(&mut m, "a", Some(20));
-    add_timed(&mut m, "b", Some(10));
-    add_timed(&mut m, "c", Some(15));
-    group_last_two_as_a_block(&mut m);
-
-    send(&mut m, SessionEvent::DropLastItem);
-
-    assert_eq!(m.last_error, None);
-    assert_eq!(planned(&m), [row("a", Some(20))]);
-    assert_eq!(entries(&m)[0].position, 0);
-}
-
-#[test]
-fn drop_last_item_drops_a_standalone_last_row() {
-    let mut m = building(Some(20));
-    add_timed(&mut m, "a", Some(20));
-    add_timed(&mut m, "b", Some(10));
-
-    send(&mut m, SessionEvent::DropLastItem);
-
-    assert_eq!(planned(&m), [row("a", Some(20))]);
-}
-
-#[test]
-fn drop_last_item_leaves_an_empty_plan_alone() {
-    let mut m = building(Some(20));
-
-    send(&mut m, SessionEvent::DropLastItem);
-
-    assert_eq!(m.last_error, None);
-    assert!(planned(&m).is_empty());
-}
-
 #[test]
 fn without_a_length_there_is_no_fit_and_the_events_are_refused() {
     let mut m = building(None);
@@ -241,7 +194,6 @@ fn without_a_length_there_is_no_fit_and_the_events_are_refused() {
 fn the_fit_events_are_refused_outside_the_builder() {
     let mut m = Model::default();
     for event in [
-        SessionEvent::DropLastItem,
         SessionEvent::TrimToFit,
         SessionEvent::StretchToFit,
         SessionEvent::FillWithSuggestions { now: now() },
@@ -283,7 +235,7 @@ fn the_fit_events_and_view_round_trip_on_ffi_bincode_wire() {
         length_mins: 60,
         state: FitState::Over,
         summary: "72 of 60 min, plus 2 untimed".to_string(),
-        offers: vec![FitOffer::TrimToFit, FitOffer::SetLengthToPlan],
+        offers: vec![FitOffer::SetLengthToPlan, FitOffer::TrimToFit],
         state_line: "12 min over".to_string(),
     });
 }
@@ -348,7 +300,7 @@ fn a_plan_at_the_longest_session_is_offered_its_own_length() {
 
     assert_eq!(
         fit(&m).expect("fit").offers,
-        [FitOffer::TrimToFit, FitOffer::SetLengthToPlan]
+        [FitOffer::SetLengthToPlan, FitOffer::TrimToFit]
     );
 }
 
@@ -414,18 +366,113 @@ fn start_stretches_an_under_plan_to_the_session_length() {
     assert_eq!(played(&active), [row("a", Some(20)), row("b", Some(10))]);
 }
 
-#[test]
-fn start_keeps_an_exact_plan_to_the_second() {
-    let mut m = building(Some(10));
-    add_timed(&mut m, "a", Some(10));
+fn set_secs(m: &mut Model, secs: &[u32]) {
     let SessionStatus::Building(b) = &mut m.session_status else {
         panic!("not building");
     };
-    b.entries[0].plan.duration_secs = Some(610);
+    for (entry, &secs) in b.entries.iter_mut().zip(secs) {
+        entry.plan.duration_secs = Some(secs);
+    }
+}
+
+fn played_secs(active: &ActiveSession) -> Vec<Option<u32>> {
+    active
+        .entries
+        .iter()
+        .map(|e| e.plan.duration_secs)
+        .collect()
+}
+
+#[test]
+fn start_leaves_an_under_plan_alone_when_a_row_is_untimed() {
+    let mut m = building(Some(30));
+    add_timed(&mut m, "a", Some(10));
+    add_timed(&mut m, "b", None);
+    add_timed(&mut m, "c", Some(5));
 
     let active = start(&mut m);
 
-    assert_eq!(active.entries[0].plan.duration_secs, Some(610));
+    assert_eq!(
+        played(&active),
+        [row("a", Some(10)), row("b", None), row("c", Some(5))]
+    );
+    assert_eq!(active.length_mins, Some(30));
+}
+
+#[test]
+fn start_keeps_a_plan_exact_to_the_second_even_when_its_minutes_round_over() {
+    let mut m = building(Some(10));
+    add_timed(&mut m, "a", Some(6));
+    add_timed(&mut m, "b", Some(5));
+    set_secs(&mut m, &[330, 270]);
+
+    let active = start(&mut m);
+
+    assert_eq!(played_secs(&active), [Some(330), Some(270)]);
+    assert_eq!(active.length_mins, Some(10));
+}
+
+#[test]
+fn start_stretches_a_plan_whose_minutes_round_to_the_length_but_fall_short() {
+    let mut m = building(Some(10));
+    add_timed(&mut m, "a", Some(5));
+    add_timed(&mut m, "b", Some(5));
+    set_secs(&mut m, &[270, 270]);
+
+    let active = start(&mut m);
+
+    assert_eq!(played_secs(&active), [Some(300), Some(300)]);
+}
+
+#[test]
+fn start_trims_a_row_a_few_seconds_over_to_the_length() {
+    let mut m = building(Some(10));
+    add_timed(&mut m, "a", Some(10));
+    set_secs(&mut m, &[610]);
+
+    let active = start(&mut m);
+
+    assert_eq!(played_secs(&active), [Some(600)]);
+}
+
+#[test]
+fn start_raises_the_length_when_rows_at_one_minute_still_run_over() {
+    let mut m = building(Some(10));
+    add_timed(&mut m, "a", Some(1));
+    let SessionStatus::Building(b) = &mut m.session_status else {
+        panic!("not building");
+    };
+    let one = b.entries[0].clone();
+    for i in 0..10 {
+        let mut extra = one.clone();
+        extra.id = format!("extra-{i}");
+        b.entries.push(extra);
+    }
+
+    let active = start(&mut m);
+
+    assert!(played_secs(&active).iter().all(|&s| s == Some(60)));
+    assert_eq!(active.length_mins, Some(11));
+}
+
+#[test]
+fn start_keeps_the_length_when_the_one_minute_rows_pass_the_longest_session() {
+    let mut m = building(Some(120));
+    add_timed(&mut m, "a", Some(1));
+    let SessionStatus::Building(b) = &mut m.session_status else {
+        panic!("not building");
+    };
+    let one = b.entries[0].clone();
+    for i in 0..120 {
+        let mut extra = one.clone();
+        extra.id = format!("extra-{i}");
+        b.entries.push(extra);
+    }
+
+    let active = start(&mut m);
+
+    assert_eq!(active.entries.len(), 121);
+    assert_eq!(active.length_mins, Some(120));
 }
 
 #[test]
