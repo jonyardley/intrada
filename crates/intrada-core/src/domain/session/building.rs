@@ -193,9 +193,6 @@ pub(super) fn set_entry_keys(
     let first = item_id
         .as_deref()
         .and_then(|id| written_key_as_none(model, id, ticked.first().copied()));
-    if ticked.len() == 1 && first.is_none() {
-        ticked.clear();
-    }
     set_planned(model, &entry_id, Ok(()), |entry| {
         entry.plan.key = first;
         entry.plan.keys = ticked;
@@ -205,7 +202,10 @@ pub(super) fn set_entry_keys(
 pub(super) fn apply_last_time(model: &mut Model, entry_id: String) -> Command<Effect, Event> {
     let last = entry_for_plan(model, &entry_id).and_then(|e| {
         let way = last_time(model, &e.plan.item_id)?;
-        let ticked = written_key_as_none(model, &e.plan.item_id, way.key);
+        let ticked = match model.items.iter().find(|i| i.id == e.plan.item_id) {
+            Some(item) => played_key(item, way.key),
+            None => way.key,
+        };
         Some((way, ticked))
     });
     let Some((way, ticked)) = last else {

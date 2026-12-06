@@ -2491,19 +2491,73 @@ fn unticking_every_key_falls_back_to_the_written_key_with_no_pill() {
 }
 
 #[test]
-fn ticking_only_the_written_key_reads_as_ticking_none() {
+fn the_written_key_ticked_alone_stays_ticked_with_its_pill() {
     let (mut m, id) = building_clair(false);
     tick_keys(&mut m, &id, &[None]);
-    let only_written = (entries(&m)[0].plan.clone(), building_view(&m));
-    tick_keys(&mut m, &id, &[]);
-    let none = (entries(&m)[0].plan.clone(), building_view(&m));
 
-    for (plan, view) in [only_written, none] {
-        assert!(plan.keys.is_empty());
-        assert_eq!(plan.key, None);
-        assert!(view.entries[0].plan_tags.is_empty());
-        assert!(view.entry_keys[0].chosen.is_empty());
-    }
+    let plan = &entries(&m)[0].plan;
+    assert_eq!(plan.keys, [key_of("D flat major").expect("key")]);
+    assert_eq!(plan.key, None);
+    assert_eq!(chosen_labels(&m, &id), ["D♭ major"]);
+    assert_eq!(building_view(&m).entries[0].plan_tags, ["D♭ major"]);
+
+    tick_keys(&mut m, &id, &[]);
+    let plan = &entries(&m)[0].plan;
+    assert!(plan.keys.is_empty());
+    assert_eq!(plan.key, None);
+    assert!(chosen_labels(&m, &id).is_empty());
+    assert!(building_view(&m).entries[0].plan_tags.is_empty());
+}
+
+#[test]
+fn tapping_the_written_key_then_c_plans_both() {
+    let (mut m, id) = building_clair(false);
+    assert!(chosen_labels(&m, &id).is_empty());
+
+    tap_key(&mut m, &id, None);
+    tap_key(&mut m, &id, key_of("C major"));
+
+    let plan = &entries(&m)[0].plan;
+    assert_eq!(
+        plan.keys,
+        [
+            key_of("D flat major").expect("key"),
+            key_of("C major").expect("key")
+        ]
+    );
+    assert_eq!(plan.key, None);
+    assert_eq!(chosen_labels(&m, &id), ["D♭ major", "C major"]);
+    assert_eq!(
+        building_view(&m).entries[0].plan_tags,
+        ["D♭ major", "C major"]
+    );
+}
+
+#[test]
+fn last_time_in_the_written_key_ticks_the_written_key() {
+    let (mut m, id) = building_clair(false);
+    m.sessions = vec![saved_session_playing(
+        "clair",
+        PlayWay {
+            variation_ids: vec!["v-dot".to_string()],
+            ..PlayWay::default()
+        },
+        t(-100_000),
+    )]
+    .into();
+    tick_keys(&mut m, &id, &[key_of("C major"), key_of("D major")]);
+
+    send(
+        &mut m,
+        SessionEvent::ApplyLastTime {
+            entry_id: id.clone(),
+        },
+    );
+
+    let plan = &entries(&m)[0].plan;
+    assert_eq!(plan.key, None);
+    assert_eq!(plan.keys, [key_of("D flat major").expect("key")]);
+    assert_eq!(chosen_labels(&m, &id), ["D♭ major"]);
 }
 
 #[test]
