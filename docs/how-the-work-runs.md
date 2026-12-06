@@ -80,6 +80,10 @@ epics; among equals, an epic's next story before a one-off, the older epic
 first. "Next" on one epic keeps that epic's own order. The owner's approval of
 the plan comment is the go.
 
+## Changing the harness
+
+Rule, skill, agent, hook and settings changes land together in a weekly change, due at 30 merges since the last: see [the guide](https://github.com/jonyardley/conductor/blob/main/docs/claude-code/weekly-change.md).
+
 ## Cutting a release
 
 A milestone is one headline plus whatever rides along. **Cut when the headline

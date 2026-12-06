@@ -4,12 +4,17 @@
 > request and what changed. Harness is defined in the glossary in
 > [`reference.md`](reference.md). Set on 2026-09-15 (#1897).
 
-A harness change, in the repo or on Jon's machine, adds its row here in the
-same PR. A machine-local change with no PR of its own gets its row in the next
-harness PR. A `/intrada-ship` retro fix, which is prose only, is recorded by its
-"fix:" line in `lessons-archive.md` instead (#2934). Machine-local means a
-file under `~/.claude/` on Jon's machine, dated by the PR that documented it,
-or by the file's own date where no PR did.
+Each row is one weekly change or one out of band change. A process change waits
+for the weekly change, due at 30 merges since the last, and its row is added
+then; an out of band change (a guard gap, a broken gate, red main or asked
+now) adds its row in its own PR. A machine-local change folds into the weekly
+row instead of getting a row of its own. Machine-local means a file under
+`~/.claude/` on Jon's machine. Row shapes:
+
+- `| <date> | #<PR>, conductor#<N> | Weekly change: <what changed>. Aim: <problem headline>, <measure key> <lower or higher>. Picks: <retro note names> |`
+- `| <date> | <PR> | Out of band: <what changed>, because <guard gap, broken gate, red main or asked now> |`
+
+Rows before 2026-12-06 are one per change and keep their old shape.
 
 ## Changes
 
@@ -112,3 +117,4 @@ or by the file's own date where no PR did.
 | 2026-11-27 | #3064 | The project model and effort pins leave `.claude/settings.json`, so Jon's global user settings are the one place for model, effort and advisor (Sonnet by default, Opus as advisor) |
 | 2026-12-02 | #3071 | The `/intrada-ship` route stops once the draft is open and again after ready, reading CI and merge state on the owner's next message; the CI watch and merge wait go. Machine-local: `~/.claude/CLAUDE.md` drops its ready PR watch the same way |
 | 2026-12-04 | #3096 (#3095) | One route from plan to merge: the `task` agent and its brief go, the builder runs the gates and the review, the fixer works in the builder's worktree, the plan Jon approves is posted to the issue unchanged, a plan's main claim is measured on main first, and the checker's screenshots are the visual check. The worktree guide shrinks to Orca's workspace plus the recipe for sessions outside Orca, and the tier examples table goes. The 200k context row and the "/compact, not /clear" row of the working guide go with them |
+| 2026-12-06 | #3153, conductor#163 | Weekly change: retro picks queue until the weekly change, due at 30 merges since the last; a session start line says when it is due; the harness log holds one row per weekly or out of band change. Aim: process changes nobody could credit, no measure. Picks: none |

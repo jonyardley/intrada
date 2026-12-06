@@ -142,6 +142,10 @@
           },
           {
             "type": "command",
+            "command": "m=$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) && bash \"$(dirname \"$m\")\"/scripts/weekly-change-due.sh 2>/dev/null || true"
+          },
+          {
+            "type": "command",
             "command": "sed -n '/^## Lessons$/,$p' \"$CLAUDE_PROJECT_DIR\"/docs/lessons.md 2>/dev/null || true"
           }
         ]
