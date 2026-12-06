@@ -291,7 +291,9 @@ const USUAL_MINUTES_CEILING_FACTOR: f64 = 3.0;
 const SHORTEST_COUNTED_PLAY_SECS: u64 = 30;
 
 /// Unrounded usual minutes per item with a counted play (#3005).
-fn build_usual_minutes(sessions: &[PracticeSession]) -> std::collections::HashMap<String, f64> {
+pub(crate) fn build_usual_minutes(
+    sessions: &[PracticeSession],
+) -> std::collections::HashMap<String, f64> {
     use crate::domain::session::{CompletionStatus, EntryStatus};
 
     let mut ordered: Vec<&PracticeSession> = sessions

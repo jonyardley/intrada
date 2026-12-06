@@ -38,6 +38,7 @@ pub struct PracticeDefaults {
     pub click: ClickStart,
     pub session_length_mins: Option<u16>,
     pub start_with_warm_up: bool,
+    pub item_minutes: Option<u16>,
 }
 
 impl Default for PracticeDefaults {
@@ -46,6 +47,7 @@ impl Default for PracticeDefaults {
             click: ClickStart::default(),
             session_length_mins: None,
             start_with_warm_up: true,
+            item_minutes: None,
         }
     }
 }
@@ -54,14 +56,41 @@ impl PracticeDefaults {
     /// The blob is positional bincode, so a build reads only a blob of its
     /// own shape. The shell names its storage key by this number, so a shape
     /// change bumps it here and nowhere else (#2216). Versions 1 and 3 are
-    /// retired, version 3 never reached a tagged build; version 2, what
-    /// v0.19.0 writes, is carried across once (#3006).
-    pub const BLOB_VERSION: u32 = 4;
-    pub const PREVIOUS_BLOB_VERSION: u32 = 2;
+    /// retired, version 3 never reached a tagged build. Version 2, what
+    /// v0.19.0 writes, and version 4, what later builds wrote, are carried
+    /// across once (#3006, #3111).
+    pub const BLOB_VERSION: u32 = 5;
+    /// Newest first: the shell sends the first one it finds.
+    pub const CARRIED_BLOB_VERSIONS: [u32; 2] = [4, 2];
+
+    fn from_carried_blob(version: u32, bytes: &[u8]) -> Option<Self> {
+        match version {
+            4 => Self::from_version_4(bytes),
+            2 => Self::from_version_2(bytes),
+            _ => None,
+        }
+    }
+
+    /// Version 4 had no default item time (#3111).
+    fn from_version_4(bytes: &[u8]) -> Option<Self> {
+        #[derive(Deserialize)]
+        struct Version4 {
+            click: ClickStart,
+            session_length_mins: Option<u16>,
+            start_with_warm_up: bool,
+        }
+        let old: Version4 = BincodeFfiFormat::deserialize(bytes).ok()?;
+        Some(Self {
+            click: old.click,
+            session_length_mins: old.session_length_mins,
+            start_with_warm_up: old.start_with_warm_up,
+            item_minutes: None,
+        })
+    }
 
     /// Version 2 held a repetition target first, since removed (#2791), and
     /// had no warm-up switch; an upgrade starts with it on (#3006).
-    fn from_previous_blob(bytes: &[u8]) -> Option<Self> {
+    fn from_version_2(bytes: &[u8]) -> Option<Self> {
         #[derive(Deserialize)]
         struct Version2 {
             _rep_target: u8,
@@ -73,6 +102,7 @@ impl PracticeDefaults {
             click: old.click,
             session_length_mins: old.session_length_mins,
             start_with_warm_up: true,
+            item_minutes: None,
         })
     }
 
@@ -81,10 +111,18 @@ impl PracticeDefaults {
             .unwrap_or(validation::DEFAULT_SESSION_LENGTH_MINS)
     }
 
+    pub(crate) fn item_mins(&self) -> u16 {
+        validation::clamp_item_minutes(
+            self.item_minutes
+                .unwrap_or(validation::DEFAULT_ITEM_MINUTES),
+        )
+    }
+
     // The pinned default and blobs from before #3110 hold no length (#3110).
     pub(crate) fn filled(self) -> Self {
         Self {
             session_length_mins: Some(validation::clamp_session_length(self.length_mins())),
+            item_minutes: Some(self.item_mins()),
             ..self
         }
     }
@@ -97,9 +135,12 @@ pub enum PracticeDefaultsEvent {
     Save(PracticeDefaults),
     /// The shell replaying the stored blob at launch: filled and clamped, never re-saved.
     Loaded(PracticeDefaults),
-    /// The version 2 blob's bytes, sent once when no version 4 blob exists:
-    /// filled, clamped and saved in the new shape.
-    Carried(Vec<u8>),
+    /// An older blob's bytes and the version its key names, sent once when no
+    /// current blob exists: filled, clamped and saved in the new shape.
+    Carried {
+        version: u32,
+        bytes: Vec<u8>,
+    },
 }
 
 pub fn handle_practice_defaults_event(
@@ -108,7 +149,9 @@ pub fn handle_practice_defaults_event(
 ) -> Command<Effect, Event> {
     match event {
         PracticeDefaultsEvent::Save(defaults) => {
-            if let Err(e) = validation::validate_session_length(&defaults.session_length_mins) {
+            let check = validation::validate_session_length(&defaults.session_length_mins)
+                .and(validation::validate_item_minutes(&defaults.item_minutes));
+            if let Err(e) = check {
                 model.raise_error(e.to_string());
                 return crux_core::render::render();
             }
@@ -124,8 +167,8 @@ pub fn handle_practice_defaults_event(
             model.practice_defaults = defaults.filled();
             crux_core::render::render()
         }
-        PracticeDefaultsEvent::Carried(bytes) => {
-            let Some(carried) = PracticeDefaults::from_previous_blob(&bytes) else {
+        PracticeDefaultsEvent::Carried { version, bytes } => {
+            let Some(carried) = PracticeDefaults::from_carried_blob(version, &bytes) else {
                 return crux_core::render::render();
             };
             let defaults = carried.filled();
@@ -150,6 +193,14 @@ mod tests {
             click: ClickStart::TwoAndFour,
             session_length_mins: Some(25),
             start_with_warm_up: false,
+            item_minutes: Some(8),
+        }
+    }
+
+    fn carried(version: u32, hex: &str) -> PracticeDefaultsEvent {
+        PracticeDefaultsEvent::Carried {
+            version,
+            bytes: bytes(hex),
         }
     }
 
@@ -249,6 +300,7 @@ mod tests {
                     click: ClickStart::EveryBeat,
                     session_length_mins: Some(length),
                     start_with_warm_up: true,
+                    item_minutes: None,
                 }),
             );
             assert_eq!(model.practice_defaults, fixture(), "length {length}");
@@ -323,7 +375,80 @@ mod tests {
         }
     }
 
-    // ── Carrying version 2 across (#2791, #3006) ──
+    // ── Default item time (#3111) ──
+
+    #[test]
+    fn a_fresh_install_shows_the_default_item_time() {
+        let model = Model::default();
+        assert_eq!(
+            model.practice_defaults.item_minutes, None,
+            "nothing stored yet"
+        );
+        assert_eq!(
+            Intrada.view(&model).practice_defaults.item_minutes,
+            Some(validation::DEFAULT_ITEM_MINUTES)
+        );
+    }
+
+    #[test]
+    fn an_item_time_out_of_range_refuses_the_whole_save() {
+        for minutes in [0, 61, 600] {
+            let mut model = Model::default();
+            let _ = send(&mut model, PracticeDefaultsEvent::Save(fixture()));
+            let mut cmd = send(
+                &mut model,
+                PracticeDefaultsEvent::Save(PracticeDefaults {
+                    item_minutes: Some(minutes),
+                    session_length_mins: Some(40),
+                    ..fixture()
+                }),
+            );
+            assert_eq!(model.practice_defaults, fixture(), "{minutes} minutes");
+            assert!(model.last_error.is_some(), "{minutes} minutes");
+            assert_eq!(emits_save(&mut cmd), None, "{minutes} minutes");
+        }
+    }
+
+    #[test]
+    fn an_item_time_at_either_end_of_the_range_is_saved() {
+        for minutes in [validation::MIN_ITEM_MINUTES, validation::MAX_ITEM_MINUTES] {
+            let mut model = Model::default();
+            let saved = PracticeDefaults {
+                item_minutes: Some(minutes),
+                ..fixture()
+            };
+            let mut cmd = send(&mut model, PracticeDefaultsEvent::Save(saved));
+            assert_eq!(model.practice_defaults, saved, "{minutes} minutes");
+            assert_eq!(emits_save(&mut cmd), Some(saved), "{minutes} minutes");
+        }
+    }
+
+    #[test]
+    fn loaded_brings_a_stored_item_time_back_into_range() {
+        for (stored, expected) in [
+            (Some(0), 1),
+            (Some(7), 7),
+            (Some(90), 60),
+            (None, validation::DEFAULT_ITEM_MINUTES),
+        ] {
+            let mut model = Model::default();
+            let _ = send(
+                &mut model,
+                PracticeDefaultsEvent::Loaded(PracticeDefaults {
+                    item_minutes: stored,
+                    ..fixture()
+                }),
+            );
+            assert_eq!(
+                model.practice_defaults.item_minutes,
+                Some(expected),
+                "stored {stored:?}"
+            );
+            assert_eq!(model.practice_defaults.session_length_mins, Some(25));
+        }
+    }
+
+    // ── Carrying older blobs across (#2791, #3006, #3111) ──
 
     #[test]
     fn a_fresh_install_starts_with_a_warm_up() {
@@ -331,25 +456,26 @@ mod tests {
         assert!(Model::default().practice_defaults.start_with_warm_up);
     }
 
+    fn carried_from_version_2(fields: PracticeDefaults) -> PracticeDefaults {
+        PracticeDefaults {
+            start_with_warm_up: true,
+            item_minutes: Some(validation::DEFAULT_ITEM_MINUTES),
+            ..fields
+        }
+    }
+
     /// The two version 2 blobs pinned before #2791: what v0.19.0 devices hold.
     #[test]
     fn a_version_2_blob_keeps_its_click_and_length_and_starts_with_a_warm_up() {
         for (hex, expected) in [
-            (
-                "0501000000011900",
-                PracticeDefaults {
-                    start_with_warm_up: true,
-                    ..fixture()
-                },
-            ),
+            ("0501000000011900", carried_from_version_2(fixture())),
             ("0a0000000000", PracticeDefaults::default().filled()),
             (
                 "0301000000010500",
-                PracticeDefaults {
+                carried_from_version_2(PracticeDefaults {
                     session_length_mins: Some(10),
-                    start_with_warm_up: true,
                     ..fixture()
-                },
+                }),
             ),
         ] {
             let mut model = Model {
@@ -359,32 +485,68 @@ mod tests {
                 },
                 ..Model::default()
             };
-            let mut cmd = send(&mut model, PracticeDefaultsEvent::Carried(bytes(hex)));
+            let mut cmd = send(&mut model, carried(2, hex));
+            assert_eq!(model.practice_defaults, expected, "{hex}");
+            assert_eq!(emits_save(&mut cmd), Some(expected), "{hex}");
+        }
+    }
+
+    /// The two version 4 blobs pinned before #3111: the click, the length and
+    /// the warm-up switch all survive, and the item time starts at the default.
+    #[test]
+    fn a_version_4_blob_keeps_its_click_length_and_warm_up() {
+        for (hex, expected) in [
+            (
+                "0100000001190000",
+                PracticeDefaults {
+                    item_minutes: Some(validation::DEFAULT_ITEM_MINUTES),
+                    ..fixture()
+                },
+            ),
+            ("000000000001", PracticeDefaults::default().filled()),
+            (
+                "0000000001200001",
+                PracticeDefaults {
+                    click: ClickStart::EveryBeat,
+                    session_length_mins: Some(30),
+                    start_with_warm_up: true,
+                    item_minutes: Some(validation::DEFAULT_ITEM_MINUTES),
+                },
+            ),
+        ] {
+            let mut model = Model::default();
+            let mut cmd = send(&mut model, carried(4, hex));
             assert_eq!(model.practice_defaults, expected, "{hex}");
             assert_eq!(emits_save(&mut cmd), Some(expected), "{hex}");
         }
     }
 
     #[test]
-    fn bytes_that_are_not_a_version_2_blob_change_and_write_nothing() {
-        // The last three are version 3 and version 4 blobs sent by mistake.
-        for hex in [
-            "",
-            "05",
-            "0509000000",
-            "01000000011900",
-            "0000000000",
-            "0100000001190000",
+    fn bytes_that_are_not_the_named_version_change_and_write_nothing() {
+        for (version, hex) in [
+            (2, ""),
+            (2, "05"),
+            (2, "0509000000"),
+            (2, "01000000011900"),
+            (2, "0000000000"),
+            (2, "0100000001190000"),
+            (4, ""),
+            (4, "01000000"),
+            (4, "0501000000011900"),
+            (4, "0a0000000000"),
+            (3, "0100000001190000"),
+            (5, "0100000001190000010800"),
+            (1, "0501000000011900"),
         ] {
             let mut model = Model::default();
-            let mut cmd = send(&mut model, PracticeDefaultsEvent::Carried(bytes(hex)));
+            let mut cmd = send(&mut model, carried(version, hex));
             assert_eq!(
                 model.practice_defaults,
                 PracticeDefaults::default(),
-                "{hex}"
+                "version {version}: {hex}"
             );
-            assert_eq!(model.last_error, None, "{hex}");
-            assert_eq!(emits_save(&mut cmd), None, "{hex}");
+            assert_eq!(model.last_error, None, "version {version}: {hex}");
+            assert_eq!(emits_save(&mut cmd), None, "version {version}: {hex}");
         }
     }
 
@@ -399,9 +561,9 @@ mod tests {
 
     // ── Wire ──
 
-    const PINNED_DEFAULTS_HEX: &str = "0100000001190000";
-    const PINNED_UNTOUCHED_DEFAULTS_HEX: &str = "000000000001";
-    const PINNED_BLOB_VERSION: u32 = 4;
+    const PINNED_DEFAULTS_HEX: &str = "0100000001190000010800";
+    const PINNED_UNTOUCHED_DEFAULTS_HEX: &str = "00000000000100";
+    const PINNED_BLOB_VERSION: u32 = 5;
 
     /// Positional bincode: a new field breaks every stored blob (#1345). The
     /// shell's key follows `BLOB_VERSION` (#2216); the test cannot tell a
@@ -434,9 +596,7 @@ mod tests {
         assert_round_trips(Event::PracticeDefaults(PracticeDefaultsEvent::Loaded(
             PracticeDefaults::default(),
         )));
-        assert_round_trips(Event::PracticeDefaults(PracticeDefaultsEvent::Carried(
-            bytes("0501000000011900"),
-        )));
+        assert_round_trips(Event::PracticeDefaults(carried(4, "0100000001190000")));
         assert_round_trips(AppEffect::SavePracticeDefaults(fixture()));
     }
 }

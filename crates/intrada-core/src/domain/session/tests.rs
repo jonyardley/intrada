@@ -266,6 +266,105 @@ fn start_building_with_unknown_item_stays_idle() {
     );
 }
 
+// ── An added item's time (#3111) ──────────────────────────────────
+
+fn played_for(item_id: &str, kind: ItemKind, secs: u64) -> PracticeSession {
+    let mut entry = SetlistEntry::from_plan(
+        format!("entry-{item_id}"),
+        0,
+        "Played",
+        PlannedItem::new(item_id, kind),
+    );
+    entry.status = EntryStatus::Completed;
+    entry.duration_secs = secs;
+    PracticeSession {
+        entries: vec![entry],
+        ..PracticeSession::fixture(&format!("played-{item_id}"))
+    }
+}
+
+fn planned_secs(model: &Model, item_id: &str) -> Option<u32> {
+    building_entries(model)
+        .iter()
+        .find(|e| e.plan.item_id == item_id)
+        .and_then(|e| e.plan.duration_secs)
+}
+
+#[test]
+fn an_item_never_played_arrives_with_the_default_item_time() {
+    let mut m = model_with_library();
+    update(&mut m, Event::Session(SessionEvent::StartBuilding));
+    add(&mut m, "piece-1");
+    assert_eq!(planned_secs(&m, "piece-1"), Some(600));
+}
+
+#[test]
+fn an_item_played_before_arrives_with_its_usual_time() {
+    let mut m = model_with_library();
+    m.sessions = vec![played_for("piece-1", ItemKind::Piece, 720)].into();
+    update(&mut m, Event::Session(SessionEvent::StartBuilding));
+    add(&mut m, "piece-1");
+    add(&mut m, "piece-2");
+    assert_eq!(planned_secs(&m, "piece-1"), Some(11 * 60), "usual time 11");
+    assert_eq!(planned_secs(&m, "piece-2"), Some(600), "never played");
+}
+
+#[test]
+fn a_changed_default_reaches_the_next_added_item_only() {
+    let mut m = model_with_library();
+    update(&mut m, Event::Session(SessionEvent::StartBuilding));
+    add(&mut m, "piece-1");
+    update(
+        &mut m,
+        Event::PracticeDefaults(PracticeDefaultsEvent::Save(PracticeDefaults {
+            item_minutes: Some(15),
+            ..PracticeDefaults::default()
+        })),
+    );
+    add(&mut m, "piece-2");
+    assert_eq!(planned_secs(&m, "piece-1"), Some(600), "already added");
+    assert_eq!(planned_secs(&m, "piece-2"), Some(900));
+}
+
+#[test]
+fn practise_this_and_related_exercises_each_take_their_own_time() {
+    let mut m = linked_model();
+    m.sessions = vec![played_for("ex-A", ItemKind::Exercise, 240)].into();
+    update(
+        &mut m,
+        Event::PracticeDefaults(PracticeDefaultsEvent::Save(PracticeDefaults {
+            item_minutes: Some(5),
+            ..PracticeDefaults::default()
+        })),
+    );
+    update(
+        &mut m,
+        Event::Session(SessionEvent::StartBuildingWith {
+            item_id: "piece-P".to_string(),
+        }),
+    );
+    assert_eq!(ids(&m), ["ex-A", "ex-B", "piece-P"]);
+    assert_eq!(planned_secs(&m, "ex-A"), Some(8 * 60), "usual time 8");
+    assert_eq!(planned_secs(&m, "ex-B"), Some(300));
+    assert_eq!(planned_secs(&m, "piece-P"), Some(300));
+}
+
+#[test]
+fn a_usual_time_past_an_hour_arrives_at_the_hour() {
+    let mut m = model_with_library();
+    m.sessions = (0..20)
+        .map(|d| PracticeSession {
+            id: format!("long-{d}"),
+            started_at: PracticeSession::fixture("x").started_at + chrono::Duration::days(d),
+            ..played_for("piece-1", ItemKind::Piece, 4 * 3600)
+        })
+        .collect::<Vec<_>>()
+        .into();
+    update(&mut m, Event::Session(SessionEvent::StartBuilding));
+    add(&mut m, "piece-1");
+    assert_eq!(planned_secs(&m, "piece-1"), Some(3600));
+}
+
 // ── The countdown clock (#2789) ──────────────────────────────────
 
 fn start_with_length(length_mins: u16, now: DateTime<Utc>) -> Model {
@@ -4962,7 +5061,7 @@ fn set_duration(model: &mut Model, entry_id: &str, duration_secs: Option<u32>) {
 #[test]
 fn set_entry_duration_lands_at_either_bound() {
     let (mut model, entry_id) = building_with_one_entry();
-    assert_eq!(building_entries(&model)[0].plan.duration_secs, None);
+    assert_eq!(building_entries(&model)[0].plan.duration_secs, Some(600));
 
     set_duration(&mut model, &entry_id, Some(60));
     assert!(model.last_error.is_none());

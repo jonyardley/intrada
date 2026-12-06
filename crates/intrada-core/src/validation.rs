@@ -38,6 +38,10 @@ pub const SESSION_LENGTH_STEP_MINS: u16 = 5;
 /// Where the stepper starts when a length is switched on, and the plan's
 /// length when no preference is set (#3007).
 pub const DEFAULT_SESSION_LENGTH_MINS: u16 = 30;
+pub const MIN_ITEM_MINUTES: u16 = (MIN_PLANNED_DURATION_SECS / 60) as u16;
+pub const MAX_ITEM_MINUTES: u16 = (MAX_PLANNED_DURATION_SECS / 60) as u16;
+/// The time an added item gets before it has been played (#3111).
+pub const DEFAULT_ITEM_MINUTES: u16 = 10;
 pub const MIN_ACHIEVED_TEMPO: u16 = 1;
 pub const MAX_ACHIEVED_TEMPO: u16 = 500;
 pub const MIN_METRE_BEATS: u8 = 2;
@@ -321,6 +325,20 @@ pub fn validate_session_length(length_mins: &Option<u16>) -> Result<(), LibraryE
     Ok(())
 }
 
+pub fn validate_item_minutes(minutes: &Option<u16>) -> Result<(), LibraryError> {
+    if let Some(m) = minutes {
+        if !(MIN_ITEM_MINUTES..=MAX_ITEM_MINUTES).contains(m) {
+            return Err(LibraryError::Validation {
+                field: "item_minutes".to_string(),
+                message: format!(
+                    "An item's time must be between {MIN_ITEM_MINUTES} and {MAX_ITEM_MINUTES} minutes"
+                ),
+            });
+        }
+    }
+    Ok(())
+}
+
 /// Today's length in the builder: any whole minutes in range, since a typed
 /// plan length seeds it off the step (#3007).
 pub fn validate_plan_length(length_mins: &Option<u16>) -> Result<(), LibraryError> {
@@ -343,6 +361,10 @@ pub fn clamp_session_length(length_mins: u16) -> u16 {
     let step = SESSION_LENGTH_STEP_MINS;
     let rounded = length_mins.saturating_add(step / 2) / step * step;
     rounded.clamp(MIN_SESSION_LENGTH_MINS, MAX_SESSION_LENGTH_MINS)
+}
+
+pub fn clamp_item_minutes(minutes: u16) -> u16 {
+    minutes.clamp(MIN_ITEM_MINUTES, MAX_ITEM_MINUTES)
 }
 
 /// A typed plan length keeps its minutes and only meets the range (#3007).

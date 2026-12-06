@@ -548,12 +548,12 @@ pub fn practice_defaults_blob_version() -> u32 {
     crate::domain::practice_defaults::PracticeDefaults::BLOB_VERSION
 }
 
-/// The key of the blob before the last shape change, read once at launch and
-/// sent to the core to carry across (#2791).
+/// The keys of older blobs, newest first, read once at launch and sent to the
+/// core to carry across (#2791, #3111).
 #[cfg_attr(feature = "uniffi", uniffi::export)]
 #[must_use]
-pub fn practice_defaults_previous_blob_version() -> u32 {
-    crate::domain::practice_defaults::PracticeDefaults::PREVIOUS_BLOB_VERSION
+pub fn practice_defaults_carried_blob_versions() -> Vec<u32> {
+    crate::domain::practice_defaults::PracticeDefaults::CARRIED_BLOB_VERSIONS.to_vec()
 }
 
 /// The shell builds the first-run blob's storage key from this (#2116).

@@ -585,13 +585,28 @@ pub(super) fn add_to_setlist(model: &mut Model, item_id: String) -> Command<Effe
         model.raise_error(LibraryError::NotFound { id: item_id }.to_string());
         return crux_core::render::render();
     };
+    let usual = crate::view::library::build_usual_minutes(&model.sessions);
+    let default_secs = u32::from(model.practice_defaults.item_mins()) * 60;
+    let planned_secs = |id: &str| {
+        usual
+            .get(id)
+            .map_or(default_secs, |mins| {
+                (mins.round() as u32).saturating_mul(60)
+            })
+            .clamp(
+                validation::MIN_PLANNED_DURATION_SECS,
+                validation::MAX_PLANNED_DURATION_SECS,
+            )
+    };
     let piece = (
         item.id.clone(),
         item.title.clone(),
         item.kind.clone(),
         opening_key(item),
+        planned_secs(&item.id),
     );
-    let related: Vec<(String, String, ItemKind, Option<Key>)> = if item.kind == ItemKind::Piece {
+    let related: Vec<(String, String, ItemKind, Option<Key>, u32)> = if item.kind == ItemKind::Piece
+    {
         item.linked_exercise_ids()
             .iter()
             .filter_map(|ex_id| {
@@ -605,6 +620,7 @@ pub(super) fn add_to_setlist(model: &mut Model, item_id: String) -> Command<Effe
                             i.title.clone(),
                             i.kind.clone(),
                             opening_key(i),
+                            planned_secs(&i.id),
                         )
                     })
             })
@@ -624,9 +640,9 @@ pub(super) fn add_to_setlist(model: &mut Model, item_id: String) -> Command<Effe
         .iter()
         .map(|e| e.plan.item_id.clone())
         .collect();
-    let related_to_add: Vec<(String, String, ItemKind, Option<Key>)> = related
+    let related_to_add: Vec<(String, String, ItemKind, Option<Key>, u32)> = related
         .into_iter()
-        .filter(|(id, _, _, _)| !existing.contains(id))
+        .filter(|(id, ..)| !existing.contains(id))
         .collect();
 
     // A block forms only when ≥1 related exercise actually comes along.
@@ -637,16 +653,18 @@ pub(super) fn add_to_setlist(model: &mut Model, item_id: String) -> Command<Effe
     };
 
     // Related first (warm-up order), then the piece.
-    for (id, title, kind, key) in &related_to_add {
+    for (id, title, kind, key, secs) in &related_to_add {
         let position = building.entries.len();
         let mut entry = create_entry(id, title, kind.clone(), position);
         entry.plan.key = *key;
+        entry.plan.duration_secs = Some(*secs);
         entry.plan.group_id.clone_from(&group_id);
         building.entries.push(entry);
     }
     let position = building.entries.len();
     let mut piece_entry = create_entry(&piece.0, &piece.1, piece.2, position);
     piece_entry.plan.key = piece.3;
+    piece_entry.plan.duration_secs = Some(piece.4);
     piece_entry.plan.group_id = group_id;
     building.entries.push(piece_entry);
 
