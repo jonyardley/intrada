@@ -234,6 +234,9 @@
     static var previewWarmUpOff: PlanView {
       preview(warmUp: nil, warmUpEnabled: false, rows: [.previewBach, .previewClair])
     }
+    static var previewEmptyPlan: PlanView {
+      preview(warmUp: nil, hasWarmUpItems: false, warmUpEnabled: false, rows: [])
+    }
     static var previewWithKeys: PlanView {
       preview(rows: [.previewBach, .previewScalesWithKeys])
     }

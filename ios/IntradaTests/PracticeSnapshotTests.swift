@@ -50,7 +50,15 @@ final class PracticeSnapshotTests: SnapshotTestCase {
         store: .previewPractice(plan: .previewWarmUpOff)), as: config)
   }
 
-  /// The stepper, the rows and the start bar at the largest text we allow (#1411).
+  /// A plan with nothing in it shows the placeholder, not an empty card (#3115).
+  func testPracticeScreenPlanEmpty() {
+    assertSnapshot(
+      of: host(
+        PracticeScreen(referenceDate: PracticeSessionView.previewReferenceDate),
+        store: .previewPractice(plan: .previewEmptyPlan)), as: config)
+  }
+
+  /// The length stepper, the plan and the start bar at the largest text we allow (#1411).
   func testPracticeScreenPlanLargestText() {
     assertSnapshot(
       of: host(
