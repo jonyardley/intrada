@@ -128,6 +128,27 @@ struct SessionBuilderScreen: View {
     BuilderRow.rows(for: blocks, collapsed: collapsedGroups, isEditing: isEditing)
   }
 
+  /// The card-to-card gap is a row of its own, so a swipe fills only the card.
+  enum ListItem: Identifiable {
+    case gap(String)
+    case row(BuilderRow)
+
+    var id: String {
+      switch self {
+      case .gap(let id): "gap-\(id)"
+      case .row(let row): row.id
+      }
+    }
+  }
+
+  private var listItems: [ListItem] {
+    rows.flatMap { row in row.startsUnit ? [ListItem.gap(row.id), .row(row)] : [.row(row)] }
+  }
+
+  private func rowIndex(atListIndex index: Int, in items: [ListItem]) -> Int {
+    items.prefix(index).filter { if case .row = $0 { true } else { false } }.count
+  }
+
   var body: some View {
     ScreenScaffold(
       title: "Build session",
@@ -242,13 +263,24 @@ struct SessionBuilderScreen: View {
                   top: 0, leading: IntradaSpacing.card, bottom: IntradaSpacing.controlGap,
                   trailing: IntradaSpacing.card))
           }
-          ForEach(rows) { row in
-            rowView(row)
-              .listRowBackground(Color.clear)
-              .listRowSeparator(.hidden)
-              .listRowInsets(insets(for: row))
-              .moveDisabled(!row.isInteractive)
-              .deleteDisabled(!row.isInteractive)
+          ForEach(listItems) { item in
+            switch item {
+            case .gap:
+              Color.clear.frame(height: IntradaSpacing.controlGap)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets())
+                .moveDisabled(true)
+                .deleteDisabled(true)
+                .accessibilityHidden(true)
+            case .row(let row):
+              rowView(row)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(insets)
+                .moveDisabled(!row.isInteractive)
+                .deleteDisabled(!row.isInteractive)
+            }
           }
           .onMove(perform: moveRows)
           .onDelete(perform: deleteRows)
@@ -278,14 +310,9 @@ struct SessionBuilderScreen: View {
     }
   }
 
-  // Card-to-card gap rides the unit-starting row's top inset; rows inside a
-  // card butt up against each other so the segments read as one surface.
-  private func insets(for row: BuilderRow) -> EdgeInsets {
+  private var insets: EdgeInsets {
     EdgeInsets(
-      top: row.startsUnit ? IntradaSpacing.controlGap : 0,
-      leading: IntradaSpacing.card,
-      bottom: 0,
-      trailing: IntradaSpacing.card)
+      top: 0, leading: IntradaSpacing.card, bottom: 0, trailing: IntradaSpacing.card)
   }
 
   private var gripGlyph: some View {
@@ -319,15 +346,20 @@ struct SessionBuilderScreen: View {
       HStack(spacing: IntradaSpacing.cardCompact) {
         entry.itemType.bar.frame(width: 4, height: 34).clipShape(Capsule())
         VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
-          Text(entry.itemTitle).font(IntradaFont.cardTitle).foregroundStyle(IntradaColor.ink)
-            .lineLimit(1)
-          Text(block.caption)
-            .font(IntradaFont.small).foregroundStyle(IntradaColor.inkSecondary)
-            .lineLimit(1)
+          HStack(spacing: IntradaSpacing.controlGap) {
+            VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
+              Text(entry.itemTitle).font(IntradaFont.cardTitle)
+                .foregroundStyle(IntradaColor.ink)
+                .lineLimit(1)
+              Text(block.caption)
+                .font(IntradaFont.small).foregroundStyle(IntradaColor.inkSecondary)
+                .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            if !isEditing { opensCard(entry) }
+          }
           planLine(entry)
         }
-        Spacer(minLength: IntradaSpacing.controlGap)
-        if !isEditing { opensCard(entry) }
       }
       .accessibilityElement(children: .combine)
       .accessibilityAddTraits(isEditing ? [] : .isButton)
@@ -413,16 +445,21 @@ struct SessionBuilderScreen: View {
         if !isEditing { gripGlyph.frame(width: 24, height: 24) }
         HStack(spacing: IntradaSpacing.cardCompact) {
           ItemKind.exercise.bar.frame(width: 3, height: 26).clipShape(Capsule())
-          VStack(alignment: .leading, spacing: 1) {
-            Text(entry.itemTitle).font(IntradaFont.bodyMedium).foregroundStyle(IntradaColor.ink)
-              .lineLimit(1)
-            Text("Related").font(IntradaFont.small)
-              .foregroundStyle(IntradaColor.inkSecondary)
-              .lineLimit(1)
+          VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
+            HStack(spacing: IntradaSpacing.controlGap) {
+              VStack(alignment: .leading, spacing: 1) {
+                Text(entry.itemTitle).font(IntradaFont.bodyMedium)
+                  .foregroundStyle(IntradaColor.ink)
+                  .lineLimit(1)
+                Text("Related").font(IntradaFont.small)
+                  .foregroundStyle(IntradaColor.inkSecondary)
+                  .lineLimit(1)
+              }
+              Spacer(minLength: 0)
+              if !isEditing { opensCard(entry) }
+            }
             planLine(entry)
           }
-          Spacer(minLength: 0)
-          if !isEditing { opensCard(entry) }
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isEditing ? [] : .isButton)
@@ -613,8 +650,12 @@ struct SessionBuilderScreen: View {
     // drift under a multi-index delete. Removing a header takes its nested
     // entries with it, so skip children of groups already gone this batch.
     let snapshot = rows
+    let items = listItems
     var removedGroups: Swift.Set<String> = []
-    for offset in offsets where snapshot.indices.contains(offset) {
+    for listOffset in offsets where items.indices.contains(listOffset) {
+      guard case .row = items[listOffset] else { continue }
+      let offset = rowIndex(atListIndex: listOffset, in: items)
+      guard snapshot.indices.contains(offset) else { continue }
       switch snapshot[offset] {
       case .standalone(let block, _), .header(let block, _, _):
         if let groupId = block.groupId { removedGroups.insert(groupId) }
@@ -649,8 +690,12 @@ struct SessionBuilderScreen: View {
   }
 
   private func moveRows(from source: IndexSet, to destination: Int) {
-    guard let from = source.first,
-      let drop = BuilderRow.drop(in: rows, from: from, to: destination)
+    let items = listItems
+    guard let listFrom = source.first, items.indices.contains(listFrom),
+      case .row = items[listFrom],
+      let drop = BuilderRow.drop(
+        in: rows, from: rowIndex(atListIndex: listFrom, in: items),
+        to: rowIndex(atListIndex: destination, in: items))
     else { return }
     // A drop home changes nothing, so it plays no tick (#1413).
     let order = setlist?.entries.map(\.id)
