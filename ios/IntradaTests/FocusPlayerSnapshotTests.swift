@@ -285,7 +285,7 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
     assertSnapshot(
       of: host(
         FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate),
-        store: Store(bridge: PreviewBridge(activeSession: .previewActiveKeysVariationsLastTime))),
+        store: Store(bridge: PreviewBridge(activeSession: .previewActiveKeysVariations))),
       as: config)
   }
 
