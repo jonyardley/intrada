@@ -36,10 +36,31 @@ struct SessionBuilderPlanTests {
       try bridge.rendered().buildingSetlist?.entryKeys.first { $0.entryId == entryId }?.keys)
     let choice = try #require(choices.first { $0.key == d })
 
-    _ = try bridge.update(.session(.setEntryKey(entryId: entryId, key: choice.key)))
+    _ = try bridge.update(.session(.setEntryKeys(entryId: entryId, keys: [choice.key])))
 
     let entry = try #require(try bridge.rendered().buildingSetlist?.entries.first)
     #expect(try bridge.rendered().error == nil)
     #expect(entry.plannedKey == d)
+  }
+
+  @Test("ticking several keys plans them all and unticking falls back")
+  func tickingSeveralKeysPlansThemAll() throws {
+    let (bridge, entryId) = try plannedPiece()
+    let pieceId = try #require(try bridge.rendered().items.first?.id)
+    let c = Key(letter: .c, accidental: .natural, mode: .major)
+    let d = Key(letter: .d, accidental: .natural, mode: .major)
+    _ = try bridge.update(.item(.updateKeys(id: pieceId, keys: [c, d])))
+
+    _ = try bridge.update(.session(.setEntryKeys(entryId: entryId, keys: [d, c])))
+
+    let ticked = try #require(try bridge.rendered().buildingSetlist)
+    #expect(ticked.entries.first?.planTags == ["D major", "C major"])
+    #expect(ticked.entryKeys.first?.chosen.map(\.key) == [d, c])
+
+    _ = try bridge.update(.session(.setEntryKeys(entryId: entryId, keys: [])))
+
+    let cleared = try #require(try bridge.rendered().buildingSetlist)
+    #expect(cleared.entries.first?.planTags == [])
+    #expect(cleared.entryKeys.first?.chosen.map(\.key) == [])
   }
 }

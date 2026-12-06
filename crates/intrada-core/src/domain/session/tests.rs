@@ -7821,29 +7821,6 @@ fn one_key_shows_the_player_as_before() {
 }
 
 #[test]
-fn a_key_changed_in_the_builder_leads_today_s_keys() {
-    let mut m = scales_model();
-    let now = Utc::now();
-    tick(&mut m, "scales", &["C major", "G major", "D major"], now);
-    update(
-        &mut m,
-        Event::Session(SessionEvent::EditPlannedSession { now }),
-    );
-    let entry_id = session_entries(&m)[0].id.clone();
-    update(
-        &mut m,
-        Event::Session(SessionEvent::SetEntryKey {
-            entry_id,
-            key: Some(key("D major")),
-        }),
-    );
-    assert_eq!(
-        session_entries(&m)[0].plan.keys,
-        vec![key("D major"), key("C major"), key("G major")]
-    );
-}
-
-#[test]
 fn today_s_keys_stay_out_of_a_synced_session_but_ride_the_wire() {
     let mut plan = PlannedItem::new("scales", ItemKind::Exercise);
     plan.keys = vec![key("C major"), key("G major")];
@@ -7925,7 +7902,7 @@ fn a_single_key_item_skipped_after_thirty_seconds_keeps_them() {
 }
 
 #[test]
-fn last_time_on_a_ticked_item_leads_today_s_keys() {
+fn last_time_on_a_ticked_item_replaces_today_s_keys() {
     let now = Utc::now();
     let mut m = scales_model();
     let at = now - chrono::Duration::days(1);
@@ -7956,10 +7933,9 @@ fn last_time_on_a_ticked_item_leads_today_s_keys() {
         Event::Session(SessionEvent::ApplyLastTime { entry_id }),
     );
 
-    assert_eq!(
-        session_entries(&m)[0].plan.keys,
-        vec![key("D major"), key("C major"), key("G major")]
-    );
+    let plan = &session_entries(&m)[0].plan;
+    assert_eq!(plan.keys, vec![key("D major")]);
+    assert_eq!(plan.key, Some(key("D major")));
 }
 
 #[test]
@@ -7987,34 +7963,6 @@ fn a_pause_left_out_on_the_second_key_moves_its_clock_on() {
         view.key_started_at,
         Some((second + chrono::Duration::seconds(300)).to_rfc3339())
     );
-}
-
-#[test]
-fn a_builder_key_off_today_s_keys_leads_in_the_player() {
-    let mut m = scales_model();
-    let now = Utc::now();
-    tick(&mut m, "scales", &["C major", "G major"], now);
-    update(
-        &mut m,
-        Event::Session(SessionEvent::EditPlannedSession { now }),
-    );
-    let entry_id = session_entries(&m)[0].id.clone();
-    update(
-        &mut m,
-        Event::Session(SessionEvent::SetEntryKey {
-            entry_id,
-            key: Some(key("D major")),
-        }),
-    );
-    update(&mut m, Event::Session(SessionEvent::StartSession { now }));
-    if let SessionStatus::Active(active) = &mut m.session_status {
-        active.entries[0].plan.duration_secs = Some(540);
-    }
-    let view = Intrada.view(&m).active_session.expect("active view");
-
-    assert_eq!(view.key_count_label.as_deref(), Some("Key 1 of 3"));
-    assert_eq!(view.key_shares[0].label, "D major");
-    assert!(view.key_shares[0].current);
 }
 
 fn written_in_c_started(now: DateTime<Utc>) -> Model {
@@ -8075,34 +8023,6 @@ fn going_back_to_the_written_key_counts_its_earlier_time() {
         Some((back - chrono::Duration::seconds(200)).to_rfc3339())
     );
     assert_eq!(view.next_key_share, Some(1));
-}
-
-#[test]
-fn the_written_key_chosen_in_the_builder_leads_today_s_keys() {
-    let mut m = scales_model();
-    if let Some(item) = m.items.iter_mut().next() {
-        item.key = Some(key("C major"));
-    }
-    let now = Utc::now();
-    tick(&mut m, "scales", &["C major", "G major", "D major"], now);
-    update(
-        &mut m,
-        Event::Session(SessionEvent::EditPlannedSession { now }),
-    );
-    let entry_id = session_entries(&m)[0].id.clone();
-    for name in ["D major", "C major"] {
-        update(
-            &mut m,
-            Event::Session(SessionEvent::SetEntryKey {
-                entry_id: entry_id.clone(),
-                key: Some(key(name)),
-            }),
-        );
-    }
-    assert_eq!(
-        session_entries(&m)[0].plan.keys,
-        vec![key("C major"), key("D major"), key("G major")]
-    );
 }
 
 // ── Finish on time (#3011) ─────────────────────────────────────────
