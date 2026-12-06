@@ -101,12 +101,12 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
       as: config)
   }
 
-  func testFocusPlayerKeyAndVariationChipsWithLastTime() {
+  func testFocusPlayerKeyAndVariationChips() {
     assertSnapshot(
       of: host(
         FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate)
           .environment(\.showsVariations, true),
-        store: Store(bridge: PreviewBridge(activeSession: .previewActiveKeysVariationsLastTime))),
+        store: Store(bridge: PreviewBridge(activeSession: .previewActiveKeysVariations))),
       as: config)
   }
 
@@ -270,14 +270,6 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
   // Past the length the clock reads time over and the session carries on (#2789).
   func testOrientationBandShowsTimeOver() {
     assertSnapshot(of: orientationBand(.remaining(-135)), as: .image(precision: 0.99))
-  }
-
-  func testFocusPlayerLastTimeOffer() {
-    assertSnapshot(
-      of: host(
-        FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate),
-        store: Store(bridge: PreviewBridge(activeSession: .previewActiveLastTime))),
-      as: config)
   }
 
   /// The variation chip, on the one screen where space is tightest (#1739).

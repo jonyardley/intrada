@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use super::{KeyChoiceView, LastTimeView, SetlistEntryView};
+use super::{KeyChoiceView, SetlistEntryView};
 use crate::domain::item::ItemKind;
 use crate::domain::key::Key;
 use crate::domain::metre::{ClickPresetOption, TempoBand};
@@ -24,7 +24,6 @@ pub struct ActiveRecordView {
     pub away_offer: Option<AwayOfferView>,
     /// `Some` while the item-complete sheet is open.
     pub finish: Option<FinishSheetView>,
-    pub last_time: Option<LastTimeView>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]

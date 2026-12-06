@@ -2,9 +2,7 @@ import SharedTypes
 import SwiftUI
 
 struct PlayWayChoices {
-  let keys: [KeyChoiceView]
   let variations: [PickerVariationView]
-  let planned: String?
 }
 
 struct PlayWayEditor: View {
@@ -16,18 +14,6 @@ struct PlayWayEditor: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
-      if !choices.keys.isEmpty {
-        group("Key") {
-          ChoiceGrid(
-            options: choices.keys.map(\.key), isOn: { $0 == row.key }, label: keyLabel,
-            identifier: "reflection.wayKey"
-          ) { key in
-            var next = way
-            next.key = key
-            onChange(next)
-          }
-        }
-      }
       if showsVariations && !choices.variations.isEmpty {
         group("Variations") {
           ChoiceGrid(
@@ -43,12 +29,6 @@ struct PlayWayEditor: View {
             onChange(next)
           }
         }
-      }
-      if let planned = choices.planned {
-        Text("Planned: \(planned)")
-          .font(IntradaFont.small)
-          .foregroundStyle(IntradaColor.inkSecondary)
-          .fixedSize(horizontal: false, vertical: true)
       }
     }
     .padding(IntradaSpacing.cardCompact)
@@ -66,10 +46,6 @@ struct PlayWayEditor: View {
 
   private var way: DraftWay {
     DraftWay(playId: row.playId, key: row.key, variationIds: row.variationIds)
-  }
-
-  private func keyLabel(_ key: Key?) -> String {
-    choices.keys.first { $0.key == key }?.label ?? ""
   }
 
   private func variationLabel(_ id: String) -> String {

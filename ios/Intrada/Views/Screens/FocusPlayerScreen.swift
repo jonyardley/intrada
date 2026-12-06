@@ -52,7 +52,7 @@ struct FocusPlayerScreen: View {
           itemTitle: target.title, elapsedDisplay: target.elapsedDisplay,
           tempoTarget: target.tempoTarget, tempoRows: target.tempos, plays: target.plays,
           limits: limits, finish: target.finish,
-          variations: target.variations, plannedLabel: target.plannedLabel,
+          variations: target.variations,
           finishOnTime: active?.reflection?.finishOnTime,
           onFinishOnTime: { store.send(.session(.setFinishOnTime(on: $0))) },
           refusal: reflectionRefusal, backRefusal: backRefusal, seed: target.seed,
@@ -252,48 +252,9 @@ struct FocusPlayerScreen: View {
           .lineLimit(3)
           .truncationMode(.tail)
       }
-      // Side by side where they fit: stacked, they push the header under the
-      // status bar on a 6.3 inch phone (#2249).
-      if active.record.lastTime == nil {
-        wayChips(active)
-      } else {
-        ViewThatFits(in: .horizontal) {
-          HStack(spacing: IntradaSpacing.controlGap) {
-            wayChips(active)
-            lastTimeOffer(active)
-          }
-          VStack(spacing: IntradaSpacing.controlGap) {
-            wayChips(active)
-            lastTimeOffer(active)
-          }
-        }
-      }
+      wayChips(active)
     }
     .padding(.horizontal, IntradaSpacing.card)
-  }
-
-  // ── Last time on this piece (#2249) ──
-
-  @ViewBuilder private func lastTimeOffer(_ active: ActiveSessionView) -> some View {
-    if let offer = active.record.lastTime {
-      OfferChip(offer.label) { playLastTime(offer) }
-        .accessibilityIdentifier("player.lastTime")
-        .accessibilityHint("Plays it the way you did last time")
-    }
-  }
-
-  private func playLastTime(_ offer: LastTimeView) {
-    store.send(
-      .session(Self.lastTimeEvent(offer, now: SessionClock.nowRFC3339(), reading: tempoReading)),
-      onSuccess: .impact)
-  }
-
-  static func lastTimeEvent(_ offer: LastTimeView, now: String, reading: TempoReading)
-    -> SessionEvent
-  {
-    .switchPlay(
-      entryId: offer.entryId, key: offer.key,
-      variationIds: offer.variationIds, now: now, reading: reading)
   }
 
   // ── The key and variation being practised right now (#1739 decision 6, #2788) ──
@@ -577,7 +538,6 @@ struct FocusPlayerScreen: View {
     let seed: ReflectionAnswers
     let finish: FinishSheetView?
     let variations: [PickerVariationView]
-    let plannedLabel: String?
   }
 
   private var reflectionTarget: ReflectionTarget? {
@@ -591,7 +551,7 @@ struct FocusPlayerScreen: View {
       tempoTarget: ReflectionSheet.tempoTarget(for: active), reading: draft.reading,
       tempos: draft.tempos, plays: ReflectionPlay.rows(entry.plays), seed: draft.answers,
       finish: active.record.finish,
-      variations: active.currentVariations, plannedLabel: entry.plannedLabel)
+      variations: active.currentVariations)
   }
 
   private func presentReflection(_ active: ActiveSessionView) {

@@ -2,17 +2,6 @@ use serde::{Deserialize, Serialize};
 
 use super::{PickerVariationView, SetlistEntryView};
 
-/// The one-tap offer of how the item was last played.
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
-#[cfg_attr(feature = "facet_typegen", derive(facet::Facet))]
-pub struct LastTimeView {
-    pub entry_id: String,
-    pub variation_ids: Vec<String>,
-    /// "Last time: Dotted".
-    pub label: String,
-    pub key: Option<crate::domain::key::Key>,
-}
-
 /// One row of a key picker: `key: None` is the written key.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "facet_typegen", derive(facet::Facet))]
@@ -74,8 +63,6 @@ pub struct BuildingSetlistView {
     /// The variations each entry can be tagged to, for the entries whose item
     /// has any. Looked up in the whole library, so a search cannot empty it.
     pub entry_variations: Vec<EntryVariationsView>,
-    /// For the entries whose item was last played in a key or on variations.
-    pub last_times: Vec<LastTimeView>,
     /// For the entries whose item keeps keys of its own.
     pub entry_keys: Vec<EntryKeysView>,
     /// "10 min · 2 blocks · 3 items": the time only once some is planned,

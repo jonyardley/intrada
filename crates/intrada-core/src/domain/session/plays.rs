@@ -7,7 +7,7 @@ use crux_core::Command;
 
 /// An entry that has just become current opens its first play in the planned
 /// key (#2249). Planned variations stay a plan, so the play starts plain
-/// (#2246). Last time is an offer, never a start. Idempotent: a recovered
+/// (#2246). Idempotent: a recovered
 /// session already carries its plays.
 pub(super) fn open_first_play(entry: &mut SetlistEntry, now: DateTime<Utc>) {
     if entry.plays.is_empty() {
