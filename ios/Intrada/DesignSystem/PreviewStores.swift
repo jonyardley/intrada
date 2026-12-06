@@ -277,7 +277,7 @@
                 caption: "Exercise", plannedDisplay: nil, relatedLabel: "piece only"),
             ],
             totalDurationDisplay: nil, totalDurationSummary: nil, lengthMins: 30,
-            entryVariations: [], lastTimes: [], entryKeys: [],
+            entryVariations: [], entryKeys: [],
             summary: "2 items", startTitle: "Start session \u{B7} 30 min",
             fit: FitView(
               usedMins: 0, lengthMins: 30, state: .under, summary: "0 of 30 min, plus 2 untimed",
@@ -291,7 +291,7 @@
           buildingSetlist: BuildingSetlistView(
             entries: [], itemCount: 0, blocks: [],
             totalDurationDisplay: nil, totalDurationSummary: nil, lengthMins: 30,
-            entryVariations: [], lastTimes: [], entryKeys: [],
+            entryVariations: [], entryKeys: [],
             summary: "0 items", startTitle: "Start session \u{B7} 30 min",
             fit: FitView(
               usedMins: 0, lengthMins: 30, state: .under, summary: "0 of 30 min",
@@ -307,7 +307,7 @@
           buildingSetlist: BuildingSetlistView(
             entries: [], itemCount: 0, blocks: [],
             totalDurationDisplay: nil, totalDurationSummary: nil, lengthMins: nil,
-            entryVariations: [], lastTimes: [], entryKeys: [],
+            entryVariations: [], entryKeys: [],
             summary: "0 items", startTitle: "Start session", fit: nil),
           recentlyPractisedIds: [
             LibraryItemView.previewPiece.id, LibraryItemView.previewExercise.id,
@@ -325,7 +325,7 @@
           buildingSetlist: BuildingSetlistView(
             entries: [], itemCount: 0, blocks: [],
             totalDurationDisplay: nil, totalDurationSummary: nil, lengthMins: nil,
-            entryVariations: [], lastTimes: [], entryKeys: [],
+            entryVariations: [], entryKeys: [],
             summary: "0 items", startTitle: "Start session", fit: nil),
           recentlyPractisedIds: [
             LibraryItemView.previewPiece.id, LibraryItemView.previewExercise.id,
@@ -357,7 +357,7 @@
                 caption: "Exercise", plannedDisplay: nil, relatedLabel: "piece only"),
             ],
             totalDurationDisplay: "12m 0s", totalDurationSummary: "12 min", lengthMins: 30,
-            entryVariations: [], lastTimes: [],
+            entryVariations: [],
             entryKeys: [],
             summary: "12 min \u{B7} 2 blocks \u{B7} 4 items",
             startTitle: "Start session \u{B7} 30 min",
@@ -393,7 +393,7 @@
                 caption: "Exercise", plannedDisplay: nil, relatedLabel: "piece only"),
             ],
             totalDurationDisplay: "12m 0s", totalDurationSummary: "12 min", lengthMins: nil,
-            entryVariations: [], lastTimes: [], entryKeys: [],
+            entryVariations: [], entryKeys: [],
             summary: "12 min \u{B7} 2 blocks \u{B7} 4 items",
             startTitle: "Start session \u{B7} 12 min", fit: nil)))
     }
@@ -417,20 +417,19 @@
                 relatedLabel: "+1 related")
             ],
             totalDurationDisplay: "12m 0s", totalDurationSummary: "12 min", lengthMins: nil,
-            entryVariations: [], lastTimes: [], entryKeys: [],
+            entryVariations: [], entryKeys: [],
             summary: "12 min \u{B7} 1 block \u{B7} 2 items",
             startTitle: "Start session \u{B7} 12 min", fit: nil)))
     }
 
-    /// The builder with a planned piece and one offering last time
-    /// (#2249, #2315). `first` replaces the first row, for the sheet.
+    /// The builder with a planned piece (#2249, #2315). `first` replaces the first row, for the sheet.
     static func previewBuildingPlanned(
       _ first: SetlistEntryView = .previewPlannedPiece,
       entryKeys: [EntryKeysView] = [],
       lengthMins: UInt16 = 30,
       fit: FitView? = nil
     ) -> Store {
-      let entries: [SetlistEntryView] = [first, .previewLastTimePiece, .previewExercise]
+      let entries: [SetlistEntryView] = [first, .previewSecondPiece, .previewExercise]
       return Store(
         bridge: PreviewBridge(
           items: [.previewPiece, .previewExercise, .previewMinimal],
@@ -446,11 +445,6 @@
             },
             totalDurationDisplay: "22m 0s", totalDurationSummary: "22 min", lengthMins: lengthMins,
             entryVariations: [EntryVariationsView(entryId: first.id, variations: [])],
-            lastTimes: [
-              LastTimeView(
-                entryId: SetlistEntryView.previewLastTimePiece.id,
-                variationIds: ["v-dot"], label: "Last time: Dotted rhythms", key: nil)
-            ],
             entryKeys: entryKeys,
             summary: "22 min \u{B7} 3 items",
             startTitle: "Start session \u{B7} \(lengthMins) min", fit: fit)))

@@ -39,8 +39,6 @@ final class PracticeRecordBridgeTests: XCTestCase {
     _ = try bridge.update(.session(.startBuilding))
     _ = try bridge.update(.session(.addToSetlist(itemId: itemId)))
     let building = try XCTUnwrap(try bridge.rendered().buildingSetlist)
-    let lastTimes: [LastTimeView] = building.lastTimes
-    XCTAssertEqual(lastTimes, [], "nothing played yet, so nothing to offer")
     let entryId = try XCTUnwrap(building.entries.first?.id)
     _ = try bridge.update(.session(.setEntryDuration(entryId: entryId, durationSecs: 1200)))
     XCTAssertNil(try bridge.rendered().error)
@@ -57,36 +55,6 @@ final class PracticeRecordBridgeTests: XCTestCase {
         .switchPlay(
           entryId: entryId, key: nil, variationIds: [dotted], now: at(seconds),
           reading: sounding(84))))
-  }
-
-  /// Played dotted and saved, the piece offers Dotted next time, and the
-  /// chip's tap plays it (#2249).
-  func testRealBridgeLastTimesTapPlaysTheWayLastPlayed() throws {
-    let (bridge, entryId, dotted) = try practising()
-    try switchToDotted(bridge, entryId, dotted, at: 600)
-    _ = try bridge.update(.session(.prepareReflection(now: at(900), reading: sounding(84))))
-    _ = try bridge.update(
-      .session(.nextItem(now: at(900), nextItemStartedAt: at(900), reading: sounding(84))))
-    let saving = try bridge.update(.session(.saveSession(now: at(910))))
-    let write = try XCTUnwrap(
-      saving.first {
-        if case .persistence(.saveSession) = $0.effect { return true } else { return false }
-      })
-    _ = try bridge.resolve(write.id, persistenceOutput: .ack)
-    let itemId = try XCTUnwrap(try bridge.rendered().items.first?.id)
-    _ = try bridge.update(.session(.startBuilding))
-    _ = try bridge.update(.session(.addToSetlist(itemId: itemId)))
-    _ = try bridge.update(.session(.startSession(now: at(2000))))
-    let offer: LastTimeView = try XCTUnwrap(try bridge.rendered().activeSession?.record.lastTime)
-    XCTAssertEqual(offer.variationIds, [dotted])
-
-    _ = try bridge.update(
-      .session(FocusPlayerScreen.lastTimeEvent(offer, now: at(2060), reading: sounding(84))))
-
-    let active = try XCTUnwrap(try bridge.rendered().activeSession)
-    XCTAssertNil(try bridge.rendered().error)
-    XCTAssertEqual(active.currentVariationIds, [dotted])
-    XCTAssertNil(active.record.lastTime, "the chip goes once it is played")
   }
 
   func testRealBridgeTimeAwayRunsThroughThePracticeScreen() throws {

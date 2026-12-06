@@ -25,7 +25,7 @@ pub use active_session::{
 pub use add_form::{FormErrorField, FormErrorTarget};
 pub use builder::{
     BuildingSetlistView, EntryKeysView, EntryVariationsView, FitOffer, FitState, FitView,
-    KeyChoiceView, LastTimeView, SetlistBlockView,
+    KeyChoiceView, SetlistBlockView,
 };
 pub(crate) use library::{saved_mark_caption, solid_caption, SOLID_MIN};
 pub use library::{

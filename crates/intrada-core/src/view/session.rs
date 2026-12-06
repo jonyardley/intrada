@@ -14,9 +14,9 @@ use crate::domain::tempo_words::{self, TempoWords};
 use crate::domain::variation::Variation;
 use crate::model::{
     ActiveRecordView, ActiveSessionView, AwayOfferView, EntryKeysView, FinishRowView,
-    FinishSheetView, ItemPracticeSummary, KeyChoiceView, KeyShareView, LastTimeView,
-    PickerVariationView, PlayView, PracticeSessionView, ReflectionTempoView, ReflectionView,
-    SetlistBlockView, SetlistEntryView, SummaryView, VariationView,
+    FinishSheetView, ItemPracticeSummary, KeyChoiceView, KeyShareView, PickerVariationView,
+    PlayView, PracticeSessionView, ReflectionTempoView, ReflectionView, SetlistBlockView,
+    SetlistEntryView, SummaryView, VariationView,
 };
 
 /// Format seconds into a human-readable duration string.
@@ -254,15 +254,6 @@ pub(crate) fn ticked_keys(entry: &SetlistEntry) -> Vec<Key> {
     }
 }
 
-pub fn last_time_view(entry: &SetlistEntry, way: PlayWay, labels: &PlayLabels) -> LastTimeView {
-    LastTimeView {
-        entry_id: entry.id.clone(),
-        label: format!("Last time: {}", labels.way(&way).unwrap_or_default()),
-        variation_ids: way.variation_ids,
-        key: way.key,
-    }
-}
-
 /// The written key first, when the item has one, then the item's own,
 /// skipping one that repeats it, then any of `also` the list does not hold in
 /// either spelling. Every row leads with a key name (#2788).
@@ -456,7 +447,6 @@ fn active_record_view(active: &ActiveSession) -> ActiveRecordView {
             rows: Vec::new(),
             keys: Vec::new(),
         }),
-        last_time: None,
     }
 }
 

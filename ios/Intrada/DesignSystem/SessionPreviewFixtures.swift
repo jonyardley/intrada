@@ -8,7 +8,7 @@
 
   extension ActiveRecordView {
     static var empty: ActiveRecordView {
-      ActiveRecordView(awayOffer: nil, finish: nil, lastTime: nil)
+      ActiveRecordView(awayOffer: nil, finish: nil)
     }
   }
 
@@ -175,7 +175,7 @@
       return e
     }
 
-    static var previewLastTimePiece: SetlistEntryView {
+    static var previewSecondPiece: SetlistEntryView {
       var e = building(
         id: "plan-i", item: "piece-2", title: "Invention No. 8", type: .piece, position: 1)
       e.plannedDurationSecs = 600
@@ -759,16 +759,12 @@
       return active
     }
 
-    /// Both chips and the "Last time" offer on one row, the tightest the
-    /// header gets (#2788).
-    static var previewActiveKeysVariationsLastTime: ActiveSessionView {
+    /// Both chips on one row, the tightest the header gets (#2788).
+    static var previewActiveKeysVariations: ActiveSessionView {
       var active = previewActiveVariations
       active.currentKeyChoices = FinishSheetView.previewWayChoices.keys
       active.currentKey = Key(letter: .g, accidental: .natural, mode: .major)
       active.currentKeyLabel = "G major"
-      active.record.lastTime = LastTimeView(
-        entryId: "entry-0", variationIds: ["variation-c"],
-        label: "Last time: D major · C", key: Key(letter: .d, accidental: .natural, mode: .major))
       return active
     }
 
@@ -843,14 +839,6 @@
       active.keyCountLabel = "Key 1 of \(keys.count)"
       active.keyStartedAt = previewStartedAt
       active.nextKeyShare = 1
-      return active
-    }
-
-    static var previewActiveLastTime: ActiveSessionView {
-      var active = previewActive
-      active.record.lastTime = LastTimeView(
-        entryId: "entry-1", variationIds: ["v-dot"],
-        label: "Last time: Dotted rhythms", key: nil)
       return active
     }
   }
