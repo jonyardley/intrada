@@ -210,6 +210,14 @@ Closes #42
 \`\`\`"
 expect_refused "closing line inside a code block" "does not close #42"
 
+case_run code "$pass_checks" "$review_comment" "Closes #42.
+Waiting for the owner's word on the screenshot"
+expect_refused "body still waiting on the screenshot" "still says it is waiting on the owner's word"
+
+case_run code "$pass_checks" "$review_comment" "Closes #42.
+Approved on 2026-12-06"
+expect_ready "screenshot approved"
+
 case_run nolessons "$pass_checks" "$review_comment" "$good_body"
 expect_ready "no lessons commit, since lessons are optional"
 

@@ -80,6 +80,10 @@ body="$(jq -r .body <<<"$view" | perl -0pe 's/<!--.*?-->//gs; s/```.*?```//gs')"
 grep -qiE "(^|[^[:alnum:]])(close[sd]?|fix(e[sd])?|resolve[sd]?):? +#$issue([^0-9]|$)" <<<"$body" ||
   refuse "the body does not close #$issue; add \"Closes #$issue\"."
 
+# A screenshot change waits on the owner's yes (.claude/rules/ios-ui.md), and #3133 merged with the waiting line still in its body (#3143).
+! grep -qF "Waiting for the owner's word on the screenshot" <<<"$body" ||
+  refuse "the body still says it is waiting on the owner's word on the screenshot; replace that line with \"Approved on YYYY-MM-DD\" after the owner's yes."
+
 # A printed lesson waiting on a closed issue stayed printed until the cap
 # (#2968), so archive it now: the one this PR closes, or one closed already.
 waits="$(awk '/^## Lessons$/ { on = 1; next } on && /^- / && match($0, /\(issue #[0-9]+\)/) { print substr($0, RSTART + 8, RLENGTH - 9) }' docs/lessons.md | sort -un)" ||
