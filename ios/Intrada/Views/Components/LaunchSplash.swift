@@ -1,12 +1,45 @@
 import SwiftUI
 
-/// One moment of the first-launch splash (#2277): staff lines draw in, the
-/// icon pops on and presses a key, the wordmark appears and swipes, then the
-/// splash clears and the wordmark rises into the welcome as it builds.
+/// One moment of the first-launch splash (#2277).
+/// Starts at the first frame the timeline draws, not when the view is built:
+/// a launch that stalls before its first frame must still play from the top.
+@MainActor
+final class SplashClock {
+  private(set) var start: Date?
+
+  func elapsed(at date: Date) -> Double {
+    if start == nil { start = date }
+    return date.timeIntervalSince(start ?? date)
+  }
+
+  func started() async {
+    while start == nil {
+      guard (try? await Task.sleep(for: .milliseconds(16))) != nil else { return }
+    }
+  }
+}
+
 struct SplashFrame {
   struct Item {
     var opacity: Double
     var offset: CGFloat
+  }
+
+  /// A string pulled `amount` points at `at`, on the 390 point design canvas.
+  struct Bend {
+    var amount: CGFloat
+    var at: CGFloat
+
+    func offset(at x: CGFloat) -> CGFloat {
+      amount * (x < at ? (x + 4) / (at + 4) : (396 - x) / (396 - at))
+    }
+  }
+
+  struct Dot {
+    var line: Int
+    var x: CGFloat
+    var opacity: Double
+    var pull: CGFloat
   }
 
   var staff: [CGFloat]
@@ -19,53 +52,97 @@ struct SplashFrame {
   var swipe: CGFloat
   var splashOpacity: Double
   var splashLift: CGFloat
-  /// 0 with the wordmark under the icon, 1 with it at the welcome's title.
   var wordTravel: CGFloat
-  /// Tagline, the three pillars, Skip, then the button.
   var items: [Item]
-  /// The returning splash's paper, which fades to show the app beneath.
   var paperOpacity: Double = 1
+  var riseOpacity: Double = 1
+  var bends: [[Bend]] = []
+  var dots: [Dot] = []
 
-  static let markCue = 0.9
-  static let nameCue = 1.9
-  static let handoffCue = 3.0
-  static let itemsCue = handoffCue + 0.8
+  static let strumCue = 1.95
+  static let pluckCues: [Double] = (0..<5).map { 0.6 + Double($0) * 0.22 }
+  static let hapticCues = pluckCues + [strumCue]
+  static let itemsCue = 3.35
   static let itemStagger = 0.06
   static let itemDuration = 0.35
   static let itemCount = 6
   static let duration = itemsCue + Double(itemCount - 1) * itemStagger + itemDuration
 
   static func at(_ t: Double) -> SplashFrame {
-    let press =
-      tween(t, markCue + 0.55, markCue + 0.75, Ease.enter)
-      - tween(t, markCue + 0.75, markCue + 1.0, Ease.enter)
-    let out = tween(t, handoffCue, handoffCue + 0.45, Ease.enter)
+    let strum = strumCue
+    let dip =
+      t > strum - 0.03 && t < strum + 0.3 ? sin(.pi * progress(t, strum - 0.03, strum + 0.3)) : 0
+    let out = tween(t, itemsCue, itemsCue + 0.45, Ease.enter)
+    let word = tween(t, 2.35, 2.85, Ease.enter)
     return SplashFrame(
       staff: (0..<5).map { i in
-        let start = 0.1 + Double(i) * 0.07
-        return CGFloat(tween(t, start, start + 0.65, Ease.draw))
+        let delay = Double(4 - i) * 0.06
+        return CGFloat(tween(t, -0.25 + delay, 0.45 + delay, Ease.enter))
       },
-      iconScale: lerp(0.55, 1, tween(t, markCue, markCue + 0.55, Ease.pop)),
-      iconOpacity: tween(t, markCue, markCue + 0.3, Ease.enter),
-      keyFill: tween(t, markCue + 0.6, markCue + 0.8, Ease.enter),
-      keyDip: CGFloat(press * 0.5),
-      wordOpacity: tween(t, nameCue, nameCue + 0.5, Ease.enter),
-      wordRise: lerp(8, 0, tween(t, nameCue, nameCue + 0.5, Ease.enter)),
-      swipe: CGFloat(tween(t, nameCue + 0.3, nameCue + 0.9, Ease.draw)),
+      iconScale: lerp(0.94, 1, tween(t, strum - 0.25, strum + 0.1, Ease.enter))
+        * CGFloat(1 - 0.018 * dip),
+      iconOpacity: tween(t, strum - 0.25, strum - 0.03, Ease.enter),
+      keyFill: t < strum + 0.06
+        ? tween(t, strum - 0.05, strum + 0.06, Ease.enter)
+        : 1 - tween(t, strum + 0.45, strum + 1.3, Ease.draw),
+      keyDip: CGFloat(dip * 0.5),
+      wordOpacity: word,
+      wordRise: lerp(8, 0, tween(t, 2.35, 2.9, Ease.enter)),
+      swipe: CGFloat(tween(t, 2.9, 3.35, Ease.draw)),
       splashOpacity: 1 - out,
-      splashLift: lerp(0, -20, out),
-      wordTravel: CGFloat(tween(t, handoffCue + 0.1, handoffCue + 0.85, Ease.draw)),
+      splashLift: 0,
+      wordTravel: CGFloat(tween(t, 2.3, 3.3, Ease.draw)),
       items: (0..<itemCount).map { n in
         let start = itemsCue + Double(n) * itemStagger
         let p = tween(t, start, start + itemDuration, Ease.enter)
         return Item(opacity: p, offset: lerp(6, 0, p))
+      },
+      riseOpacity: 1 - tween(t, 2.3, 2.8, Ease.enter),
+      bends: (0..<5).map { i in
+        guard t < 3.85 else { return [] }
+        let n = 4 - i
+        return [
+          ring(
+            t, at: pluckCues[n], amplitude: 6, pull: 0.18, decay: 3.2,
+            point: 90 + 35 * CGFloat(n)),
+          ring(
+            t, at: strum - 0.06 + Double(i) * 0.03, amplitude: 3.5, pull: 0.12, decay: 3.2,
+            point: 300),
+        ]
+      },
+      dots: (0..<5).map { n in
+        let cue = pluckCues[n]
+        let lead = tween(t, cue - 0.18, cue - 0.04, Ease.enter)
+        let fade = tween(t - cue, 0, 0.3, Ease.enter)
+        return Dot(
+          line: 4 - n, x: 90 + 35 * CGFloat(n), opacity: lead * (1 - fade),
+          pull: t < cue ? 6 * CGFloat(tween(t, cue - 0.18, cue, Ease.draw)) : 0)
       })
+  }
+
+  private static func ring(
+    _ t: Double, at cue: Double, amplitude: Double, pull: Double, decay: Double, point: CGFloat
+  ) -> Bend {
+    let amount: Double
+    if t < cue - pull {
+      amount = 0
+    } else if t < cue {
+      amount = -amplitude * tween(t, cue - pull, cue, Ease.draw)
+    } else {
+      let tau = t - cue
+      amount = -amplitude * exp(-decay * tau) * cos(2 * .pi * 4.5 * tau)
+    }
+    return Bend(amount: CGFloat(amount), at: point)
+  }
+
+  private static func progress(_ t: Double, _ start: Double, _ end: Double) -> Double {
+    min(max((t - start) / (end - start), 0), 1)
   }
 
   private static func tween(
     _ t: Double, _ start: Double, _ end: Double, _ ease: (Double) -> Double
   ) -> Double {
-    ease(min(max((t - start) / (end - start), 0), 1))
+    ease(progress(t, start, end))
   }
 
   private static func lerp(_ from: CGFloat, _ to: CGFloat, _ p: Double) -> CGFloat {
@@ -77,9 +154,20 @@ struct SplashFrame {
     static func draw(_ x: Double) -> Double {
       x < 0.5 ? 4 * x * x * x : 1 - pow(-2 * x + 2, 3) / 2
     }
-    static func pop(_ x: Double) -> Double {
-      let overshoot = 1.70158
-      return 1 + (overshoot + 1) * pow(x - 1, 3) + overshoot * pow(x - 1, 2)
+  }
+
+  @MainActor
+  static func playHaptics(_ cues: [Double], since clock: SplashClock) async {
+    await clock.started()
+    guard let start = clock.start else { return }
+    for cue in cues {
+      guard !Task.isCancelled else { return }
+      let wait = start.addingTimeInterval(cue).timeIntervalSinceNow
+      if wait > 0 {
+        guard (try? await Task.sleep(for: .seconds(wait))) != nil else { return }
+      }
+      guard !Task.isCancelled else { return }
+      Haptic.impact.play()
     }
   }
 }
@@ -87,11 +175,14 @@ struct SplashFrame {
 // ── Returning launch (#2278) ──
 
 extension SplashFrame {
+  private static let stretch = 4.0 / 3.0
+  static let returningStrumCue = 0.55 * stretch
+  private static let returningHold = 0.5
+
   static func returningDuration(reduceMotion: Bool) -> Double {
-    reduceMotion ? IntradaMotion.reduceFade : 1.2
+    reduceMotion ? IntradaMotion.reduceFade : 2.0 + returningHold
   }
 
-  /// Under Reduce Motion only the paper fades, and nothing moves.
   static func returning(at t: Double, reduceMotion: Bool) -> SplashFrame {
     guard !reduceMotion else {
       return SplashFrame(
@@ -100,32 +191,49 @@ extension SplashFrame {
         wordTravel: 0, items: [],
         paperOpacity: 1 - tween(t, 0, IntradaMotion.reduceFade, Ease.enter))
     }
-    let settle = tween(t, 0, 0.3, Ease.enter)
-    let word = tween(t, 0.1, 0.4, Ease.enter)
-    let out = tween(t, 0.75, 1.05, Ease.enter)
+    let f = t / stretch
+    let strum = 0.55
+    let dip =
+      f > strum - 0.03 && f < strum + 0.25 ? sin(.pi * progress(f, strum - 0.03, strum + 0.25)) : 0
+    let out = tween(t, 1.5 + returningHold, 1.8 + returningHold, Ease.enter)
     return SplashFrame(
       staff: (0..<5).map { i in
-        let start = Double(i) * 0.04
-        return CGFloat(tween(t, start, start + 0.35, Ease.draw))
+        let delay = Double(4 - i) * 0.03
+        return CGFloat(tween(f, -0.15 + delay, 0.4 + delay, Ease.enter))
       },
-      iconScale: lerp(0.92, 1, settle),
-      iconOpacity: settle,
-      keyFill: 1,
-      keyDip: 0,
-      wordOpacity: word,
-      wordRise: lerp(8, 0, word),
-      swipe: CGFloat(tween(t, 0.2, 0.55, Ease.draw)),
+      iconScale: lerp(0.95, 1, tween(f, strum - 0.2, strum + 0.1, Ease.enter))
+        * CGFloat(1 - 0.015 * dip),
+      iconOpacity: tween(f, strum - 0.2, strum, Ease.enter),
+      keyFill: f < strum + 0.05
+        ? tween(f, strum - 0.05, strum + 0.05, Ease.enter)
+        : 1 - tween(f, strum + 0.2, strum + 0.7, Ease.draw),
+      keyDip: CGFloat(dip * 0.5),
+      wordOpacity: tween(f, 0.45, 0.85, Ease.enter),
+      wordRise: lerp(6, 0, tween(f, 0.45, 0.9, Ease.enter)),
+      swipe: CGFloat(tween(f, 0.75, 1.1, Ease.draw)),
       splashOpacity: 1 - out,
       splashLift: lerp(0, -12, out),
       wordTravel: 0,
       items: [],
-      paperOpacity: 1 - tween(t, 0.85, 1.2, Ease.enter))
+      paperOpacity: 1 - tween(t, 1.65 + returningHold, 2.0 + returningHold, Ease.enter),
+      bends: (0..<5).map { i in
+        guard f < 1.45 else { return [] }
+        return [
+          ring(
+            f, at: strum - 0.05 + Double(i) * 0.025, amplitude: 3, pull: 0.1, decay: 4.5,
+            point: 300)
+        ]
+      })
   }
 }
 
-/// Plays once over the app on a returning cold launch, and a tap skips it.
 struct ReturningSplash: View {
-  enum Phase { case deciding, playing, done }
+  enum Phase {
+    case deciding, playing, welcome, done
+
+    /// `welcome` keeps the paper up until the first-run cover has appeared.
+    var holdsPaper: Bool { self == .deciding || self == .welcome }
+  }
 
   /// The welcome has its own splash, and a session to reopen never waits on
   /// one. The core only knows the welcome is due once the library and history
@@ -133,22 +241,31 @@ struct ReturningSplash: View {
   static func decide(for store: Store) async -> Phase {
     guard store.recoverableSession == nil else { return .done }
     await store.settle()
-    return store.viewModel?.firstRun.showsWelcome == false ? .playing : .done
+    switch store.viewModel?.firstRun.showsWelcome {
+    case false: return .playing
+    case true: return .welcome
+    case nil: return .done
+    }
   }
 
   let onFinish: () -> Void
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @State private var start = Date.now
+  @State private var clock = SplashClock()
 
   var body: some View {
     TimelineView(.animation) { context in
       ReturningSplashLayer(
-        frame: .returning(at: context.date.timeIntervalSince(start), reduceMotion: reduceMotion))
+        frame: .returning(at: clock.elapsed(at: context.date), reduceMotion: reduceMotion))
     }
     .contentShape(Rectangle())
     .onTapGesture(perform: onFinish)
     .task {
+      guard !reduceMotion else { return }
+      await SplashFrame.playHaptics([SplashFrame.returningStrumCue], since: clock)
+    }
+    .task {
       let duration = SplashFrame.returningDuration(reduceMotion: reduceMotion)
+      await clock.started()
       guard (try? await Task.sleep(for: .seconds(duration))) != nil else { return }
       onFinish()
     }
@@ -175,7 +292,6 @@ struct ReturningSplashLayer: View {
   }
 }
 
-/// The app's name in the highlighter, as both splashes and the welcome draw it.
 struct Wordmark: View {
   let swipe: CGFloat
 
@@ -187,13 +303,11 @@ struct Wordmark: View {
   }
 }
 
-/// The staff and icon of both splashes. Each draws its own wordmark: on first
-/// launch it is the welcome's title, moved by the same frame.
 struct LaunchSplashLayer: View {
   let frame: SplashFrame
+  var rise: CGFloat = 0
+  @Environment(\.marker) private var marker
 
-  /// The icon sits this far above the middle, and the wordmark's top this far
-  /// below the icon's centre, as on the 390 by 844 design canvas.
   private static let centreLift: CGFloat = 42
   private static let wordGap: CGFloat = 82
 
@@ -201,35 +315,58 @@ struct LaunchSplashLayer: View {
   static func wordTop(in height: CGFloat) -> CGFloat { iconCentre(in: height) + wordGap }
 
   private static let lineSpacing: CGFloat = 9
-  private static let lineHeight: CGFloat = 1.5
+  private static let lineWidth: CGFloat = 1.5
+  private static let canvasWidth: CGFloat = 390
+  private static let dotRadius: CGFloat = 4.2
 
   var body: some View {
     GeometryReader { geo in
       let centreY = Self.iconCentre(in: geo.size.height)
+      let scale = geo.size.width / Self.canvasWidth
       ZStack {
         ForEach(frame.staff.indices, id: \.self) { i in
-          Rectangle()
-            .fill(IntradaColor.divider)
-            .frame(width: geo.size.width, height: Self.lineHeight)
-            .scaleEffect(x: frame.staff[i], anchor: .leading)
+          string(i, y: centreY + (CGFloat(i) - 2) * Self.lineSpacing, scale: scale)
+            .trim(from: 0, to: frame.staff[i])
+            .stroke(
+              IntradaColor.divider,
+              style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round, lineJoin: .round))
+        }
+        ForEach(frame.dots.indices, id: \.self) { n in
+          let dot = frame.dots[n]
+          Circle()
+            .fill(marker)
+            .frame(width: Self.dotRadius * 2, height: Self.dotRadius * 2)
+            .opacity(dot.opacity)
             .position(
-              x: geo.size.width / 2,
-              y: centreY + (CGFloat(i) - 2) * Self.lineSpacing)
+              x: dot.x * scale,
+              y: centreY + (CGFloat(dot.line) - 2) * Self.lineSpacing - dot.pull)
         }
         AppIconTile(keyFill: frame.keyFill, keyDip: frame.keyDip)
           .scaleEffect(frame.iconScale)
           .opacity(frame.iconOpacity)
           .position(x: geo.size.width / 2, y: centreY)
       }
-      .opacity(frame.splashOpacity)
-      .offset(y: frame.splashLift)
+      .opacity(frame.splashOpacity * frame.riseOpacity)
+      .offset(y: frame.splashLift - rise)
     }
     .accessibilityHidden(true)
   }
+
+  private func string(_ line: Int, y: CGFloat, scale: CGFloat) -> Path {
+    let bends = line < frame.bends.count ? frame.bends[line] : []
+    var path = Path()
+    var x: CGFloat = -4
+    while x < 396 {
+      let point = CGPoint(
+        x: x * scale, y: y + bends.reduce(0) { $0 + $1.offset(at: x) })
+      if x == -4 { path.move(to: point) } else { path.addLine(to: point) }
+      x += 6
+    }
+    path.addLine(to: CGPoint(x: 396 * scale, y: y))
+    return path
+  }
 }
 
-/// The app icon's art: a piano keyboard on a highlighter tile, one key of it
-/// optionally pressed in the highlighter.
 struct AppIconTile: View {
   let keyFill: Double
   let keyDip: CGFloat
@@ -249,7 +386,6 @@ struct AppIconTile: View {
       .dropShadow(.appIcon)
   }
 
-  /// Drawn on the icon's 24-unit grid.
   private var keyboard: some View {
     Canvas { context, size in
       context.scaleBy(x: size.width / 24, y: size.height / 24)
@@ -277,7 +413,6 @@ struct AppIconTile: View {
 }
 
 extension View {
-  /// A welcome item held hidden by the splash until its turn; nil is at rest.
   func splashItem(_ frame: SplashFrame?, _ index: Int) -> some View {
     opacity(frame?.items[index].opacity ?? 1)
       .offset(y: frame?.items[index].offset ?? 0)

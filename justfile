@@ -108,6 +108,7 @@ hygiene:
         "handover-test:bash scripts/tests/handover-test.sh"
         "ios-sim-lock-test:bash scripts/tests/ios-sim-lock-test.sh"
         "ios-sim-device-test:bash scripts/tests/ios-sim-device-test.sh"
+        "ios-sim-sweep-test:bash scripts/tests/ios-sim-sweep-test.sh"
         "ios-run-sim-test:bash scripts/tests/ios-run-sim-test.sh"
         "ios-failed-tests-test:bash scripts/tests/ios-failed-tests-test.sh"
         "ios-snapshot-filter-test:bash scripts/tests/ios-snapshot-filter-test.sh"
@@ -395,6 +396,15 @@ worktree-new name:
     echo "  Start its session there:"
     echo "  cd $target && claude"
     echo "  Or move a session already running into it: Claude Code's EnterWorktree tool, path $target"
+    # Leftover test sims of worktrees removed some other way; never fails this recipe.
+    bash scripts/ios-sim-sweep.sh || true
+
+# Deletes shut-down test simulators whose worktree no longer exists (removed by
+# Claude Code, Orca or git directly). Pass --dry-run to list instead of delete.
+[doc("Delete leftover test simulators of removed worktrees (--dry-run lists them)")]
+[group('Worktrees')]
+sim-sweep *args:
+    bash scripts/ios-sim-sweep.sh {{args}}
 
 # Companion to worktree-new: cleans the worktree's throwaway sim (if any),
 # then removes the worktree via git. Run from any checkout; leaves the
@@ -1122,7 +1132,7 @@ _ios-test-guard:
 # the iOS 26.5 runtime affects the pixels — so any distinct device is safe.
 [private]
 _ios-test-sim-name:
-    @printf 'intrada-test-26-5-%s\n' "$(basename "$(git rev-parse --show-toplevel)" | tr -c 'A-Za-z0-9_-' '-' | sed 's/-*$//')"
+    @bash "{{justfile_directory()}}/scripts/ios-sim-name.sh" "$(git rev-parse --show-toplevel)"
 
 # UDID of THIS worktree's snapshot sim, or of the named one (the CI gate's
 # extra devices), or empty if it doesn't exist yet.

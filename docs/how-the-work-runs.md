@@ -74,9 +74,11 @@ are workflow states: Backlog, In Progress, In Review and Done. Labels filter.
 **The milestone is the release**: everything meant for the next release carries
 its milestone. A `Priority` field (P0, P1, P2) ranks issues that share a
 horizon. `just status` lists open issues, bar epics, by horizon, then Priority,
-then oldest first; an epic's next issue comes first, and the top of this list
-only when no epic has one, or for a one-off. The owner's approval of the plan
-comment is the go.
+then oldest first, and never shows an epic's own order, which is read from
+the epic. "Next" on a milestone is its highest Priority among open stories, bar
+epics; among equals, an epic's next story before a one-off, the older epic
+first. "Next" on one epic keeps that epic's own order. The owner's approval of
+the plan comment is the go.
 
 ## Cutting a release
 
