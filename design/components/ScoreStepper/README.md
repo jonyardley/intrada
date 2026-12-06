@@ -46,7 +46,7 @@ Nudges a number up or down from where it starts, with minus and plus in thin rin
 
 ## Content
 
-- The score in DM Mono at 20 points (`IntradaFont.figureLarge`), between the two rings, with one word centred under it in `IntradaFont.small`. The value column is the shared stepper width (`StepperValue.width`), so the rings line up down a screen.
+- The score in DM Mono at 20 points (`IntradaFont.figureLarge`), between the two rings, with one word centred under it in `IntradaFont.small`. The value column is at least 72 points wide, growing with text size, so the rings line up down a screen; with `xSmall` side padding the stepper is 160 wide at default size and each word fits on one line.
 - The word: "last time" for last time's score, "suggested" for a key never scored, "today" once the musician changes it, "not scored" for a key with no score on Session complete.
 - Used on Item complete and Session complete to score each key.
 - "last time", "suggested" and "not scored" draw the number and the word in `inkSecondary`; "today" draws both in `ink`, the word in `smallMedium`. The word tells them apart as well as the colour (T39).

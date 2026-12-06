@@ -119,6 +119,12 @@ struct ScoreStepper: View {
     }
   }
 
+  /// The least width of the number column, scaled with the caption's text style so every
+  /// row grows together and the rings line up down a list. With the two 44 point ring
+  /// buttons it makes the stepper 160 wide at default size, so each caption fits on one
+  /// line; the column grows past this when a caption is wider (#3108).
+  @ScaledMetric(relativeTo: .caption) private var columnMinWidth: CGFloat = 72
+
   private var column: some View {
     VStack(spacing: 0) {
       Text("\(score)")
@@ -133,8 +139,8 @@ struct ScoreStepper: View {
     }
     .opacity(typingFocused ? 0 : 1)
     // Keeps a caption that outgrows the column at large text clear of the rings.
-    .padding(.horizontal, IntradaSpacing.controlGap)
-    .frame(minWidth: StepperValue.width, minHeight: 44)
+    .padding(.horizontal, IntradaSpacing.xSmall)
+    .frame(minWidth: columnMinWidth, minHeight: 44)
   }
 
   /// Always present when typing is on, so focus can land on it; seen only while typing.
