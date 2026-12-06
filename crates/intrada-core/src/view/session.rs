@@ -52,7 +52,11 @@ pub fn format_duration_summary(secs: u64) -> String {
     if secs < 60 {
         return format!("{secs}s");
     }
-    let total_minutes = secs / 60;
+    format_minutes_summary(secs / 60)
+}
+
+/// "45m" / "2h 15m" for a total only known in whole minutes, so zero reads "0m".
+pub fn format_minutes_summary(total_minutes: u64) -> String {
     let hours = total_minutes / 60;
     let minutes = total_minutes % 60;
     if hours > 0 {
