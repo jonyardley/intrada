@@ -361,11 +361,48 @@ pub(super) fn fit_to_length(model: &mut Model, fitting: Fitting) -> Command<Effe
         Fitting::Stretch => used < length,
     };
     if applies {
-        let scaled = crate::fit::scale_to(&minutes, length);
-        for (entry, mins) in building.entries.iter_mut().zip(scaled) {
-            if let Some(mins) = mins {
-                entry.plan.duration_secs = Some(mins * 60);
-            }
+        scale_entries(&mut building.entries, length);
+    }
+    model.last_error = None;
+    crux_core::render::render()
+}
+
+fn scale_entries(entries: &mut [SetlistEntry], length_mins: u32) {
+    let scaled = crate::fit::scale_to(&crate::fit::row_minutes(entries), length_mins);
+    for (entry, mins) in entries.iter_mut().zip(scaled) {
+        if let Some(mins) = mins {
+            entry.plan.duration_secs = Some(mins * 60);
+        }
+    }
+}
+
+/// The clock counts the length, so the rows are fitted to it first (#3112).
+fn fit_to_session_length(entries: &mut [SetlistEntry], length_mins: Option<u16>) {
+    let Some(length) = length_mins.map(u32::from) else {
+        return;
+    };
+    let used: u32 = crate::fit::row_minutes(entries).iter().flatten().sum();
+    if used != length {
+        scale_entries(entries, length);
+    }
+}
+
+pub(super) fn set_length_to_plan(model: &mut Model) -> Command<Effect, Event> {
+    let SessionStatus::Building(ref mut building) = model.session_status else {
+        model.raise_error(FIT_NEEDS_BUILDING.to_string());
+        return crux_core::render::render();
+    };
+    let Some(length) = building.length_mins else {
+        model.raise_error(FIT_NEEDS_LENGTH.to_string());
+        return crux_core::render::render();
+    };
+    let used: u32 = crate::fit::row_minutes(&building.entries)
+        .iter()
+        .flatten()
+        .sum();
+    if let Ok(total) = u16::try_from(used) {
+        if total > length && validation::validate_plan_length(&Some(total)).is_ok() {
+            building.length_mins = Some(total);
         }
     }
     model.last_error = None;
@@ -930,6 +967,7 @@ pub(super) fn start_session(model: &mut Model, now: DateTime<Utc>) -> Command<Ef
         finish_on_time: true,
     };
 
+    fit_to_session_length(&mut active.entries, active.length_mins);
     if let Some(entry) = active.entries.first_mut() {
         open_first_play(entry, now);
     }

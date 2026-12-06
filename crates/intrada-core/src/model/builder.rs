@@ -118,7 +118,9 @@ pub enum FitOffer {
     FillWithSuggestions,
     StretchToFit,
     TrimToFit,
+    /// No longer offered (#3112); kept for its place on the wire.
     DropLastItem,
+    SetLengthToPlan,
 }
 
 /// What an entry's plan can name: its item's variations.

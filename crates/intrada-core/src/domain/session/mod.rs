@@ -826,6 +826,11 @@ pub enum SessionEvent {
     ResumeFromReflection {
         now: DateTime<Utc>,
     },
+
+    // === Length to the plan (#3112), appended ===
+    /// Set today's length to the timed rows' total. Building only; a plan
+    /// that is not over is left alone.
+    SetLengthToPlan,
 }
 
 mod active;
@@ -1051,6 +1056,7 @@ pub fn handle_session_event(event: SessionEvent, model: &mut Model) -> Command<E
         SessionEvent::StretchToFit => building::fit_to_length(model, Fitting::Stretch),
         SessionEvent::FillWithSuggestions { now } => building::fill_with_suggestions(model, now),
         SessionEvent::DropLastItem => building::drop_last_item(model),
+        SessionEvent::SetLengthToPlan => building::set_length_to_plan(model),
         SessionEvent::SetTodaysMinutes {
             item_id,
             minutes,

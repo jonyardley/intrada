@@ -185,7 +185,7 @@ pub(crate) fn fill(
         warm_up_enabled: defaults.start_with_warm_up,
         rows,
         total_mins: total,
-        start_title: format!("Start session · {total} min"),
+        start_title: format!("Start session · {length_mins} min"),
     })
 }
 
@@ -634,11 +634,11 @@ mod tests {
     }
 
     #[test]
-    fn the_start_button_names_the_planned_total_not_the_length() {
+    fn the_start_button_names_the_length_the_clock_counts_not_the_planned_total() {
         let plan = filled(&library(), 23);
 
         assert_eq!(plan.total_mins, 20);
-        assert_eq!(plan.start_title, "Start session · 20 min");
+        assert_eq!(plan.start_title, "Start session · 23 min");
     }
 
     #[test]
@@ -885,7 +885,7 @@ mod tests {
         assert_eq!(row(&before), Some(10));
         assert_eq!(row(&plan), Some(14));
         assert_eq!(plan.total_mins, before.total_mins + 4);
-        assert_eq!(plan.start_title, "Start session · 34 min");
+        assert_eq!(plan.start_title, "Start session · 30 min");
     }
 
     #[test]
