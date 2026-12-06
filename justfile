@@ -572,6 +572,33 @@ ios-run: _ios-sync
     fi
     bash scripts/ios-run-sim.sh
 
+[doc("Record a launch on this worktree's simulator and lay its frames on one contact sheet; any first argument, such as `fresh`, reinstalls first")]
+[group('iOS')]
+ios-record fresh="no" secs="8":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    set -m
+    if [ "{{fresh}}" != "no" ]; then
+        udid="$(just _ios-test-sim-udid)"
+        [ -z "$udid" ] || xcrun simctl uninstall "$udid" com.intrada.native 2>/dev/null || true
+        SIM_WORKTREE=1 SEED=0 just ios-run
+    fi
+    udid="$(just _ios-test-sim-udid)"
+    [ -n "$udid" ] || udid="$(bash scripts/ios-sim-device.sh "$(just _ios-test-sim-name)")"
+    out="build/recordings/$(date +%Y%m%d-%H%M%S)"
+    mkdir -p "$out/frames"
+    xcrun simctl terminate "$udid" com.intrada.native 2>/dev/null || true
+    xcrun simctl io "$udid" recordVideo --codec h264 --force "$out/launch.mp4" 2>/dev/null &
+    rec=$!
+    sleep 1
+    xcrun simctl launch "$udid" com.intrada.native >/dev/null
+    sleep "{{secs}}"
+    kill -INT "$rec"
+    wait "$rec" || true
+    swift scripts/ios-record-frames.swift "$out/launch.mp4" "$out/frames" 0.1 "$out/sheet.png" 10
+    echo "✓ video: $out/launch.mp4"
+    echo "✓ contact sheet: $out/sheet.png"
+
 # Stream the app's logs from the booted simulator, filtered to our subsystem —
 # drops the UIKit/keyboard/gesture noise so first-party signal is visible.
 # `report(_:)` (Core/Logging.swift) logs swallowed FFI errors here (#846 class).
