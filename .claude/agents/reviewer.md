@@ -74,4 +74,5 @@ before anything else.
 Group findings as **Blockers**, **Important**, **Nits**, each with file, line,
 fault and fix. Say when there are no blockers, what you did not check, and
 which claims in the author's summary you could not verify. End with one
-verdict: ship, ship after the blockers, or do not ship, and why.
+verdict: ship, ship after the blockers, or do not ship, and why. Then the
+very last line: `Verdict: pass` only for ship, else `Verdict: fail`.

@@ -55,3 +55,6 @@ that looked wrong (#3018).
 
 British English, plain words, no em or double dashes. Name what you could not
 check, such as a state with no screenshot.
+
+The very last line of the report is `Verdict: pass` for passes, or for a
+fix that keeps the look, and `Verdict: fail` for goes back.
