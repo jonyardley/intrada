@@ -456,7 +456,7 @@ pub struct BuildingSession {
     pub entries: Vec<SetlistEntry>,
     /// Today's length, copied from the preference when the build starts and
     /// carried onto `ActiveSession` for the countdown (#2789, reversing #1736).
-    pub length_mins: Option<u16>,
+    pub length_mins: u16,
     /// Seeded from today's plan, so its start uses up today's ticks (#3008).
     pub from_plan: bool,
 }
@@ -537,10 +537,10 @@ pub enum SessionEvent {
         entry_id: String,
         duration_secs: Option<u32>,
     },
-    /// Today's length for the session being built; `None` switches it off.
-    /// Never changes the musician's preferred length.
+    /// Today's length for the session being built; every session has one
+    /// (#3110). Never changes the musician's preferred length.
     SetSessionLength {
-        length_mins: Option<u16>,
+        length_mins: u16,
     },
     AddToSetlist {
         item_id: String,

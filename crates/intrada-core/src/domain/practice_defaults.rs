@@ -76,11 +76,15 @@ impl PracticeDefaults {
         })
     }
 
-    fn clamped(self) -> Self {
+    pub(crate) fn length_mins(&self) -> u16 {
+        self.session_length_mins
+            .unwrap_or(validation::DEFAULT_SESSION_LENGTH_MINS)
+    }
+
+    // The pinned default and blobs from before #3110 hold no length (#3110).
+    pub(crate) fn filled(self) -> Self {
         Self {
-            session_length_mins: self
-                .session_length_mins
-                .map(validation::clamp_session_length),
+            session_length_mins: Some(validation::clamp_session_length(self.length_mins())),
             ..self
         }
     }
@@ -91,10 +95,10 @@ impl PracticeDefaults {
 #[cfg_attr(feature = "facet_typegen", repr(C))]
 pub enum PracticeDefaultsEvent {
     Save(PracticeDefaults),
-    /// The shell replaying the stored blob at launch: clamped, never re-saved.
+    /// The shell replaying the stored blob at launch: filled and clamped, never re-saved.
     Loaded(PracticeDefaults),
     /// The version 2 blob's bytes, sent once when no version 4 blob exists:
-    /// clamped and saved in the new shape.
+    /// filled, clamped and saved in the new shape.
     Carried(Vec<u8>),
 }
 
@@ -108,6 +112,7 @@ pub fn handle_practice_defaults_event(
                 model.raise_error(e.to_string());
                 return crux_core::render::render();
             }
+            let defaults = defaults.filled();
             model.practice_defaults = defaults;
             model.clear_error();
             Command::all([
@@ -116,14 +121,14 @@ pub fn handle_practice_defaults_event(
             ])
         }
         PracticeDefaultsEvent::Loaded(defaults) => {
-            model.practice_defaults = defaults.clamped();
+            model.practice_defaults = defaults.filled();
             crux_core::render::render()
         }
         PracticeDefaultsEvent::Carried(bytes) => {
             let Some(carried) = PracticeDefaults::from_previous_blob(&bytes) else {
                 return crux_core::render::render();
             };
-            let defaults = carried.clamped();
+            let defaults = carried.filled();
             model.practice_defaults = defaults;
             Command::all([
                 Command::notify_shell(AppEffect::SavePracticeDefaults(defaults)).into(),
@@ -253,16 +258,33 @@ mod tests {
     }
 
     #[test]
-    fn save_can_switch_the_session_length_off() {
+    fn a_save_with_no_session_length_stores_the_app_default() {
         let mut model = Model::default();
         let _ = send(&mut model, PracticeDefaultsEvent::Save(fixture()));
         let off = PracticeDefaults {
             session_length_mins: None,
             ..fixture()
         };
+        let stored = PracticeDefaults {
+            session_length_mins: Some(validation::DEFAULT_SESSION_LENGTH_MINS),
+            ..fixture()
+        };
         let mut cmd = send(&mut model, PracticeDefaultsEvent::Save(off));
-        assert_eq!(model.practice_defaults.session_length_mins, None);
-        assert_eq!(emits_save(&mut cmd), Some(off));
+        assert_eq!(model.practice_defaults, stored);
+        assert_eq!(emits_save(&mut cmd), Some(stored));
+    }
+
+    #[test]
+    fn a_fresh_install_shows_the_default_session_length() {
+        let model = Model::default();
+        assert_eq!(
+            model.practice_defaults.session_length_mins, None,
+            "nothing stored yet"
+        );
+        assert_eq!(
+            Intrada.view(&model).practice_defaults.session_length_mins,
+            Some(validation::DEFAULT_SESSION_LENGTH_MINS)
+        );
     }
 
     #[test]
@@ -283,7 +305,7 @@ mod tests {
             (Some(5), Some(10)),
             (Some(32), Some(30)),
             (Some(300), Some(120)),
-            (None, None),
+            (None, Some(validation::DEFAULT_SESSION_LENGTH_MINS)),
         ] {
             let mut model = Model::default();
             let _ = send(
@@ -320,7 +342,7 @@ mod tests {
                     ..fixture()
                 },
             ),
-            ("0a0000000000", PracticeDefaults::default()),
+            ("0a0000000000", PracticeDefaults::default().filled()),
             (
                 "0301000000010500",
                 PracticeDefaults {

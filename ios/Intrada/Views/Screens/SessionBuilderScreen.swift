@@ -197,8 +197,7 @@ struct SessionBuilderScreen: View {
     if let setlist, let limits = store.viewModel?.limits {
       SessionLengthControl(
         title: "Session length",
-        lengthMins: setlist.lengthMins,
-        detail: nil,
+        lengthMins: setlist.lengthMins ?? limits.sessionLengthDefaultMins,
         limits: limits,
         identifier: "builder.sessionLength"
       ) { store.send(.session(.setSessionLength(lengthMins: $0))) }

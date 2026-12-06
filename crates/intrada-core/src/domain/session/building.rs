@@ -110,7 +110,7 @@ pub(super) fn dissolve_pieceless_groups(entries: &mut [SetlistEntry]) {
 fn fresh_building(model: &Model) -> BuildingSession {
     BuildingSession {
         entries: Vec::new(),
-        length_mins: model.practice_defaults.session_length_mins,
+        length_mins: model.practice_defaults.length_mins(),
         from_plan: false,
     }
 }
@@ -272,15 +272,12 @@ pub(crate) fn sheet_start_score(
         .unwrap_or_else(|| start_score(model, item_id, way))
 }
 
-pub(super) fn set_session_length(
-    model: &mut Model,
-    length_mins: Option<u16>,
-) -> Command<Effect, Event> {
+pub(super) fn set_session_length(model: &mut Model, length_mins: u16) -> Command<Effect, Event> {
     let SessionStatus::Building(ref mut building) = model.session_status else {
         model.raise_error("A session length can only be set while building".to_string());
         return crux_core::render::render();
     };
-    if let Err(e) = validation::validate_plan_length(&length_mins) {
+    if let Err(e) = validation::validate_plan_length(&Some(length_mins)) {
         model.raise_error(e.to_string());
         return crux_core::render::render();
     }
@@ -296,17 +293,13 @@ pub(super) enum Fitting {
 }
 
 const FIT_NEEDS_BUILDING: &str = "A plan can only be fitted while building";
-const FIT_NEEDS_LENGTH: &str = "Set a session length first";
 
 pub(super) fn fit_to_length(model: &mut Model, fitting: Fitting) -> Command<Effect, Event> {
     let SessionStatus::Building(ref mut building) = model.session_status else {
         model.raise_error(FIT_NEEDS_BUILDING.to_string());
         return crux_core::render::render();
     };
-    let Some(length) = building.length_mins.map(u32::from) else {
-        model.raise_error(FIT_NEEDS_LENGTH.to_string());
-        return crux_core::render::render();
-    };
+    let length = u32::from(building.length_mins);
     let minutes = crate::fit::row_minutes(&building.entries);
     let used: u32 = minutes.iter().flatten().sum();
     let applies = match fitting {
@@ -331,10 +324,8 @@ fn scale_entries(entries: &mut [SetlistEntry], length_mins: u32) {
 
 /// The clock counts the length, so rows are fitted to it first (#3112). An untimed
 /// row keeps spare minutes as its room; rows at one minute raise the length.
-fn fit_to_session_length(entries: &mut [SetlistEntry], length_mins: &mut Option<u16>) {
-    let Some(length) = length_mins.map(u32::from) else {
-        return;
-    };
+fn fit_to_session_length(entries: &mut [SetlistEntry], length_mins: &mut u16) {
+    let length = u32::from(*length_mins);
     let used = timed_secs(entries);
     let has_untimed = entries.iter().any(|e| e.plan.duration_secs.is_none());
     if used > length * 60 || (used < length * 60 && !has_untimed) {
@@ -344,7 +335,7 @@ fn fit_to_session_length(entries: &mut [SetlistEntry], length_mins: &mut Option<
     if fitted > length {
         if let Ok(total) = u16::try_from(fitted) {
             if validation::validate_plan_length(&Some(total)).is_ok() {
-                *length_mins = Some(total);
+                *length_mins = total;
             }
         }
     }
@@ -359,17 +350,14 @@ pub(super) fn set_length_to_plan(model: &mut Model) -> Command<Effect, Event> {
         model.raise_error(FIT_NEEDS_BUILDING.to_string());
         return crux_core::render::render();
     };
-    let Some(length) = building.length_mins else {
-        model.raise_error(FIT_NEEDS_LENGTH.to_string());
-        return crux_core::render::render();
-    };
+    let length = building.length_mins;
     let used: u32 = crate::fit::row_minutes(&building.entries)
         .iter()
         .flatten()
         .sum();
     if let Ok(total) = u16::try_from(used) {
         if total > length && validation::validate_plan_length(&Some(total)).is_ok() {
-            building.length_mins = Some(total);
+            building.length_mins = total;
         }
     }
     model.last_error = None;
@@ -384,10 +372,6 @@ pub(super) fn fill_with_suggestions(
         model.raise_error(FIT_NEEDS_BUILDING.to_string());
         return crux_core::render::render();
     };
-    if building.length_mins.is_none() {
-        model.raise_error(FIT_NEEDS_LENGTH.to_string());
-        return crux_core::render::render();
-    }
     let clock = crate::analytics::LocalClock::from_now(now, model.utc_offset_minutes);
     let fresh;
     let cached = match &model.projections {
@@ -542,7 +526,7 @@ fn seed_from_plan(model: &mut Model, now: DateTime<Utc>) -> bool {
 
     let mut building = BuildingSession {
         entries: Vec::new(),
-        length_mins: Some(plan.length_mins),
+        length_mins: plan.length_mins,
         from_plan: true,
     };
     for row in plan.played_rows() {
@@ -911,18 +895,20 @@ pub(super) fn start_session(model: &mut Model, now: DateTime<Utc>) -> Command<Ef
         return crux_core::render::render();
     }
 
+    let mut entries = building.entries.clone();
+    let mut length_mins = building.length_mins;
+    fit_to_session_length(&mut entries, &mut length_mins);
     let mut active = ActiveSession {
         id: ulid::Ulid::generate().to_string(),
-        entries: building.entries.clone(),
+        entries,
         current_index: 0,
         current_item_started_at: now,
         session_started_at: now,
         reflection: None,
-        length_mins: building.length_mins,
+        length_mins: Some(length_mins),
         finish_on_time: true,
     };
 
-    fit_to_session_length(&mut active.entries, &mut active.length_mins);
     if let Some(entry) = active.entries.first_mut() {
         open_first_play(entry, now);
     }

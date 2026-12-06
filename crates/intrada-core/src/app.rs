@@ -2303,7 +2303,7 @@ mod tests {
         let model = Model {
             session_status: SessionStatus::Building(BuildingSession {
                 entries: vec![],
-                length_mins: None,
+                length_mins: crate::validation::DEFAULT_SESSION_LENGTH_MINS,
                 from_plan: false,
             }),
             ..Model::default()
@@ -3355,7 +3355,7 @@ mod tests {
                     building_entry("e2", Some(630)),
                     building_entry("e3", None),
                 ],
-                length_mins: None,
+                length_mins: crate::validation::DEFAULT_SESSION_LENGTH_MINS,
                 from_plan: false,
             }),
             ..Default::default()
@@ -3375,7 +3375,7 @@ mod tests {
                     building_entry("e1", Some(900)),
                     building_entry("e2", Some(300)),
                 ],
-                length_mins: None,
+                length_mins: crate::validation::DEFAULT_SESSION_LENGTH_MINS,
                 from_plan: false,
             }),
             ..Default::default()
@@ -3400,19 +3400,17 @@ mod tests {
     #[test]
     fn the_builder_states_its_summary_and_start_button() {
         use ItemKind::{Exercise, Piece};
-        let cases: [(&str, Vec<SetlistEntry>, &str, &str); 6] = [
-            ("nothing in it", vec![], "0 items", "Start session"),
+        let cases: [(&str, Vec<SetlistEntry>, &str); 6] = [
+            ("nothing in it", vec![], "0 items"),
             (
                 "one item, nothing planned",
                 vec![building_entry("e1", None)],
                 "1 item",
-                "Start session",
             ),
             (
                 "two items, one planned",
                 vec![building_entry("e1", Some(600)), building_entry("e2", None)],
                 "10 min \u{b7} 2 items",
-                "Start session \u{b7} 10 min",
             ),
             (
                 "one block of two",
@@ -3421,7 +3419,6 @@ mod tests {
                     grouped("e2", Piece, "g1", None),
                 ],
                 "1 block \u{b7} 2 items",
-                "Start session",
             ),
             (
                 "a block and a standalone item, timed",
@@ -3431,27 +3428,28 @@ mod tests {
                     building_entry("e3", None),
                 ],
                 "15 min \u{b7} 2 blocks \u{b7} 3 items",
-                "Start session \u{b7} 15 min",
             ),
             (
                 "seconds left over",
                 vec![building_entry("e1", Some(630))],
                 "10m 30s \u{b7} 1 item",
-                "Start session \u{b7} 10m 30s",
             ),
         ];
-        for (name, entries, summary, start_title) in cases {
+        for (name, entries, summary) in cases {
             let model = Model {
                 session_status: SessionStatus::Building(crate::domain::session::BuildingSession {
                     entries,
-                    length_mins: None,
+                    length_mins: crate::validation::DEFAULT_SESSION_LENGTH_MINS,
                     from_plan: false,
                 }),
                 ..Default::default()
             };
             let building = Intrada.rendered(&model).view.building_setlist.unwrap();
             assert_eq!(building.summary, summary, "{name}");
-            assert_eq!(building.start_title, start_title, "{name}");
+            assert_eq!(
+                building.start_title, "Start session \u{b7} 30 min",
+                "{name}"
+            );
         }
     }
 
@@ -3461,7 +3459,7 @@ mod tests {
         let model = Model {
             session_status: SessionStatus::Building(crate::domain::session::BuildingSession {
                 entries: vec![building_entry("e1", None), building_entry("e2", None)],
-                length_mins: None,
+                length_mins: crate::validation::DEFAULT_SESSION_LENGTH_MINS,
                 from_plan: false,
             }),
             ..Default::default()
