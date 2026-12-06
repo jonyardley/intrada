@@ -460,7 +460,10 @@ struct ReflectionSheet: View {
   }
 
   private func rowTitle(_ play: ReflectionPlay) -> String {
-    guard showsVariations else { return keyTitle(play) ?? "Played" }
+    guard showsVariations else {
+      let titles = VariationVisibility.hiddenTitles(plays.map(keyTitle))
+      return plays.firstIndex(where: { $0.id == play.id }).map { titles[$0] } ?? "Played"
+    }
     return finishRow(play)?.label ?? play.title
   }
 

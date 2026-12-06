@@ -13,6 +13,18 @@ enum VariationVisibility {
       showsVariations
     #endif
   }
+
+  /// Plays that differ only by a hidden variation would read as one row, so repeats are counted.
+  static func hiddenTitles(_ names: [String?]) -> [String] {
+    let titles = names.map { $0 ?? "Played" }
+    var seen: [String: Int] = [:]
+    return titles.map { title in
+      let total = titles.filter { $0 == title }.count
+      guard total > 1 else { return title }
+      seen[title, default: 0] += 1
+      return "\(title), \(seen[title] ?? 1) of \(total)"
+    }
+  }
 }
 
 private struct ShowsVariationsKey: EnvironmentKey {

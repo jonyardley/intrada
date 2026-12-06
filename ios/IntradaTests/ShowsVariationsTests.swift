@@ -6,9 +6,16 @@ import Testing
 struct ShowsVariationsTests {
   private let key = Key(letter: .e, accidental: .flat, mode: .major)
 
-  @Test("variations are off for this release")
-  func switchIsOff() {
-    #expect(VariationVisibility.showsVariations == false)
+  @Test("hidden, plays differing only by variation are counted, not shown as twins")
+  func hiddenRepeatsAreNumbered() {
+    let titles = VariationVisibility.hiddenTitles(["C major", "C major", "D major", nil, nil])
+
+    #expect(
+      titles == [
+        "C major, 1 of 2", "C major, 2 of 2", "D major", "Played, 1 of 2", "Played, 2 of 2",
+      ])
+    #expect(VariationVisibility.hiddenTitles(["C major"]) == ["C major"])
+    #expect(VariationVisibility.hiddenTitles([]) == [])
   }
 
   @Test("hidden, a play is named by its key, or Played when it has none")
