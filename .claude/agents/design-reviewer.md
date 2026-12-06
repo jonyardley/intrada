@@ -47,7 +47,7 @@ that looked wrong (#3018).
 
 ## Reporting
 
-1. A verdict on the picked option: passes, or goes back. Say for each problem whether the fix keeps the look (made and noted on the page) or changes it (back to the owner).
+1. A verdict on the picked option: passes, or goes back. Say for each problem whether the fix keeps the look (made and noted on the page) or changes it (back to the owner). The last line of the report is `Verdict: pass` for passes, `Verdict: fail` for goes back.
 2. Each problem: what is wrong, and the line of the source it
    breaks, quoted with its file.
 3. Anything the sources do not settle, written as a question for the owner.
