@@ -832,6 +832,14 @@ pub enum SessionEvent {
         entry_id: String,
         keys: Vec<Option<Key>>,
     },
+
+    // === Go back (#3066), appended ===
+    /// Back to the key before the open one, else the item before; the time
+    /// left behind stays where it was recorded. Refused while the sheet is up.
+    GoBack {
+        now: DateTime<Utc>,
+        reading: TempoReading,
+    },
 }
 
 mod active;
@@ -854,13 +862,14 @@ mod tests;
 
 use building::Fitting;
 pub(crate) use building::{
-    item_reads_as, last_score, last_time, opening_way, played_key, reads_as, start_score,
+    item_reads_as, last_score, last_time, opening_way, played_key, reads_as, sheet_start_score,
     DEFAULT_START_SCORE,
 };
 pub use record::Away;
 pub(crate) use record::*;
 pub(crate) use saved::{forget_restored_delete, undo_offer};
 
+pub(crate) use active::can_go_back;
 use active::written_key_as_none;
 use plays::record_tempo_change;
 
@@ -947,6 +956,8 @@ pub fn handle_session_event(event: SessionEvent, model: &mut Model) -> Command<E
         } => active::next_item(model, now, next_item_started_at, reading),
 
         SessionEvent::SkipItem { now } => active::skip_item(model, now),
+
+        SessionEvent::GoBack { now, reading } => active::go_back(model, now, reading),
 
         SessionEvent::EndSessionEarly { now, reading } => {
             active::end_session_early(model, now, reading)

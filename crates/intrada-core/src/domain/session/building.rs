@@ -316,6 +316,27 @@ pub(crate) fn start_score(model: &Model, item_id: &str, way: &PlayWay) -> u8 {
         .unwrap_or(DEFAULT_START_SCORE)
 }
 
+// A scored play keeps its own; an unscored one takes today's in its way (#3066).
+pub(crate) fn sheet_start_score(
+    model: &Model,
+    entry: &SetlistEntry,
+    play: &Play,
+    way: &PlayWay,
+) -> u8 {
+    if let Some(score) = play.score {
+        return score;
+    }
+    let item_id = &entry.plan.item_id;
+    let wanted = score_way(model, item_id, way);
+    entry
+        .plays
+        .iter()
+        .rev()
+        .filter(|p| score_way(model, item_id, &p.way()).is_same_way(&wanted))
+        .find_map(|p| p.score)
+        .unwrap_or_else(|| start_score(model, item_id, way))
+}
+
 pub(super) fn set_session_length(
     model: &mut Model,
     length_mins: Option<u16>,

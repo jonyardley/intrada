@@ -194,6 +194,14 @@ struct FocusPlayerScreen: View {
 
   private var optionsMenu: some View {
     Menu {
+      if active?.canGoBack == true {
+        Button {
+          store.send(.session(.goBack(now: SessionClock.nowRFC3339(), reading: tempoReading)))
+        } label: {
+          Label("Go back", systemImage: "backward.end")
+        }
+        .accessibilityIdentifier("player.goBack")
+      }
       Button {
         store.send(.session(.skipItem(now: SessionClock.nowRFC3339())))
       } label: {
