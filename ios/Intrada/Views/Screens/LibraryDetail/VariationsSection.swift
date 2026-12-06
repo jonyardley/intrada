@@ -17,10 +17,15 @@ struct VariationsSection: View {
           SectionHeader(
             title: "Keys", caption: item.keysCaption, action: choose("keys", onChooseKeys))
           ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: IntradaSpacing.card) {
+            HStack(spacing: 0) {
               ForEach(Array(item.keys.enumerated()), id: \.offset) { _, key in
                 KeyRingItem(key: key)
               }
+            }
+            .containerRelativeFrame(.horizontal, alignment: .leading) { length, _ in
+              max(
+                length - IntradaSpacing.cardCompact * 2,
+                CGFloat(item.keys.count) * KeyRingItem.columnWidth)
             }
             .padding(IntradaSpacing.cardCompact)
           }
@@ -68,6 +73,8 @@ struct VariationsSection: View {
 }
 
 private struct KeyRingItem: View {
+  static let columnWidth: CGFloat = 76
+
   let key: ItemKeyView
 
   var body: some View {
@@ -76,7 +83,9 @@ private struct KeyRingItem: View {
       Text(key.caption)
         .font(IntradaFont.secondary)
         .foregroundStyle(IntradaColor.inkSecondary)
+        .lineLimit(1)
     }
+    .frame(minWidth: Self.columnWidth, maxWidth: .infinity)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel("\(key.label), \(key.caption)")
   }

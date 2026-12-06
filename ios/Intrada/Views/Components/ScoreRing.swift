@@ -46,7 +46,7 @@ struct ScoreRing: View {
             .minimumScaleFactor(0.5)
             .foregroundStyle(isUnrated ? IntradaColor.inkSecondary : IntradaColor.ink)
         } else if isUnrated {
-          // "Not yet played" reads as a rest (see EighthRestShape).
+          // "Not played" reads as a rest (see EighthRestShape).
           EighthRestShape()
             .fill(IntradaColor.inkFaintIcon)
             .frame(width: size * 0.45 * EighthRestShape.aspect, height: size * 0.45)

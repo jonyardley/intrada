@@ -346,7 +346,7 @@
             id: "variation-f", label: "F", latestScore: 5, scoreHistory: [], caption: "5 of 10"),
           VariationView(
             id: "variation-bb", label: "B♭", latestScore: nil, scoreHistory: [],
-            caption: "Not yet played"),
+            caption: "Not played"),
         ],
         variationsCaption: "1 of 3 solid")
     }
@@ -368,7 +368,7 @@
           return VariationView(
             id: "variation-\(index)", label: label,
             latestScore: solid ? 9 : (current ? 6 : nil), scoreHistory: [],
-            caption: solid ? "9 of 10" : (current ? "6 of 10" : "Not yet played"))
+            caption: solid ? "9 of 10" : (current ? "6 of 10" : "Not played"))
         },
         variationsCaption: "4 of 12 solid")
     }
@@ -382,7 +382,7 @@
         variations: rungs.enumerated().map { index, label in
           VariationView(
             id: "rung-\(index)", label: label, latestScore: nil,
-            scoreHistory: [], caption: "Not yet played")
+            scoreHistory: [], caption: "Not played")
         },
         variationsCaption: "0 of 3 solid")
     }
@@ -398,7 +398,7 @@
           VariationView(
             id: "long-variation-\(index)", label: label,
             latestScore: index == 0 ? 8 : nil, scoreHistory: [],
-            caption: index == 0 ? "8 of 10" : "Not yet played")
+            caption: index == 0 ? "8 of 10" : "Not played")
         },
         variationsCaption: "1 of 3 solid")
     }
