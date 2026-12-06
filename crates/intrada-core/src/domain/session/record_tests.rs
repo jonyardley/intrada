@@ -217,7 +217,7 @@ fn an_unknown_variation_is_refused_and_plans_nothing() {
     assert!(entries(&m)[0].plan.variation_ids.is_empty());
 }
 
-// ── Last time ──
+// ── Saved sessions ──
 
 fn saved_session_playing(item_id: &str, way: PlayWay, started: DateTime<Utc>) -> PracticeSession {
     let mut entry = SetlistEntry::fixture();

@@ -7799,6 +7799,13 @@ fn start_with_no_ticks_opens_on_the_first_suggested_key() {
 fn an_item_with_history_offers_no_last_time_and_still_orders_weakest_first() {
     let now = Utc::now();
     let mut m = scales_needing_g_major(now);
+    for session in m.sessions.iter_mut() {
+        for entry in session.entries.iter_mut() {
+            for play in entry.plays.iter_mut() {
+                play.variation_ids = vec!["remembered-variation".to_string()];
+            }
+        }
+    }
     assert_eq!(todays_labels(&m, now)[0], "G major");
 
     update(
