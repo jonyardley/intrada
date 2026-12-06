@@ -566,7 +566,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
     majorScales.subtitle = ""
     majorScales.keys = KeyHelper.circle(.major).map { key in
       ItemKeyView(
-        key: key, label: KeyHelper.display(key) ?? "", latestScore: nil, caption: "Not yet played")
+        key: key, label: KeyHelper.display(key) ?? "", latestScore: nil, caption: "Not played")
     }
     var arpeggios = LibraryItemView.previewScales
     arpeggios.id = "arpeggios"

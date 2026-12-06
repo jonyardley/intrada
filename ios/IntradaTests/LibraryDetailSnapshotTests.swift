@@ -236,7 +236,7 @@ final class LibraryDetailSnapshotTests: SnapshotTestCase {
       let score: UInt8? = index < 3 ? 8 : nil
       return ItemKeyView(
         key: key, label: KeyHelper.display(key) ?? "", latestScore: score,
-        caption: score.map { "\($0) of 10" } ?? "Not yet played")
+        caption: score.map { "\($0) of 10" } ?? "Not played")
     }
     item.keysCaption = "3 of 12 solid"
     return item
@@ -251,7 +251,7 @@ final class LibraryDetailSnapshotTests: SnapshotTestCase {
         caption: "8 of 10"),
       VariationView(
         id: "v5", label: "Left hand alone, eyes closed", latestScore: nil, scoreHistory: [],
-        caption: "Not yet played"),
+        caption: "Not played"),
     ]
     item.variationsCaption = "1 of 2 solid"
     let library = [

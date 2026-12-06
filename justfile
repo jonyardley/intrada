@@ -110,6 +110,7 @@ hygiene:
         "ios-sim-lock-test:bash scripts/tests/ios-sim-lock-test.sh"
         "ios-sim-device-test:bash scripts/tests/ios-sim-device-test.sh"
         "ios-sim-sweep-test:bash scripts/tests/ios-sim-sweep-test.sh"
+        "ios-sim-live-test:bash scripts/tests/ios-sim-live-test.sh"
         "ios-run-sim-test:bash scripts/tests/ios-run-sim-test.sh"
         "ios-failed-tests-test:bash scripts/tests/ios-failed-tests-test.sh"
         "ios-snapshot-filter-test:bash scripts/tests/ios-snapshot-filter-test.sh"
@@ -555,13 +556,22 @@ ios-run: _ios-sync
     set -euo pipefail
     (cd ios && xcodegen generate --use-cache)
     # SIM_WORKTREE=1 runs on this worktree's own test simulator, so two
-    # sessions never replace each other's app on the shared one.
-    if [ "${SIM_WORKTREE:-}" = "1" ]; then
-        udid="$(just _ios-test-sim-udid)"
-        [ -n "$udid" ] || udid="$(bash scripts/ios-sim-device.sh "$(just _ios-test-sim-name)")" || {
-            echo "✗ SIM_WORKTREE=1: could not create this worktree's test simulator" >&2
-            exit 1
-        }
+    # sessions never replace each other's app on the shared one. =live runs on
+    # its own iPhone 17 on iOS 27, the only kind Xcode's tap tools drive (#3166).
+    if [ "${SIM_WORKTREE:-}" = "1" ] || [ "${SIM_WORKTREE:-}" = "live" ]; then
+        if [ "$SIM_WORKTREE" = "live" ]; then
+            udid="$(bash scripts/ios-sim-live.sh "$(bash scripts/ios-sim-name.sh "$(git rev-parse --show-toplevel)" live)")" || {
+                echo "✗ SIM_WORKTREE=live: could not make this worktree's live simulator" >&2
+                exit 1
+            }
+            export SIM_DEVICE="iPhone 17"
+        else
+            udid="$(just _ios-test-sim-udid)"
+            [ -n "$udid" ] || udid="$(bash scripts/ios-sim-device.sh "$(just _ios-test-sim-name)")" || {
+                echo "✗ SIM_WORKTREE=1: could not create this worktree's test simulator" >&2
+                exit 1
+            }
+        fi
         export SIM_UDID="$udid"
         # Earlier test runs left idle watchers on this simulator; a fresh mark
         # now and after the run gives an agent driving it 10 minutes (#3088).
