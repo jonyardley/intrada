@@ -426,7 +426,7 @@ struct ReflectionSheet: View {
   }
 
   private func keySheet(_ play: ReflectionPlay) -> some View {
-    let wayRow = finishRow(play).flatMap { $0.canChange ? $0 : nil }
+    let wayRow = finishRow(play).flatMap { $0.canChange && !variations.isEmpty ? $0 : nil }
     return ReflectionKeySheet(
       title: rowTitle(play), tempoRow: tempoRow(for: play.id), limits: limits,
       tempo: tempos[play.id], note: notes[play.id] ?? "",
