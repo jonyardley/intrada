@@ -45,9 +45,13 @@ pub fn format_planned_duration(secs: u64) -> String {
 }
 
 /// Coarse "45m" / "2h 15m" total (Pencil's pattern) for session-summary lines:
-/// minutes floored, seconds dropped. Distinct from `format_duration_display`,
+/// minutes floored, seconds dropped, except under a minute where seconds show
+/// so a short session never reads "0m". Distinct from `format_duration_display`,
 /// which keeps seconds for the live timer and per-entry rows.
 pub fn format_duration_summary(secs: u64) -> String {
+    if secs < 60 {
+        return format!("{secs}s");
+    }
     let total_minutes = secs / 60;
     let hours = total_minutes / 60;
     let minutes = total_minutes % 60;
@@ -997,12 +1001,22 @@ mod tests {
 
     #[test]
     fn test_format_duration_summary() {
-        assert_eq!(format_duration_summary(0), "0m");
-        assert_eq!(format_duration_summary(45), "0m");
-        assert_eq!(format_duration_summary(1800), "30m");
-        assert_eq!(format_duration_summary(2700), "45m");
-        assert_eq!(format_duration_summary(3600), "1h 0m");
-        assert_eq!(format_duration_summary(8100), "2h 15m");
+        let cases: [(u64, &str); 11] = [
+            (0, "0s"),
+            (1, "1s"),
+            (45, "45s"),
+            (59, "59s"),
+            (60, "1m"),
+            (61, "1m"),
+            (1800, "30m"),
+            (2700, "45m"),
+            (3599, "59m"),
+            (3600, "1h 0m"),
+            (8100, "2h 15m"),
+        ];
+        for (secs, expected) in cases {
+            assert_eq!(format_duration_summary(secs), expected, "{secs}s");
+        }
     }
 
     fn make_item(id: &str, title: &str, kind: ItemKind) -> Item {
