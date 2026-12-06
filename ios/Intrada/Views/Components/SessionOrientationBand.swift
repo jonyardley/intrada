@@ -36,8 +36,8 @@ struct SessionOrientationBand<Menu: View>: View {
   }
 
   @ViewBuilder private var caption: some View {
-    if let session {
-      Text(session.caption)
+    if session != nil {
+      Text(SessionReading.caption)
         .font(IntradaFont.badge)
         .foregroundStyle(IntradaColor.inkSecondary)
         .lineLimit(1)

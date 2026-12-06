@@ -106,18 +106,12 @@ enum SessionReading: Equatable {
     }
   }
 
-  var caption: String {
-    switch self {
-    case .elapsed: "Session so far"
-    case .remaining(let seconds) where seconds < 0: "Session over"
-    case .remaining: "Session left"
-    }
-  }
+  static let caption = "Session time"
 
   var spokenLabel: String {
     switch self {
-    case .elapsed: "Session so far"
-    case .remaining(let seconds) where seconds < 0: "Session over by"
+    case .elapsed: "Session time so far"
+    case .remaining(let seconds) where seconds < 0: "Session time over by"
     case .remaining: "Session time left"
     }
   }
