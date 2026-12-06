@@ -129,24 +129,15 @@ struct ReflectionKeySheet: View {
 }
 
 /// A label or key name leading and a stepper trailing on one right edge, the
-/// row grammar both reflection sheets share (#3004). The stepper drops under
-/// the label only when the label cannot keep a word-wide column beside it (#3108).
+/// row grammar both reflection sheets share (#3004).
 struct StepperRow<Leading: View, Stepper: View>: View {
   @ViewBuilder let leading: Leading
   @ViewBuilder let stepper: Stepper
-  @ScaledMetric(relativeTo: .body) private var labelFloor: CGFloat = 96
 
   var body: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: IntradaSpacing.cardCompact) {
-        leading.frame(
-          idealWidth: labelFloor, maxWidth: .infinity, minHeight: 44, alignment: .leading)
-        stepper
-      }
-      VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
-        leading.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-        stepper
-      }
+    HStack(spacing: IntradaSpacing.cardCompact) {
+      leading.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+      stepper
     }
   }
 }
