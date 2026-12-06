@@ -38,6 +38,9 @@ cat >"$tmp/bin/kill" <<'EOF'
 echo "kill $*" >>"${TIDY_LOG:-/dev/null}"
 EOF
 chmod +x "$tmp/bin/"*
+# The diagnosis has its own test and its own ps calls would eat this stub's state.
+printf '#!/usr/bin/env bash\n' >"$tmp/diagnose-noop"
+export RUNNER_DIAGNOSE="$tmp/diagnose-noop"
 export PATH="$tmp/bin:$PATH"
 
 xcode="27.2"
