@@ -183,7 +183,7 @@ final class SessionBridgeTests: XCTestCase {
   func testRealBridgePracticeDefaultsReachTheClick() throws {
     let bridge = RowsBridge()
     _ = try bridge.update(.startApp)
-    let saved = PracticeDefaults(click: .twoAndFour, sessionLengthMins: nil, startWithWarmUp: false)
+    let saved = PracticeDefaults(click: .twoAndFour, sessionLengthMins: 20, startWithWarmUp: false)
     let requests = try bridge.update(.practiceDefaults(.save(saved)))
     XCTAssertTrue(
       requests.contains {
@@ -247,6 +247,30 @@ final class SessionBridgeTests: XCTestCase {
     building = try XCTUnwrap(try bridge.rendered().buildingSetlist)
     XCTAssertEqual(building.lengthMins, 10)
     XCTAssertEqual(try bridge.rendered().practiceDefaults.sessionLengthMins, 25)
+  }
+
+  /// Every session has a length: a save with none stores the default, and a
+  /// new build opens at it (#3110).
+  func testRealBridgeASaveWithNoLengthStoresTheDefault() throws {
+    let bridge = RowsBridge()
+    _ = try bridge.update(.startApp)
+    XCTAssertEqual(try bridge.rendered().practiceDefaults.sessionLengthMins, 30)
+
+    let off = PracticeDefaults(click: .twoAndFour, sessionLengthMins: nil, startWithWarmUp: true)
+    let stored = PracticeDefaults(click: .twoAndFour, sessionLengthMins: 30, startWithWarmUp: true)
+    let requests = try bridge.update(.practiceDefaults(.save(off)))
+    XCTAssertTrue(
+      requests.contains {
+        if case .app(.savePracticeDefaults(stored)) = $0.effect {
+          return true
+        } else {
+          return false
+        }
+      }, "the save effect carries the default length")
+    XCTAssertEqual(try bridge.rendered().practiceDefaults, stored)
+
+    _ = try bridge.update(.session(.startBuilding))
+    XCTAssertEqual(try XCTUnwrap(try bridge.rendered().buildingSetlist).lengthMins, 30)
   }
 
   /// The length-to-plan offer and event cross the bincode wire, and Start fits

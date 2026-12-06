@@ -51,7 +51,7 @@ struct BuilderRulesBridgeTests {
     #expect(block.relatedLabel == "piece only")
     #expect(block.durationDisplay == "12 min")
     #expect(building.summary == "12 min \u{B7} 1 item")
-    #expect(building.startTitle == "Start session \u{B7} 12 min")
+    #expect(building.startTitle == "Start session \u{B7} 30 min")
   }
 
   @Test func anAimIsKeptTrimmedAndABlankOneIsNone() throws {

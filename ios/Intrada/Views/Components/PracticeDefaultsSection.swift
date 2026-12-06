@@ -32,8 +32,7 @@ struct PracticeDefaultsSection: View {
           .padding(.leading, IntradaSpacing.card)
         SessionLengthControl(
           title: "Session length",
-          lengthMins: defaults.sessionLengthMins,
-          detail: defaults.sessionLengthMins == nil ? "Off" : nil,
+          lengthMins: defaults.sessionLengthMins ?? limits.sessionLengthDefaultMins,
           limits: limits,
           identifier: "profile.sessionLength",
           // The core keeps a saved default on the 5 minute step, so a typed 37 would be refused (#3043).
