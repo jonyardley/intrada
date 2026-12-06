@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Deletes the simulators of worktrees that no longer exist: every shut-down
-# `intrada-test-*` or `intrada-live-*` device whose name no live worktree maps to. Worktrees removed
-# by Claude Code, Orca or plain `git worktree remove` leave theirs behind.
+# Deletes shut-down intrada-test-* and intrada-live-* simulators that no live worktree maps to.
 # Templates, booted devices and other names are never touched. A failed delete
 # warns and carries on. Run from inside the repo whose worktrees count.
 #

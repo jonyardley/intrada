@@ -149,8 +149,8 @@ checkout.
 - **A worktree's simulator is cloned from a template** (#1904); delete
   `intrada-template-iPhone-16-iOS26-5` and the next worktree rebuilds it.
 - **Leftover simulators are swept** when `just worktree-new` runs, or on demand
-  with `just sim-sweep` (`--dry-run` lists first): a shut-down `intrada-test-*`
-  device with no registered worktree is deleted, never a booted one or a
+  with `just sim-sweep` (`--dry-run` lists first): a shut-down `intrada-test-*` or
+  `intrada-live-*` device with no registered worktree is deleted, never a booted one or a
   template. A worktree whose folder is missing still counts as registered.
 - **Two runs in the same checkout are not safe** (#1192). The recipes refuse to
   start when another `xcodebuild` or `XCTestAgent` is live against this

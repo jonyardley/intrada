@@ -30,8 +30,10 @@ runtimes = [
 ]
 if os.environ.get("STUB_NO_RUNTIME"):
     runtimes = []
+if os.environ.get("STUB_OLD_ONLY"):
+    runtimes = runtimes[:1]
 if cmd == "list" and args[0] == "devices":
-    print(json.dumps({"devices": {"rt": [json.load(open(os.path.join(state, u))) for u in os.listdir(state)]}}))
+    print(json.dumps({"devices": {d["runtime"]: [d] for d in (json.load(open(os.path.join(state, u))) for u in os.listdir(state))}}))
 elif cmd == "list" and args[0] == "runtimes":
     print(json.dumps({"runtimes": runtimes}))
 elif cmd == "create":
@@ -73,6 +75,11 @@ expect "another worktree gets another simulator" true test "$b" != "$a"
 rm -f "$SIM_STATE"/*
 expect "no supporting runtime fails" false env STUB_NO_RUNTIME=1 bash "$script" intrada-live-c
 expect "a failed run creates nothing" true test "$(find "$SIM_STATE" -type f | wc -l)" -eq 0
+
+expect "only iOS 26 fails" false env STUB_OLD_ONLY=1 bash "$script" intrada-live-d
+expect "an old-runtime run creates nothing" true test "$(find "$SIM_STATE" -type f | wc -l)" -eq 0
+echo '{"name": "intrada-live-e", "udid": "OLD", "runtime": "rt.iOS-26-5"}' >"$SIM_STATE/OLD"
+expect "a reused simulator on iOS 26 fails" false bash "$script" intrada-live-e
 
 echo "ios-sim-live-test: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
