@@ -313,24 +313,20 @@ fn spelt_as(item: &Item, choices: &[KeyChoiceView], key: Option<Key>) -> Option<
     )
 }
 
-/// The builder's Key row: listed while there are two keys to choose from.
+/// The builder's Key row: listed while there are two keys to choose from,
+/// ticking only what the musician ticked (#3104).
 pub fn entry_keys_view(entry: &SetlistEntry, item: &Item) -> Option<EntryKeysView> {
     let planned = reads_as(item, entry.plan.key);
-    let ticked = ticked_keys(entry);
+    let ticked = &entry.plan.keys;
     let also: Vec<Key> = planned.into_iter().chain(ticked.iter().copied()).collect();
     let keys = key_choices(item, &also);
     if keys.len() < 2 {
         return None;
     }
-    let shown: Vec<Option<Key>> = if ticked.is_empty() {
-        vec![planned]
-    } else {
-        ticked.into_iter().map(Some).collect()
-    };
-    let chosen = shown
-        .into_iter()
+    let chosen = ticked
+        .iter()
         .filter_map(|k| {
-            let spelt = spelt_as(item, &keys, k);
+            let spelt = spelt_as(item, &keys, Some(*k));
             keys.iter().find(|c| c.key == spelt).cloned()
         })
         .collect();

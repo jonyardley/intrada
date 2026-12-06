@@ -7934,7 +7934,7 @@ fn last_time_on_a_ticked_item_replaces_today_s_keys() {
     );
 
     let plan = &session_entries(&m)[0].plan;
-    assert!(plan.keys.is_empty());
+    assert_eq!(plan.keys, vec![key("D major")]);
     assert_eq!(plan.key, Some(key("D major")));
 }
 

@@ -1172,7 +1172,7 @@ fn a_deleted_variation_the_play_never_recorded_is_still_refused() {
 }
 
 #[test]
-fn an_unkeyed_plan_on_a_piece_with_no_written_key_reads_as_its_first_key() {
+fn an_unkeyed_plan_on_a_piece_with_no_written_key_ticks_nothing() {
     let mut m = model();
     keeping_g_and_a(&mut m);
     send(&mut m, SessionEvent::StartBuilding);
@@ -1198,7 +1198,7 @@ fn an_unkeyed_plan_on_a_piece_with_no_written_key_reads_as_its_first_key() {
         .iter()
         .find(|k| k.entry_id == id)
         .expect("p keeps keys");
-    assert_eq!(labels_of(&keys.chosen), [("G major", None)]);
+    assert!(keys.chosen.is_empty());
 }
 
 #[test]
@@ -1219,8 +1219,8 @@ fn the_key_row_names_a_planned_key_outside_the_pieces_own() {
         .iter()
         .find(|k| k.entry_id == id)
         .expect("clair keeps keys");
-    assert_eq!(labels_of(&keys.chosen), [("G major", None)]);
-    assert_eq!(keys.chosen[0].key, key("G major"));
+    assert!(keys.chosen.is_empty());
+    assert_eq!(keys.keys[3].key, key("G major"));
     let labels: Vec<&str> = keys.keys.iter().map(|k| k.label.as_str()).collect();
     assert_eq!(labels, ["D♭ major", "D major", "C major", "G major"]);
 }
@@ -1239,7 +1239,7 @@ fn a_planned_key_alone_on_a_piece_that_keeps_none_is_no_choice() {
 }
 
 #[test]
-fn the_key_row_names_the_written_key_when_nothing_is_planned() {
+fn the_key_row_leads_with_the_written_key_and_ticks_nothing_when_nothing_is_planned() {
     let (m, id) = building_clair(false);
     let view = building_view(&m);
     let keys = view
@@ -1247,8 +1247,12 @@ fn the_key_row_names_the_written_key_when_nothing_is_planned() {
         .iter()
         .find(|k| k.entry_id == id)
         .expect("clair keeps keys");
-    assert_eq!(labels_of(&keys.chosen), [("D♭ major", Some("Written key"))]);
-    assert_eq!(keys.chosen[0].key, None);
+    assert_eq!(
+        labels_of(&keys.keys[..1]),
+        [("D♭ major", Some("Written key"))]
+    );
+    assert_eq!(keys.keys[0].key, None);
+    assert!(keys.chosen.is_empty());
 }
 
 fn clair_mut(m: &mut Model) -> &mut Item {
@@ -1321,8 +1325,8 @@ fn the_key_row_spells_a_planned_key_as_the_piece_keeps_it() {
         .iter()
         .find(|k| k.entry_id == id)
         .expect("clair keeps keys");
-    assert_eq!(keys.chosen[0].key, key("G flat major"));
-    assert_eq!(labels_of(&keys.chosen), [("G\u{266d} major", None)]);
+    assert_eq!(keys.keys[3].key, key("G flat major"));
+    assert_eq!(labels_of(&keys.keys[3..]), [("G\u{266d} major", None)]);
     assert_eq!(keys.keys.len(), 4, "listed once");
 }
 
@@ -1512,7 +1516,7 @@ fn a_new_plan_with_no_written_key_starts_on_the_first_key() {
     );
     assert_eq!(entries(&m)[0].plan.key, key("G major"));
     let id = entry_id(&m, 0);
-    assert_eq!(chosen_labels(&m, &id), ["G major"]);
+    assert!(chosen_labels(&m, &id).is_empty());
 
     send(&mut m, SessionEvent::StartSession { now: t(0) });
 
@@ -2339,6 +2343,94 @@ fn chosen_labels(m: &Model, id: &str) -> Vec<String> {
         .collect()
 }
 
+fn tap_key(m: &mut Model, id: &str, tapped: Option<crate::domain::key::Key>) {
+    let mut keys: Vec<Option<crate::domain::key::Key>> = building_view(m)
+        .entry_keys
+        .iter()
+        .find(|k| k.entry_id == id)
+        .expect("keys listed")
+        .chosen
+        .iter()
+        .map(|k| k.key)
+        .collect();
+    match keys.iter().position(|k| *k == tapped) {
+        Some(at) => {
+            keys.remove(at);
+        }
+        None => keys.push(tapped),
+    }
+    tick_keys(m, id, &keys);
+}
+
+fn tapping_c_g_and_d_gives_three(mut m: Model, id: &str) {
+    assert!(
+        chosen_labels(&m, id).is_empty(),
+        "a fresh item ticks nothing"
+    );
+    for name in ["C major", "G major", "D major"] {
+        tap_key(&mut m, id, key_of(name));
+    }
+
+    let three = ["C major", "G major", "D major"];
+    assert_eq!(
+        entries(&m)[0].plan.keys,
+        three.map(|k| key_of(k).expect("key"))
+    );
+    assert_eq!(chosen_labels(&m, id), three);
+    assert_eq!(building_view(&m).entries[0].plan_tags, three);
+}
+
+#[test]
+fn tapping_three_keys_on_a_fresh_written_key_item_plans_exactly_those_three() {
+    let (mut m, id) = building_clair(false);
+    clair_mut(&mut m).keys.push(key("G major").expect("key"));
+    tapping_c_g_and_d_gives_three(m, &id);
+}
+
+#[test]
+fn tapping_three_keys_on_a_fresh_item_with_no_written_key_plans_exactly_those_three() {
+    let mut m = model();
+    let mut items: Vec<Item> = m.items.iter().cloned().collect();
+    items.iter_mut().find(|i| i.id == "p").expect("p").keys =
+        ["A major", "C major", "G major", "D major"]
+            .map(|k| key(k).expect("key"))
+            .to_vec();
+    m.items = items.into();
+    send(&mut m, SessionEvent::StartBuilding);
+    send(
+        &mut m,
+        SessionEvent::AddToSetlist {
+            item_id: "p".to_string(),
+        },
+    );
+    assert_eq!(entries(&m)[0].plan.key, key("A major"));
+    let id = entry_id(&m, 0);
+    tapping_c_g_and_d_gives_three(m, &id);
+}
+
+#[test]
+fn one_tapped_key_stays_ticked_and_a_second_tap_adds_to_it() {
+    let (mut m, id) = building_clair(false);
+    tap_key(&mut m, &id, key_of("D major"));
+
+    let plan = &entries(&m)[0].plan;
+    assert_eq!(plan.keys, [key_of("D major").expect("key")]);
+    assert_eq!(plan.key, key_of("D major"));
+    assert_eq!(chosen_labels(&m, &id), ["D major"]);
+    assert_eq!(building_view(&m).entries[0].plan_tags, ["D major"]);
+
+    tap_key(&mut m, &id, key_of("C major"));
+    assert_eq!(chosen_labels(&m, &id), ["D major", "C major"]);
+    assert_eq!(entries(&m)[0].plan.key, key_of("D major"));
+
+    tap_key(&mut m, &id, key_of("D major"));
+    tap_key(&mut m, &id, key_of("C major"));
+    let plan = &entries(&m)[0].plan;
+    assert!(plan.keys.is_empty());
+    assert_eq!(plan.key, None);
+    assert!(chosen_labels(&m, &id).is_empty());
+}
+
 #[test]
 fn several_ticked_keys_are_kept_in_order_and_the_first_opens_the_play() {
     let (mut m, id) = building_clair(false);
@@ -2394,7 +2486,7 @@ fn unticking_every_key_falls_back_to_the_written_key_with_no_pill() {
     let plan = &entries(&m)[0].plan;
     assert!(plan.keys.is_empty());
     assert_eq!(plan.key, None);
-    assert_eq!(chosen_labels(&m, &id), ["D♭ major"]);
+    assert!(chosen_labels(&m, &id).is_empty());
     assert!(building_view(&m).entries[0].plan_tags.is_empty());
 }
 
@@ -2410,10 +2502,7 @@ fn ticking_only_the_written_key_reads_as_ticking_none() {
         assert!(plan.keys.is_empty());
         assert_eq!(plan.key, None);
         assert!(view.entries[0].plan_tags.is_empty());
-        let chosen = &view.entry_keys[0].chosen;
-        assert_eq!(chosen.len(), 1);
-        assert_eq!(chosen[0].label, "D♭ major");
-        assert_eq!(chosen[0].key, None);
+        assert!(view.entry_keys[0].chosen.is_empty());
     }
 }
 
@@ -2432,8 +2521,15 @@ fn last_time_replaces_the_ticked_keys_with_its_one_key() {
         },
     );
 
+    let plan = &entries(&m)[0].plan;
+    assert_eq!(plan.key, key_of("D major"));
+    assert_eq!(plan.keys, [key_of("D major").expect("key")]);
     assert_eq!(chosen_labels(&m, &id), ["D major"]);
     assert_eq!(building_view(&m).entries[0].plan_tags, ["D major"]);
+
+    tap_key(&mut m, &id, key_of("C major"));
+    assert_eq!(chosen_labels(&m, &id), ["D major", "C major"]);
+    tap_key(&mut m, &id, key_of("C major"));
     send(&mut m, SessionEvent::StartSession { now: t(0) });
     assert!(
         Intrada
