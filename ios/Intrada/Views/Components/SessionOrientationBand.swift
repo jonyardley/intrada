@@ -13,11 +13,10 @@ struct SessionOrientationBand<Menu: View>: View {
   @ViewBuilder let menu: () -> Menu
 
   var body: some View {
-    VStack(spacing: IntradaSpacing.cardCompact) {
+    VStack(alignment: .leading, spacing: 0) {
+      caption
       HStack(spacing: IntradaSpacing.controlGap) {
-        // Both sides take equal flexible width, so the label stays centred
-        // whatever the clock's caption or the menu needs; a side too wide for its
-        // half scales its text rather than pushing the label off centre.
+        // Equal flexible sides keep the label centred whatever the clock's width.
         clock
           .frame(maxWidth: .infinity, alignment: .leading)
         Text(positionLabel)
@@ -32,26 +31,31 @@ struct SessionOrientationBand<Menu: View>: View {
           .frame(maxWidth: .infinity, alignment: .trailing)
       }
       SegmentedProgress(types: types, filled: filled, parts: parts)
+        .padding(.top, IntradaSpacing.cardCompact)
+    }
+  }
+
+  @ViewBuilder private var caption: some View {
+    if let session {
+      Text(session.caption)
+        .font(IntradaFont.badge)
+        .foregroundStyle(IntradaColor.inkSecondary)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .accessibilityHidden(true)
     }
   }
 
   @ViewBuilder private var clock: some View {
     if let session {
-      VStack(alignment: .leading, spacing: 0) {
-        Text(session.caption)
-          .font(IntradaFont.badge)
-          .lineLimit(1)
-          .minimumScaleFactor(0.7)
-        Text(session.display)
-          .font(IntradaFont.figure)
-          .monospacedDigit()
-          .lineLimit(1)
-          .minimumScaleFactor(0.7)
-      }
-      .foregroundStyle(IntradaColor.inkSecondary)
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(session.spokenLabel)
-      .accessibilityValue(session.spokenValue)
+      Text(session.display)
+        .font(IntradaFont.figure)
+        .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .foregroundStyle(IntradaColor.inkSecondary)
+        .accessibilityLabel(session.spokenLabel)
+        .accessibilityValue(session.spokenValue)
     }
   }
 }
