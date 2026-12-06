@@ -1837,7 +1837,7 @@ mod tests {
     }
 
     /// Practise C, switch to G, open the picker: C must say it was played
-    /// this session, not "Not yet played" off the saved mark (#1784).
+    /// this session, not "Not played" off the saved mark (#1784).
     #[test]
     fn picker_caption_reads_a_variation_played_earlier_in_the_item() {
         let active = session_on(vec![play_on("p1", "c", 250), play_on("p2", "g", 0)]);
@@ -1908,7 +1908,7 @@ mod tests {
             &PracticeDefaults::default(),
             &[],
         );
-        assert_eq!(captions(&view)[0], ("c", "Not yet played"));
+        assert_eq!(captions(&view)[0], ("c", "Not played"));
     }
 
     #[test]
@@ -1929,7 +1929,7 @@ mod tests {
         );
         assert_eq!(
             captions(&view),
-            vec![("c", "8 of 10"), ("d", "5 of 10"), ("e", "Not yet played")]
+            vec![("c", "8 of 10"), ("d", "5 of 10"), ("e", "Not played")]
         );
     }
 
@@ -2226,7 +2226,7 @@ mod tests {
                 .iter()
                 .map(|v| (v.label.as_str(), v.caption.as_str()))
                 .collect::<Vec<_>>(),
-            vec![("C", "8 of 10"), ("G", "Not yet played")]
+            vec![("C", "8 of 10"), ("G", "Not played")]
         );
     }
 

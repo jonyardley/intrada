@@ -4412,7 +4412,7 @@ mod tests {
             .map(|v| v.caption)
             .collect();
 
-        assert_eq!(captions, ["9 of 10", "5 of 10", "Not yet played"]);
+        assert_eq!(captions, ["9 of 10", "5 of 10", "Not played"]);
     }
 
     #[test]

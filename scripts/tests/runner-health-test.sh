@@ -26,6 +26,17 @@ cat >"$tmp/bin/xcrun" <<'EOF'
 [ -z "${HANG_SIMCTL:-}" ] || exec sleep 30
 echo "iOS $HAVE_RUNTIME (1) - com.apple.CoreSimulator.SimRuntime.iOS"
 EOF
+# Stub ps and kill, so no case reads or ends a real process (#3171). The first
+# ps call lists PS_LINES, later ones PS_AFTER (what survives the TERM).
+export PS_STATE="$tmp/ps-called"
+cat >"$tmp/bin/ps" <<'EOF'
+#!/usr/bin/env bash
+if [ -e "$PS_STATE" ]; then printf '%s\n' "${PS_AFTER:-}"; else : >"$PS_STATE"; printf '%s\n' "${PS_LINES:-}"; fi
+EOF
+cat >"$tmp/bin/kill" <<'EOF'
+#!/usr/bin/env bash
+echo "kill $*" >>"${TIDY_LOG:-/dev/null}"
+EOF
 chmod +x "$tmp/bin/"*
 export PATH="$tmp/bin:$PATH"
 
@@ -160,6 +171,44 @@ tidy 0 "simctl delete X1" "with the switch unset, no runtime goes"
 tidy 1 "" "on main with no runtime pin, nothing is deleted" TIDY_RUNTIMES=true RUNNER_HEALTH_CI_FILE="$tmp/no-pins.yml"
 tidy 0 "simctl delete X1" "on a pull request with no runtime pin, simulators still go" RUNNER_HEALTH_CI_FILE="$tmp/no-pins.yml"
 TIDY_ARGS=weekly tidy 2 "" "an argument is refused"
+
+# The orphaned helpers (#3171): only parent pid 1 is ended, TERM then KILL.
+orphans="101 1 /Applications/Xcode.app/DTServiceHub
+102 5000 /Applications/Xcode.app/DTServiceHub
+103 1 /usr/bin/other
+104 1 /Applications/Xcode.app/DTServiceHub
+105 1 /Library/Developer/CoreSimulator/Volumes/iOS/DTServiceHub-extras/run
+106 1 /usr/bin/env DTServiceHub"
+# orphan_run <PS_AFTER>: fresh log and ps call state, sets out and got
+orphan_run() {
+  : >"$tmp/tidy.log"
+  rm -f "$PS_STATE"
+  out="$(PS_LINES="${PS_FIRST-$orphans}" PS_AFTER="$1" TIDY_GRACE=0 TIDY_LOG="$tmp/tidy.log" bash "$root/scripts/runner-tidy.sh" orphans 2>&1)"
+  got="$(paste -sd '|' "$tmp/tidy.log")"
+}
+orphan_run ""
+if [ "$got" = "kill -TERM 101|kill -TERM 104" ] && grep -qF "ended 2 orphaned" <<<"$out"; then pass=$((pass + 1)); else
+  fail=$((fail + 1))
+  echo "✗ orphans: parent 1 ended with TERM, live parent and other programs kept: $got / $out" >&2
+fi
+orphan_run "104 1 /Applications/Xcode.app/DTServiceHub"
+if [ "$got" = "kill -TERM 101|kill -TERM 104|kill -KILL 104" ] && grep -qF "ended 2 orphaned" <<<"$out"; then pass=$((pass + 1)); else
+  fail=$((fail + 1))
+  echo "✗ orphans: one that survives TERM is killed: $got / $out" >&2
+fi
+PS_FIRST="" orphan_run ""
+if [ -z "$got" ] && grep -qF "ended 0 orphaned" <<<"$out"; then pass=$((pass + 1)); else
+  fail=$((fail + 1))
+  echo "✗ orphans: none found ends nothing: $got / $out" >&2
+fi
+: >"$tmp/tidy.log"
+rm -f "$PS_STATE"
+PS_LINES="$orphans" TIDY_GRACE=0 TIDY_LOG="$tmp/tidy.log" RUNNER_HEALTH_CI_FILE="$tmp/ci.yml" PATH="$tmp/tidy:$PATH" \
+  bash "$root/scripts/runner-tidy.sh" >/dev/null 2>&1
+if grep -qF "kill -TERM 101" "$tmp/tidy.log" && grep -qF "simctl delete X1" "$tmp/tidy.log"; then pass=$((pass + 1)); else
+  fail=$((fail + 1))
+  echo "✗ the full tidy ends orphans too: $(paste -sd '|' "$tmp/tidy.log")" >&2
+fi
 
 echo "runner-health: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

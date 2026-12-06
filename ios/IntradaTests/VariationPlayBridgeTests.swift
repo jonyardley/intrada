@@ -250,7 +250,7 @@ final class VariationPlayBridgeTests: XCTestCase {
     let captionsAtStart = Dictionary(
       uniqueKeysWithValues: atStart.currentVariations.map { ($0.id, $0.caption) })
     XCTAssertEqual(captionsAtStart[inC], "Playing now")
-    XCTAssertEqual(captionsAtStart[inD], "Not yet played")
+    XCTAssertEqual(captionsAtStart[inD], "Not played")
 
     _ = try bridge.update(
       .session(

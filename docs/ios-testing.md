@@ -18,11 +18,45 @@ regenerating bindings when the core changed.
 - `just ios-test-full`: every XCUITest, about five minutes; not in `/intrada-ship`,
   since CI runs them on every PR (#2114).
 
-### Orca's emulator (driving the running app, first choice)
+One simulator per session, for both routes below: two sessions on one simulator
+replace each other's app.
+
+### Xcode's tool server (first choice)
+
+Xcode 27 serves its tools over MCP with `xcrun mcpbridge`, headless, registered
+in `.mcp.json` as `xcode`. Agents use it to tap, swipe and type in the running
+app (`DeviceInteraction*`), to render one `#Preview` (`RenderPreview`), and to
+search Apple's docs (`DocumentationSearch`).
+
+Its build, run, test, debugger and editing tools are denied in
+`.claude/settings.json`: the `just` recipes own builds and tests, and xcodegen
+regenerates the project from `ios/project.yml`.
+
+The flow:
+
+1. `SIM_WORKTREE=live just ios-run` launches on this worktree's own iPhone 17 on
+   iOS 27 (`intrada-live-<worktree>`, made once and reused, shut down 10 minutes
+   after the last run; the sweep deletes it with the worktree). Note the UDID
+   on its `launched on <UDID>` line.
+2. The first time in a worktree, `XcodeOpenWorkspace` on that worktree's
+   `ios/Intrada.xcodeproj` (absolute path).
+3. `DeviceInteractionStartSession` with that UDID as `deviceIdentifier`.
+4. `DeviceInteractionSynthesize` with an empty `interactionCommand` captures;
+   tap the element's `hitPoint` from the hierarchy file (`t X Y`), never a
+   guessed position. Swipe `t X1 Y1 f X2 Y2 0.3`; type `sender keyboard kbd
+   TEXT`, last in the chain. Read each capture to confirm the step landed.
+5. `DeviceInteractionEndSession` when done (an open session keeps the device
+   busy), then `XcodeCloseWorkspace`.
+
+The device tools need an iOS 27 simulator; tests stay on iPhone 16 / iOS 26.5.
+Xcode asks Jon to approve each agent once per folder, so a new worktree asks
+again. `RenderPreview` takes paths relative to `ios/`
+(`Intrada/Views/Screens/LibraryScreen.swift`).
+
+### Orca's emulator (the fallback)
 
 Inside Orca, `orca emulator` taps and reads the running app with no Xcode
-workspace and no per-worktree approval. One simulator per session, for this
-route and the next: two sessions on one simulator replace each other's app.
+workspace and no per-worktree approval. Use it when Xcode's tools are unavailable.
 
 1. `SIM_WORKTREE=1 just ios-run` launches on this worktree's own test
    simulator; note the UDID on its `launched on <UDID>` line. Without
@@ -49,36 +83,6 @@ holds one key per 3 minutes (a 10 minute Major Scales has three), so keep the
 seeded 10 minutes for a multi-key check (#3102).
 
 Xcode's Device Hub open on the same simulator makes Orca drop input.
-
-### Xcode's tool server (the fallback)
-
-Xcode 27 serves its tools over MCP with `xcrun mcpbridge`, headless, registered
-in `.mcp.json` as `xcode`. Agents use it to tap, swipe and type in the running
-app (`DeviceInteraction*`), to render one `#Preview` (`RenderPreview`), and to
-search Apple's docs (`DocumentationSearch`).
-
-Its build, run, test, debugger and editing tools are denied in
-`.claude/settings.json`: the `just` recipes own builds and tests, and xcodegen
-regenerates the project from `ios/project.yml`.
-
-The flow:
-
-1. `SIM_DEVICE="iPhone 17" just ios-run` (a simulator of your own, not another session's), and note the UDID on its
-   `launched on <UDID>` line.
-2. The first time in a worktree, `XcodeOpenWorkspace` on that worktree's
-   `ios/Intrada.xcodeproj` (absolute path).
-3. `DeviceInteractionStartSession` with that UDID as `deviceIdentifier`.
-4. `DeviceInteractionSynthesize` with an empty `interactionCommand` captures;
-   tap the element's `hitPoint` from the hierarchy file (`t X Y`), never a
-   guessed position. Swipe `t X1 Y1 f X2 Y2 0.3`; type `sender keyboard kbd
-   TEXT`, last in the chain. Read each capture to confirm the step landed.
-5. `DeviceInteractionEndSession` when done (an open session keeps the device
-   busy), then `XcodeCloseWorkspace`.
-
-The device tools need an iOS 27 simulator; tests stay on iPhone 16 / iOS 26.5.
-Xcode asks Jon to approve each agent once per folder, so a new worktree asks
-again. `RenderPreview` takes paths relative to `ios/`
-(`Intrada/Views/Screens/LibraryScreen.swift`).
 
 ## Snapshot tests (the per-PR UI regression gate)
 
@@ -147,8 +151,8 @@ checkout.
 - **A worktree's simulator is cloned from a template** (#1904); delete
   `intrada-template-iPhone-16-iOS26-5` and the next worktree rebuilds it.
 - **Leftover simulators are swept** when `just worktree-new` runs, or on demand
-  with `just sim-sweep` (`--dry-run` lists first): a shut-down `intrada-test-*`
-  device with no registered worktree is deleted, never a booted one or a
+  with `just sim-sweep` (`--dry-run` lists first): a shut-down `intrada-test-*` or
+  `intrada-live-*` device with no registered worktree is deleted, never a booted one or a
   template. A worktree whose folder is missing still counts as registered.
 - **Two runs in the same checkout are not safe** (#1192). The recipes refuse to
   start when another `xcodebuild` or `XCTestAgent` is live against this
@@ -209,6 +213,11 @@ only once the other lane's gates and its CI runs are done.
 reboot someone must log in (FileVault, launchd user agent):
 `sudo fdesetup authrestart` over SSH, then Screen Sharing.
 
+**Every branch's UI tests fail at once** (often `kAXErrorAPIDisabled`): the
+test simulators have gone bad. Run Runner housekeeping by hand (`gh workflow
+run runner-housekeeping.yml`), which erases them in its own job slot (#3131).
+The screen is locked by design and the tests pass with it locked.
+
 **Away for longer**, move the gate to GitHub's Xcode 27 Mac: set the repository
 variable `IOS_RUNNER` to `hosted` (`gh variable set IOS_RUNNER --body hosted`),
 and delete it to come back (`gh variable delete IOS_RUNNER`). A run there takes
@@ -237,6 +246,13 @@ needs nothing done on the Mac. The gate fails when `xcodebuild -version` differs
 stray file under `ios/` trips the inputs fingerprint), deletes old result
 bundles, uninstalls the app (a leftover crash-recovery blob would satisfy
 `SessionRecoveryUITests`) and shuts down booted simulators.
+
+**Orphaned test helpers are ended before the UI tests** (#3171): a
+DTServiceHub whose parent is gone (pid 1) hung every later UI-test listing, so
+`scripts/runner-tidy.sh orphans` sends those TERM, waits a few seconds, then
+KILL to any left, and never touches one with a live parent. No health check
+watches for them: a passing UI-test run leaves its helpers at pid 1 until the
+next run, so an age rule would false-alarm on an idle runner.
 
 **The disk stays clear** (#2983). At the end of every run, pass or fail,
 `scripts/runner-tidy.sh` deletes every simulator except the test devices
