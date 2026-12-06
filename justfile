@@ -198,7 +198,6 @@ status:
     ./scripts/generate-status.sh
 
 # The delivery page from second-brain's sdlc tool, on fresh data (jonyardley/conductor#148).
-# SDLC_TOOL overrides where the tool lives.
 [doc("Collect fresh data and open the local delivery page")]
 sdlc:
     tool="${SDLC_TOOL:-$HOME/Dev/second-brain/harness/sdlc/sdlc.py}"; [ -f "$tool" ] || { echo "sdlc tool not found at $tool, set SDLC_TOOL" >&2; exit 1; }; uv run "$tool" intrada all --open
