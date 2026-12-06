@@ -96,12 +96,9 @@ struct SessionSummaryScreen: View {
   private func row(_ entry: SetlistEntryView) -> some View {
     let unfinished = entry.status == .notAttempted
     return VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
-      HStack(spacing: 11) {
-        dot(entry, unfinished: unfinished)
+      HStack {
         VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
-          Text(entry.itemTitle)
-            .font(IntradaFont.bodyMedium)
-            .foregroundStyle(unfinished ? IntradaColor.inkSecondary : IntradaColor.ink)
+          itemName(entry, unfinished: unfinished)
           Text(metaLine(entry, unfinished: unfinished))
             .font(IntradaFont.small)
             .foregroundStyle(IntradaColor.inkSecondary)
@@ -127,6 +124,16 @@ struct SessionSummaryScreen: View {
       }
     }
     .padding(.vertical, IntradaSpacing.cardCompact)
+  }
+
+  @ViewBuilder
+  private func itemName(_ entry: SetlistEntryView, unfinished: Bool) -> some View {
+    let name = Text(entry.itemTitle).font(IntradaFont.bodyMedium)
+    if unfinished {
+      name.foregroundStyle(IntradaColor.inkSecondary)
+    } else {
+      name.foregroundStyle(IntradaColor.ink).markerSwipe(lastLineOnly: true)
+    }
   }
 
   // A written note stays on the row: a note the musician cannot see again is
@@ -161,7 +168,6 @@ struct SessionSummaryScreen: View {
         .accessibilityHint("Edit this note")
       }
     }
-    .padding(.leading, 19)
   }
 
   private func noteField(_ entry: SetlistEntryView) -> some View {
@@ -198,17 +204,6 @@ struct SessionSummaryScreen: View {
     entryNotes[entry.id] = entry.notes ?? ""
     withAnimation(reduceMotion ? nil : IntradaMotion.standard) { expandedEntryId = entry.id }
     focusedEntryId = entry.id
-  }
-
-  @ViewBuilder
-  private func dot(_ entry: SetlistEntryView, unfinished: Bool) -> some View {
-    if unfinished {
-      Circle()
-        .strokeBorder(IntradaColor.inkFaintIcon, lineWidth: 1.5)
-        .frame(width: 8, height: 8)
-    } else {
-      Circle().fill(entry.itemType.accent).frame(width: 8, height: 8)
-    }
   }
 
   private func metaLine(_ entry: SetlistEntryView, unfinished: Bool) -> String {
@@ -255,7 +250,6 @@ struct SessionSummaryScreen: View {
         }
       }
     }
-    .padding(.leading, 19)
   }
 
   private func sessionScoreRow(_ summary: SummaryView) -> some View {

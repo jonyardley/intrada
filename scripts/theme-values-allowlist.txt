@@ -49,6 +49,4 @@ ios/Intrada/Views/Screens/LibraryDetail/RelatedExercisesCard.swift	.padding(.lea
 ios/Intrada/Views/Screens/LibraryDetail/RelatedExercisesCard.swift	spacing: 3	2	#2706
 ios/Intrada/Views/Screens/PracticeSessionDetailScreen.swift	spacing: 3	1	#2706
 ios/Intrada/Views/Screens/SessionBuilderScreen.swift	spacing: 1	1	#2706
-ios/Intrada/Views/Screens/SessionSummaryScreen.swift	.padding(.leading, 19)	2	#2706
 ios/Intrada/Views/Screens/SessionSummaryScreen.swift	spacing: 10	1	#2706
-ios/Intrada/Views/Screens/SessionSummaryScreen.swift	spacing: 11	1	#2706

@@ -594,6 +594,18 @@
         ], sessionScore: 8, completedCount: 2, topMover: nil)
     }
 
+    /// A title long enough to wrap at the largest text size, beside a saved-for-next-time item.
+    static var previewSummaryLongTitle: SummaryView {
+      SummaryView(
+        totalDurationDisplay: "12m 40s", completionStatus: .endedEarly, notes: nil,
+        entries: [
+          summaryEntry(
+            "e1", "Nocturne in E flat major", .piece,
+            "12m 40s", 760, .completed, score: 3),
+          summaryEntry("e2", "Étude Op. 10", .piece, "0s", 0, .notAttempted, score: nil),
+        ], sessionScore: nil, completedCount: 1, topMover: nil)
+    }
+
     private static func summaryEntry(
       _ id: String, _ title: String, _ type: ItemKind, _ duration: String, _ seconds: UInt64,
       _ status: EntryStatus, score: UInt8?, tempo: UInt16? = nil, intention: String? = nil,

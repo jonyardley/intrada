@@ -24,6 +24,14 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
       of: host(SessionSummaryScreen(), store: .previewSummaryEndedEarly), as: config)
   }
 
+  /// A long name wraps at the largest text size with the stripe still under it (#3173).
+  func testSessionSummaryLongTitleLargestText() {
+    assertSnapshot(
+      of: host(
+        SessionSummaryScreen().dynamicTypeSize(.accessibility5),
+        store: .previewSummaryLongTitle), as: config)
+  }
+
   func testScoreSelectorPills() {
     let selectors = ZStack {
       PaperBackground()
