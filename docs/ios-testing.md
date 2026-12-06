@@ -63,8 +63,10 @@ regenerates the project from `ios/project.yml`.
 
 The flow:
 
-1. `SIM_DEVICE="iPhone 17" just ios-run` (a simulator of your own, not another session's), and note the UDID on its
-   `launched on <UDID>` line.
+1. `SIM_WORKTREE=live just ios-run` launches on this worktree's own iPhone 17 on
+   iOS 27 (`intrada-live-<worktree>`, made once and reused, shut down 10 minutes
+   after the last run; the sweep deletes it with the worktree). Note the UDID
+   on its `launched on <UDID>` line.
 2. The first time in a worktree, `XcodeOpenWorkspace` on that worktree's
    `ios/Intrada.xcodeproj` (absolute path).
 3. `DeviceInteractionStartSession` with that UDID as `deviceIdentifier`.
