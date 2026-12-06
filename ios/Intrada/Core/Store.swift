@@ -260,23 +260,25 @@ final class Store {
     send(.practiceDefaults(.loaded(defaults)))
   }
 
-  /// The core reads the old shape and saves the new one, so each old key goes
-  /// once the newest one's bytes are sent, and is never read again (#2791, #3111).
+  /// The core reads the old shape and saves the new one; the old keys go only
+  /// once the new shape is saved, so a blob that fails to decode leaves the
+  /// next one to try (#2791, #3111).
   private func carryPreviousPracticeDefaults() {
     // An untagged build wrote version 3, which no release reads (#3006).
     let orphan = "intrada.practice-defaults.v3"  // gitleaks:allow
     practiceDefaultsSlot.defaults.removeObject(forKey: orphan)
-    var current = practiceDefaultsSlot.read() != nil
-    for carried in Self.carriedPracticeDefaultsKeys {
-      let slot = DefaultsSlot(key: carried.key, defaults: practiceDefaultsSlot.defaults)
-      guard let bytes = slot.read() else { continue }
-      if !current {
-        send(.practiceDefaults(.carried(version: carried.version, bytes: bytes)))
-        current = true
-      }
-      // Cleared after the send: the core's save has written the new shape by now.
-      slot.clear()
+    let carried = Self.carriedPracticeDefaultsKeys.map {
+      (
+        version: $0.version,
+        slot: DefaultsSlot(key: $0.key, defaults: practiceDefaultsSlot.defaults)
+      )
     }
+    for older in carried where practiceDefaultsSlot.read() == nil {
+      guard let bytes = older.slot.read() else { continue }
+      send(.practiceDefaults(.carried(version: older.version, bytes: bytes)))
+    }
+    guard practiceDefaultsSlot.read() != nil else { return }
+    for older in carried { older.slot.clear() }
   }
 
   func restorePersistedFirstRun() {

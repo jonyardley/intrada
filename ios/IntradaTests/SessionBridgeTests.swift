@@ -256,6 +256,24 @@ final class SessionBridgeTests: XCTestCase {
     XCTAssertNil(try bridge.rendered().error)
   }
 
+  /// A current blob under the version 4 key reads as version 4 with bytes left
+  /// over, so the core refuses it and saves nothing (#3111).
+  func testRealBridgeAVersion4KeyHoldingLongerBytesSavesNothing() throws {
+    let bridge = RowsBridge()
+    _ = try bridge.update(.startApp)
+    let before = try bridge.rendered().practiceDefaults
+    let current: [UInt8] = [0x01, 0x00, 0x00, 0x00, 0x01, 0x19, 0x00, 0x00, 0x01, 0x08, 0x00]
+
+    let requests = try bridge.update(.practiceDefaults(.carried(version: 4, bytes: current)))
+
+    XCTAssertFalse(
+      requests.contains {
+        if case .app(.savePracticeDefaults) = $0.effect { return true }
+        return false
+      }, "nothing is saved")
+    XCTAssertEqual(try bridge.rendered().practiceDefaults, before)
+  }
+
   /// The saved item time reaches the next added item across the bincode wire;
   /// a trailing optional u16 misdecodes on a field-order mismatch (#846, #3111).
   func testRealBridgeTheDefaultItemTimeReachesAnAddedItem() throws {

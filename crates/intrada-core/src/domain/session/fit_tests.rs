@@ -336,11 +336,20 @@ fn start_trims_an_over_plan_to_the_session_length_and_leaves_untimed_rows_alone(
     assert_eq!(active.length_mins, Some(10));
 }
 
+/// Times as an add fills them in: nobody set them by hand (#3111).
+fn untouched(m: &mut Model) {
+    let SessionStatus::Building(b) = &mut m.session_status else {
+        panic!("not building");
+    };
+    b.hand_timed.clear();
+}
+
 #[test]
-fn start_stretches_an_under_plan_to_the_session_length() {
+fn start_stretches_an_untouched_under_plan_to_the_session_length() {
     let mut m = building(30);
     add_timed(&mut m, "a", Some(10));
     add_timed(&mut m, "b", Some(5));
+    untouched(&mut m);
 
     let active = start(&mut m);
 
@@ -399,6 +408,7 @@ fn start_stretches_a_plan_whose_minutes_round_to_the_length_but_fall_short() {
     add_timed(&mut m, "a", Some(5));
     add_timed(&mut m, "b", Some(5));
     set_secs(&mut m, &[270, 270]);
+    untouched(&mut m);
 
     let active = start(&mut m);
 

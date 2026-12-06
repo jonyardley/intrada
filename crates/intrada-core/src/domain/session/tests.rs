@@ -365,6 +365,82 @@ fn a_usual_time_past_an_hour_arrives_at_the_hour() {
     assert_eq!(planned_secs(&m, "piece-1"), Some(3600));
 }
 
+#[test]
+fn an_exercise_added_to_a_block_arrives_with_its_time() {
+    let mut m = linked_model();
+    m.sessions = vec![played_for("ex-A", ItemKind::Exercise, 240)].into();
+    update(&mut m, Event::Session(SessionEvent::StartBuilding));
+    add(&mut m, "piece-P");
+    let entry_id = entry_id_of(&m, "ex-A");
+    update(
+        &mut m,
+        Event::Session(SessionEvent::RemoveFromSetlist { entry_id }),
+    );
+    let g = group_of(&m, "piece-P").unwrap();
+    for item in ["ex-A", "ex-D"] {
+        update(
+            &mut m,
+            Event::Session(SessionEvent::AddExerciseToBlock {
+                group_id: g.clone(),
+                item_id: item.to_string(),
+            }),
+        );
+    }
+    assert_eq!(planned_secs(&m, "ex-A"), Some(8 * 60), "usual time 8");
+    assert_eq!(planned_secs(&m, "ex-D"), Some(600), "never played");
+}
+
+fn active_secs(model: &Model, item_id: &str) -> Option<u32> {
+    session_entries(model)
+        .iter()
+        .find(|e| e.plan.item_id == item_id)
+        .and_then(|e| e.plan.duration_secs)
+}
+
+#[test]
+fn a_start_stretches_an_untouched_time_and_leaves_a_hand_set_one() {
+    let mut m = model_with_library();
+    update(&mut m, Event::Session(SessionEvent::StartBuilding));
+    update(
+        &mut m,
+        Event::Session(SessionEvent::SetSessionLength { length_mins: 40 }),
+    );
+    add(&mut m, "piece-1");
+    add(&mut m, "piece-2");
+    let set_by_hand = entry_id_of(&m, "piece-2");
+    set_duration(&mut m, &set_by_hand, Some(300));
+
+    update(
+        &mut m,
+        Event::Session(SessionEvent::StartSession { now: Utc::now() }),
+    );
+    assert_eq!(active_secs(&m, "piece-2"), Some(300), "set by hand");
+    assert_eq!(active_secs(&m, "piece-1"), Some(35 * 60), "stretched");
+}
+
+#[test]
+fn a_start_with_every_time_set_by_hand_stretches_nothing() {
+    let mut m = model_with_library();
+    update(&mut m, Event::Session(SessionEvent::StartBuilding));
+    update(
+        &mut m,
+        Event::Session(SessionEvent::SetSessionLength { length_mins: 40 }),
+    );
+    add(&mut m, "piece-1");
+    add(&mut m, "piece-2");
+    for item in ["piece-1", "piece-2"] {
+        let entry = entry_id_of(&m, item);
+        set_duration(&mut m, &entry, Some(600));
+    }
+
+    update(
+        &mut m,
+        Event::Session(SessionEvent::StartSession { now: Utc::now() }),
+    );
+    assert_eq!(active_secs(&m, "piece-1"), Some(600));
+    assert_eq!(active_secs(&m, "piece-2"), Some(600));
+}
+
 // ── The countdown clock (#2789) ──────────────────────────────────
 
 fn start_with_length(length_mins: u16, now: DateTime<Utc>) -> Model {
@@ -7668,6 +7744,34 @@ fn a_planned_start_fits_the_rows_to_the_length_the_clock_counts() {
         .sum();
     assert_eq!(played, 25 * 60);
     assert_eq!(active.length_mins, Some(25));
+}
+
+#[test]
+fn a_planned_start_leaves_todays_minutes_set_by_hand() {
+    let mut m = planned_model();
+    let now = Utc::now();
+    set_plan_length(&mut m, 40);
+    let first = plan_ids(&m)[0].clone();
+    update(
+        &mut m,
+        Event::Session(SessionEvent::SetTodaysMinutes {
+            item_id: first.clone(),
+            minutes: 5,
+            now,
+        }),
+    );
+    assert!(plan_of(&m).total_mins < 40);
+
+    update(
+        &mut m,
+        Event::Session(SessionEvent::StartPlannedSession { now }),
+    );
+    assert_eq!(active_secs(&m, &first), Some(300));
+    let played: u32 = session_entries(&m)
+        .iter()
+        .filter_map(|e| e.plan.duration_secs)
+        .sum();
+    assert_eq!(played, 40 * 60, "the other rows take up the rest");
 }
 
 #[test]

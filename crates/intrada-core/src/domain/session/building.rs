@@ -8,6 +8,7 @@ use crate::model::Model;
 use crate::validation;
 use chrono::{DateTime, Utc};
 use crux_core::Command;
+use std::collections::HashSet;
 
 pub(super) fn create_entry(
     item_id: &str,
@@ -112,6 +113,7 @@ fn fresh_building(model: &Model) -> BuildingSession {
         entries: Vec::new(),
         length_mins: model.practice_defaults.length_mins(),
         from_plan: false,
+        hand_timed: HashSet::new(),
     }
 }
 
@@ -145,9 +147,16 @@ pub(super) fn set_entry_duration(
     duration_secs: Option<u32>,
 ) -> Command<Effect, Event> {
     let check = validation::validate_planned_duration(&duration_secs);
-    set_planned(model, &entry_id, check, |entry| {
+    let valid = check.is_ok();
+    let command = set_planned(model, &entry_id, check, |entry| {
         entry.plan.duration_secs = duration_secs;
-    })
+    });
+    if let SessionStatus::Building(ref mut building) = model.session_status {
+        if valid && building.entries.iter().any(|e| e.id == entry_id) {
+            building.hand_timed.insert(entry_id);
+        }
+    }
+    command
 }
 
 pub(super) fn set_entry_variations(
@@ -324,12 +333,18 @@ fn scale_entries(entries: &mut [SetlistEntry], length_mins: u32) {
 
 /// The clock counts the length, so rows are fitted to it first (#3112). An untimed
 /// row keeps spare minutes as its room; rows at one minute raise the length.
-fn fit_to_session_length(entries: &mut [SetlistEntry], length_mins: &mut u16) {
+fn fit_to_session_length(
+    entries: &mut [SetlistEntry],
+    length_mins: &mut u16,
+    hand_timed: &HashSet<String>,
+) {
     let length = u32::from(*length_mins);
     let used = timed_secs(entries);
     let has_untimed = entries.iter().any(|e| e.plan.duration_secs.is_none());
-    if used > length * 60 || (used < length * 60 && !has_untimed) {
+    if used > length * 60 {
         scale_entries(entries, length);
+    } else if used < length * 60 && !has_untimed {
+        stretch_untouched(entries, length, hand_timed);
     }
     let fitted = timed_secs(entries).div_ceil(60);
     if fitted > length {
@@ -337,6 +352,25 @@ fn fit_to_session_length(entries: &mut [SetlistEntry], length_mins: &mut u16) {
             if validation::validate_plan_length(&Some(total)).is_ok() {
                 *length_mins = total;
             }
+        }
+    }
+}
+
+fn stretch_untouched(entries: &mut [SetlistEntry], length_mins: u32, hand_timed: &HashSet<String>) {
+    let minutes = crate::fit::row_minutes(entries);
+    let (mut kept, mut free) = (0, Vec::with_capacity(entries.len()));
+    for (entry, mins) in entries.iter().zip(minutes) {
+        if hand_timed.contains(&entry.id) {
+            kept += mins.unwrap_or(0);
+            free.push(None);
+        } else {
+            free.push(mins);
+        }
+    }
+    let scaled = crate::fit::scale_to(&free, length_mins.saturating_sub(kept));
+    for (entry, scaled) in entries.iter_mut().zip(scaled) {
+        if let Some(mins) = scaled {
+            entry.plan.duration_secs = Some(mins * 60);
         }
     }
 }
@@ -528,7 +562,10 @@ fn seed_from_plan(model: &mut Model, now: DateTime<Utc>) -> bool {
         entries: Vec::new(),
         length_mins: plan.length_mins,
         from_plan: true,
+        hand_timed: HashSet::new(),
     };
+    let today = crate::analytics::LocalClock::from_now(now, model.utc_offset_minutes).today;
+    let set_today = model.todays_minutes.on(today);
     for row in plan.played_rows() {
         let Some(item) = model.items.iter().find(|i| i.id == row.item_id) else {
             continue;
@@ -553,6 +590,9 @@ fn seed_from_plan(model: &mut Model, now: DateTime<Utc>) -> bool {
             validation::MIN_PLANNED_DURATION_SECS,
             validation::MAX_PLANNED_DURATION_SECS,
         ));
+        if set_today.is_some_and(|set| set.contains_key(&item.id)) {
+            building.hand_timed.insert(entry.id.clone());
+        }
         building.entries.push(entry);
     }
     if building.entries.is_empty() {
@@ -562,6 +602,23 @@ fn seed_from_plan(model: &mut Model, now: DateTime<Utc>) -> bool {
     model.session_status = SessionStatus::Building(building);
     model.last_error = None;
     true
+}
+
+/// An added item's time: its usual time once played, else the default (#3111).
+fn added_item_secs(model: &Model) -> impl Fn(&str) -> u32 {
+    let usual = crate::view::library::build_usual_minutes(&model.sessions);
+    let default_secs = u32::from(model.practice_defaults.item_mins()) * 60;
+    move |id| {
+        usual
+            .get(id)
+            .map_or(default_secs, |mins| {
+                (mins.round() as u32).saturating_mul(60)
+            })
+            .clamp(
+                validation::MIN_PLANNED_DURATION_SECS,
+                validation::MAX_PLANNED_DURATION_SECS,
+            )
+    }
 }
 
 pub(super) fn add_to_setlist(model: &mut Model, item_id: String) -> Command<Effect, Event> {
@@ -585,19 +642,7 @@ pub(super) fn add_to_setlist(model: &mut Model, item_id: String) -> Command<Effe
         model.raise_error(LibraryError::NotFound { id: item_id }.to_string());
         return crux_core::render::render();
     };
-    let usual = crate::view::library::build_usual_minutes(&model.sessions);
-    let default_secs = u32::from(model.practice_defaults.item_mins()) * 60;
-    let planned_secs = |id: &str| {
-        usual
-            .get(id)
-            .map_or(default_secs, |mins| {
-                (mins.round() as u32).saturating_mul(60)
-            })
-            .clamp(
-                validation::MIN_PLANNED_DURATION_SECS,
-                validation::MAX_PLANNED_DURATION_SECS,
-            )
-    };
+    let planned_secs = added_item_secs(model);
     let piece = (
         item.id.clone(),
         item.title.clone(),
@@ -888,6 +933,7 @@ pub(super) fn add_exercise_to_block(
         item.kind.clone(),
         opening_key(item),
     );
+    let secs = added_item_secs(model)(&id);
 
     let SessionStatus::Building(ref mut building) = model.session_status else {
         model.raise_error("Internal error: expected Building state".to_string());
@@ -895,6 +941,7 @@ pub(super) fn add_exercise_to_block(
     };
     let mut entry = create_entry(&id, &title, kind, anchor_index);
     entry.plan.key = key;
+    entry.plan.duration_secs = Some(secs);
     entry.plan.group_id = Some(group_id);
     building.entries.insert(anchor_index, entry);
     reindex_entries(&mut building.entries);
@@ -915,7 +962,7 @@ pub(super) fn start_session(model: &mut Model, now: DateTime<Utc>) -> Command<Ef
 
     let mut entries = building.entries.clone();
     let mut length_mins = building.length_mins;
-    fit_to_session_length(&mut entries, &mut length_mins);
+    fit_to_session_length(&mut entries, &mut length_mins, &building.hand_timed);
     let mut active = ActiveSession {
         id: ulid::Ulid::generate().to_string(),
         entries,

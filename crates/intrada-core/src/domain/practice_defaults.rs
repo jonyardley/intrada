@@ -71,15 +71,23 @@ impl PracticeDefaults {
         }
     }
 
+    /// The FFI format allows trailing bytes, so a newer blob would read as an older one (#3111).
+    fn decode_exact<T: Serialize + serde::de::DeserializeOwned>(bytes: &[u8]) -> Option<T> {
+        let value: T = BincodeFfiFormat::deserialize(bytes).ok()?;
+        let mut again = Vec::with_capacity(bytes.len());
+        BincodeFfiFormat::serialize(&mut again, &value).ok()?;
+        (again == bytes).then_some(value)
+    }
+
     /// Version 4 had no default item time (#3111).
     fn from_version_4(bytes: &[u8]) -> Option<Self> {
-        #[derive(Deserialize)]
+        #[derive(Serialize, Deserialize)]
         struct Version4 {
             click: ClickStart,
             session_length_mins: Option<u16>,
             start_with_warm_up: bool,
         }
-        let old: Version4 = BincodeFfiFormat::deserialize(bytes).ok()?;
+        let old: Version4 = Self::decode_exact(bytes)?;
         Some(Self {
             click: old.click,
             session_length_mins: old.session_length_mins,
@@ -91,13 +99,13 @@ impl PracticeDefaults {
     /// Version 2 held a repetition target first, since removed (#2791), and
     /// had no warm-up switch; an upgrade starts with it on (#3006).
     fn from_version_2(bytes: &[u8]) -> Option<Self> {
-        #[derive(Deserialize)]
+        #[derive(Serialize, Deserialize)]
         struct Version2 {
             _rep_target: u8,
             click: ClickStart,
             session_length_mins: Option<u16>,
         }
-        let old: Version2 = BincodeFfiFormat::deserialize(bytes).ok()?;
+        let old: Version2 = Self::decode_exact(bytes)?;
         Some(Self {
             click: old.click,
             session_length_mins: old.session_length_mins,
@@ -534,6 +542,9 @@ mod tests {
             (4, "01000000"),
             (4, "0501000000011900"),
             (4, "0a0000000000"),
+            (4, "0100000001190000010800"),
+            (4, "00000000000100"),
+            (2, "050100000001190000"),
             (3, "0100000001190000"),
             (5, "0100000001190000010800"),
             (1, "0501000000011900"),

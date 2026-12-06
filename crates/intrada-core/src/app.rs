@@ -2305,6 +2305,7 @@ mod tests {
                 entries: vec![],
                 length_mins: crate::validation::DEFAULT_SESSION_LENGTH_MINS,
                 from_plan: false,
+                hand_timed: Default::default(),
             }),
             ..Model::default()
         };
@@ -3357,6 +3358,7 @@ mod tests {
                 ],
                 length_mins: crate::validation::DEFAULT_SESSION_LENGTH_MINS,
                 from_plan: false,
+                hand_timed: Default::default(),
             }),
             ..Default::default()
         };
@@ -3377,6 +3379,7 @@ mod tests {
                 ],
                 length_mins: crate::validation::DEFAULT_SESSION_LENGTH_MINS,
                 from_plan: false,
+                hand_timed: Default::default(),
             }),
             ..Default::default()
         };
@@ -3441,6 +3444,7 @@ mod tests {
                     entries,
                     length_mins: crate::validation::DEFAULT_SESSION_LENGTH_MINS,
                     from_plan: false,
+                    hand_timed: Default::default(),
                 }),
                 ..Default::default()
             };
@@ -3461,6 +3465,7 @@ mod tests {
                 entries: vec![building_entry("e1", None), building_entry("e2", None)],
                 length_mins: crate::validation::DEFAULT_SESSION_LENGTH_MINS,
                 from_plan: false,
+                hand_timed: Default::default(),
             }),
             ..Default::default()
         };
