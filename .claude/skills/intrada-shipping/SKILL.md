@@ -90,10 +90,14 @@ line reaches "(seen again 1)") always takes Issue, and that issue first
 changes what the session saw when it went wrong (the message, refusal or
 recipe output) so it names the right move; any doc line comes after (#2967):
 
-- **Fixed here**: a prose change of about 30 lines or fewer to the doc, rule,
-  skill, agent brief or command that would have prevented it, in its own
-  commit, named on the body's Process fixes line. The lesson goes straight to
-  the archive with "fix:" and the file in front.
+- **Queued**: a prose change of about 30 lines or fewer to the doc, rule,
+  skill, agent brief or command that would have prevented it. It waits for
+  the weekly change (`/retro week`, due at 30 merges since the last, see
+  [the guide](https://github.com/jonyardley/conductor/blob/main/docs/claude-code/weekly-change.md))
+  and is not built now; the Process fixes line says "queued". The lesson stays
+  under Lessons, so every session start still prints it, until the weekly
+  change moves it to the archive with "fix:" and the file in front. A guard
+  gap, a broken gate or red main is out of band and lands at once.
 - **Issue** under the harness epic #1983: anything bigger, and any change to a
   script, recipe, hook, settings, CI workflow, `CLAUDE.md`, app code,
   frontmatter or a sensitive surface path. The lesson stays under Lessons
