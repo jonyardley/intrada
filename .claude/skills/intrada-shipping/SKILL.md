@@ -144,7 +144,8 @@ included, uses one of the two.
 - **Look at**: one line naming the decision or risk the owner should judge;
   on Tier 3 or a sensitive surface, each residual risk ending in its issue or
   "deliberate, not tracked", never spelling out an exploitable gap. Under it,
-  **Process fixes**: each retro fix with its lesson, or "none", the usual case.
+  **Process fixes**: each queued retro fix with its lesson, as "queued", or
+  "none", the usual case; the weekly change adds the harness log row.
 - **What this fixes**: what the affected person notices, in the first
   sentence, then one sentence on why this approach over the obvious other. No
   paths, symbols or code.

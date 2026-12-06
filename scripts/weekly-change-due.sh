@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
-# Print one line at session start when the weekly change is due: 30 or more
-# pull requests merged since the last "Weekly change:" row in
-# docs/harness-log.md, with the count of queued retro picks. Silent (no
-# output, exit 0) on fewer, and on any failure, as session-claims.sh is.
+# Weekly change due line at session start; silent on fewer than 30 merges or any failure.
 
 set -euo pipefail
 
@@ -19,7 +16,7 @@ last_date="$(grep -E '^\| [0-9]{4}-[0-9]{2}-[0-9]{2} \|.*\| Weekly change:' "$lo
 [ -n "$last_date" ] || exit 0
 
 merged="$(gh pr list --repo "$repo" --state merged --limit 500 \
-  --search "merged:>=$last_date" --json number --jq length 2>/dev/null)" || exit 0
+  --search "merged:>$last_date" --json number --jq length 2>/dev/null)" || exit 0
 case "$merged" in
   '' | *[!0-9]*) exit 0 ;;
 esac

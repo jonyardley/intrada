@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Self-test for scripts/weekly-change-due.sh: one line when 30 or more pull
-# requests merged since the last "Weekly change:" row, silent otherwise.
+# Self-test for scripts/weekly-change-due.sh.
 set -euo pipefail
 source "$(dirname "$0")/../lib/contains.sh"
 
@@ -11,8 +10,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/bin" "$work/repo/docs" "$work/retros"
 
-# The fake gh prints $FAKE_MERGED, or fails when it is "fail", and records
-# the search it was given.
+# Fake gh: prints $FAKE_MERGED (fails on "fail") and records its arguments.
 cat >"$work/bin/gh" <<'FAKE'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >"$FAKE_GH_ARGS"
@@ -45,7 +43,8 @@ run() {
 out="$(run 34)"
 if contains "Weekly change due: 34 changes merged since 10 Dec, 3 retro picks queued." "$out" &&
   contains "Type /retro week when ready." "$out"; then ok; else bad "due: saw $out"; fi
-if contains "merged:>=2026-12-10" "$(cat "$FAKE_GH_ARGS")"; then ok; else bad "searches from the last Weekly change row, not an Out of band one"; fi
+if contains "merged:>2026-12-10" "$(cat "$FAKE_GH_ARGS")"; then ok; else bad "searches from the last Weekly change row, not an Out of band one"; fi
+if contains "merged:>=" "$(cat "$FAKE_GH_ARGS")"; then bad "a merge on the row's own date is counted"; else ok; fi
 
 out="$(run 30)"
 if contains "30 changes merged" "$out"; then ok; else bad "due at exactly 30: saw $out"; fi
