@@ -331,7 +331,6 @@ struct SessionBuilderScreen: View {
         if !isEditing { opensCard(entry) }
       }
       .accessibilityElement(children: .combine)
-      .lastTimeAction(lastTime(entry)) { applyLastTime(entry) }
       .accessibilityAddTraits(isEditing ? [] : .isButton)
       .accessibilityHint(isEditing ? "" : "Opens settings")
       .accessibilityIdentifier("builder.row")
@@ -386,9 +385,6 @@ struct SessionBuilderScreen: View {
         "\(block.pieceTitle ?? "Related exercises"), \(block.relatedLabel)"
           + (block.piece.map(spokenPlan) ?? "")
       )
-      .lastTimeAction(block.piece.flatMap(lastTime)) {
-        if let piece = block.piece { applyLastTime(piece) }
-      }
       .accessibilityHint(collapsed ? "Expands the block" : "Collapses the block")
       .accessibilityAction(named: "Move up") { moveUnit(block, by: -1) }
       .accessibilityAction(named: "Move down") { moveUnit(block, by: 1) }
@@ -430,7 +426,6 @@ struct SessionBuilderScreen: View {
           if !isEditing { opensCard(entry) }
         }
         .accessibilityElement(children: .combine)
-        .lastTimeAction(lastTime(entry)) { applyLastTime(entry) }
         .accessibilityAddTraits(isEditing ? [] : .isButton)
         .accessibilityHint(isEditing ? "" : "Opens settings")
         .accessibilityIdentifier("builder.row")
@@ -495,24 +490,11 @@ struct SessionBuilderScreen: View {
       }
       .padding(.top, IntradaSpacing.xSmall)
     }
-    if let offer = lastTime(entry) {
-      OfferChip(offer.label) { applyLastTime(entry) }
-        .accessibilityHidden(true)
-        .padding(.top, IntradaSpacing.xxSmall)
-    }
   }
 
   /// The header sets its own label, which drops the tags it holds.
   private func spokenPlan(_ entry: SetlistEntryView) -> String {
     entry.planTags.map { ", \($0)" }.joined()
-  }
-
-  private func lastTime(_ entry: SetlistEntryView) -> LastTimeView? {
-    setlist?.lastTimes.first { $0.entryId == entry.id }
-  }
-
-  private func applyLastTime(_ entry: SetlistEntryView) {
-    store.send(.session(.applyLastTime(entryId: entry.id)), onSuccess: .impact)
   }
 
   private var groupPill: some View {
@@ -694,18 +676,6 @@ extension View {
         Label("Remove", systemImage: "trash")
       }
       .accessibilityLabel("Remove \(title)")
-    }
-  }
-
-  /// VoiceOver's path to the last-time chip. The chip itself is hidden from
-  /// it, so a double tap on the row never lands on the chip.
-  @ViewBuilder fileprivate func lastTimeAction(
-    _ offer: LastTimeView?, perform action: @escaping () -> Void
-  ) -> some View {
-    if let offer {
-      accessibilityAction(named: offer.label, action)
-    } else {
-      self
     }
   }
 

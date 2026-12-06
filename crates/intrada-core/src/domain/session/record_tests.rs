@@ -241,93 +241,6 @@ fn saved_session_playing(item_id: &str, way: PlayWay, started: DateTime<Utc>) ->
     }
 }
 
-#[test]
-fn last_time_is_offered_and_one_tap_plans_it() {
-    let mut m = model();
-    m.sessions = vec![
-        saved_session_playing(
-            "p",
-            PlayWay {
-                ..PlayWay::default()
-            },
-            t(-200_000),
-        ),
-        saved_session_playing(
-            "p",
-            PlayWay {
-                key: None,
-                variation_ids: vec!["v-dot".to_string()],
-            },
-            t(-100_000),
-        ),
-    ]
-    .into();
-    send(&mut m, SessionEvent::StartBuilding);
-    send(
-        &mut m,
-        SessionEvent::AddToSetlist {
-            item_id: "p".to_string(),
-        },
-    );
-    let id = entry_id(&m, 0);
-
-    let offers = building_view(&m).last_times;
-    assert_eq!(offers.len(), 1);
-    assert_eq!(offers[0].label, "Last time: Dotted");
-
-    send(&mut m, SessionEvent::ApplyLastTime { entry_id: id });
-    let entry = &entries(&m)[0];
-    assert_eq!(entry.plan.variation_ids, ["v-dot"]);
-}
-
-#[test]
-fn last_time_is_offered_only_while_nothing_is_planned() {
-    let mut m = model();
-    m.sessions = vec![saved_session_playing(
-        "p",
-        PlayWay {
-            variation_ids: vec!["v-dot".to_string()],
-            ..PlayWay::default()
-        },
-        t(-100_000),
-    )]
-    .into();
-    send(&mut m, SessionEvent::StartBuilding);
-    send(
-        &mut m,
-        SessionEvent::AddToSetlist {
-            item_id: "p".to_string(),
-        },
-    );
-    let id = entry_id(&m, 0);
-    assert_eq!(building_view(&m).last_times.len(), 1);
-
-    send(
-        &mut m,
-        SessionEvent::SetEntryVariations {
-            entry_id: id.clone(),
-            variation_ids: vec!["v-dot".to_string()],
-        },
-    );
-    assert!(
-        building_view(&m).last_times.is_empty(),
-        "a variation is a plan"
-    );
-
-    send(
-        &mut m,
-        SessionEvent::SetEntryVariations {
-            entry_id: id,
-            variation_ids: vec![],
-        },
-    );
-    assert_eq!(
-        building_view(&m).last_times.len(),
-        1,
-        "cleared, it offers again"
-    );
-}
-
 // ── The wire (#846) ──
 
 fn every_field_set() -> ActiveSession {
@@ -377,9 +290,6 @@ fn the_v017_record_and_its_events_round_trip_on_the_ffi_bincode_wire() {
     use crate::domain::types::assert_round_trips;
     assert_round_trips(every_field_set());
     for event in [
-        SessionEvent::ApplyLastTime {
-            entry_id: "e1".to_string(),
-        },
         SessionEvent::SetEntryVariations {
             entry_id: "e1".to_string(),
             variation_ids: vec!["v-dot".to_string()],
@@ -810,81 +720,6 @@ fn a_draft_way_alone_changes_no_play() {
     );
 }
 
-#[test]
-fn last_time_carries_its_key_into_the_plan() {
-    let mut m = model();
-    let mut saved = saved_session_playing(
-        "p",
-        PlayWay {
-            ..PlayWay::default()
-        },
-        t(-100_000),
-    );
-    saved.entries[0].plays[0].key = crate::domain::key::Key::parse("G major");
-    m.sessions = vec![saved].into();
-    send(&mut m, SessionEvent::StartBuilding);
-    send(
-        &mut m,
-        SessionEvent::AddToSetlist {
-            item_id: "p".to_string(),
-        },
-    );
-    let id = entry_id(&m, 0);
-    assert_eq!(building_view(&m).last_times[0].label, "Last time: G major");
-
-    send(&mut m, SessionEvent::ApplyLastTime { entry_id: id });
-
-    assert_eq!(
-        entries(&m)[0].plan.key,
-        crate::domain::key::Key::parse("G major")
-    );
-    assert!(
-        building_view(&m).last_times.is_empty(),
-        "a planned key is a plan"
-    );
-}
-
-#[test]
-fn the_practice_screen_offers_last_time_only_while_played_plain() {
-    let mut m = model();
-    m.sessions = vec![saved_session_playing(
-        "p",
-        PlayWay {
-            variation_ids: vec!["v-dot".to_string()],
-            ..PlayWay::default()
-        },
-        t(-100_000),
-    )]
-    .into();
-    send(&mut m, SessionEvent::StartBuilding);
-    send(
-        &mut m,
-        SessionEvent::AddToSetlist {
-            item_id: "p".to_string(),
-        },
-    );
-    send(&mut m, SessionEvent::StartSession { now: t(0) });
-    let offer = active_view(&m)
-        .record
-        .last_time
-        .expect("offered while plain");
-    assert_eq!(offer.variation_ids, ["v-dot"]);
-
-    let id = entry_id(&m, 0);
-    send(
-        &mut m,
-        SessionEvent::SwitchPlay {
-            entry_id: id,
-            key: offer.key,
-            variation_ids: offer.variation_ids,
-            now: t(60),
-            reading: TempoReading::silent(),
-        },
-    );
-
-    assert!(active_view(&m).record.last_time.is_none());
-}
-
 fn d_flat_major() -> Option<crate::domain::key::Key> {
     crate::domain::key::Key::parse("D flat major")
 }
@@ -960,66 +795,6 @@ fn the_written_key_is_stored_as_no_key_wherever_it_is_named() {
         },
     );
     assert_eq!(entries(&m)[0].plays[0].key, None, "the confirm");
-}
-
-#[test]
-fn a_planned_key_alone_hides_last_time_in_the_builder() {
-    let mut m = model();
-    m.sessions = vec![saved_session_playing(
-        "p",
-        PlayWay {
-            variation_ids: vec!["v-dot".to_string()],
-            ..PlayWay::default()
-        },
-        t(-100_000),
-    )]
-    .into();
-    send(&mut m, SessionEvent::StartBuilding);
-    send(
-        &mut m,
-        SessionEvent::AddToSetlist {
-            item_id: "p".to_string(),
-        },
-    );
-    let id = entry_id(&m, 0);
-    assert_eq!(building_view(&m).last_times.len(), 1);
-
-    send(
-        &mut m,
-        SessionEvent::SetEntryKeys {
-            entry_id: id,
-            keys: vec![crate::domain::key::Key::parse("G major")],
-        },
-    );
-
-    assert!(building_view(&m).last_times.is_empty());
-}
-
-#[test]
-fn the_finish_sheet_hides_last_time() {
-    let mut m = model();
-    let mut saved = saved_session_playing("q", PlayWay::default(), t(-100_000));
-    saved.entries[0].plays[0].key = crate::domain::key::Key::parse("G major");
-    m.sessions = vec![saved].into();
-    send(&mut m, SessionEvent::StartBuilding);
-    send(
-        &mut m,
-        SessionEvent::AddToSetlist {
-            item_id: "q".to_string(),
-        },
-    );
-    send(&mut m, SessionEvent::StartSession { now: t(0) });
-    assert!(active_view(&m).record.last_time.is_some());
-
-    send(
-        &mut m,
-        SessionEvent::PrepareReflection {
-            now: t(300),
-            reading: TempoReading::silent(),
-        },
-    );
-
-    assert!(active_view(&m).record.last_time.is_none());
 }
 
 fn key(name: &str) -> Option<crate::domain::key::Key> {
@@ -1521,46 +1296,6 @@ fn a_new_plan_with_no_written_key_starts_on_the_first_key() {
     send(&mut m, SessionEvent::StartSession { now: t(0) });
 
     assert_eq!(active_view(&m).current_key, key("G major"));
-}
-
-#[test]
-fn last_time_is_still_offered_over_the_first_key() {
-    let mut m = model();
-    keeping_g_and_a(&mut m);
-    let mut saved = saved_session_playing("p", PlayWay::default(), t(-100_000));
-    saved.entries[0].plays[0].key = key("A major");
-    m.sessions = vec![saved].into();
-    send(&mut m, SessionEvent::StartBuilding);
-    send(
-        &mut m,
-        SessionEvent::AddToSetlist {
-            item_id: "p".to_string(),
-        },
-    );
-    assert_eq!(building_view(&m).last_times[0].label, "Last time: A major");
-
-    send(&mut m, SessionEvent::StartSession { now: t(0) });
-
-    let offer = active_view(&m).record.last_time.expect("offered in G");
-    assert_eq!(offer.key, key("A major"));
-}
-
-#[test]
-fn last_time_in_the_first_key_plainly_offers_nothing() {
-    let mut m = model();
-    keeping_g_and_a(&mut m);
-    let mut saved = saved_session_playing("p", PlayWay::default(), t(-100_000));
-    saved.entries[0].plays[0].key = key("G major");
-    m.sessions = vec![saved].into();
-    send(&mut m, SessionEvent::StartBuilding);
-    send(
-        &mut m,
-        SessionEvent::AddToSetlist {
-            item_id: "p".to_string(),
-        },
-    );
-
-    assert!(building_view(&m).last_times.is_empty());
 }
 
 #[test]
@@ -2530,69 +2265,6 @@ fn tapping_the_written_key_then_c_plans_both() {
     assert_eq!(
         building_view(&m).entries[0].plan_tags,
         ["D♭ major", "C major"]
-    );
-}
-
-#[test]
-fn last_time_in_the_written_key_ticks_the_written_key() {
-    let (mut m, id) = building_clair(false);
-    m.sessions = vec![saved_session_playing(
-        "clair",
-        PlayWay {
-            variation_ids: vec!["v-dot".to_string()],
-            ..PlayWay::default()
-        },
-        t(-100_000),
-    )]
-    .into();
-    tick_keys(&mut m, &id, &[key_of("C major"), key_of("D major")]);
-
-    send(
-        &mut m,
-        SessionEvent::ApplyLastTime {
-            entry_id: id.clone(),
-        },
-    );
-
-    let plan = &entries(&m)[0].plan;
-    assert_eq!(plan.key, None);
-    assert_eq!(plan.keys, [key_of("D flat major").expect("key")]);
-    assert_eq!(chosen_labels(&m, &id), ["D♭ major"]);
-}
-
-#[test]
-fn last_time_replaces_the_ticked_keys_with_its_one_key() {
-    let (mut m, id) = building_clair(false);
-    let mut saved = saved_session_playing("clair", PlayWay::default(), t(-100_000));
-    saved.entries[0].plays[0].key = key_of("D major");
-    m.sessions = vec![saved].into();
-    tick_keys(&mut m, &id, &[key_of("C major")]);
-
-    send(
-        &mut m,
-        SessionEvent::ApplyLastTime {
-            entry_id: id.clone(),
-        },
-    );
-
-    let plan = &entries(&m)[0].plan;
-    assert_eq!(plan.key, key_of("D major"));
-    assert_eq!(plan.keys, [key_of("D major").expect("key")]);
-    assert_eq!(chosen_labels(&m, &id), ["D major"]);
-    assert_eq!(building_view(&m).entries[0].plan_tags, ["D major"]);
-
-    tap_key(&mut m, &id, key_of("C major"));
-    assert_eq!(chosen_labels(&m, &id), ["D major", "C major"]);
-    tap_key(&mut m, &id, key_of("C major"));
-    send(&mut m, SessionEvent::StartSession { now: t(0) });
-    assert!(
-        Intrada
-            .view(&m)
-            .active_session
-            .expect("active view")
-            .key_shares
-            .len()
-            <= 1
     );
 }
 

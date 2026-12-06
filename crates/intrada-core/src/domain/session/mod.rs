@@ -703,10 +703,6 @@ pub enum SessionEvent {
     RetiredSessionFound,
 
     // === v0.17 record (#2249), appended ===
-    /// Plan the variations and key the item was last played on.
-    ApplyLastTime {
-        entry_id: String,
-    },
     WentAway {
         at: DateTime<Utc>,
     },
@@ -862,8 +858,7 @@ mod tests;
 
 use building::Fitting;
 pub(crate) use building::{
-    item_reads_as, last_score, last_time, opening_way, played_key, reads_as, sheet_start_score,
-    DEFAULT_START_SCORE,
+    item_reads_as, last_score, played_key, reads_as, sheet_start_score, DEFAULT_START_SCORE,
 };
 pub use record::Away;
 pub(crate) use record::*;
@@ -989,8 +984,6 @@ pub fn handle_session_event(event: SessionEvent, model: &mut Model) -> Command<E
             next_item_started_at,
             answers,
         } => active::submit_reflection(model, next_item_started_at, answers),
-
-        SessionEvent::ApplyLastTime { entry_id } => building::apply_last_time(model, entry_id),
 
         SessionEvent::WentAway { at } => live::went_away(model, at),
 

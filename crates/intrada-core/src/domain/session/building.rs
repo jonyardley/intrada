@@ -51,19 +51,6 @@ pub(crate) fn played_key(item: &Item, key: Option<Key>) -> Option<Key> {
     key.or(item.key).or_else(|| item.keys.first().copied())
 }
 
-/// The way a plan starts in, so "Last time" is offered over it as over a
-/// plain play.
-pub(crate) fn opening_way(model: &Model, item_id: &str) -> PlayWay {
-    PlayWay {
-        key: model
-            .items
-            .iter()
-            .find(|i| i.id == item_id)
-            .and_then(opening_key),
-        variation_ids: Vec::new(),
-    }
-}
-
 pub(super) fn reindex_entries(entries: &mut [SetlistEntry]) {
     for (i, entry) in entries.iter_mut().enumerate() {
         entry.position = i;
@@ -197,58 +184,6 @@ pub(super) fn set_entry_keys(
         entry.plan.key = first;
         entry.plan.keys = ticked;
     })
-}
-
-pub(super) fn apply_last_time(model: &mut Model, entry_id: String) -> Command<Effect, Event> {
-    let last = entry_for_plan(model, &entry_id).and_then(|e| {
-        let way = last_time(model, &e.plan.item_id)?;
-        let ticked = match model.items.iter().find(|i| i.id == e.plan.item_id) {
-            Some(item) => played_key(item, way.key),
-            None => way.key,
-        };
-        Some((way, ticked))
-    });
-    let Some((way, ticked)) = last else {
-        model.raise_error("There's no last time to plan from".to_string());
-        return crux_core::render::render();
-    };
-    set_planned(model, &entry_id, Ok(()), |entry| {
-        entry.plan.key = way.key;
-        entry.plan.keys = ticked.into_iter().collect();
-        entry.plan.variation_ids = way.variation_ids;
-    })
-}
-
-/// Kept to what is still in the library; plain in the written key offers nothing.
-pub(crate) fn last_time(model: &Model, item_id: &str) -> Option<PlayWay> {
-    let play = model
-        .sessions
-        .iter()
-        .filter(|s| s.entries.iter().any(|e| e.plan.item_id == item_id))
-        .max_by_key(|s| s.started_at)?
-        .entries
-        .iter()
-        .filter(|e| e.plan.item_id == item_id)
-        .flat_map(|e| e.plays.iter())
-        .rev()
-        .find(|p| !p.is_incidental())?;
-    let live_variation = |id: &String| {
-        model
-            .variations
-            .iter()
-            .any(|v| &v.id == id && v.deleted_at.is_none())
-    };
-    let way = PlayWay {
-        key: item_reads_as(model, item_id, play.key),
-        variation_ids: play
-            .variation_ids
-            .iter()
-            .filter(|id| live_variation(id))
-            .cloned()
-            .collect(),
-    };
-    (!way.is_same_way(&PlayWay::default()) && !way.is_same_way(&opening_way(model, item_id)))
-        .then_some(way)
 }
 
 /// Each way's latest score for the item, most recent session first: a key

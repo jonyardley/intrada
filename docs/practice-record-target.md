@@ -63,7 +63,7 @@ The practice in progress copy is what survives the app being killed, so changing
 
 - Intention typed or spoken; focus and target suggested from it for one tap (#2303).
 - Section and variations start empty (whole piece, plain) unless the intention or the segments set them.
-- Last time is offered as one chip: "Last time: B · dotted".
+- No "Last time" chip: today's weakest-first order is the one suggestion (#3106).
 - Tempo carries from last time; key starts on the written key.
 - Linked exercises are suggested, never added unasked.
 - Optional split into section segments with minutes; starts even, total stays fixed.
@@ -151,7 +151,7 @@ Rules for every help idea, beside the one rule above:
 4. **One key value everywhere:** the piece's written key and a chart's key use it; the piece keeps its own column holding that value.
 5. **Shared variation marks** show per item first, with a pooled view on Progress. Display only.
 6. **The piece's own mark** is fed only by plain full run-throughs; sections and variations keep their own. Worked out at read time.
-7. **Up next offers last time.** Section and variations start empty unless the intention or the segments set them; last time is a one-tap chip; tempo carries; key defaults to the written key. No carried flag.
+7. **Up next offers last time.** Section and variations start empty unless the intention or the segments set them; there is no last-time chip (#3106); tempo carries; key defaults to the written key. No carried flag.
 8. **Capture version on each session,** set by the core.
 9. **Tempo kept once settled:** at the next tap, at close, or after about two seconds still, capped like taps. Tempo and target changes stay their own events and undo its own action.
 10. **The core moves old plays** once on upgrade through persistence effects; no shell rewrite.

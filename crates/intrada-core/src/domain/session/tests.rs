@@ -7796,6 +7796,22 @@ fn start_with_no_ticks_opens_on_the_first_suggested_key() {
 }
 
 #[test]
+fn an_item_with_history_offers_no_last_time_and_still_orders_weakest_first() {
+    let now = Utc::now();
+    let mut m = scales_needing_g_major(now);
+    assert_eq!(todays_labels(&m, now)[0], "G major");
+
+    update(
+        &mut m,
+        Event::Session(SessionEvent::StartPlannedSession { now }),
+    );
+
+    let plan = &session_entries(&m)[0].plan;
+    assert_eq!(plan.key, Some(key("G major")));
+    assert!(plan.variation_ids.is_empty());
+}
+
+#[test]
 fn today_s_ticks_clear_on_a_new_day() {
     let now = Utc::now();
     let mut m = scales_needing_g_major(now);
@@ -8416,43 +8432,6 @@ fn a_single_key_item_skipped_after_thirty_seconds_keeps_them() {
     assert_eq!(entry.duration_secs, 30);
     assert_eq!(entry.plays.len(), 1);
     assert_eq!(entry.plays[0].seconds, 30);
-}
-
-#[test]
-fn last_time_on_a_ticked_item_replaces_today_s_keys() {
-    let now = Utc::now();
-    let mut m = scales_model();
-    let at = now - chrono::Duration::days(1);
-    let mut played = SetlistEntry::fixture();
-    played.plan.item_id = "scales".to_string();
-    played.status = EntryStatus::Completed;
-    played.plays = vec![Play {
-        key: Some(key("D major")),
-        started_at: at,
-        seconds: 300,
-        ..Play::fixture()
-    }];
-    m.sessions = vec![PracticeSession {
-        entries: vec![played],
-        started_at: at,
-        completed_at: at,
-        ..PracticeSession::fixture("played-d")
-    }]
-    .into();
-    tick(&mut m, "scales", &["C major", "G major", "D major"], now);
-    update(
-        &mut m,
-        Event::Session(SessionEvent::EditPlannedSession { now }),
-    );
-    let entry_id = session_entries(&m)[0].id.clone();
-    update(
-        &mut m,
-        Event::Session(SessionEvent::ApplyLastTime { entry_id }),
-    );
-
-    let plan = &session_entries(&m)[0].plan;
-    assert_eq!(plan.keys, vec![key("D major")]);
-    assert_eq!(plan.key, Some(key("D major")));
 }
 
 #[test]
