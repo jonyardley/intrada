@@ -78,11 +78,10 @@ struct ReflectionSheet: View {
   /// decision 10).
   let plays: [ReflectionPlay]
   let limits: LimitsView
-  /// The core's rows and the keys each can change to (#2249).
+  /// The core's rows (#2249).
   let finish: FinishSheetView?
   /// The item's live variations, for changing what a row says was played (#2249).
   let variations: [PickerVariationView]
-  let plannedLabel: String?
   /// The core's Finish on time row, worded there; `nil` shows none (#3011).
   let finishOnTime: FinishOnTimeView?
   let onFinishOnTime: (Bool) -> Void
@@ -119,7 +118,6 @@ struct ReflectionSheet: View {
     limits: LimitsView,
     finish: FinishSheetView? = nil,
     variations: [PickerVariationView] = [],
-    plannedLabel: String? = nil,
     finishOnTime: FinishOnTimeView? = nil,
     onFinishOnTime: @escaping (Bool) -> Void = { _ in },
     refusal: String? = nil,
@@ -139,7 +137,6 @@ struct ReflectionSheet: View {
     self.limits = limits
     self.finish = finish
     self.variations = variations
-    self.plannedLabel = plannedLabel
     self.finishOnTime = finishOnTime
     self.onFinishOnTime = onFinishOnTime
     self.refusal = refusal
@@ -429,7 +426,7 @@ struct ReflectionSheet: View {
   }
 
   private func keySheet(_ play: ReflectionPlay) -> some View {
-    let wayRow = finishRow(play).flatMap { $0.canChange ? $0 : nil }
+    let wayRow = finishRow(play).flatMap { $0.canChange && !variations.isEmpty ? $0 : nil }
     return ReflectionKeySheet(
       title: rowTitle(play), tempoRow: tempoRow(for: play.id), limits: limits,
       tempo: tempos[play.id], note: notes[play.id] ?? "",
@@ -451,7 +448,7 @@ struct ReflectionSheet: View {
   }
 
   private var wayChoices: PlayWayChoices {
-    PlayWayChoices(keys: finish?.keys ?? [], variations: variations, planned: plannedLabel)
+    PlayWayChoices(variations: variations)
   }
 
   private func finishRow(_ play: ReflectionPlay) -> FinishRowView? {

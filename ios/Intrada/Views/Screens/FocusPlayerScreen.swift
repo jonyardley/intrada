@@ -51,7 +51,7 @@ struct FocusPlayerScreen: View {
           itemTitle: target.title, elapsedDisplay: target.elapsedDisplay,
           tempoTarget: target.tempoTarget, tempoRows: target.tempos, plays: target.plays,
           limits: limits, finish: target.finish,
-          variations: target.variations, plannedLabel: target.plannedLabel,
+          variations: target.variations,
           finishOnTime: active?.reflection?.finishOnTime,
           onFinishOnTime: { store.send(.session(.setFinishOnTime(on: $0))) },
           refusal: reflectionRefusal, backRefusal: backRefusal, seed: target.seed,
@@ -576,7 +576,6 @@ struct FocusPlayerScreen: View {
     let seed: ReflectionAnswers
     let finish: FinishSheetView?
     let variations: [PickerVariationView]
-    let plannedLabel: String?
   }
 
   private var reflectionTarget: ReflectionTarget? {
@@ -590,7 +589,7 @@ struct FocusPlayerScreen: View {
       tempoTarget: ReflectionSheet.tempoTarget(for: active), reading: draft.reading,
       tempos: draft.tempos, plays: ReflectionPlay.rows(entry.plays), seed: draft.answers,
       finish: active.record.finish,
-      variations: active.currentVariations, plannedLabel: entry.plannedLabel)
+      variations: active.currentVariations)
   }
 
   private func presentReflection(_ active: ActiveSessionView) {

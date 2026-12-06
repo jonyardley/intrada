@@ -142,7 +142,7 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
     let sheet = ReflectionKeySheet(
       title: "D major", tempoRow: row, limits: .preview, tempo: TrackedTempo(row: row),
       note: "Stumbles at the top on the way down.",
-      wayRow: nil, wayChoices: PlayWayChoices(keys: [], variations: [], planned: nil),
+      wayRow: nil, wayChoices: PlayWayChoices(variations: []),
       onWay: { _ in }, onDone: { _, _ in nil })
     assertSnapshot(of: host(sheet), as: config)
   }
@@ -153,7 +153,7 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
     let sheet = ReflectionKeySheet(
       title: "D major", tempoRow: row, limits: .preview, tempo: TrackedTempo(row: row),
       note: "Stumbles at the top on the way down.",
-      wayRow: nil, wayChoices: PlayWayChoices(keys: [], variations: [], planned: nil),
+      wayRow: nil, wayChoices: PlayWayChoices(variations: []),
       refusal: "Keep the note under 500 characters.",
       onWay: { _ in }, onDone: { _, _ in nil })
     assertSnapshot(of: host(sheet), as: config)
@@ -210,7 +210,7 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
     assertSnapshot(of: host(sheet), as: config)
   }
 
-  // A key's sheet, its key changed from D major to G major (#2249).
+  // A key's sheet with its variations to change (#2249).
   func testReflectionSheetChangingWhatWasPlayed() {
     let finish = FinishSheetView.previewWayChoices
     let row = ReflectionTempoView.preview("p1")
@@ -218,12 +218,10 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
       title: "G major", tempoRow: row, limits: .preview, tempo: TrackedTempo(row: row), note: "",
       wayRow: finish.rows.first,
       wayChoices: PlayWayChoices(
-        keys: finish.keys,
         variations: [
           PickerVariationView(id: "v-hs", label: "Hands separately", caption: ""),
           PickerVariationView(id: "v-dot", label: "Dotted rhythms", caption: ""),
-        ],
-        planned: "D major"),
+        ]),
       onWay: { _ in }, onDone: { _, _ in nil })
     assertSnapshot(of: host(sheet), as: config)
   }
