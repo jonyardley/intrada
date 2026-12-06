@@ -13,8 +13,13 @@ struct DefaultsKeysTests {
     #expect(Store.sortDefaultsKey == "intrada.library-sort.v\(librarySortBlobVersion())")
     #expect(Store.profileDefaultsKey == "intrada.profile.v\(profileBlobVersion())")
     #expect(Store.firstRunKey == "intrada.first-run.v\(firstRunBlobVersion())")
-    #expect(Store.practiceDefaultsKey == "intrada.practice-defaults.v4")  // gitleaks:allow
-    #expect(Store.previousPracticeDefaultsKey == "intrada.practice-defaults.v2")  // gitleaks:allow
+    #expect(Store.practiceDefaultsKey == "intrada.practice-defaults.v5")  // gitleaks:allow
+    #expect(
+      Store.carriedPracticeDefaultsKeys.map(\.key) == [
+        "intrada.practice-defaults.v4",  // gitleaks:allow
+        "intrada.practice-defaults.v2",  // gitleaks:allow
+      ])
+    #expect(Store.carriedPracticeDefaultsKeys.map(\.version) == [4, 2])
     #expect(Store.sessionInProgressKey == "intrada.session-in-progress.v\(sessionBlobVersion())")
   }
 }

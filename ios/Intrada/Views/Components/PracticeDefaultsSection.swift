@@ -20,7 +20,7 @@ struct PracticeDefaultsSection: View {
                 save(
                   PracticeDefaults(
                     click: $0, sessionLengthMins: defaults.sessionLengthMins,
-                    startWithWarmUp: defaults.startWithWarmUp))
+                    startWithWarmUp: defaults.startWithWarmUp, itemMinutes: defaults.itemMinutes))
               }),
             label: \.title,
             identifier: { "profile.click.\($0.identifierSuffix)" },
@@ -41,7 +41,7 @@ struct PracticeDefaultsSection: View {
           save(
             PracticeDefaults(
               click: defaults.click, sessionLengthMins: $0,
-              startWithWarmUp: defaults.startWithWarmUp))
+              startWithWarmUp: defaults.startWithWarmUp, itemMinutes: defaults.itemMinutes))
         }
         .padding(IntradaSpacing.card)
         HairlineDivider()
@@ -54,7 +54,7 @@ struct PracticeDefaultsSection: View {
               save(
                 PracticeDefaults(
                   click: defaults.click, sessionLengthMins: defaults.sessionLengthMins,
-                  startWithWarmUp: $0))
+                  startWithWarmUp: $0, itemMinutes: defaults.itemMinutes))
             }),
           identifier: "profile.startWithWarmUp.toggle"
         )
