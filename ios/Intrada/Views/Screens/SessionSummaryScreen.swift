@@ -221,12 +221,11 @@ struct SessionSummaryScreen: View {
     return parts.joined(separator: " · ")
   }
 
-  // A selector per variation, each reading and writing its own play, so the
-  // dial never shows a mean it would then overwrite (#1739 decision 10).
   private func scoreRow(_ entry: SetlistEntryView) -> some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
-      ForEach(entry.plays, id: \.id) { play in
+    VStack(alignment: .leading, spacing: 0) {
+      ForEach(Array(entry.plays.enumerated()), id: \.element.id) { index, play in
         if let scoreRange {
+          if index > 0 { HairlineDivider() }
           StepperRow {
             if entry.plays.count > 1 {
               StepperRowLabel(
@@ -251,6 +250,8 @@ struct SessionSummaryScreen: View {
             }
             .accessibilityIdentifier("summary.mark")
           }
+          .padding(.top, index > 0 ? IntradaSpacing.controlGap : 0)
+          .padding(.bottom, index < entry.plays.count - 1 ? IntradaSpacing.controlGap : 0)
         }
       }
     }
