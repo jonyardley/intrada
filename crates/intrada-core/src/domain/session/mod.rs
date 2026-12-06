@@ -869,7 +869,7 @@ pub use record::Away;
 pub(crate) use record::*;
 pub(crate) use saved::{forget_restored_delete, undo_offer};
 
-pub(crate) use active::back_to;
+pub(crate) use active::can_go_back;
 use active::written_key_as_none;
 use plays::record_tempo_change;
 

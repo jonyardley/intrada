@@ -153,7 +153,7 @@ pub fn play_to_view(play: &Play, entry: &SetlistEntry, labels: &PlayLabels) -> P
                 .map_or(crotchets, |c| c.metre.displayed_bpm(crotchets))
         }),
         score: play.score,
-        is_markable: crate::domain::session::play_would_survive_drop(entry, play),
+        is_markable: crate::domain::session::play_would_survive_drop(entry, play, &[]),
     }
 }
 
@@ -173,12 +173,13 @@ fn play_meta_parts(play: &Play) -> Vec<String> {
 fn reflection_tempos(
     entry: &SetlistEntry,
     draft: &ReflectionDraft,
+    gone_back_from: &[String],
     sheet_click: ClickState,
 ) -> Vec<ReflectionTempoView> {
     entry
         .plays
         .iter()
-        .filter(|play| session::play_would_survive_drop(entry, play))
+        .filter(|play| session::play_would_survive_drop(entry, play, gone_back_from))
         .map(|play| {
             let click = play
                 .click_pattern
@@ -556,6 +557,7 @@ pub fn build_active_session_view(
     labels: &PlayLabels,
     current_variations: &[VariationView],
     defaults: &PracticeDefaults,
+    gone_back_from: &[String],
 ) -> ActiveSessionView {
     let safe_index = active.current_index.min(active.entries.len() - 1);
     let current = active.current_entry();
@@ -631,7 +633,13 @@ pub fn build_active_session_view(
         entries: active
             .entries
             .iter()
-            .map(|e| entry_to_view(e, labels))
+            .map(|e| {
+                let mut view = entry_to_view(e, labels);
+                for (shown, play) in view.plays.iter_mut().zip(&e.plays) {
+                    shown.is_markable = session::play_would_survive_drop(e, play, gone_back_from);
+                }
+                view
+            })
             .collect(),
         current_key,
         current_key_choices,
@@ -668,6 +676,7 @@ pub fn build_active_session_view(
             tempos: reflection_tempos(
                 current,
                 draft,
+                gone_back_from,
                 draft.reading.clone().click.unwrap_or_else(|| ClickState {
                     sounding: defaults.click.sounding(&click_seed_metre),
                     metre: click_seed_metre.clone(),
@@ -691,11 +700,10 @@ pub fn build_active_session_view(
         key_started_at: shares.started_at,
         next_key_share: shares.next,
         key_shares: shares.views,
-        can_go_back: session::back_to(
+        can_go_back: session::can_go_back(
             active,
             item_index.get(current.plan.item_id.as_str()).copied(),
-        )
-        .is_some(),
+        ),
     }
 }
 
@@ -1291,7 +1299,8 @@ mod tests {
                 &items,
                 &PlayLabels::new(),
                 &[],
-                &PracticeDefaults::default()
+                &PracticeDefaults::default(),
+                &[]
             )
             .click_seed_metre,
             metre
@@ -1306,7 +1315,8 @@ mod tests {
                 &items,
                 &PlayLabels::new(),
                 &[],
-                &PracticeDefaults::default()
+                &PracticeDefaults::default(),
+                &[]
             )
             .click_seed_metre,
             Metre::default()
@@ -1349,6 +1359,7 @@ mod tests {
                 &PlayLabels::new(),
                 &[],
                 &PracticeDefaults::default(),
+                &[],
             )
         };
         let first = view(&active);
@@ -1425,7 +1436,7 @@ mod tests {
                 click,
                 ..PracticeDefaults::default()
             };
-            build_active_session_view(&at, &items, &PlayLabels::new(), &[], &defaults)
+            build_active_session_view(&at, &items, &PlayLabels::new(), &[], &defaults, &[])
                 .current_click_sounding
         };
         assert_eq!(sounding(0, ClickStart::TwoAndFour), 0b111_1111);
@@ -1458,7 +1469,8 @@ mod tests {
             click: ClickStart::TwoAndFour,
             ..PracticeDefaults::default()
         };
-        let view = build_active_session_view(&active, &items, &PlayLabels::new(), &[], &defaults);
+        let view =
+            build_active_session_view(&active, &items, &PlayLabels::new(), &[], &defaults, &[]);
         assert_eq!(view.click_seed_opening, 0b111);
     }
 
@@ -1483,6 +1495,7 @@ mod tests {
             &PlayLabels::new(),
             &[],
             &PracticeDefaults::default(),
+            &[],
         );
         assert_eq!(view.next_item_title.as_deref(), Some("Etude"));
     }
@@ -1508,6 +1521,7 @@ mod tests {
             &PlayLabels::new(),
             &[],
             &PracticeDefaults::default(),
+            &[],
         );
         assert!(view.next_item_title.is_none());
     }
@@ -1532,6 +1546,7 @@ mod tests {
             &PlayLabels::new(),
             &[],
             &PracticeDefaults::default(),
+            &[],
         );
         assert_eq!(view.current_item_intention.as_deref(), Some("evenness"));
     }
@@ -1560,6 +1575,7 @@ mod tests {
             &PlayLabels::new(),
             &[],
             &PracticeDefaults::default(),
+            &[],
         );
         assert_eq!(
             view.current_related_piece_title.as_deref(),
@@ -1592,6 +1608,7 @@ mod tests {
             &PlayLabels::new(),
             &[],
             &PracticeDefaults::default(),
+            &[],
         );
         assert!(view.current_related_piece_title.is_none());
     }
@@ -1620,6 +1637,7 @@ mod tests {
             &PlayLabels::new(),
             &[],
             &PracticeDefaults::default(),
+            &[],
         );
         assert!(
             view.current_related_piece_title.is_none(),
@@ -1669,6 +1687,7 @@ mod tests {
             &PlayLabels::new(),
             &[],
             &PracticeDefaults::default(),
+            &[],
         );
         assert_eq!(view.current_item_tempo_marking.as_deref(), Some("Allegro"));
         assert_eq!(view.current_item_tempo_bpm, Some(132));
@@ -1705,6 +1724,7 @@ mod tests {
             &PlayLabels::new(),
             &[],
             &PracticeDefaults::default(),
+            &[],
         );
         assert_eq!(view.current_item_tempo_line.as_deref(), Some("♪ = 176"));
     }
@@ -1727,6 +1747,7 @@ mod tests {
             &PlayLabels::new(),
             &[],
             &PracticeDefaults::default(),
+            &[],
         );
         assert!(view.current_item_tempo_marking.is_none());
         assert!(view.current_item_tempo_bpm.is_none());
@@ -1763,6 +1784,7 @@ mod tests {
             &PlayLabels::new(),
             &[],
             &PracticeDefaults::default(),
+            &[],
         );
         assert_eq!(
             view.current_item_notes.as_deref(),
@@ -1790,6 +1812,7 @@ mod tests {
             &PlayLabels::new(),
             &[],
             &PracticeDefaults::default(),
+            &[],
         );
         assert!(view.current_item_notes.is_none());
     }
@@ -1842,6 +1865,7 @@ mod tests {
             &PlayLabels::new(),
             &variants,
             &PracticeDefaults::default(),
+            &[],
         );
         assert_eq!(
             captions(&view),
@@ -1869,6 +1893,7 @@ mod tests {
             &PlayLabels::new(),
             &variants,
             &PracticeDefaults::default(),
+            &[],
         );
         assert_eq!(
             captions(&view),
@@ -1895,6 +1920,7 @@ mod tests {
             &PlayLabels::new(),
             &variants,
             &PracticeDefaults::default(),
+            &[],
         );
         assert_eq!(captions(&view)[0], ("c", "Not yet played"));
     }
@@ -1913,6 +1939,7 @@ mod tests {
             &PlayLabels::new(),
             &variants,
             &PracticeDefaults::default(),
+            &[],
         );
         assert_eq!(
             captions(&view),
@@ -1940,6 +1967,7 @@ mod tests {
             &PlayLabels::new(),
             &variants,
             &PracticeDefaults::default(),
+            &[],
         );
         assert_eq!(captions(&view)[0], ("c", "Played this session · 0s"));
     }
@@ -1961,6 +1989,7 @@ mod tests {
             &PlayLabels::new(),
             &variants,
             &PracticeDefaults::default(),
+            &[],
         );
         view.key_shares = vec![KeyShareView {
             key: crate::domain::key::Key::parse("G major"),
@@ -2200,6 +2229,7 @@ mod tests {
             &PlayLabels::new(),
             &variants,
             &PracticeDefaults::default(),
+            &[],
         );
         assert_eq!(
             picker_variations(&entry, &variants),
@@ -3056,6 +3086,7 @@ mod tests {
             &PlayLabels::new(),
             &[],
             &PracticeDefaults::default(),
+            &[],
         );
         assert!(view.reflection.is_none());
     }
@@ -3092,6 +3123,7 @@ mod tests {
             &PlayLabels::new(),
             &[],
             &PracticeDefaults::default(),
+            &[],
         );
 
         let reflection = view.reflection.expect("the sheet is open");
@@ -3128,6 +3160,7 @@ mod tests {
             &PlayLabels::new(),
             &[],
             &PracticeDefaults::default(),
+            &[],
         )
         .reflection
         .expect("the sheet is open")

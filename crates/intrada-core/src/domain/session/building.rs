@@ -316,9 +316,16 @@ pub(crate) fn start_score(model: &Model, item_id: &str, way: &PlayWay) -> u8 {
         .unwrap_or(DEFAULT_START_SCORE)
 }
 
-/// An item reopened by Go back starts from the score given this way before
-/// it was left (#3066), else as `start_score`.
-pub(crate) fn sheet_start_score(model: &Model, entry: &SetlistEntry, way: &PlayWay) -> u8 {
+// A scored play keeps its own; an unscored one takes today's in its way (#3066).
+pub(crate) fn sheet_start_score(
+    model: &Model,
+    entry: &SetlistEntry,
+    play: &Play,
+    way: &PlayWay,
+) -> u8 {
+    if let Some(score) = play.score {
+        return score;
+    }
     let item_id = &entry.plan.item_id;
     let wanted = score_way(model, item_id, way);
     entry

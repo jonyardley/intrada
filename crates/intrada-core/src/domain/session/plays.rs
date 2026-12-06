@@ -99,21 +99,26 @@ fn crotchet_tempo(reading: &TempoReading) -> Option<u16> {
 /// entry always keeps at least one, though, so #1739 decision 3's invariant holds and
 /// the item-complete sheet always has a row to mark: dropping the only play
 /// would leave the shell sending a `play_id` the core has just deleted.
-pub(super) fn drop_incidental_play(entry: &mut SetlistEntry) {
+pub(super) fn drop_incidental_play(entry: &mut SetlistEntry, gone_back_from: &[String]) {
     if entry.plays.len() < 2 {
         return;
     }
     let opened = entry.plays[0].clone();
-    entry.plays.retain(|p| !p.is_incidental());
+    entry.plays.retain(|p| !is_stray(p, gone_back_from));
     if entry.plays.is_empty() {
         entry.plays.push(opened);
     }
 }
 
-pub(super) fn drop_incidental_plays(entries: &mut [SetlistEntry]) {
+pub(super) fn drop_incidental_plays(entries: &mut [SetlistEntry], gone_back_from: &[String]) {
     for entry in entries.iter_mut() {
-        drop_incidental_play(entry);
+        drop_incidental_play(entry, gone_back_from);
     }
+}
+
+// A play left by Go back keeps its seconds however short (#3066).
+pub(super) fn is_stray(play: &Play, gone_back_from: &[String]) -> bool {
+    play.is_incidental() && !gone_back_from.contains(&play.id)
 }
 
 /// Whether `play` would still be in `entry.plays` after `drop_incidental_play`
@@ -121,11 +126,15 @@ pub(super) fn drop_incidental_plays(entries: &mut [SetlistEntry]) {
 /// `PrepareReflection` having stamped the open play's real seconds with the
 /// same `now` the terminal transition will use; otherwise an open play
 /// always reads as incidental regardless of how long it ran.
-pub(crate) fn play_would_survive_drop(entry: &SetlistEntry, play: &Play) -> bool {
-    if !play.is_incidental() {
+pub(crate) fn play_would_survive_drop(
+    entry: &SetlistEntry,
+    play: &Play,
+    gone_back_from: &[String],
+) -> bool {
+    if !is_stray(play, gone_back_from) {
         return true;
     }
-    entry.plays.iter().all(Play::is_incidental)
+    entry.plays.iter().all(|p| is_stray(p, gone_back_from))
         && entry.plays.first().is_some_and(|first| first.id == play.id)
 }
 
@@ -231,6 +240,7 @@ pub(super) fn transition_to_summary(
     reading: &TempoReading,
     completion_status: CompletionStatus,
     stamped: bool,
+    gone_back_from: &[String],
 ) -> (SummarySession, TempoStamp) {
     let started = active.current_item_started_at;
     let mut stamp = TempoStamp::NothingToKeep;
@@ -242,10 +252,12 @@ pub(super) fn transition_to_summary(
     }
 
     if completion_status == CompletionStatus::EndedEarly {
-        // An item left by Go back keeps its time (#3066).
+        // An item left by Go back keeps its time, and a skipped one its skip (#3066).
         for entry in active.entries.iter_mut().skip(active.current_index + 1) {
-            if entry.plays.iter().all(Play::is_incidental) {
-                entry.status = EntryStatus::NotAttempted;
+            if entry.plays.iter().all(|p| is_stray(p, gone_back_from)) {
+                if entry.status != EntryStatus::Skipped {
+                    entry.status = EntryStatus::NotAttempted;
+                }
                 entry.duration_secs = 0;
                 entry.plays.clear();
             } else {
@@ -255,7 +267,7 @@ pub(super) fn transition_to_summary(
         }
     }
 
-    drop_incidental_plays(&mut active.entries);
+    drop_incidental_plays(&mut active.entries, gone_back_from);
 
     let summary = SummarySession {
         id: active.id.clone(),

@@ -50,6 +50,8 @@ pub struct Model {
     pub items: Tracked<Vec<Item>>,
     pub sessions: Tracked<Vec<PracticeSession>>,
     pub session_status: SessionStatus,
+    /// Plays left by Go back to a key, kept however short; never saved, so lost on a crash (#3066).
+    pub gone_back_from: Vec<String>,
     /// The finished practice whose write is with the store. Pushed into
     /// `sessions` only when the store acknowledges it; a failure hands it
     /// back to the summary so Save can be tapped again (#974).

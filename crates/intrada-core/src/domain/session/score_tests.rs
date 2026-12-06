@@ -720,6 +720,88 @@ fn a_reopened_item_starts_the_score_from_the_one_given_before() {
     assert_eq!(scores, vec![Some(9), Some(9)]);
 }
 
+fn score_the_open_play(m: &mut Model, at: i64, score: u8) {
+    send(
+        m,
+        SessionEvent::PrepareReflection {
+            now: t(at),
+            reading: TempoReading::silent(),
+        },
+    );
+    let play_id = active(m).entries[0]
+        .open_play()
+        .expect("an open play")
+        .id
+        .clone();
+    send(
+        m,
+        SessionEvent::SubmitReflection {
+            next_item_started_at: t(at),
+            answers: ReflectionAnswers {
+                marks: vec![DraftMark { play_id, score }],
+                ..ReflectionAnswers::default()
+            },
+        },
+    );
+    send(
+        m,
+        SessionEvent::GoBack {
+            now: t(at + 60),
+            reading: TempoReading::silent(),
+        },
+    );
+}
+
+#[test]
+fn going_back_twice_keeps_each_earlier_score() {
+    let mut m = model_with(None);
+    m.sessions = scored_in_g_and_a().into();
+    send(&mut m, SessionEvent::StartBuilding);
+    for item_id in ["p", "q"] {
+        send(
+            &mut m,
+            SessionEvent::AddToSetlist {
+                item_id: item_id.to_string(),
+            },
+        );
+    }
+    send(&mut m, SessionEvent::StartSession { now: t(0) });
+    score_the_open_play(&mut m, 300, 4);
+    score_the_open_play(&mut m, 420, 7);
+    send(
+        &mut m,
+        SessionEvent::PrepareReflection {
+            now: t(540),
+            reading: TempoReading::silent(),
+        },
+    );
+
+    let starts: Vec<u8> = Intrada
+        .view(&m)
+        .active_session
+        .and_then(|v| v.reflection)
+        .expect("the sheet")
+        .tempos
+        .iter()
+        .map(|row| row.start_score)
+        .collect();
+    assert_eq!(starts, vec![4, 7, 7]);
+
+    send(
+        &mut m,
+        SessionEvent::SubmitReflection {
+            next_item_started_at: t(540),
+            answers: ReflectionAnswers::default(),
+        },
+    );
+    let scores: Vec<Option<u8>> = active(&m).entries[0]
+        .plays
+        .iter()
+        .map(|p| p.score)
+        .collect();
+    assert_eq!(scores, vec![Some(4), Some(7), Some(7)]);
+}
+
 #[test]
 fn a_skipped_sheet_writes_no_score() {
     let (mut m, _) = sheet_open_in_g(scored_in_g_and_a());

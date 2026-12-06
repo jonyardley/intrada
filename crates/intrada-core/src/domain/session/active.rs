@@ -83,8 +83,14 @@ pub(super) fn next_item(
     let now = draft.map_or(now, |draft| draft.now);
 
     if active.current_index >= active.entries.len() - 1 {
-        let (summary, stamp) =
-            transition_to_summary(active, now, &reading, CompletionStatus::Completed, stamped);
+        let (summary, stamp) = transition_to_summary(
+            active,
+            now,
+            &reading,
+            CompletionStatus::Completed,
+            stamped,
+            &model.gone_back_from,
+        );
         return finish(model, summary, stamp);
     }
 
@@ -95,7 +101,7 @@ pub(super) fn next_item(
         open_first_play(entry, started);
         stamp = close_play(entry, now, &reading, stamped);
         entry.duration_secs = item_seconds(entry);
-        drop_incidental_play(entry);
+        drop_incidental_play(entry, &model.gone_back_from);
     }
 
     advance(active, next_item_started_at);
@@ -120,7 +126,7 @@ pub(super) fn skip_item(model: &mut Model, now: DateTime<Utc>) -> Command<Effect
 
     if let Some(entry) = active.entries.get_mut(active.current_index) {
         close_open_play(entry, now, &TempoReading::silent());
-        entry.plays.retain(|p| !p.is_incidental());
+        entry.plays.retain(|p| !is_stray(p, &model.gone_back_from));
         if entry.plays.is_empty() {
             // Never started is not practised (#1739 decision 3); once played,
             // skip keeps the time without the scoring sheet (#3010).
@@ -133,7 +139,7 @@ pub(super) fn skip_item(model: &mut Model, now: DateTime<Utc>) -> Command<Effect
     }
 
     if active.current_index >= active.entries.len() - 1 {
-        drop_incidental_plays(&mut active.entries);
+        drop_incidental_plays(&mut active.entries, &model.gone_back_from);
         let summary = SummarySession {
             id: active.id.clone(),
             entries: active.entries.clone(),
@@ -164,8 +170,14 @@ pub(super) fn end_session_early(
     let draft = active.reflection.take();
     let stamped = draft.is_some();
     let now = draft.map_or(now, |draft| draft.now);
-    let (summary, stamp) =
-        transition_to_summary(active, now, &reading, CompletionStatus::EndedEarly, stamped);
+    let (summary, stamp) = transition_to_summary(
+        active,
+        now,
+        &reading,
+        CompletionStatus::EndedEarly,
+        stamped,
+        &model.gone_back_from,
+    );
     finish(model, summary, stamp)
 }
 
@@ -325,9 +337,7 @@ fn advance(active: &mut ActiveSession, started_at: DateTime<Utc>) {
     }
 }
 
-/// An item opens its first play, or one left by Go back carries on where it
-/// stopped in its last way (#3066). Returns the item's clock, backdated by
-/// what its plays already hold.
+// Returns the item's clock, backdated by what its plays already hold (#3066).
 fn carry_on(entry: &mut SetlistEntry, now: DateTime<Utc>, paused: bool) -> DateTime<Utc> {
     if entry.plays.is_empty() {
         open_first_play(entry, now);
@@ -335,8 +345,7 @@ fn carry_on(entry: &mut SetlistEntry, now: DateTime<Utc>, paused: bool) -> DateT
         let way = entry.open_play().map(Play::way).unwrap_or_default();
         entry.plays.push(Play::opened(way, now));
     } else if let Some(play) = entry.open_play_mut() {
-        // HACK(#3066): a full entry cannot open another play, so its last one
-        // reopens; Go back refuses first, so only a hand-made blob lands here.
+        // Only a hand-made blob gets here: Go back is refused on a full entry (#3066).
         play.started_at = backdated(now, play.seconds);
     }
     let Some((open, closed)) = entry.plays.split_last_mut() else {
@@ -363,21 +372,14 @@ fn backdated(at: DateTime<Utc>, secs: u64) -> DateTime<Utc> {
         .unwrap_or(at)
 }
 
-/// Where Go back lands (#3066): the key before the open one in today's order,
-/// else the item before. Never while the item-complete sheet is up.
+/// The key before the open one in today's order, else the item before (#3066).
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub(crate) enum BackTo {
+enum BackTo {
     Key(crate::domain::key::Key),
     Item,
 }
 
-pub(crate) fn back_to(
-    active: &ActiveSession,
-    item: Option<&crate::domain::item::Item>,
-) -> Option<BackTo> {
-    if active.reflection.is_some() {
-        return None;
-    }
+fn back_to(active: &ActiveSession, item: Option<&crate::domain::item::Item>) -> Option<BackTo> {
     let entry = active.current_entry();
     let keys = &entry.plan.keys;
     let at = item
@@ -391,11 +393,29 @@ pub(crate) fn back_to(
     }
 }
 
-const NOTHING_TO_GO_BACK_TO: &str = "There's nothing before this to go back to.";
+// Every play a step back would open fits under the cap (#3066).
+fn has_room(active: &ActiveSession, to: BackTo) -> bool {
+    let index = active.current_index;
+    let from = match to {
+        BackTo::Key(_) => index,
+        BackTo::Item => index - 1,
+    };
+    active.entries[from..=index]
+        .iter()
+        .all(|e| validation::validate_play_capacity(e).is_ok())
+}
 
-/// Going back never deletes recorded time (decided 27 November 2026, #3066):
-/// the play left closes with its seconds, and the one gone back to opens
-/// beside the plays it already holds.
+pub(crate) fn can_go_back(
+    active: &ActiveSession,
+    item: Option<&crate::domain::item::Item>,
+) -> bool {
+    active.reflection.is_none() && back_to(active, item).is_some_and(|to| has_room(active, to))
+}
+
+const NOTHING_TO_GO_BACK_TO: &str = "There's nothing before this to go back to.";
+const GO_BACK_WHILE_SCORING: &str = "Finish scoring this item before you go back.";
+
+// Going back never deletes recorded time (decided 27 November 2026, #3066).
 pub(super) fn go_back(
     model: &mut Model,
     now: DateTime<Utc>,
@@ -405,11 +425,16 @@ pub(super) fn go_back(
         model.raise_error("Not in active state".to_string());
         return crux_core::render::render();
     };
+    if active.reflection.is_some() {
+        model.raise_error(GO_BACK_WHILE_SCORING.to_string());
+        return crux_core::render::render();
+    }
     let entry = active.current_entry();
     let item = model.items.iter().find(|i| i.id == entry.plan.item_id);
     match back_to(active, item) {
         Some(BackTo::Key(key)) => {
             let entry_id = entry.id.clone();
+            let left = entry.open_play().map(|p| p.id.clone());
             let variation_ids = entry
                 .open_play()
                 .map(|p| p.variation_ids.clone())
@@ -418,7 +443,15 @@ pub(super) fn go_back(
                 key: Some(key),
                 variation_ids,
             };
-            switch_play(model, entry_id, way, now, reading)
+            let command = switch_play(model, entry_id, way, now, reading);
+            let SessionStatus::Active(ref active) = model.session_status else {
+                return command;
+            };
+            let open = active.current_entry().open_play().map(|p| p.id.clone());
+            if let Some(left) = left.filter(|left| open.as_ref() != Some(left)) {
+                model.gone_back_from.push(left);
+            }
+            command
         }
         Some(BackTo::Item) => go_back_an_item(model, now, &reading),
         None => {
@@ -437,7 +470,7 @@ fn go_back_an_item(
         return crux_core::render::render();
     };
     let index = active.current_index;
-    // Both items open a play later, one now and one on the way forward again.
+    // Both items open a play later, one now and one on the way forward again (#3066).
     let full = active.entries[index - 1..=index]
         .iter()
         .find_map(|e| validation::validate_play_capacity(e).err());
@@ -462,6 +495,7 @@ fn go_back_an_item(
 
 fn finish(model: &mut Model, summary: SummarySession, stamp: TempoStamp) -> Command<Effect, Event> {
     model.session_status = SessionStatus::Summary(summary);
+    model.gone_back_from.clear();
     model.last_error = None;
     report_stamp(model, stamp);
     crux_core::render::render()
@@ -575,7 +609,7 @@ pub(super) fn submit_reflection(
     let markable = |play_id: &str| {
         entry
             .play(play_id)
-            .is_some_and(|play| play_would_survive_drop(entry, play))
+            .is_some_and(|play| play_would_survive_drop(entry, play, &model.gone_back_from))
     };
     // A stray play offers Change but is dropped as the entry closes, so its
     // way has nothing left to land on.
@@ -598,7 +632,7 @@ pub(super) fn submit_reflection(
         .filter(|play| !answers.marks.iter().any(|m| m.play_id == play.id))
         .map(|play| DraftMark {
             play_id: play.id.clone(),
-            score: sheet_start_score(model, entry, &answers.way_of(play)),
+            score: sheet_start_score(model, entry, play, &answers.way_of(play)),
         })
         .collect();
     answers.marks.extend(kept);

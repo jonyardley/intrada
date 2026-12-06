@@ -188,6 +188,7 @@ pub(crate) fn build_view_at(model: &Model, now: chrono::DateTime<chrono::Utc>) -
                 &labels,
                 current_variations,
                 &model.practice_defaults,
+                &model.gone_back_from,
             );
             // Offered only before the musician has chosen a way (#2249).
             let item_id = &current_entry.plan.item_id;
@@ -208,7 +209,7 @@ pub(crate) fn build_view_at(model: &Model, now: chrono::DateTime<chrono::Utc>) -
                     if let Some(play) = current_entry.play(&row.play_id) {
                         let way = draft.answers.way_of(play);
                         row.last_score = last_score(model, item_id, &way);
-                        row.start_score = sheet_start_score(model, current_entry, &way);
+                        row.start_score = sheet_start_score(model, current_entry, play, &way);
                     }
                 }
             }
