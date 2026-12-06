@@ -110,7 +110,7 @@ pub(super) fn dissolve_pieceless_groups(entries: &mut [SetlistEntry]) {
 fn fresh_building(model: &Model) -> BuildingSession {
     BuildingSession {
         entries: Vec::new(),
-        length_mins: model.practice_defaults.session_length_mins,
+        length_mins: model.practice_defaults.with_length().session_length_mins,
         from_plan: false,
     }
 }
@@ -272,19 +272,16 @@ pub(crate) fn sheet_start_score(
         .unwrap_or_else(|| start_score(model, item_id, way))
 }
 
-pub(super) fn set_session_length(
-    model: &mut Model,
-    length_mins: Option<u16>,
-) -> Command<Effect, Event> {
+pub(super) fn set_session_length(model: &mut Model, length_mins: u16) -> Command<Effect, Event> {
     let SessionStatus::Building(ref mut building) = model.session_status else {
         model.raise_error("A session length can only be set while building".to_string());
         return crux_core::render::render();
     };
-    if let Err(e) = validation::validate_plan_length(&length_mins) {
+    if let Err(e) = validation::validate_plan_length(&Some(length_mins)) {
         model.raise_error(e.to_string());
         return crux_core::render::render();
     }
-    building.length_mins = length_mins;
+    building.length_mins = Some(length_mins);
     model.last_error = None;
     crux_core::render::render()
 }

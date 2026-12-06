@@ -537,10 +537,10 @@ pub enum SessionEvent {
         entry_id: String,
         duration_secs: Option<u32>,
     },
-    /// Today's length for the session being built; `None` switches it off.
-    /// Never changes the musician's preferred length.
+    /// Today's length for the session being built; every session has one
+    /// (#3110). Never changes the musician's preferred length.
     SetSessionLength {
-        length_mins: Option<u16>,
+        length_mins: u16,
     },
     AddToSetlist {
         item_id: String,

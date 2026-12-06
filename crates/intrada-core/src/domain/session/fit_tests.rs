@@ -21,7 +21,7 @@ fn exercise(id: &str, title: &str) -> Item {
 }
 
 /// Four items never played, so each is 10 usual minutes and ranks by title.
-fn building(length_mins: Option<u16>) -> Model {
+fn building(length_mins: u16) -> Model {
     let mut m = Model {
         items: vec![
             exercise("a", "Arpeggios"),
@@ -78,7 +78,7 @@ fn row(id: &str, minutes: Option<u32>) -> (String, Option<u32>) {
 
 #[test]
 fn a_full_plan_with_one_more_item_reads_over_and_trims_back_to_the_length() {
-    let mut m = building(Some(60));
+    let mut m = building(60);
     add_timed(&mut m, "a", Some(60));
     add_timed(&mut m, "b", Some(12));
 
@@ -102,7 +102,7 @@ fn a_full_plan_with_one_more_item_reads_over_and_trims_back_to_the_length() {
 
 #[test]
 fn trim_leaves_a_plan_that_is_not_over_alone() {
-    let mut m = building(Some(60));
+    let mut m = building(60);
     add_timed(&mut m, "a", Some(15));
 
     send(&mut m, SessionEvent::TrimToFit);
@@ -113,7 +113,7 @@ fn trim_leaves_a_plan_that_is_not_over_alone() {
 
 #[test]
 fn a_short_plan_offers_fill_and_stretch_and_stretch_fills_the_length() {
-    let mut m = building(Some(60));
+    let mut m = building(60);
     add_timed(&mut m, "a", Some(10));
     add_timed(&mut m, "b", Some(5));
     add_timed(&mut m, "c", None);
@@ -136,7 +136,7 @@ fn a_short_plan_offers_fill_and_stretch_and_stretch_fills_the_length() {
 
 #[test]
 fn stretch_stops_at_sixty_minutes_a_row() {
-    let mut m = building(Some(120));
+    let mut m = building(120);
     add_timed(&mut m, "a", Some(45));
 
     send(&mut m, SessionEvent::StretchToFit);
@@ -150,7 +150,7 @@ fn stretch_stops_at_sixty_minutes_a_row() {
 
 #[test]
 fn fill_adds_ranked_items_not_yet_planned_while_they_fit() {
-    let mut m = building(Some(25));
+    let mut m = building(25);
     add_timed(&mut m, "a", Some(10));
 
     send(&mut m, SessionEvent::FillWithSuggestions { now: now() });
@@ -161,7 +161,7 @@ fn fill_adds_ranked_items_not_yet_planned_while_they_fit() {
 
 #[test]
 fn fill_adds_nothing_when_nothing_fits_and_is_then_not_offered() {
-    let mut m = building(Some(15));
+    let mut m = building(15);
     add_timed(&mut m, "a", Some(10));
 
     assert_eq!(fit(&m).expect("fit").offers, [FitOffer::StretchToFit]);
@@ -169,25 +169,6 @@ fn fill_adds_nothing_when_nothing_fits_and_is_then_not_offered() {
     send(&mut m, SessionEvent::FillWithSuggestions { now: now() });
 
     assert_eq!(planned(&m), [row("a", Some(10))]);
-}
-
-#[test]
-fn without_a_length_there_is_no_fit_and_the_events_are_refused() {
-    let mut m = building(None);
-    add_timed(&mut m, "a", Some(10));
-
-    assert_eq!(fit(&m), None);
-    for event in [
-        SessionEvent::TrimToFit,
-        SessionEvent::StretchToFit,
-        SessionEvent::FillWithSuggestions { now: now() },
-        SessionEvent::SetLengthToPlan,
-    ] {
-        m.last_error = None;
-        send(&mut m, event);
-        assert_eq!(m.last_error.as_deref(), Some("Set a session length first"));
-        assert_eq!(planned(&m), [row("a", Some(10))]);
-    }
 }
 
 #[test]
@@ -242,7 +223,7 @@ fn the_fit_events_and_view_round_trip_on_ffi_bincode_wire() {
 
 #[test]
 fn set_length_to_plan_makes_the_session_as_long_as_the_plan_and_keeps_the_rows() {
-    let mut m = building(Some(10));
+    let mut m = building(10);
     add_timed(&mut m, "a", Some(15));
     add_timed(&mut m, "b", Some(6));
     add_timed(&mut m, "c", None);
@@ -269,7 +250,7 @@ fn set_length_to_plan_makes_the_session_as_long_as_the_plan_and_keeps_the_rows()
 
 #[test]
 fn set_length_to_plan_leaves_a_plan_that_is_not_over_alone() {
-    let mut m = building(Some(30));
+    let mut m = building(30);
     add_timed(&mut m, "a", Some(15));
 
     send(&mut m, SessionEvent::SetLengthToPlan);
@@ -280,7 +261,7 @@ fn set_length_to_plan_leaves_a_plan_that_is_not_over_alone() {
 
 #[test]
 fn a_plan_longer_than_the_longest_session_is_not_offered_its_own_length() {
-    let mut m = building(Some(120));
+    let mut m = building(120);
     add_timed(&mut m, "a", Some(60));
     add_timed(&mut m, "b", Some(60));
     add_timed(&mut m, "c", Some(1));
@@ -294,7 +275,7 @@ fn a_plan_longer_than_the_longest_session_is_not_offered_its_own_length() {
 
 #[test]
 fn a_plan_at_the_longest_session_is_offered_its_own_length() {
-    let mut m = building(Some(119));
+    let mut m = building(119);
     add_timed(&mut m, "a", Some(60));
     add_timed(&mut m, "b", Some(60));
 
@@ -306,7 +287,7 @@ fn a_plan_at_the_longest_session_is_offered_its_own_length() {
 
 #[test]
 fn an_over_plan_of_one_minute_rows_offers_only_its_own_length() {
-    let mut m = building(Some(10));
+    let mut m = building(10);
     for id in ["a", "b", "c", "d"] {
         add_timed(&mut m, id, Some(1));
     }
@@ -341,7 +322,7 @@ fn played(active: &ActiveSession) -> Vec<(String, Option<u32>)> {
 
 #[test]
 fn start_trims_an_over_plan_to_the_session_length_and_leaves_untimed_rows_alone() {
-    let mut m = building(Some(10));
+    let mut m = building(10);
     add_timed(&mut m, "a", Some(15));
     add_timed(&mut m, "b", None);
     add_timed(&mut m, "c", Some(6));
@@ -357,7 +338,7 @@ fn start_trims_an_over_plan_to_the_session_length_and_leaves_untimed_rows_alone(
 
 #[test]
 fn start_stretches_an_under_plan_to_the_session_length() {
-    let mut m = building(Some(30));
+    let mut m = building(30);
     add_timed(&mut m, "a", Some(10));
     add_timed(&mut m, "b", Some(5));
 
@@ -385,7 +366,7 @@ fn played_secs(active: &ActiveSession) -> Vec<Option<u32>> {
 
 #[test]
 fn start_leaves_an_under_plan_alone_when_a_row_is_untimed() {
-    let mut m = building(Some(30));
+    let mut m = building(30);
     add_timed(&mut m, "a", Some(10));
     add_timed(&mut m, "b", None);
     add_timed(&mut m, "c", Some(5));
@@ -401,7 +382,7 @@ fn start_leaves_an_under_plan_alone_when_a_row_is_untimed() {
 
 #[test]
 fn start_keeps_a_plan_exact_to_the_second_even_when_its_minutes_round_over() {
-    let mut m = building(Some(10));
+    let mut m = building(10);
     add_timed(&mut m, "a", Some(6));
     add_timed(&mut m, "b", Some(5));
     set_secs(&mut m, &[330, 270]);
@@ -414,7 +395,7 @@ fn start_keeps_a_plan_exact_to_the_second_even_when_its_minutes_round_over() {
 
 #[test]
 fn start_stretches_a_plan_whose_minutes_round_to_the_length_but_fall_short() {
-    let mut m = building(Some(10));
+    let mut m = building(10);
     add_timed(&mut m, "a", Some(5));
     add_timed(&mut m, "b", Some(5));
     set_secs(&mut m, &[270, 270]);
@@ -426,7 +407,7 @@ fn start_stretches_a_plan_whose_minutes_round_to_the_length_but_fall_short() {
 
 #[test]
 fn start_trims_a_row_a_few_seconds_over_to_the_length() {
-    let mut m = building(Some(10));
+    let mut m = building(10);
     add_timed(&mut m, "a", Some(10));
     set_secs(&mut m, &[610]);
 
@@ -437,7 +418,7 @@ fn start_trims_a_row_a_few_seconds_over_to_the_length() {
 
 #[test]
 fn start_raises_the_length_when_rows_at_one_minute_still_run_over() {
-    let mut m = building(Some(10));
+    let mut m = building(10);
     add_timed(&mut m, "a", Some(1));
     let SessionStatus::Building(b) = &mut m.session_status else {
         panic!("not building");
@@ -457,7 +438,7 @@ fn start_raises_the_length_when_rows_at_one_minute_still_run_over() {
 
 #[test]
 fn start_keeps_the_length_when_the_one_minute_rows_pass_the_longest_session() {
-    let mut m = building(Some(120));
+    let mut m = building(120);
     add_timed(&mut m, "a", Some(1));
     let SessionStatus::Building(b) = &mut m.session_status else {
         panic!("not building");
@@ -476,20 +457,8 @@ fn start_keeps_the_length_when_the_one_minute_rows_pass_the_longest_session() {
 }
 
 #[test]
-fn start_without_a_length_keeps_the_planned_minutes() {
-    let mut m = building(None);
-    add_timed(&mut m, "a", Some(15));
-    add_timed(&mut m, "b", Some(6));
-
-    let active = start(&mut m);
-
-    assert_eq!(played(&active), [row("a", Some(15)), row("b", Some(6))]);
-    assert_eq!(active.length_mins, None);
-}
-
-#[test]
 fn start_with_only_untimed_rows_keeps_them_untimed() {
-    let mut m = building(Some(10));
+    let mut m = building(10);
     add_timed(&mut m, "a", None);
 
     let active = start(&mut m);
@@ -499,7 +468,7 @@ fn start_with_only_untimed_rows_keeps_them_untimed() {
 
 #[test]
 fn with_a_length_start_names_the_length_the_clock_counts() {
-    let mut m = building(Some(10));
+    let mut m = building(10);
     add_timed(&mut m, "a", Some(15));
     add_timed(&mut m, "b", Some(6));
 

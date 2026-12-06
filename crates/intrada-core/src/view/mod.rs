@@ -243,7 +243,7 @@ pub(crate) fn build_view_at(model: &Model, now: chrono::DateTime<chrono::Utc>) -
             model.session_status,
             SessionStatus::Active(_) | SessionStatus::Summary(_)
         ),
-        practice_defaults: model.practice_defaults,
+        practice_defaults: model.practice_defaults.with_length(),
         first_run: build_first_run_view(model),
         variations: cached.variation_options.clone(),
         undo_delete: crate::domain::session::undo_offer(model),

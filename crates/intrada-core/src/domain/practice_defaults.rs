@@ -76,6 +76,19 @@ impl PracticeDefaults {
         })
     }
 
+    /// Every session has a length (#3110). The blob keeps its optional
+    /// field, so a length switched off before stays readable and reads as
+    /// the app's default.
+    pub fn with_length(self) -> Self {
+        Self {
+            session_length_mins: Some(
+                self.session_length_mins
+                    .unwrap_or(validation::DEFAULT_SESSION_LENGTH_MINS),
+            ),
+            ..self
+        }
+    }
+
     fn clamped(self) -> Self {
         Self {
             session_length_mins: self
@@ -104,6 +117,7 @@ pub fn handle_practice_defaults_event(
 ) -> Command<Effect, Event> {
     match event {
         PracticeDefaultsEvent::Save(defaults) => {
+            let defaults = defaults.with_length();
             if let Err(e) = validation::validate_session_length(&defaults.session_length_mins) {
                 model.raise_error(e.to_string());
                 return crux_core::render::render();
@@ -253,16 +267,36 @@ mod tests {
     }
 
     #[test]
-    fn save_can_switch_the_session_length_off() {
+    fn a_save_with_no_session_length_stores_the_app_default() {
         let mut model = Model::default();
         let _ = send(&mut model, PracticeDefaultsEvent::Save(fixture()));
         let off = PracticeDefaults {
             session_length_mins: None,
             ..fixture()
         };
+        let stored = PracticeDefaults {
+            session_length_mins: Some(validation::DEFAULT_SESSION_LENGTH_MINS),
+            ..fixture()
+        };
         let mut cmd = send(&mut model, PracticeDefaultsEvent::Save(off));
-        assert_eq!(model.practice_defaults.session_length_mins, None);
-        assert_eq!(emits_save(&mut cmd), Some(off));
+        assert_eq!(model.practice_defaults, stored);
+        assert_eq!(emits_save(&mut cmd), Some(stored));
+    }
+
+    #[test]
+    fn the_view_always_shows_a_session_length() {
+        let mut model = Model::default();
+        let _ = send(
+            &mut model,
+            PracticeDefaultsEvent::Loaded(PracticeDefaults {
+                session_length_mins: None,
+                ..fixture()
+            }),
+        );
+        assert_eq!(
+            Intrada.view(&model).practice_defaults.session_length_mins,
+            Some(validation::DEFAULT_SESSION_LENGTH_MINS)
+        );
     }
 
     #[test]

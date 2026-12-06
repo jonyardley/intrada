@@ -268,7 +268,7 @@ fn start_building_with_unknown_item_stays_idle() {
 
 // ── The countdown clock (#2789) ──────────────────────────────────
 
-fn start_with_length(length_mins: Option<u16>, now: DateTime<Utc>) -> Model {
+fn start_with_length(length_mins: u16, now: DateTime<Utc>) -> Model {
     let mut m = model_with_library();
     update(&mut m, Event::Session(SessionEvent::StartBuilding));
     update(
@@ -287,7 +287,7 @@ fn start_with_length(length_mins: Option<u16>, now: DateTime<Utc>) -> Model {
 
 #[test]
 fn starting_a_timed_session_carries_todays_length() {
-    let m = start_with_length(Some(30), Utc::now());
+    let m = start_with_length(30, Utc::now());
     let SessionStatus::Active(ref active) = m.session_status else {
         panic!("expected Active");
     };
@@ -297,7 +297,7 @@ fn starting_a_timed_session_carries_todays_length() {
 #[test]
 fn a_timed_session_ends_at_its_start_plus_the_length() {
     let now = Utc::now();
-    let m = start_with_length(Some(30), now);
+    let m = start_with_length(30, now);
     let view = Intrada.view(&m).active_session.expect("active view");
     assert_eq!(
         view.ends_at,
@@ -307,15 +307,20 @@ fn a_timed_session_ends_at_its_start_plus_the_length() {
 
 #[test]
 fn the_end_instant_round_trips_on_ffi_bincode_wire() {
-    let m = start_with_length(Some(30), Utc::now());
+    let m = start_with_length(30, Utc::now());
     let view = Intrada.view(&m).active_session.expect("active view");
     assert!(view.ends_at.is_some());
     crate::domain::types::assert_round_trips(view);
 }
 
+/// A session started before #3110, recovered or stored, may have no length.
 #[test]
 fn a_session_with_no_length_has_no_end() {
-    let m = start_with_length(None, Utc::now());
+    let mut m = start_with_length(30, Utc::now());
+    let SessionStatus::Active(ref mut active) = m.session_status else {
+        panic!("expected Active");
+    };
+    active.length_mins = None;
     let view = Intrada.view(&m).active_session.expect("active view");
     assert_eq!(view.ends_at, None);
 }
@@ -7096,7 +7101,7 @@ fn today_length(model: &Model) -> Option<u16> {
 
 type StartBuild = fn(&mut Model);
 
-fn set_today(model: &mut Model, length_mins: Option<u16>) {
+fn set_today(model: &mut Model, length_mins: u16) {
     update(
         model,
         Event::Session(SessionEvent::SetSessionLength { length_mins }),
@@ -7119,11 +7124,18 @@ fn every_way_into_the_builder_starts_at_the_preferred_length() {
         }),
     ];
     for (name, start) in starts {
-        for preferred in [Some(25), None] {
+        for (preferred, expected) in [
+            (Some(25), 25),
+            (None, crate::validation::DEFAULT_SESSION_LENGTH_MINS),
+        ] {
             let mut m = linked_model();
             prefer_length(&mut m, preferred);
             start(&mut m);
-            assert_eq!(today_length(&m), preferred, "{name} with {preferred:?}");
+            assert_eq!(
+                today_length(&m),
+                Some(expected),
+                "{name} with {preferred:?}"
+            );
         }
     }
 }
@@ -7134,14 +7146,10 @@ fn todays_length_changes_the_build_and_leaves_the_preference_alone() {
     prefer_length(&mut m, Some(40));
     update(&mut m, Event::Session(SessionEvent::StartBuilding));
 
-    set_today(&mut m, Some(10));
+    set_today(&mut m, 10);
     assert_eq!(today_length(&m), Some(10));
     assert_eq!(m.practice_defaults.session_length_mins, Some(40));
     assert_eq!(m.last_error, None);
-
-    set_today(&mut m, None);
-    assert_eq!(today_length(&m), None, "today can be switched off");
-    assert_eq!(m.practice_defaults.session_length_mins, Some(40));
 }
 
 #[test]
@@ -7150,7 +7158,7 @@ fn todays_length_out_of_range_is_refused_and_keeps_the_last() {
         let mut m = model_with_library();
         prefer_length(&mut m, Some(30));
         update(&mut m, Event::Session(SessionEvent::StartBuilding));
-        set_today(&mut m, Some(length));
+        set_today(&mut m, length);
         assert_eq!(today_length(&m), Some(30), "length {length}");
         assert!(m.last_error.is_some(), "length {length}");
     }
@@ -7159,7 +7167,7 @@ fn todays_length_out_of_range_is_refused_and_keeps_the_last() {
 #[test]
 fn todays_length_is_refused_outside_building() {
     let mut m = model_with_library();
-    set_today(&mut m, Some(30));
+    set_today(&mut m, 30);
     assert!(matches!(m.session_status, SessionStatus::Idle));
     assert!(m.last_error.is_some());
 }
@@ -7188,17 +7196,14 @@ fn the_builder_view_carries_todays_length() {
 
     assert_eq!(view(&m).length_mins, Some(30));
 
-    set_today(&mut m, None);
-    assert_eq!(view(&m).length_mins, None);
+    set_today(&mut m, 45);
+    assert_eq!(view(&m).length_mins, Some(45));
 }
 
 #[test]
 fn set_session_length_round_trips_on_ffi_bincode_wire() {
     crate::domain::types::assert_round_trips(Event::Session(SessionEvent::SetSessionLength {
-        length_mins: Some(45),
-    }));
-    crate::domain::types::assert_round_trips(Event::Session(SessionEvent::SetSessionLength {
-        length_mins: None,
+        length_mins: 45,
     }));
 }
 
@@ -7563,9 +7568,7 @@ fn a_length_change_in_the_builder_keeps_the_planned_entries() {
 
     update(
         &mut m,
-        Event::Session(SessionEvent::SetSessionLength {
-            length_mins: Some(30),
-        }),
+        Event::Session(SessionEvent::SetSessionLength { length_mins: 30 }),
     );
 
     assert_eq!(ids(&m), seeded);
@@ -7582,11 +7585,11 @@ fn a_typed_length_steps_on_by_whole_minutes_in_the_builder() {
     );
 
     for length in [28, 18] {
-        set_today(&mut m, Some(length));
+        set_today(&mut m, length);
         assert_eq!(m.last_error, None, "{length} minutes");
         assert_eq!(today_length(&m), Some(length));
     }
-    set_today(&mut m, Some(121));
+    set_today(&mut m, 121);
     assert!(m.last_error.is_some());
     assert_eq!(today_length(&m), Some(18));
 }
@@ -8551,9 +8554,7 @@ fn three_timed_items_sheet_open() -> (Model, DateTime<Utc>) {
     }
     update(
         &mut m,
-        Event::Session(SessionEvent::SetSessionLength {
-            length_mins: Some(15),
-        }),
+        Event::Session(SessionEvent::SetSessionLength { length_mins: 15 }),
     );
     update(&mut m, Event::Session(SessionEvent::StartSession { now }));
     let stopped = now + chrono::Duration::seconds(540);
