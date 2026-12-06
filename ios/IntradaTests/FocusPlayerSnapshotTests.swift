@@ -267,9 +267,22 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
     assertSnapshot(of: orientationBand(.remaining(1710)), as: .image(precision: 0.99))
   }
 
+  // No session length set: the clock counts up from zero.
+  func testOrientationBandCountsUpWithoutALength() {
+    assertSnapshot(of: orientationBand(.elapsed(252)), as: .image(precision: 0.99))
+  }
+
   // Past the length the clock reads time over and the session carries on (#2789).
   func testOrientationBandShowsTimeOver() {
     assertSnapshot(of: orientationBand(.remaining(-135)), as: .image(precision: 0.99))
+  }
+
+  // The largest allowed text on the pinned iPhone 13 width, with the widest
+  // caption: the clock keeps its size where it fits and the label stays centred and whole.
+  func testOrientationBandAtLargestText() {
+    assertSnapshot(
+      of: orientationBand(.elapsed(3732)).dynamicTypeSize(.xxxLarge),
+      as: .image(precision: 0.99))
   }
 
   /// The variation chip, on the one screen where space is tightest (#1739).
