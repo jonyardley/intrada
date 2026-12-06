@@ -566,10 +566,9 @@ struct SessionBuilderScreen: View {
         Image(systemName: "play.fill")
         Text(setlist?.startTitle ?? "Start session")
       }
-      .accessibilityIdentifier("builder.start")
-      .accessibilityElement(children: .ignore)
       .accessibilityLabel("Start session")
       .accessibilityValue(startValue)
+      .accessibilityIdentifier("builder.start")
     }
     .padding(.horizontal, IntradaSpacing.card)
     .padding(.top, IntradaSpacing.cardCompact)
