@@ -21,7 +21,7 @@ const MINUTES_PER_KEY: u32 = 3;
 pub struct PlanRowView {
     pub item_id: String,
     pub title: String,
-    /// "Piece · a priority"; the warm-up row says only its kind.
+    /// "Piece · a priority"; the warm-up row says its kind and "warm-up".
     pub reason: String,
     pub minutes: u32,
     pub kind: ItemKind,
@@ -154,7 +154,12 @@ pub(crate) fn fill(
         .find(|r| warm_up_on && r.item.include_in_warm_up && r.item.usual_minutes <= length);
     let mut fitted = chosen.map_or(0, |r| r.item.usual_minutes);
     let mut total = chosen.map_or(0, |r| minutes_of(r.item));
-    let warm_up = chosen.map(|r| plan_row(r.item, kind_word(&r.item.item_type).to_string()));
+    let warm_up = chosen.map(|r| {
+        plan_row(
+            r.item,
+            format!("{} · warm-up", kind_word(&r.item.item_type)),
+        )
+    });
     let mut rows = Vec::new();
 
     for candidate in &ranked {
@@ -626,7 +631,7 @@ mod tests {
         assert_eq!(
             reasons,
             [
-                "Exercise",
+                "Exercise · warm-up",
                 "Piece · a priority",
                 "Exercise · going cold after 2 weeks"
             ]

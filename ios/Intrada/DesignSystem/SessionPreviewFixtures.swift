@@ -234,6 +234,9 @@
     static var previewWarmUpOff: PlanView {
       preview(warmUp: nil, warmUpEnabled: false, rows: [.previewBach, .previewClair])
     }
+    static var previewEmptyPlan: PlanView {
+      preview(warmUp: nil, hasWarmUpItems: false, warmUpEnabled: false, rows: [])
+    }
     static var previewWithKeys: PlanView {
       preview(rows: [.previewBach, .previewScalesWithKeys])
     }
@@ -254,7 +257,7 @@
   extension PlanRowView {
     static var previewScales: PlanRowView {
       PlanRowView(
-        itemId: "plan-scales", title: "Major scales", reason: "Exercise", minutes: 3,
+        itemId: "plan-scales", title: "Major scales", reason: "Exercise · warm-up", minutes: 3,
         kind: .exercise, keys: [], keysReason: "")
     }
     static var previewScalesWithKeys: PlanRowView {

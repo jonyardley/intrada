@@ -155,8 +155,8 @@ struct PracticeScreen: View {
     if let plan {
       VStack(alignment: .leading, spacing: IntradaSpacing.section) {
         lengthSection(plan)
-        warmUpSection(plan)
-        sessionSection(plan)
+        warmUpHint(plan)
+        planSection(plan)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     } else {
@@ -189,15 +189,11 @@ struct PracticeScreen: View {
     }
   }
 
-  @ViewBuilder private func warmUpSection(_ plan: PlanView) -> some View {
-    if plan.warmUpEnabled {
+  @ViewBuilder private func warmUpHint(_ plan: PlanView) -> some View {
+    if plan.warmUpEnabled && plan.warmUp == nil {
       VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
         SectionTitle("Warm-up")
-        if let row = plan.warmUp {
-          planRow(row).cardSurface()
-        } else {
-          emptyWarmUpCard
-        }
+        emptyWarmUpCard
       }
     }
   }
@@ -222,22 +218,54 @@ struct PracticeScreen: View {
     .cardSurface()
   }
 
-  private func sessionSection(_ plan: PlanView) -> some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
-      SectionHeader(
-        title: "Session",
-        action: .init(title: "Change", identifier: "practice.plan.change", perform: editPlan))
-      if !plan.rows.isEmpty {
+  private func planSection(_ plan: PlanView) -> some View {
+    let rows = (plan.warmUp.map { [$0] } ?? []) + plan.rows
+    return VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+      HStack(alignment: .firstTextBaseline) {
+        SectionHeader(title: "Today's plan")
+        Spacer(minLength: IntradaSpacing.controlGap)
+        changeButton
+      }
+      if rows.isEmpty {
+        emptyPlan
+      } else {
         VStack(spacing: 0) {
-          ForEach(Array(plan.rows.enumerated()), id: \.element.itemId) { index, row in
+          ForEach(Array(rows.enumerated()), id: \.element.itemId) { index, row in
             if index > 0 { HairlineDivider().padding(.leading, IntradaSpacing.card) }
             planRow(row)
           }
         }
         .cardSurface()
       }
-      AddRowButton(title: "Add piece or exercise", style: .plain, action: editPlan)
     }
+  }
+
+  private var emptyPlan: some View {
+    VStack(spacing: IntradaSpacing.cardCompact) {
+      Image(systemName: "music.note.list")
+        .iconSize(.hero)
+        .foregroundStyle(IntradaColor.accent.opacity(IntradaOpacity.dimmed))
+      Text("Nothing in today's plan yet. Change it to add a piece or exercise.")
+        .font(IntradaFont.body)
+        .foregroundStyle(IntradaColor.inkSecondary)
+        .multilineTextAlignment(.center)
+    }
+    .accessibilityElement(children: .combine)
+    .frame(maxWidth: .infinity)
+    .padding(.vertical, IntradaSpacing.section)
+  }
+
+  private var changeButton: some View {
+    Button(action: editPlan) {
+      Text("Change")
+        .font(IntradaFont.bodyMedium)
+        .foregroundStyle(IntradaColor.accent)
+        .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel("Change today's plan")
+    .accessibilityIdentifier("practice.plan.change")
   }
 
   private func planRow(_ row: PlanRowView) -> some View {
@@ -259,7 +287,11 @@ struct PracticeScreen: View {
         .accessibilityLabel(
           [row.title, row.reason.replacingOccurrences(of: " · ", with: ", ")]
             .joined(separator: ", "))
-        minutesStepper(row)
+        Text("\(row.minutes) min")
+          .font(IntradaFont.secondary)
+          .monospacedDigit()
+          .foregroundStyle(IntradaColor.inkSecondary)
+          .accessibilityLabel(minutesPhrase(row.minutes))
       }
       if !ticked.isEmpty {
         keysButton(row, ticked: ticked)
@@ -270,37 +302,6 @@ struct PracticeScreen: View {
   }
 
   private static let barWidth: CGFloat = 4
-
-  @ViewBuilder private func minutesStepper(_ row: PlanRowView) -> some View {
-    let limits = store.viewModel?.limits
-    let minutes = Int(row.minutes)
-    HStack(spacing: 0) {
-      TempoStepButton(
-        systemImage: "minus", label: "Fewer minutes for \(row.title)",
-        isEnabled: limits.map { minutes > Int($0.plannedDurationMinMins) } ?? true
-      ) { setMinutes(minutes - 1, for: row) }
-      .accessibilityIdentifier("practice.plan.minutes.minus")
-      Text("\(row.minutes) min")
-        .font(IntradaFont.secondary)
-        .monospacedDigit()
-        .foregroundStyle(IntradaColor.inkSecondary)
-        .accessibilityLabel(minutesPhrase(minutes))
-        .accessibilityIdentifier("practice.plan.minutes.value")
-      TempoStepButton(
-        systemImage: "plus", label: "More minutes for \(row.title)",
-        isEnabled: limits.map { minutes < Int($0.plannedDurationMaxMins) } ?? true
-      ) { setMinutes(minutes + 1, for: row) }
-      .accessibilityIdentifier("practice.plan.minutes.plus")
-    }
-  }
-
-  private func setMinutes(_ minutes: Int, for row: PlanRowView) {
-    store.send(
-      .session(
-        .setTodaysMinutes(
-          itemId: row.itemId, minutes: UInt32(clamping: minutes),
-          now: SessionClock.nowRFC3339())))
-  }
 
   private func keysButton(_ row: PlanRowView, ticked: [String]) -> some View {
     Button {

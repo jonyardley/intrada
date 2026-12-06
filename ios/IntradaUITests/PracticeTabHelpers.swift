@@ -10,7 +10,9 @@ extension XCUIApplication {
   /// card, for a blank builder.
   @MainActor
   func openEmptyBuilder(file: StaticString = #filePath, line: UInt = #line) {
-    control("practice.plan.change", spoken: "Change", timeout: 10, file: file, line: line).tap()
+    control(
+      "practice.plan.change", spoken: "Change today's plan", timeout: 10, file: file, line: line
+    ).tap()
     let planRows = descendants(matching: .any).matching(identifier: "builder.row")
     XCTAssertTrue(
       planRows.firstMatch.waitForExistence(timeout: 10), "the plan's rows in the builder",

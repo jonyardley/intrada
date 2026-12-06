@@ -34,7 +34,7 @@ final class PracticeSuggestionUITests: XCTestCase {
     let app = launchSeeded()
     app.tabBars.buttons["Practice"].tap()
 
-    app.control("practice.plan.change", spoken: "Change", timeout: 10).tap()
+    app.control("practice.plan.change", spoken: "Change today's plan", timeout: 10).tap()
 
     XCTAssertTrue(
       app.element("builder.row").waitForExistence(timeout: 10),
