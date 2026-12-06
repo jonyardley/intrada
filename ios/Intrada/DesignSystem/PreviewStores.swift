@@ -483,6 +483,10 @@
       Store(bridge: PreviewBridge(summary: .previewSummaryEndedEarly))
     }
 
+    static var previewSummaryLongTitle: Store {
+      Store(bridge: PreviewBridge(summary: .previewSummaryLongTitle))
+    }
+
     /// Progress: a populated analytics view (dial, consistency, recent
     /// mastery) plus two practised exercises with variations, so the coverage
     /// section renders (#1739).

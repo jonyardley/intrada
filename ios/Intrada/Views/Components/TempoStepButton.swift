@@ -81,12 +81,6 @@ enum HoldRepeat {
   }
 }
 
-/// The least width between a stepper's rings, the same for every stepper, so
-/// the minus and plus line up down a screen; larger text widens it past this.
-enum StepperValue {
-  static let width: CGFloat = 88
-}
-
 private struct PressDimming: ButtonStyle {
   let onPress: (Bool) -> Void
 

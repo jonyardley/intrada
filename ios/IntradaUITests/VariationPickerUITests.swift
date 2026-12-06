@@ -142,11 +142,12 @@ final class VariationPickerUITests: XCTestCase {
     XCTAssertTrue(
       summaryPlain.waitForExistence(timeout: 10), "the summary marks each variation separately")
     XCTAssertEqual(
-      summaryPlain.value as? String, "\(plain) of 10", "the plain play kept the score it was given")
+      summaryPlain.value as? String, "\(plain), today", "the plain play kept the score it was given"
+    )
     XCTAssertEqual(
       app.mark("summary.mark", "Confidence for Major Scales, C major \u{00B7} Hands separately")
         .value as? String,
-      "\(hands) of 10",
+      "\(hands), today",
       "and hands separately kept its own rather than the plain one's")
 
     app.discardSummary()
