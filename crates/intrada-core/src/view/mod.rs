@@ -137,9 +137,10 @@ pub(crate) fn build_view_at(model: &Model, now: chrono::DateTime<chrono::Utc>) -
                 })
                 .collect();
             let summary = builder_summary(total_duration_summary.as_deref(), &blocks, item_count);
-            let start_title = match &total_duration_summary {
-                Some(total) => format!("Start session \u{b7} {total}"),
-                None => "Start session".to_string(),
+            let start_title = match (building.length_mins, &total_duration_summary) {
+                (Some(length), _) => format!("Start session \u{b7} {length} min"),
+                (None, Some(total)) => format!("Start session \u{b7} {total}"),
+                (None, None) => "Start session".to_string(),
             };
             (
                 None,

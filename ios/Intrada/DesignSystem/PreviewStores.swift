@@ -278,7 +278,7 @@
             ],
             totalDurationDisplay: nil, totalDurationSummary: nil, lengthMins: 30,
             entryVariations: [], lastTimes: [], entryKeys: [],
-            summary: "2 items", startTitle: "Start session",
+            summary: "2 items", startTitle: "Start session \u{B7} 30 min",
             fit: FitView(
               usedMins: 0, lengthMins: 30, state: .under, summary: "0 of 30 min, plus 2 untimed",
               offers: [.fillWithSuggestions], stateLine: "30 min left"))))
@@ -292,7 +292,7 @@
             entries: [], itemCount: 0, blocks: [],
             totalDurationDisplay: nil, totalDurationSummary: nil, lengthMins: 30,
             entryVariations: [], lastTimes: [], entryKeys: [],
-            summary: "0 items", startTitle: "Start session",
+            summary: "0 items", startTitle: "Start session \u{B7} 30 min",
             fit: FitView(
               usedMins: 0, lengthMins: 30, state: .under, summary: "0 of 30 min",
               offers: [.fillWithSuggestions], stateLine: "30 min left"))))
@@ -360,7 +360,7 @@
             entryVariations: [], lastTimes: [],
             entryKeys: [],
             summary: "12 min \u{B7} 2 blocks \u{B7} 4 items",
-            startTitle: "Start session \u{B7} 12 min",
+            startTitle: "Start session \u{B7} 30 min",
             fit: FitView(
               usedMins: 12, lengthMins: 30, state: .under, summary: "12 of 30 min",
               offers: [.fillWithSuggestions, .stretchToFit], stateLine: "18 min left"))))
@@ -453,7 +453,7 @@
             ],
             entryKeys: entryKeys,
             summary: "22 min \u{B7} 3 items",
-            startTitle: "Start session \u{B7} 22 min", fit: fit)))
+            startTitle: "Start session \u{B7} \(lengthMins) min", fit: fit)))
     }
 
     /// Player Focus: a piece mid-session.

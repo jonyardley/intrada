@@ -7186,6 +7186,29 @@ fn start_plays_the_plan_at_each_row_s_minutes() {
 }
 
 #[test]
+fn a_planned_start_fits_the_rows_to_the_length_the_clock_counts() {
+    let mut m = planned_model();
+    set_plan_length(&mut m, 25);
+    assert_ne!(plan_of(&m).total_mins, 25);
+
+    update(
+        &mut m,
+        Event::Session(SessionEvent::StartPlannedSession { now: Utc::now() }),
+    );
+
+    let SessionStatus::Active(ref active) = m.session_status else {
+        panic!("expected Active");
+    };
+    let played: u32 = active
+        .entries
+        .iter()
+        .filter_map(|e| e.plan.duration_secs)
+        .sum();
+    assert_eq!(played, 25 * 60);
+    assert_eq!(active.length_mins, Some(25));
+}
+
+#[test]
 fn edit_seeds_the_builder_with_the_plan() {
     let mut m = planned_model();
     set_plan_length(&mut m, 20);
@@ -7601,6 +7624,7 @@ fn set_minutes_clamps_to_one_and_to_the_planned_maximum() {
 fn a_planned_start_uses_the_set_minutes_then_clears_them() {
     let mut m = scales_model();
     let now = Utc::now();
+    set_plan_length(&mut m, 17);
     set_minutes(&mut m, "scales", 17, now);
 
     update(
@@ -7616,6 +7640,7 @@ fn a_planned_start_uses_the_set_minutes_then_clears_them() {
 fn ticked_keys_and_changed_minutes_both_reach_the_started_session() {
     let mut m = scales_model();
     let now = Utc::now();
+    set_plan_length(&mut m, 17);
     tick(&mut m, "scales", &["D major", "G major"], now);
     set_minutes(&mut m, "scales", 17, now);
 
@@ -8107,7 +8132,7 @@ fn three_timed_items_sheet_open() -> (Model, DateTime<Utc>) {
     update(
         &mut m,
         Event::Session(SessionEvent::SetSessionLength {
-            length_mins: Some(20),
+            length_mins: Some(15),
         }),
     );
     update(&mut m, Event::Session(SessionEvent::StartSession { now }));

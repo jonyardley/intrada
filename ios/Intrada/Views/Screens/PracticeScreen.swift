@@ -341,7 +341,7 @@ struct PracticeScreen: View {
         Text(plan.startTitle)
       }
       .accessibilityLabel("Start session")
-      .accessibilityValue(minutesPhrase(plan.totalMins))
+      .accessibilityValue(minutesPhrase(plan.lengthMins))
       .accessibilityIdentifier("practice.plan.start")
       .padding(.horizontal, IntradaSpacing.card)
       .padding(.top, IntradaSpacing.cardCompact)

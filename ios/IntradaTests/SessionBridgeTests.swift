@@ -249,7 +249,45 @@ final class SessionBridgeTests: XCTestCase {
     XCTAssertEqual(try bridge.rendered().practiceDefaults.sessionLengthMins, 25)
   }
 
-  /// The fit view and its three events cross the bincode wire (#846, #3009).
+  /// The length-to-plan offer and event cross the bincode wire, and Start fits
+  /// the rows to the length the clock counts (#846, #3112).
+  func testRealBridgeSetLengthToPlanAndStartFitsTheRows() throws {
+    let bridge = RowsBridge()
+    _ = try bridge.update(.startApp)
+    for title in ["Scales", "Sonata"] {
+      _ = try bridge.update(
+        .item(
+          .add(
+            CreateItem(
+              title: title, kind: .exercise, composer: nil, key: nil,
+              tempo: nil, notes: nil, tags: [], photoId: nil, variationLabels: []))))
+    }
+    let ids = try bridge.rendered().items.map(\.id)
+    _ = try bridge.update(.session(.startBuilding))
+    _ = try bridge.update(.session(.setSessionLength(lengthMins: 60)))
+    for (id, secs) in zip(ids, [UInt32(3600), 720]) {
+      _ = try bridge.update(.session(.addToSetlist(itemId: id)))
+      let entryId = try XCTUnwrap(try bridge.rendered().buildingSetlist?.entries.last?.id)
+      _ = try bridge.update(.session(.setEntryDuration(entryId: entryId, durationSecs: secs)))
+    }
+    var building = try XCTUnwrap(try bridge.rendered().buildingSetlist)
+    XCTAssertEqual(building.fit?.offers, [.setLengthToPlan, .trimToFit])
+    XCTAssertEqual(building.startTitle, "Start session \u{B7} 60 min")
+
+    _ = try bridge.update(.session(.setLengthToPlan))
+    building = try XCTUnwrap(try bridge.rendered().buildingSetlist)
+    XCTAssertEqual(building.lengthMins, 72)
+    XCTAssertEqual(building.fit?.state, FitState.exact)
+    XCTAssertEqual(building.startTitle, "Start session \u{B7} 72 min")
+
+    _ = try bridge.update(.session(.setSessionLength(lengthMins: 36)))
+    _ = try bridge.update(.session(.startSession(now: "2026-10-02T09:00:00Z")))
+    let rendered = try bridge.rendered()
+    XCTAssertNil(rendered.error)
+    XCTAssertEqual(rendered.activeSession?.currentPlannedDurationSecs, 30 * 60)
+  }
+
+  /// The fit view and its events cross the bincode wire (#846, #3009).
   func testRealBridgeTrimToFitBringsThePlanBackToTheLength() throws {
     let bridge = RowsBridge()
     _ = try bridge.update(.startApp)
@@ -276,7 +314,7 @@ final class SessionBridgeTests: XCTestCase {
       over,
       FitView(
         usedMins: 72, lengthMins: 60, state: .over, summary: "72 of 60 min",
-        offers: [.trimToFit, .dropLastItem], stateLine: "12 min over"))
+        offers: [.setLengthToPlan, .trimToFit], stateLine: "12 min over"))
 
     _ = try bridge.update(.session(.trimToFit))
     let fitted = try XCTUnwrap(try bridge.rendered().buildingSetlist?.fit)
@@ -285,7 +323,8 @@ final class SessionBridgeTests: XCTestCase {
     XCTAssertEqual(fitted.stateLine, "Fits exactly")
     XCTAssertEqual(fitted.offers, [FitOffer]())
 
-    _ = try bridge.update(.session(.dropLastItem))
+    let lastId = try XCTUnwrap(try bridge.rendered().buildingSetlist?.entries.last?.id)
+    _ = try bridge.update(.session(.removeFromSetlist(entryId: lastId)))
     let dropped = try XCTUnwrap(try bridge.rendered().buildingSetlist)
     XCTAssertEqual(dropped.entries.map(\.itemId), [ids[0]])
     XCTAssertEqual(dropped.fit?.usedMins, 50)
@@ -302,7 +341,7 @@ final class SessionBridgeTests: XCTestCase {
     XCTAssertNil(try bridge.rendered().error)
   }
 
-  /// Scales five minutes planned, played for nine, in a twenty minute session:
+  /// Scales five minutes planned, played for nine, in a fifteen minute session:
   /// the row and its switch cross the wire both ways, and the next item starts
   /// from its shorter time (#3011, #846).
   func testRealBridgeFinishOnTimeShortensTheRestAndSwitchesBack() throws {
@@ -319,7 +358,7 @@ final class SessionBridgeTests: XCTestCase {
     }
     let items = try bridge.rendered().items
     _ = try bridge.update(.session(.startBuilding))
-    _ = try bridge.update(.session(.setSessionLength(lengthMins: 20)))
+    _ = try bridge.update(.session(.setSessionLength(lengthMins: 15)))
     for title in titles {
       let id = try XCTUnwrap(items.first { $0.title == title }?.id)
       _ = try bridge.update(.session(.addToSetlist(itemId: id)))
@@ -621,7 +660,7 @@ final class SessionBridgeTests: XCTestCase {
     XCTAssertTrue(plan.hasWarmUpItems)
     XCTAssertTrue(plan.warmUpEnabled)
     XCTAssertEqual(plan.totalMins, 20)
-    XCTAssertEqual(plan.startTitle, "Start session · 20 min")
+    XCTAssertEqual(plan.startTitle, "Start session · 23 min")
 
     _ = try bridge.update(.session(.editPlannedSession(now: SessionClock.nowRFC3339())))
     let building = try bridge.rendered()
@@ -697,6 +736,7 @@ final class SessionBridgeTests: XCTestCase {
     XCTAssertEqual(plan.rows.first?.minutes, usual + 2)
     XCTAssertEqual(plan.totalMins, before.totalMins + 2)
 
+    _ = try bridge.update(.session(.setPlanLength(lengthMins: UInt16(plan.totalMins))))
     _ = try bridge.update(.session(.startPlannedSession(now: SessionClock.nowRFC3339())))
     let vm = try bridge.rendered()
     XCTAssertNil(vm.error)
@@ -720,6 +760,7 @@ final class SessionBridgeTests: XCTestCase {
     let dMajor = Key(letter: .d, accidental: .natural, mode: .major)
     _ = try bridge.update(.item(.updateKeys(id: itemId, keys: [cMajor, gMajor, dMajor])))
     let minutes = try XCTUnwrap(try bridge.rendered().suggestedPlan?.rows.first?.minutes)
+    _ = try bridge.update(.session(.setPlanLength(lengthMins: UInt16(minutes))))
 
     _ = try bridge.update(.session(.startPlannedSession(now: "2026-06-16T10:00:00Z")))
     let started = try XCTUnwrap(try bridge.rendered().activeSession)

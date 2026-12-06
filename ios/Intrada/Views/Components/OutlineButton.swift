@@ -28,8 +28,8 @@ struct OutlineButton: View {
 #if DEBUG
   #Preview("Outline button") {
     HStack(spacing: IntradaSpacing.controlGap) {
+      OutlineButton(title: "Make session 21 min") {}
       OutlineButton(title: "Trim to fit") {}
-      OutlineButton(title: "Drop last item") {}
     }
     .padding(IntradaSpacing.section)
     .background(IntradaColor.paperTop)

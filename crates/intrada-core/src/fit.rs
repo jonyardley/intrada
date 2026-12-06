@@ -7,7 +7,9 @@ use crate::analytics::LocalClock;
 use crate::domain::session::{BuildingSession, SetlistEntry};
 use crate::model::{FitOffer, FitState, FitView, LibraryItemView};
 use crate::ranking::{self, PracticeRecords};
-use crate::validation::{MAX_PLANNED_DURATION_SECS, MIN_PLANNED_DURATION_SECS};
+use crate::validation::{
+    MAX_PLANNED_DURATION_SECS, MAX_SESSION_LENGTH_MINS, MIN_PLANNED_DURATION_SECS,
+};
 
 const MIN_ROW_MINS: u32 = MIN_PLANNED_DURATION_SECS / 60;
 const MAX_ROW_MINS: u32 = MAX_PLANNED_DURATION_SECS / 60;
@@ -118,21 +120,6 @@ pub(crate) fn suggestions_for<'a>(
     fill_suggestions(ranked.iter().map(|r| r.item), &planned, room)
 }
 
-/// The trailing run of one group, or the last entry alone.
-pub(crate) fn last_unit(entries: &[SetlistEntry]) -> &[SetlistEntry] {
-    let Some(last) = entries.last() else {
-        return entries;
-    };
-    let start = match last.plan.group_id.as_deref() {
-        Some(group) => entries
-            .iter()
-            .rposition(|e| e.plan.group_id.as_deref() != Some(group))
-            .map_or(0, |i| i + 1),
-        None => entries.len() - 1,
-    };
-    &entries[start..]
-}
-
 /// `None` without a length.
 pub(crate) fn fit_view(
     entries: &[SetlistEntry],
@@ -146,7 +133,7 @@ pub(crate) fn fit_view(
     let timed = || minutes.iter().flatten();
     let can_stretch = timed().any(|&m| m < MAX_ROW_MINS);
     let can_trim = timed().any(|&m| m > MIN_ROW_MINS);
-    let can_drop = used(&row_minutes(last_unit(entries))) > 0;
+    let can_lengthen = used_mins <= u32::from(MAX_SESSION_LENGTH_MINS);
 
     let state = match used_mins.cmp(&u32::from(length)) {
         std::cmp::Ordering::Less => FitState::Under,
@@ -163,8 +150,8 @@ pub(crate) fn fit_view(
         .collect(),
         FitState::Exact => Vec::new(),
         FitState::Over => [
+            can_lengthen.then_some(FitOffer::SetLengthToPlan),
             can_trim.then_some(FitOffer::TrimToFit),
-            can_drop.then_some(FitOffer::DropLastItem),
         ]
         .into_iter()
         .flatten()
@@ -290,62 +277,13 @@ mod tests {
     }
 
     #[test]
-    fn a_full_plan_with_one_more_piece_is_over_and_offers_trim_and_drop() {
+    fn a_full_plan_with_one_more_piece_is_over_and_offers_trim_and_its_own_length() {
         let fit = fit_view(&[entry(Some(60)), entry(Some(12))], Some(60), true).expect("fit");
         assert_eq!(fit.summary, "72 of 60 min");
         assert_eq!(fit.used_mins, 72);
         assert_eq!(fit.length_mins, 60);
         assert_eq!(fit.state, FitState::Over);
-        assert_eq!(fit.offers, [FitOffer::TrimToFit, FitOffer::DropLastItem]);
-    }
-
-    fn block(
-        group: &str,
-        exercise_mins: Option<u32>,
-        piece_mins: Option<u32>,
-    ) -> [SetlistEntry; 2] {
-        let mut related = entry(exercise_mins);
-        related.plan.item_type = ItemKind::Exercise;
-        related.plan.group_id = Some(group.to_string());
-        let mut piece = entry(piece_mins);
-        piece.plan.group_id = Some(group.to_string());
-        [related, piece]
-    }
-
-    #[test]
-    fn drop_is_offered_when_the_last_unit_is_a_block() {
-        let [related, piece] = block("g1", Some(30), Some(40));
-        let fit = fit_view(&[related, piece], Some(60), true).expect("fit");
-        assert_eq!(fit.state, FitState::Over);
-        assert_eq!(fit.offers, [FitOffer::TrimToFit, FitOffer::DropLastItem]);
-    }
-
-    #[test]
-    fn drop_is_offered_when_a_related_exercise_ends_the_block() {
-        let [related, piece] = block("g1", Some(30), Some(40));
-        let entries = [piece, related];
-        assert_eq!(last_unit(&entries).len(), 2);
-        let fit = fit_view(&entries, Some(60), true).expect("fit");
-        assert_eq!(fit.offers, [FitOffer::TrimToFit, FitOffer::DropLastItem]);
-    }
-
-    #[test]
-    fn drop_is_not_offered_when_the_last_unit_frees_no_timed_minutes() {
-        let fit = fit_view(&[entry(Some(70)), entry(None)], Some(60), true).expect("fit");
-        assert_eq!(fit.offers, [FitOffer::TrimToFit]);
-
-        let [related, piece] = block("g1", None, None);
-        let fit = fit_view(&[entry(Some(70)), related, piece], Some(60), true).expect("fit");
-        assert_eq!(fit.offers, [FitOffer::TrimToFit]);
-    }
-
-    #[test]
-    fn the_last_unit_is_the_trailing_run_of_one_group() {
-        let [related, piece] = block("g1", Some(5), Some(10));
-        let entries = [entry(Some(3)), related, piece];
-        assert_eq!(last_unit(&entries).len(), 2);
-        assert_eq!(last_unit(&entries[..1]).len(), 1);
-        assert!(last_unit(&[]).is_empty());
+        assert_eq!(fit.offers, [FitOffer::SetLengthToPlan, FitOffer::TrimToFit]);
     }
 
     #[test]
@@ -384,7 +322,7 @@ mod tests {
         let rows = [entry(Some(1)), entry(Some(1)), entry(Some(1))];
         let fit = fit_view(&rows, Some(2), true).expect("fit");
         assert_eq!(fit.state, FitState::Over);
-        assert_eq!(fit.offers, [FitOffer::DropLastItem]);
+        assert_eq!(fit.offers, [FitOffer::SetLengthToPlan]);
     }
 
     #[test]
