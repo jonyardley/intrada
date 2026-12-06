@@ -4,10 +4,31 @@
 # old iOS runtimes. A failed delete is a warning; the next run tries again.
 set -euo pipefail
 
-if [ "$#" -gt 0 ]; then
-  echo "usage: runner-tidy.sh" >&2
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "orphans" ]; }; then
+  echo "usage: runner-tidy.sh [orphans]" >&2
   exit 2
 fi
+
+# Xcode's test helper (DTServiceHub) left behind with its xcodebuild gone, so
+# its parent is launchd (pid 1), hung every later UI-test listing (#3171). A
+# helper with a live parent belongs to a running test and is never touched. Only
+# the executable is matched, as simulator-side helpers live under a runtime path.
+orphans() {
+  ps -axo pid=,ppid=,command= | awk '$2 == 1 && $3 ~ /\/DTServiceHub$/ {print $1}'
+}
+found="$(orphans)"
+for pid in $found; do env kill -TERM "$pid" 2>/dev/null || true; done
+[ -z "$found" ] || sleep "${TIDY_GRACE:-3}"
+left="$(orphans)"
+ended=0
+for pid in $found; do
+  if grep -qx "$pid" <<<"$left"; then
+    env kill -KILL "$pid" 2>/dev/null || { echo "::warning::Could not end DTServiceHub $pid."; continue; }
+  fi
+  ended=$((ended + 1))
+done
+echo "ended $ended orphaned DTServiceHub process(es)"
+[ "${1:-}" != "orphans" ] || exit 0
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ci="${RUNNER_HEALTH_CI_FILE:-$root/.github/workflows/ci.yml}"
