@@ -141,7 +141,14 @@ EOF
 cat >"$tmp/rtree/scripts/ios-run-sim.sh" <<'EOF'
 #!/usr/bin/env bash
 echo "SIM_UDID=${SIM_UDID:-unset}"
+echo "SIM_DEVICE=${SIM_DEVICE:-unset}"
 EOF
+cat >"$tmp/rtree/scripts/ios-sim-live.sh" <<'EOF'
+#!/usr/bin/env bash
+[ -z "${STUB_LIVE_FAIL:-}" ] || exit 1
+echo "live-sim"
+EOF
+printf '#!/usr/bin/env bash\necho live-name\n' >"$tmp/rtree/scripts/ios-sim-name.sh"
 chmod +x "$tmp/rbin/xcodegen" "$tmp/rbin/just"
 cp "$root/scripts/ios-sim-lock.sh" "$tmp/rtree/scripts/"
 real_just="$(command -v just)"
@@ -157,6 +164,13 @@ SIM_WORKTREE=1 rrun
 expect "SIM_WORKTREE=1 creates one when none exists" true grep -qx "SIM_UDID=made-sim" "$tmp/stdout"
 SIM_WORKTREE=1 STUB_DEVICE_FAIL=1 expect "a failed create stops the recipe" false rrun
 expect "a failed create says what failed" true grep -q "could not create this worktree's test simulator" "$tmp/stderr"
+SIM_WORKTREE=live rrun
+expect "SIM_WORKTREE=live runs on the live simulator" true grep -qx "SIM_UDID=live-sim" "$tmp/stdout"
+expect "SIM_WORKTREE=live asks for the iPhone 17" true grep -qx "SIM_DEVICE=iPhone 17" "$tmp/stdout"
+SIM_WORKTREE=1 rrun
+expect "SIM_WORKTREE=1 leaves the device unset" true grep -qx "SIM_DEVICE=unset" "$tmp/stdout"
+SIM_WORKTREE=live STUB_LIVE_FAIL=1 expect "a failed live create stops the recipe" false rrun
+expect "a failed live create says what failed" true grep -q "could not make this worktree's live simulator" "$tmp/stderr"
 
 # ── SIM_WORKTREE=1 resets the idle marker and starts a fresh idle watcher (#3088) ──
 
