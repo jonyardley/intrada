@@ -257,7 +257,7 @@
   extension PlanRowView {
     static var previewScales: PlanRowView {
       PlanRowView(
-        itemId: "plan-scales", title: "Major scales", reason: "Exercise", minutes: 3,
+        itemId: "plan-scales", title: "Major scales", reason: "Exercise · warm-up", minutes: 3,
         kind: .exercise, keys: [], keysReason: "")
     }
     static var previewScalesWithKeys: PlanRowView {

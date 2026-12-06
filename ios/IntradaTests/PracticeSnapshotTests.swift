@@ -58,6 +58,19 @@ final class PracticeSnapshotTests: SnapshotTestCase {
         store: .previewPractice(plan: .previewEmptyPlan)), as: config)
   }
 
+  func testPracticeScreenPlanEmptyLargestText() {
+    assertSnapshot(
+      of: host(
+        PracticeScreen(referenceDate: PracticeSessionView.previewReferenceDate),
+        store: .previewPractice(plan: .previewEmptyPlan)),
+      as: .image(
+        on: .iPhone13, perceptualPrecision: 0.98,
+        traits: UITraitCollection { traits in
+          traits.displayScale = 2
+          traits.preferredContentSizeCategory = .extraExtraExtraLarge
+        }))
+  }
+
   /// The length stepper, the plan and the start bar at the largest text we allow (#1411).
   func testPracticeScreenPlanLargestText() {
     assertSnapshot(

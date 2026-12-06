@@ -219,24 +219,20 @@ struct PracticeScreen: View {
   }
 
   private func planSection(_ plan: PlanView) -> some View {
-    let rows = (plan.warmUp.map { [($0, true)] } ?? []) + plan.rows.map { ($0, false) }
+    let rows = (plan.warmUp.map { [$0] } ?? []) + plan.rows
     return VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
       HStack(alignment: .firstTextBaseline) {
-        SectionHeader(title: "Today's plan", caption: "\(plan.totalMins) min")
+        SectionHeader(title: "Today's plan")
         Spacer(minLength: IntradaSpacing.controlGap)
         changeButton
       }
       if rows.isEmpty {
-        PlaceholderContent(
-          systemImage: "music.note.list",
-          message: "Nothing in today's plan yet. Change it to add a piece or exercise."
-        )
-        .frame(height: Self.emptyPlanHeight)
+        emptyPlan
       } else {
         VStack(spacing: 0) {
-          ForEach(Array(rows.enumerated()), id: \.element.0.itemId) { index, entry in
+          ForEach(Array(rows.enumerated()), id: \.element.itemId) { index, row in
             if index > 0 { HairlineDivider().padding(.leading, IntradaSpacing.card) }
-            planRow(entry.0, isWarmUp: entry.1)
+            planRow(row)
           }
         }
         .cardSurface()
@@ -244,27 +240,36 @@ struct PracticeScreen: View {
     }
   }
 
-  private static let emptyPlanHeight: CGFloat = 220
-  private static let tapSize: CGFloat = 44
+  private var emptyPlan: some View {
+    VStack(spacing: IntradaSpacing.cardCompact) {
+      Image(systemName: "music.note.list")
+        .iconSize(.hero)
+        .foregroundStyle(IntradaColor.accent.opacity(IntradaOpacity.dimmed))
+      Text("Nothing in today's plan yet. Change it to add a piece or exercise.")
+        .font(IntradaFont.body)
+        .foregroundStyle(IntradaColor.inkSecondary)
+        .multilineTextAlignment(.center)
+    }
+    .accessibilityElement(children: .combine)
+    .frame(maxWidth: .infinity)
+    .padding(.vertical, IntradaSpacing.section)
+  }
 
-  // The drawn text stays small; the padding takes back what the tap area adds.
   private var changeButton: some View {
     Button(action: editPlan) {
       Text("Change")
         .font(IntradaFont.bodyMedium)
         .foregroundStyle(IntradaColor.accent)
-        .frame(minWidth: Self.tapSize, minHeight: Self.tapSize, alignment: .trailing)
+        .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
         .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
-    .padding(.vertical, -IntradaSpacing.cardCompact)
     .accessibilityLabel("Change today's plan")
     .accessibilityIdentifier("practice.plan.change")
   }
 
-  private func planRow(_ row: PlanRowView, isWarmUp: Bool) -> some View {
+  private func planRow(_ row: PlanRowView) -> some View {
     let ticked = row.keys.filter(\.ticked).map(\.label)
-    let reason = isWarmUp ? "\(row.reason) · warm-up" : row.reason
     return VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
       HStack(spacing: IntradaSpacing.cardCompact) {
         row.kind.bar.frame(width: Self.barWidth, height: 34).clipShape(Capsule())
@@ -273,14 +278,14 @@ struct PracticeScreen: View {
             .font(IntradaFont.cardTitle)
             .foregroundStyle(IntradaColor.ink)
             .fixedSize(horizontal: false, vertical: true)
-          Text(reason)
+          Text(row.reason)
             .font(IntradaFont.secondary)
             .foregroundStyle(IntradaColor.inkSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-          [row.title, reason.replacingOccurrences(of: " · ", with: ", ")]
+          [row.title, row.reason.replacingOccurrences(of: " · ", with: ", ")]
             .joined(separator: ", "))
         Text("\(row.minutes) min")
           .font(IntradaFont.secondary)

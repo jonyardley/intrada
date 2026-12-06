@@ -651,7 +651,7 @@ final class SessionBridgeTests: XCTestCase {
     let plan: PlanView = try XCTUnwrap(try bridge.rendered().suggestedPlan)
     XCTAssertEqual(plan.lengthMins, 23)
     XCTAssertEqual(plan.warmUp?.title, "Scales")
-    XCTAssertEqual(plan.warmUp?.reason, "Exercise")
+    XCTAssertEqual(plan.warmUp?.reason, "Exercise · warm-up")
     XCTAssertEqual(plan.warmUp?.kind, .exercise)
     XCTAssertEqual(plan.rows.map(\PlanRowView.title), ["Arabesque"])
     XCTAssertEqual(plan.rows.first?.reason, "Piece · a priority")
