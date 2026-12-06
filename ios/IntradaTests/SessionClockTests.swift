@@ -80,14 +80,16 @@ final class SessionClockTests: XCTestCase {
       at: expected.addingTimeInterval(135))
     XCTAssertEqual(reading, .remaining(-135))
     XCTAssertEqual(reading?.display, "+02:15")
-    XCTAssertEqual(reading?.spokenLabel, "Over by")
+    XCTAssertEqual(reading?.spokenLabel, "Session over by")
+    XCTAssertEqual(reading?.caption, "Session over")
     XCTAssertEqual(reading?.spokenValue, "02:15")
   }
 
   func testTimeLeftReadsAsAPlainClock() {
     let reading = SessionReading.remaining(1800)
     XCTAssertEqual(reading.display, "30:00")
-    XCTAssertEqual(reading.spokenLabel, "Time left")
+    XCTAssertEqual(reading.spokenLabel, "Session time left")
+    XCTAssertEqual(reading.caption, "Session left")
   }
 
   func testWithNoLengthTheClockCountsUpAsBefore() {
@@ -96,6 +98,7 @@ final class SessionClockTests: XCTestCase {
     XCTAssertEqual(reading, .elapsed(252))
     XCTAssertEqual(reading?.display, "04:12")
     XCTAssertEqual(reading?.spokenLabel, "Session so far")
+    XCTAssertEqual(reading?.caption, "Session so far")
   }
 
   /// Whole minutes rounded down as the core counts item complete's figure: 5:59 on

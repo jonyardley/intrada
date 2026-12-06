@@ -39,14 +39,21 @@ struct SessionOrientationBand<Menu: View>: View {
 
   @ViewBuilder private var clock: some View {
     if let session {
-      Text(session.display)
-        .font(IntradaFont.figure)
-        .monospacedDigit()
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .foregroundStyle(IntradaColor.inkSecondary)
-        .accessibilityLabel(session.spokenLabel)
-        .accessibilityValue(session.spokenValue)
+      VStack(alignment: .leading, spacing: 0) {
+        Text(session.caption)
+          .font(IntradaFont.badge)
+          .lineLimit(1)
+          .minimumScaleFactor(0.7)
+        Text(session.display)
+          .font(IntradaFont.figure)
+          .monospacedDigit()
+          .lineLimit(1)
+          .minimumScaleFactor(0.7)
+      }
+      .foregroundStyle(IntradaColor.inkSecondary)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(session.spokenLabel)
+      .accessibilityValue(session.spokenValue)
     }
   }
 }
