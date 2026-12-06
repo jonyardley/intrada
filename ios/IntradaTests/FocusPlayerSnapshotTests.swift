@@ -272,6 +272,14 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
     assertSnapshot(of: orientationBand(.remaining(-135)), as: .image(precision: 0.99))
   }
 
+  // The largest allowed text on the pinned iPhone 13 width, with the widest
+  // caption: the clock scales and the position label stays centred and whole.
+  func testOrientationBandAtLargestText() {
+    assertSnapshot(
+      of: orientationBand(.elapsed(3732)).dynamicTypeSize(.xxxLarge),
+      as: .image(precision: 0.99))
+  }
+
   /// The variation chip, on the one screen where space is tightest (#1739).
   func testFocusPlayerWithVariations() {
     assertSnapshot(
