@@ -31,6 +31,8 @@ pub struct EntryKeysView {
     /// The planned key, spelt as its row in `keys`.
     pub current: Option<crate::domain::key::Key>,
     pub current_label: String,
+    /// The ticked keys, each as its row in `keys`; empty when none is ticked.
+    pub chosen: Vec<KeyChoiceView>,
 }
 
 /// A unit in the builder queue: a block (a piece with its related exercises) or

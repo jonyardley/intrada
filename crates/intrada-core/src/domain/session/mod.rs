@@ -722,11 +722,6 @@ pub enum SessionEvent {
         variation_ids: Vec<String>,
     },
     // === The rest of #2249, appended ===
-    /// `None` is the written key. Building only; any key is valid.
-    SetEntryKey {
-        entry_id: String,
-        key: Option<Key>,
-    },
     /// The finish sheet's confirm, sent after `NextItem` like the marks.
     /// `play_id` must belong to `entry_id`; the same way writes nothing.
     UpdatePlayWay {
@@ -829,6 +824,14 @@ pub enum SessionEvent {
     // === Length to the plan (#3112), appended ===
     /// Only lengthens: shortening the session is Trim to fit's job.
     SetLengthToPlan,
+
+    // === Several keys for one item (#3104), appended ===
+    /// The keys ticked for one entry, in order; `None` is the written key and
+    /// empty falls back to it. Building only; any key is valid.
+    SetEntryKeys {
+        entry_id: String,
+        keys: Vec<Option<Key>>,
+    },
 }
 
 mod active;
@@ -989,8 +992,8 @@ pub fn handle_session_event(event: SessionEvent, model: &mut Model) -> Command<E
             variation_ids,
         } => building::set_entry_variations(model, entry_id, variation_ids),
 
-        SessionEvent::SetEntryKey { entry_id, key } => {
-            building::set_entry_key(model, entry_id, key)
+        SessionEvent::SetEntryKeys { entry_id, keys } => {
+            building::set_entry_keys(model, entry_id, keys)
         }
 
         SessionEvent::UpdatePlayWay {

@@ -238,10 +238,19 @@ pub fn entry_to_view(entry: &SetlistEntry, labels: &PlayLabels) -> SetlistEntryV
 }
 
 pub(crate) fn plan_tags(
-    key: Option<String>,
+    keys: impl IntoIterator<Item = String>,
     variations: impl Iterator<Item = String>,
 ) -> Vec<String> {
-    key.into_iter().chain(variations).collect()
+    keys.into_iter().chain(variations).collect()
+}
+
+/// The keys the builder shows as ticked: today's keys, else the one planned key.
+pub(crate) fn ticked_keys(entry: &SetlistEntry) -> Vec<Key> {
+    if entry.plan.keys.is_empty() {
+        entry.plan.key.into_iter().collect()
+    } else {
+        entry.plan.keys.clone()
+    }
 }
 
 pub fn last_time_view(entry: &SetlistEntry, way: PlayWay, labels: &PlayLabels) -> LastTimeView {
@@ -307,7 +316,9 @@ fn spelt_as(item: &Item, choices: &[KeyChoiceView], key: Option<Key>) -> Option<
 /// The builder's Key row: listed while there are two keys to choose from.
 pub fn entry_keys_view(entry: &SetlistEntry, item: &Item) -> Option<EntryKeysView> {
     let planned = reads_as(item, entry.plan.key);
-    let keys = key_choices(item, planned.as_slice());
+    let ticked = ticked_keys(entry);
+    let also: Vec<Key> = planned.into_iter().chain(ticked.iter().copied()).collect();
+    let keys = key_choices(item, &also);
     if keys.len() < 2 {
         return None;
     }
@@ -317,11 +328,19 @@ pub fn entry_keys_view(entry: &SetlistEntry, item: &Item) -> Option<EntryKeysVie
         .find(|k| k.key == current)
         .or_else(|| keys.first())
         .map_or_else(String::new, |k| k.label.clone());
+    let chosen = ticked
+        .iter()
+        .filter_map(|k| {
+            let spelt = spelt_as(item, &keys, Some(*k));
+            keys.iter().find(|c| c.key == spelt).cloned()
+        })
+        .collect();
     Some(EntryKeysView {
         entry_id: entry.id.clone(),
         keys,
         current,
         current_label,
+        chosen,
     })
 }
 

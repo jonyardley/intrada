@@ -690,9 +690,9 @@ fn a_planned_key_opens_the_first_play_and_variations_stay_a_plan() {
     let d = crate::domain::key::Key::parse("D major");
     send(
         &mut m,
-        SessionEvent::SetEntryKey {
+        SessionEvent::SetEntryKeys {
             entry_id: id.clone(),
-            key: d,
+            keys: vec![d],
         },
     );
     send(
@@ -719,9 +719,9 @@ fn finishing_clair_in_d() -> (Model, String, String) {
     let (mut m, id) = building_clair(false);
     send(
         &mut m,
-        SessionEvent::SetEntryKey {
+        SessionEvent::SetEntryKeys {
             entry_id: id.clone(),
-            key: crate::domain::key::Key::parse("D major"),
+            keys: vec![crate::domain::key::Key::parse("D major")],
         },
     );
     send(&mut m, SessionEvent::StartSession { now: t(0) });
@@ -930,9 +930,9 @@ fn the_written_key_is_stored_as_no_key_wherever_it_is_named() {
     let (mut m, id) = building_clair(false);
     send(
         &mut m,
-        SessionEvent::SetEntryKey {
+        SessionEvent::SetEntryKeys {
             entry_id: id,
-            key: d_flat_major(),
+            keys: vec![d_flat_major()],
         },
     );
     assert_eq!(entries(&m)[0].plan.key, None, "planning");
@@ -986,9 +986,9 @@ fn a_planned_key_alone_hides_last_time_in_the_builder() {
 
     send(
         &mut m,
-        SessionEvent::SetEntryKey {
+        SessionEvent::SetEntryKeys {
             entry_id: id,
-            key: crate::domain::key::Key::parse("G major"),
+            keys: vec![crate::domain::key::Key::parse("G major")],
         },
     );
 
@@ -1744,9 +1744,9 @@ fn an_unkeyed_finish_row_on_a_piece_with_no_written_key_reads_as_its_first_key()
     let entry_id = entry_id(&m, 0);
     send(
         &mut m,
-        SessionEvent::SetEntryKey {
+        SessionEvent::SetEntryKeys {
             entry_id,
-            key: None,
+            keys: vec![None],
         },
     );
     send(&mut m, SessionEvent::StartSession { now: t(0) });
@@ -2317,4 +2317,137 @@ fn going_back_on_a_full_item_keeps_the_sheet() {
     assert!(active(&m).reflection.is_some());
     assert_eq!(entries(&m)[0].plays.len(), validation::MAX_PLAYS_PER_ENTRY);
     assert!(m.last_error.is_some());
+}
+
+// ── Several keys for one item (#3104) ──
+
+fn key_of(name: &str) -> Option<crate::domain::key::Key> {
+    crate::domain::key::Key::parse(name)
+}
+
+fn tick_keys(m: &mut Model, id: &str, keys: &[Option<crate::domain::key::Key>]) {
+    send(
+        m,
+        SessionEvent::SetEntryKeys {
+            entry_id: id.to_string(),
+            keys: keys.to_vec(),
+        },
+    );
+}
+
+fn chosen_labels(m: &Model, id: &str) -> Vec<String> {
+    building_view(m)
+        .entry_keys
+        .iter()
+        .find(|k| k.entry_id == id)
+        .expect("keys listed")
+        .chosen
+        .iter()
+        .map(|k| k.label.clone())
+        .collect()
+}
+
+#[test]
+fn several_ticked_keys_are_kept_in_order_and_the_first_opens_the_play() {
+    let (mut m, id) = building_clair(false);
+    tick_keys(&mut m, &id, &[key_of("C major"), key_of("D major")]);
+
+    let plan = &entries(&m)[0].plan;
+    assert_eq!(
+        plan.keys,
+        [key_of("C major").unwrap(), key_of("D major").unwrap()]
+    );
+    assert_eq!(plan.key, key_of("C major"));
+    assert_eq!(chosen_labels(&m, &id), ["C major", "D major"]);
+    assert_eq!(
+        building_view(&m).entries[0].plan_tags,
+        ["C major", "D major"]
+    );
+}
+
+#[test]
+fn a_key_ticked_twice_counts_once() {
+    let (mut m, id) = building_clair(false);
+    tick_keys(
+        &mut m,
+        &id,
+        &[key_of("D major"), key_of("C major"), key_of("D major")],
+    );
+
+    assert_eq!(entries(&m)[0].plan.keys.len(), 2);
+    assert_eq!(chosen_labels(&m, &id), ["D major", "C major"]);
+}
+
+#[test]
+fn the_written_key_can_be_ticked_with_others() {
+    let (mut m, id) = building_clair(false);
+    tick_keys(&mut m, &id, &[None, key_of("D major")]);
+
+    let plan = &entries(&m)[0].plan;
+    assert_eq!(plan.key, None);
+    assert_eq!(plan.keys.len(), 2);
+    assert_eq!(chosen_labels(&m, &id), ["D♭ major", "D major"]);
+    assert_eq!(
+        building_view(&m).entries[0].plan_tags,
+        ["D♭ major", "D major"]
+    );
+}
+
+#[test]
+fn unticking_every_key_falls_back_to_the_written_key_with_no_pill() {
+    let (mut m, id) = building_clair(false);
+    tick_keys(&mut m, &id, &[key_of("C major"), key_of("D major")]);
+    tick_keys(&mut m, &id, &[]);
+
+    let plan = &entries(&m)[0].plan;
+    assert!(plan.keys.is_empty());
+    assert_eq!(plan.key, None);
+    assert!(chosen_labels(&m, &id).is_empty());
+    assert!(building_view(&m).entries[0].plan_tags.is_empty());
+}
+
+#[test]
+fn ticked_keys_all_reach_the_player() {
+    let (mut m, id) = building_clair(false);
+    tick_keys(
+        &mut m,
+        &id,
+        &[key_of("C major"), key_of("G major"), key_of("D major")],
+    );
+    send(
+        &mut m,
+        SessionEvent::SetEntryDuration {
+            entry_id: id,
+            duration_secs: Some(540),
+        },
+    );
+    send(&mut m, SessionEvent::StartSession { now: t(0) });
+
+    let view = Intrada.view(&m).active_session.expect("active view");
+    let labels: Vec<&str> = view.key_shares.iter().map(|s| s.label.as_str()).collect();
+    assert_eq!(labels, ["C major", "G major", "D major"]);
+}
+
+#[test]
+fn a_key_event_for_a_missing_entry_changes_nothing() {
+    let (mut m, _) = building_clair(false);
+    tick_keys(&mut m, "nope", &[key_of("C major")]);
+    assert!(entries(&m)[0].plan.keys.is_empty());
+}
+
+#[test]
+fn the_new_event_and_view_field_cross_the_bridge() {
+    use crate::domain::types::assert_round_trips;
+
+    assert_round_trips(Event::Session(SessionEvent::SetEntryKeys {
+        entry_id: "e".to_string(),
+        keys: vec![None, key_of("G major")],
+    }));
+
+    let (mut m, id) = building_clair(false);
+    tick_keys(&mut m, &id, &[None, key_of("C major")]);
+    let view = building_view(&m);
+    assert!(!view.entry_keys[0].chosen.is_empty());
+    assert_round_trips(view.entry_keys[0].clone());
+    assert_round_trips(view);
 }

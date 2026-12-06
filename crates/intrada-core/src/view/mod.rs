@@ -13,7 +13,7 @@ use crate::view::cache::ProjectionKey;
 use crate::view::library::{library_count_line, matches_query};
 use crate::view::session::{
     build_active_session_view, build_blocks, build_summary_view, entry_to_view, last_time_view,
-    picker_variations, plan_tags,
+    picker_variations, plan_tags, ticked_keys,
 };
 
 pub mod cache;
@@ -74,7 +74,7 @@ pub(crate) fn build_view_at(model: &Model, now: chrono::DateTime<chrono::Utc>) -
                 .map(|e| {
                     let mut view = entry_to_view(e, &labels);
                     view.plan_tags = plan_tags(
-                        e.plan.key.map(|k| k.label()),
+                        ticked_keys(e).into_iter().map(|k| k.label()),
                         live_variation_labels(&cached.library, e).into_iter(),
                     );
                     view

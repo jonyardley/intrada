@@ -181,23 +181,32 @@ pub(super) fn set_entry_variations(
     })
 }
 
-pub(super) fn set_entry_key(
+pub(super) fn set_entry_keys(
     model: &mut Model,
     entry_id: String,
-    key: Option<crate::domain::key::Key>,
+    keys: Vec<Option<Key>>,
 ) -> Command<Effect, Event> {
     let item_id = entry_for_plan(model, &entry_id).map(|e| e.plan.item_id.clone());
-    let key = item_id
+    let written = item_id
         .as_deref()
-        .and_then(|id| written_key_as_none(model, id, key));
-    let leads = item_id.and_then(|id| item_played_key(model, &id, key));
+        .and_then(|id| model.items.iter().find(|i| i.id == id))
+        .and_then(|i| i.key);
+    let mut ticked: Vec<Key> = Vec::new();
+    for key in keys.into_iter().filter_map(|k| k.or(written)) {
+        if !ticked.iter().any(|k| k.same_key(&key)) {
+            ticked.push(key);
+        }
+    }
+    let first = item_id
+        .as_deref()
+        .and_then(|id| written_key_as_none(model, id, ticked.first().copied()));
     set_planned(model, &entry_id, Ok(()), |entry| {
-        entry.plan.key = key;
-        lead_todays_keys(&mut entry.plan, leads);
+        entry.plan.key = first;
+        entry.plan.keys = ticked;
     })
 }
 
-/// A key changed in the builder joins the front of today's keys, so the
+/// A key the last play used joins the front of today's keys, so the
 /// first play and the shares never disagree (#3010).
 fn lead_todays_keys(plan: &mut PlannedItem, key: Option<Key>) {
     let Some(key) = key.filter(|_| !plan.keys.is_empty()) else {
