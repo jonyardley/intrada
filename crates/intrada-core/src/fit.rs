@@ -96,18 +96,15 @@ pub(crate) fn fill_suggestions<'a>(
         .collect()
 }
 
-/// What Fill with suggestions would add to this build now; empty without a
-/// length or without room.
+/// What Fill with suggestions would add to this build now; empty without room.
 pub(crate) fn suggestions_for<'a>(
     building: &BuildingSession,
     library: &'a [LibraryItemView],
     records: &PracticeRecords,
     clock: LocalClock,
 ) -> Vec<(&'a LibraryItemView, u32)> {
-    let Some(length) = building.length_mins else {
-        return Vec::new();
-    };
-    let room = u32::from(length).saturating_sub(used(&row_minutes(&building.entries)));
+    let room =
+        u32::from(building.length_mins).saturating_sub(used(&row_minutes(&building.entries)));
     if room == 0 {
         return Vec::new();
     }
@@ -120,13 +117,7 @@ pub(crate) fn suggestions_for<'a>(
     fill_suggestions(ranked.iter().map(|r| r.item), &planned, room)
 }
 
-/// `None` without a length.
-pub(crate) fn fit_view(
-    entries: &[SetlistEntry],
-    length_mins: Option<u16>,
-    can_fill: bool,
-) -> Option<FitView> {
-    let length = length_mins?;
+pub(crate) fn fit_view(entries: &[SetlistEntry], length: u16, can_fill: bool) -> FitView {
     let minutes = row_minutes(entries);
     let used_mins = used(&minutes);
     let untimed = minutes.iter().filter(|m| m.is_none()).count();
@@ -168,14 +159,14 @@ pub(crate) fn fit_view(
         FitState::Exact => "Fits exactly".to_string(),
     };
 
-    Some(FitView {
+    FitView {
         used_mins,
         length_mins: length,
         state,
         summary,
         offers,
         state_line,
-    })
+    }
 }
 
 #[cfg(test)]
@@ -278,7 +269,7 @@ mod tests {
 
     #[test]
     fn a_full_plan_with_one_more_piece_is_over_and_offers_trim_and_its_own_length() {
-        let fit = fit_view(&[entry(Some(60)), entry(Some(12))], Some(60), true).expect("fit");
+        let fit = fit_view(&[entry(Some(60)), entry(Some(12))], 60, true);
         assert_eq!(fit.summary, "72 of 60 min");
         assert_eq!(fit.used_mins, 72);
         assert_eq!(fit.length_mins, 60);
@@ -288,7 +279,7 @@ mod tests {
 
     #[test]
     fn a_short_plan_offers_fill_and_stretch() {
-        let fit = fit_view(&[entry(Some(15))], Some(60), true).expect("fit");
+        let fit = fit_view(&[entry(Some(15))], 60, true);
         assert_eq!(fit.summary, "15 of 60 min");
         assert_eq!(fit.state, FitState::Under);
         assert_eq!(
@@ -299,57 +290,52 @@ mod tests {
 
     #[test]
     fn fill_is_not_offered_when_nothing_fits_and_stretch_needs_a_timed_row() {
-        let fit = fit_view(&[entry(Some(15))], Some(60), false).expect("fit");
+        let fit = fit_view(&[entry(Some(15))], 60, false);
         assert_eq!(fit.offers, [FitOffer::StretchToFit]);
 
-        let untimed = fit_view(&[entry(None), entry(None)], Some(60), false).expect("fit");
+        let untimed = fit_view(&[entry(None), entry(None)], 60, false);
         assert_eq!(untimed.summary, "0 of 60 min, plus 2 untimed");
         assert!(untimed.offers.is_empty());
     }
 
     #[test]
     fn stretch_is_not_offered_when_every_timed_row_is_at_sixty() {
-        let fit = fit_view(&[entry(Some(60)), entry(None)], Some(120), false).expect("fit");
+        let fit = fit_view(&[entry(Some(60)), entry(None)], 120, false);
         assert_eq!(fit.state, FitState::Under);
         assert!(fit.offers.is_empty());
 
-        let fit = fit_view(&[entry(Some(45))], Some(120), false).expect("fit");
+        let fit = fit_view(&[entry(Some(45))], 120, false);
         assert_eq!(fit.offers, [FitOffer::StretchToFit]);
     }
 
     #[test]
     fn trim_is_not_offered_when_every_timed_row_is_at_one() {
         let rows = [entry(Some(1)), entry(Some(1)), entry(Some(1))];
-        let fit = fit_view(&rows, Some(2), true).expect("fit");
+        let fit = fit_view(&rows, 2, true);
         assert_eq!(fit.state, FitState::Over);
         assert_eq!(fit.offers, [FitOffer::SetLengthToPlan]);
     }
 
     #[test]
     fn the_state_line_says_how_far_over_or_under_in_words() {
-        let over = fit_view(&[entry(Some(72))], Some(60), true).expect("fit");
+        let over = fit_view(&[entry(Some(72))], 60, true);
         assert_eq!(over.state_line, "12 min over");
-        let under = fit_view(&[entry(Some(15))], Some(60), true).expect("fit");
+        let under = fit_view(&[entry(Some(15))], 60, true);
         assert_eq!(under.state_line, "45 min left");
-        let exact = fit_view(&[entry(Some(60))], Some(60), true).expect("fit");
+        let exact = fit_view(&[entry(Some(60))], 60, true);
         assert_eq!(exact.state_line, "Fits exactly");
     }
 
     #[test]
     fn an_exact_plan_offers_nothing() {
-        let fit = fit_view(&[entry(Some(40)), entry(Some(20))], Some(60), true).expect("fit");
+        let fit = fit_view(&[entry(Some(40)), entry(Some(20))], 60, true);
         assert_eq!(fit.state, FitState::Exact);
         assert!(fit.offers.is_empty());
     }
 
     #[test]
-    fn no_length_means_no_fit() {
-        assert_eq!(fit_view(&[entry(Some(15))], None, true), None);
-    }
-
-    #[test]
     fn untimed_rows_are_counted_in_the_summary() {
-        let fit = fit_view(&[entry(Some(30)), entry(None)], Some(20), true).expect("fit");
+        let fit = fit_view(&[entry(Some(30)), entry(None)], 20, true);
         assert_eq!(fit.summary, "30 of 20 min, plus 1 untimed");
     }
 }

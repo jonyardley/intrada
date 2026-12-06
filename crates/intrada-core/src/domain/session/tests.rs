@@ -7094,7 +7094,7 @@ fn prefer_length(model: &mut Model, length_mins: Option<u16>) {
 
 fn today_length(model: &Model) -> Option<u16> {
     match &model.session_status {
-        SessionStatus::Building(b) => b.length_mins,
+        SessionStatus::Building(b) => Some(b.length_mins),
         _ => panic!("expected Building state"),
     }
 }
@@ -7553,7 +7553,7 @@ fn edit_seeds_the_builder_with_the_plan() {
     let SessionStatus::Building(ref building) = m.session_status else {
         panic!("expected Building");
     };
-    assert_eq!(building.length_mins, Some(20));
+    assert_eq!(building.length_mins, 20);
 }
 
 #[test]

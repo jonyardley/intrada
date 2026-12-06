@@ -167,8 +167,7 @@ impl Model {
     pub(crate) fn plan_length(&self) -> u16 {
         crate::validation::clamp_plan_length(
             self.plan_length_mins
-                .or(self.practice_defaults.session_length_mins)
-                .unwrap_or(crate::validation::DEFAULT_SESSION_LENGTH_MINS),
+                .unwrap_or_else(|| self.practice_defaults.length_mins()),
         )
     }
 

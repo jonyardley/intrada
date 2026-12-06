@@ -117,11 +117,7 @@ pub(crate) fn build_view_at(model: &Model, now: chrono::DateTime<chrono::Utc>) -
                 })
                 .collect();
             let summary = builder_summary(total_duration_summary.as_deref(), &blocks, item_count);
-            let start_title = match (building.length_mins, &total_duration_summary) {
-                (Some(length), _) => format!("Start session \u{b7} {length} min"),
-                (None, Some(total)) => format!("Start session \u{b7} {total}"),
-                (None, None) => "Start session".to_string(),
-            };
+            let start_title = format!("Start session \u{b7} {} min", building.length_mins);
             (
                 None,
                 Some(BuildingSetlistView {
@@ -130,12 +126,12 @@ pub(crate) fn build_view_at(model: &Model, now: chrono::DateTime<chrono::Utc>) -
                     blocks,
                     total_duration_display,
                     total_duration_summary,
-                    length_mins: building.length_mins,
+                    length_mins: Some(building.length_mins),
                     entry_variations,
                     entry_keys,
                     summary,
                     start_title,
-                    fit: crate::fit::fit_view(
+                    fit: Some(crate::fit::fit_view(
                         &building.entries,
                         building.length_mins,
                         !crate::fit::suggestions_for(
@@ -145,7 +141,7 @@ pub(crate) fn build_view_at(model: &Model, now: chrono::DateTime<chrono::Utc>) -
                             clock,
                         )
                         .is_empty(),
-                    ),
+                    )),
                 }),
                 None,
             )
@@ -243,7 +239,7 @@ pub(crate) fn build_view_at(model: &Model, now: chrono::DateTime<chrono::Utc>) -
             model.session_status,
             SessionStatus::Active(_) | SessionStatus::Summary(_)
         ),
-        practice_defaults: model.practice_defaults.with_length(),
+        practice_defaults: model.practice_defaults.filled(),
         first_run: build_first_run_view(model),
         variations: cached.variation_options.clone(),
         undo_delete: crate::domain::session::undo_offer(model),

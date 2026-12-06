@@ -456,7 +456,7 @@ pub struct BuildingSession {
     pub entries: Vec<SetlistEntry>,
     /// Today's length, copied from the preference when the build starts and
     /// carried onto `ActiveSession` for the countdown (#2789, reversing #1736).
-    pub length_mins: Option<u16>,
+    pub length_mins: u16,
     /// Seeded from today's plan, so its start uses up today's ticks (#3008).
     pub from_plan: bool,
 }
