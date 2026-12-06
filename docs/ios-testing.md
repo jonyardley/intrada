@@ -35,6 +35,11 @@ route and the next: two sessions on one simulator replace each other's app.
    screen: tap `x + width/2`, `y + height/2` with `orca emulator tap X Y`.
 4. For a picture, `xcrun simctl io <UDID> screenshot <path>`; Orca has no
    screenshot verb.
+   A live check on any animation uses `just ios-record` (`just ios-record fresh` reinstalls first)
+   and reads its contact sheet, one frame every 0.1 s, in `build/recordings/`.
+   The arguments run in order: `just ios-record <fresh|no> <seconds, default 8>`. After `fresh`,
+   the recorded relaunch still shows the first-launch animation, since the welcome and its
+   opening animation play on every launch until the welcome is dismissed.
 5. `orca emulator kill` when done.
 
 For a clean run, `xcrun simctl uninstall <UDID> com.intrada.native` before step
