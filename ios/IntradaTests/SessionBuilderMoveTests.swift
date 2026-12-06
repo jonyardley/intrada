@@ -73,4 +73,34 @@ struct SessionBuilderMoveTests {
   func aDropFromNowhere() {
     #expect(Row.drop(in: rows, from: 9, to: 0) == nil)
   }
+
+  /// List positions with the gap rows: 0 gap, 1 Clair de Lune, 2 gap, 3 header,
+  /// 4 Scales, 5 Broken arpeggios, 6 "Add a related exercise", 7 gap, 8 Sight-reading.
+  @Test(
+    "a list position maps to its row, and a gap to none",
+    arguments: [
+      (0, nil), (1, 0), (2, nil), (3, 1), (4, 2), (5, 3), (6, 4), (7, nil), (8, 5), (9, nil),
+    ] as [(Int, Int?)])
+  func listPositionToRow(list: Int, row: Int?) {
+    #expect(Row.rowIndex(atListIndex: list, in: rows) == row)
+  }
+
+  @Test(
+    "a drop over the list names the same neighbours as over the rows",
+    arguments: [
+      (8, 1, R.e("g-s"), R.e("setlist-1"), nil),
+      (8, 2, .e("g-s"), .h("g1"), .e("setlist-1")),
+      (3, 9, .h("g1"), nil, .e("g-s")),
+      (1, 4, .e("setlist-1"), .e("g-a"), .h("g1")),
+    ] as [(Int, Int, R, R?, R?)])
+  func aListDropSkipsTheGaps(from: Int, destination: Int, moved: R, before: R?, after: R?) {
+    #expect(
+      Row.listDrop(in: rows, from: from, to: destination)
+        == .session(.moveRow(moved: moved.ref, before: before?.ref, after: after?.ref)))
+  }
+
+  @Test("dragging a gap sends nothing")
+  func aGapDoesNotDrag() {
+    #expect(Row.listDrop(in: rows, from: 2, to: 5) == nil)
+  }
 }

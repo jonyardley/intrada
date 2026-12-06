@@ -109,6 +109,42 @@ struct SessionBuilderScreen: View {
       }
     }
 
+    /// The row under a list position; nil on a gap, which is no row (#3119).
+    static func rowIndex(atListIndex index: Int, in rows: [BuilderRow]) -> Int? {
+      var position = 0
+      for (rowIndex, row) in rows.enumerated() {
+        if row.startsUnit {
+          if position == index { return nil }
+          position += 1
+        }
+        if position == index { return rowIndex }
+        position += 1
+      }
+      return nil
+    }
+
+    /// How many rows sit before a list position, gaps not counted.
+    static func rowsBefore(listIndex index: Int, in rows: [BuilderRow]) -> Int {
+      var position = 0
+      var count = 0
+      for row in rows {
+        if row.startsUnit { position += 1 }
+        if position >= index { return count }
+        position += 1
+        count += 1
+      }
+      return count
+    }
+
+    /// A drop in list positions, gap rows included, as the core reads it.
+    static func listDrop(in rows: [BuilderRow], from listFrom: Int, to listDestination: Int)
+      -> Event?
+    {
+      guard let from = rowIndex(atListIndex: listFrom, in: rows) else { return nil }
+      return drop(
+        in: rows, from: from, to: rowsBefore(listIndex: listDestination, in: rows))
+    }
+
     /// A List drop as the core reads it: the dragged row and its neighbours
     /// once it is lifted out (#2231).
     static func drop(in rows: [BuilderRow], from: Int, to destination: Int) -> Event? {
@@ -128,8 +164,7 @@ struct SessionBuilderScreen: View {
     BuilderRow.rows(for: blocks, collapsed: collapsedGroups, isEditing: isEditing)
   }
 
-  /// The card-to-card gap is a row of its own, so a swipe fills only the card.
-  enum ListItem: Identifiable {
+  private enum ListItem: Identifiable {
     case gap(String)
     case row(BuilderRow)
 
@@ -143,10 +178,6 @@ struct SessionBuilderScreen: View {
 
   private var listItems: [ListItem] {
     rows.flatMap { row in row.startsUnit ? [ListItem.gap(row.id), .row(row)] : [.row(row)] }
-  }
-
-  private func rowIndex(atListIndex index: Int, in items: [ListItem]) -> Int {
-    items.prefix(index).filter { if case .row = $0 { true } else { false } }.count
   }
 
   var body: some View {
@@ -650,12 +681,11 @@ struct SessionBuilderScreen: View {
     // drift under a multi-index delete. Removing a header takes its nested
     // entries with it, so skip children of groups already gone this batch.
     let snapshot = rows
-    let items = listItems
     var removedGroups: Swift.Set<String> = []
-    for listOffset in offsets where items.indices.contains(listOffset) {
-      guard case .row = items[listOffset] else { continue }
-      let offset = rowIndex(atListIndex: listOffset, in: items)
-      guard snapshot.indices.contains(offset) else { continue }
+    for listOffset in offsets {
+      guard let offset = BuilderRow.rowIndex(atListIndex: listOffset, in: snapshot) else {
+        continue
+      }
       switch snapshot[offset] {
       case .standalone(let block, _), .header(let block, _, _):
         if let groupId = block.groupId { removedGroups.insert(groupId) }
@@ -690,12 +720,8 @@ struct SessionBuilderScreen: View {
   }
 
   private func moveRows(from source: IndexSet, to destination: Int) {
-    let items = listItems
-    guard let listFrom = source.first, items.indices.contains(listFrom),
-      case .row = items[listFrom],
-      let drop = BuilderRow.drop(
-        in: rows, from: rowIndex(atListIndex: listFrom, in: items),
-        to: rowIndex(atListIndex: destination, in: items))
+    guard let listFrom = source.first,
+      let drop = BuilderRow.listDrop(in: rows, from: listFrom, to: destination)
     else { return }
     // A drop home changes nothing, so it plays no tick (#1413).
     let order = setlist?.entries.map(\.id)
