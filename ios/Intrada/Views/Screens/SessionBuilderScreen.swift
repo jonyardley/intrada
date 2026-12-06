@@ -594,8 +594,10 @@ struct SessionBuilderScreen: View {
 
   private func offerButtons(_ fit: FitView) -> some View {
     ForEach(fit.offers, id: \.self) { offer in
-      OutlineButton(title: offer.title(usedMins: fit.usedMins)) { apply(offer) }
-        .accessibilityIdentifier("builder.offer")
+      if let title = offer.title(usedMins: fit.usedMins) {
+        OutlineButton(title: title) { apply(offer) }
+          .accessibilityIdentifier("builder.offer")
+      }
     }
   }
 
@@ -620,7 +622,7 @@ struct SessionBuilderScreen: View {
     case .stretchToFit: event = .session(.stretchToFit)
     case .fillWithSuggestions:
       event = .session(.fillWithSuggestions(now: SessionClock.nowRFC3339()))
-    case .dropLastItem: event = .session(.dropLastItem)
+    case .dropLastItem: return
     case .setLengthToPlan: event = .session(.setLengthToPlan)
     }
     store.send(event, onSuccess: .impact)
@@ -716,10 +718,11 @@ extension View {
 }
 
 extension FitOffer {
-  fileprivate func title(usedMins: UInt32) -> String {
+  fileprivate func title(usedMins: UInt32) -> String? {
     switch self {
     case .trimToFit: "Trim to fit"
-    case .dropLastItem: "Drop last item"
+    // The core stopped offering it (#3112); the case stays for the wire order.
+    case .dropLastItem: nil
     case .fillWithSuggestions: "Fill with suggestions"
     case .stretchToFit: "Stretch to fit"
     case .setLengthToPlan: "Make session \(usedMins) min"
