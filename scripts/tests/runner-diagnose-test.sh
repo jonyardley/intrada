@@ -102,7 +102,7 @@ out="$(cat "$tmp/summary")"
 has "before ''' after" && ! has 'before ``` after'; check "a fence in a log line is defused" $?
 
 # The justfile calls the diagnosis, with the step's start time, where the run never got going.
-grep -A3 'the run never got going' "$root/justfile" | grep -qF 'runner-diagnose.sh --since "$started"'; check "the never-got-going branch passes the start time" $?
+grep -qF 'runner-diagnose.sh --since "$started"' <<<"$(grep -A3 'the run never got going' "$root/justfile")"; check "the never-got-going branch passes the start time" $?
 grep -qF 'started="$(date' "$root/justfile"; check "the start time is taken from the clock" $?
 
 # The tidy hands the helpers it found to the diagnosis before ending them, and
