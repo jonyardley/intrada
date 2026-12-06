@@ -24,7 +24,7 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
       of: host(SessionSummaryScreen(), store: .previewSummaryEndedEarly), as: config)
   }
 
-  /// A long name wraps at the largest text size and shows without the stripe (#3173).
+  /// A long name wraps at the largest text size the app allows and shows without the stripe (#3173).
   func testSessionSummaryLongTitleLargestText() {
     let tall = Snapshotting<UIViewController, UIImage>.image(
       on: ViewImageConfig(
@@ -32,7 +32,7 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
       perceptualPrecision: 0.98, traits: .init(displayScale: 1))
     assertSnapshot(
       of: host(
-        SessionSummaryScreen().dynamicTypeSize(.accessibility5),
+        SessionSummaryScreen().dynamicTypeSize(.xxxLarge),
         store: .previewSummaryLongTitle), as: tall)
   }
 

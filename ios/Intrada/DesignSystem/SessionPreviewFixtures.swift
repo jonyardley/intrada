@@ -594,13 +594,13 @@
         ], sessionScore: 8, completedCount: 2, topMover: nil)
     }
 
-    /// A title long enough to wrap at the largest text size, beside a saved-for-next-time item.
+    /// A title long enough to wrap at the capped text size, beside a saved-for-next-time item.
     static var previewSummaryLongTitle: SummaryView {
       SummaryView(
         totalDurationDisplay: "12m 40s", completionStatus: .endedEarly, notes: nil,
         entries: [
           summaryEntry(
-            "e1", "Nocturne in E flat major", .piece,
+            "e1", "Nocturne in E flat major, Opus 9 number 2, slow movement", .piece,
             "12m 40s", 760, .completed, score: 3),
           summaryEntry("e2", "Étude Op. 10", .piece, "0s", 0, .notAttempted, score: nil),
         ], sessionScore: nil, completedCount: 1, topMover: nil)
