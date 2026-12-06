@@ -14,6 +14,12 @@ struct EntryKeyList: View {
   private var choices: [KeyChoiceView] { keysView?.keys ?? [] }
   private var chosen: [Key?] { (keysView?.chosen ?? []).map(\.key) }
 
+  private var footer: String {
+    choices.contains { $0.key == nil }
+      ? "Tick every key to practise. With none ticked, the written key is used. Add more keys on the piece's page."
+      : "Tick every key to practise. Add more keys on the piece's page."
+  }
+
   var body: some View {
     ZStack {
       PaperBackground()
@@ -29,12 +35,10 @@ struct EntryKeyList: View {
             }
           }
           .cardSurface()
-          Text(
-            "Tick every key to practise. With none ticked, the written key is used. Add more keys on the piece's page."
-          )
-          .font(IntradaFont.small)
-          .foregroundStyle(IntradaColor.inkSecondary)
-          .padding(.horizontal, IntradaSpacing.controlGap)
+          Text(footer)
+            .font(IntradaFont.small)
+            .foregroundStyle(IntradaColor.inkSecondary)
+            .padding(.horizontal, IntradaSpacing.controlGap)
         }
         .padding(IntradaSpacing.card)
       }

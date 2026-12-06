@@ -1048,8 +1048,7 @@ final class LibraryBridgeTests: XCTestCase {
     XCTAssertEqual(keys.map(\.caption), ["Written key", nil])
     XCTAssertEqual(keys.map(\.key), [nil, dMajor])
     let keyRow = try XCTUnwrap(entryKeys.first { $0.entryId == entryId })
-    XCTAssertEqual(keyRow.chosen.map(\.label), ["D\u{266D} major"])
-    XCTAssertEqual(keyRow.chosen.map(\.key), [nil])
+    XCTAssertEqual(keyRow.chosen, [])
 
     _ = try bridge.update(.session(.setEntryKeys(entryId: entryId, keys: [dMajor, nil])))
 
@@ -1064,7 +1063,7 @@ final class LibraryBridgeTests: XCTestCase {
     for keys: [Key?] in [[], [nil]] {
       _ = try bridge.update(.session(.setEntryKeys(entryId: entryId, keys: keys)))
       let cleared = try XCTUnwrap(try bridge.rendered().buildingSetlist)
-      XCTAssertEqual(cleared.entryKeys.first?.chosen.map(\.key), [nil])
+      XCTAssertEqual(cleared.entryKeys.first?.chosen, [])
       XCTAssertEqual(cleared.entries.first?.planTags, [])
     }
   }

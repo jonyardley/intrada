@@ -61,6 +61,6 @@ struct SessionBuilderPlanTests {
 
     let cleared = try #require(try bridge.rendered().buildingSetlist)
     #expect(cleared.entries.first?.planTags == [])
-    #expect(cleared.entryKeys.first?.chosen.map(\.key) == [c])
+    #expect(cleared.entryKeys.first?.chosen.map(\.key) == [])
   }
 }
