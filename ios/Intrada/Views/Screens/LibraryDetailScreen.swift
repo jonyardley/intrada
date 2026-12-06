@@ -14,6 +14,7 @@ struct LibraryDetailScreen: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.locale) private var locale
   @Environment(\.calendar) private var calendar
+  @Environment(\.showsVariations) private var showsVariations
   @State private var confirmingDelete = false
   @State private var editing = false
   @State private var editingLinks: Bool
@@ -71,8 +72,10 @@ struct LibraryDetailScreen: View {
         .environment(store)
     }
     .sheet(isPresented: $choosingVariations) {
-      VariationsSheet(item: item)
-        .environment(store)
+      if showsVariations {
+        VariationsSheet(item: item)
+          .environment(store)
+      }
     }
     .sheet(isPresented: $showingScaffold) {
       if let preview = item.scaffoldPreview {

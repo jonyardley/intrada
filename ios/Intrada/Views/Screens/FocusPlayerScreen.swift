@@ -10,6 +10,7 @@ struct FocusPlayerScreen: View {
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.screenWakeLock) private var wakeLock
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.showsVariations) private var showsVariations
 
   // Snapshots inject a fixed instant so the timer is deterministic; production
   // passes nil and the timer ticks off the wall clock (mirrors PracticeScreen).
@@ -72,7 +73,7 @@ struct FocusPlayerScreen: View {
       }
     }
     .sheet(isPresented: $switchingVariation) {
-      if let active {
+      if showsVariations, let active {
         VariationPickerSheet(
           itemTitle: active.currentItemTitle,
           currentVariations: active.currentVariations,
@@ -261,7 +262,7 @@ struct FocusPlayerScreen: View {
   /// Side by side only when both show, so an empty row adds no spacing; long
   /// labels stack rather than squeeze.
   @ViewBuilder private func wayChips(_ active: ActiveSessionView) -> some View {
-    if active.currentKeyLabel != nil && !active.currentVariations.isEmpty {
+    if showsVariations && active.currentKeyLabel != nil && !active.currentVariations.isEmpty {
       ViewThatFits(in: .horizontal) {
         HStack(spacing: IntradaSpacing.controlGap) {
           keyChip(active)
@@ -297,7 +298,7 @@ struct FocusPlayerScreen: View {
   }
 
   @ViewBuilder private func variationChip(_ active: ActiveSessionView) -> some View {
-    if !active.currentVariations.isEmpty {
+    if showsVariations && !active.currentVariations.isEmpty {
       chip(active.currentPlayLabel ?? "Pick a variation", muted: active.currentPlayLabel == nil) {
         switchingVariation = true
       }

@@ -18,6 +18,16 @@ struct ItemFormVariationsTests {
     return (ids, labels)
   }
 
+  @Test func aSavedRowWithABlankLabelSendsOnlyItsId() {
+    let form = ItemFormModel(item: .previewExerciseWithVariations)
+    form.variations[0].label = "  "
+
+    let sent = set(form.editEvent(id: "exercise-2"))
+
+    #expect(sent?.ids == ["variation-c", "variation-f", "variation-bb"])
+    #expect(sent?.labels == [])
+  }
+
   @Test func aLoadedRowKeepsItsIdAndATypedRowIsALabel() {
     let form = ItemFormModel(item: .previewExerciseWithVariations)
     form.variations.append(VariationRow(label: "Swung"))

@@ -14,7 +14,9 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
   /// A mark per variation, beside a piece with one play (#1739 decision 10).
   func testSessionSummaryWithVariations() {
     assertSnapshot(
-      of: host(SessionSummaryScreen(), store: .previewSummaryVariations), as: config)
+      of: host(
+        SessionSummaryScreen().environment(\.showsVariations, true),
+        store: .previewSummaryVariations), as: config)
   }
 
   func testSessionSummaryEndedEarly() {
@@ -90,6 +92,10 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
 
   /// Each key starts on last time's score or a changed one, with a note under D major (#3004).
   func testReflectionSheetWithThreeVariations() {
+    assertSnapshot(of: host(threeVariationsSheet.environment(\.showsVariations, true)), as: config)
+  }
+
+  func testReflectionSheetHidesVariations() {
     assertSnapshot(of: host(threeVariationsSheet), as: config)
   }
 
@@ -223,6 +229,6 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
           PickerVariationView(id: "v-dot", label: "Dotted rhythms", caption: ""),
         ]),
       onWay: { _ in }, onDone: { _, _ in nil })
-    assertSnapshot(of: host(sheet), as: config)
+    assertSnapshot(of: host(sheet.environment(\.showsVariations, true)), as: config)
   }
 }

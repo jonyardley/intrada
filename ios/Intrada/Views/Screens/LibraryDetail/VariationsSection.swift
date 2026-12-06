@@ -8,6 +8,8 @@ struct VariationsSection: View {
   let onChooseKeys: () -> Void
   let onChooseVariations: () -> Void
 
+  @Environment(\.showsVariations) private var showsVariations
+
   var body: some View {
     VStack(alignment: .leading, spacing: IntradaSpacing.card) {
       if !item.keys.isEmpty {
@@ -25,27 +27,29 @@ struct VariationsSection: View {
           .cardSurface(cornerRadius: IntradaRadius.card)
         }
       }
-      VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
-        SectionHeader(
-          title: "Variations", caption: item.variationsCaption,
-          action: item.variations.isEmpty ? nil : choose("variations", onChooseVariations))
-        if item.variations.isEmpty {
-          AddRowButton(
-            title: "Choose variations", hint: "Hands separately, dotted rhythms, your own",
-            action: onChooseVariations
-          )
-          .accessibilityLabel("Choose variations for this \(item.itemType.label.lowercased())")
-          .accessibilityIdentifier("variations.choose")
-        } else {
-          VStack(spacing: 0) {
-            ForEach(Array(item.variations.enumerated()), id: \.element.id) { index, variation in
-              if index > 0 {
-                HairlineDivider()
+      if showsVariations {
+        VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+          SectionHeader(
+            title: "Variations", caption: item.variationsCaption,
+            action: item.variations.isEmpty ? nil : choose("variations", onChooseVariations))
+          if item.variations.isEmpty {
+            AddRowButton(
+              title: "Choose variations", hint: "Hands separately, dotted rhythms, your own",
+              action: onChooseVariations
+            )
+            .accessibilityLabel("Choose variations for this \(item.itemType.label.lowercased())")
+            .accessibilityIdentifier("variations.choose")
+          } else {
+            VStack(spacing: 0) {
+              ForEach(Array(item.variations.enumerated()), id: \.element.id) { index, variation in
+                if index > 0 {
+                  HairlineDivider()
+                }
+                VariationListRow(variation: variation)
               }
-              VariationListRow(variation: variation)
             }
+            .cardSurface()
           }
-          .cardSurface()
         }
       }
       if item.keys.isEmpty {

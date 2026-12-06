@@ -14,6 +14,8 @@ struct LibraryItemCard: View {
   // Library list only, not the picker sheets, which have their own "Add" (#1727).
   var showsMissingDetailsPrompt: Bool = false
 
+  @Environment(\.showsVariations) private var showsVariations
+
   var body: some View {
     HStack(spacing: IntradaSpacing.card) {
       VStack(alignment: .leading, spacing: 3) {
@@ -36,7 +38,7 @@ struct LibraryItemCard: View {
             .foregroundStyle(IntradaColor.inkSecondary)
         }
         if item.includeInWarmUp || item.priority || hasLinkedExercises || item.keys.count > 1
-          || item.variations.count > 1
+          || variationCount > 1
           || !item.tags.isEmpty
         {
           HStack(spacing: IntradaSpacing.small) {
@@ -59,8 +61,8 @@ struct LibraryItemCard: View {
                 Text(verbatim: "♯").font(IntradaFont.secondary)
               }
             }
-            if item.variations.count > 1 {
-              countChip("\(item.variations.count) variations") {
+            if variationCount > 1 {
+              countChip("\(variationCount) variations") {
                 Image(systemName: "stairs").iconSize(.badge)
               }
             }
@@ -94,6 +96,8 @@ struct LibraryItemCard: View {
     .accessibilityElement(children: .combine)
     .accessibilityLabel(accessibilityLabel)
   }
+
+  private var variationCount: Int { showsVariations ? item.variations.count : 0 }
 
   private var hasLinkedExercises: Bool {
     item.itemType == .piece && !item.linkedExercises.isEmpty
@@ -129,7 +133,7 @@ struct LibraryItemCard: View {
       parts.append("\(n) connected exercise\(n == 1 ? "" : "s")")
     }
     if item.keys.count > 1 { parts.append("\(item.keys.count) keys") }
-    if item.variations.count > 1 { parts.append("\(item.variations.count) variations") }
+    if variationCount > 1 { parts.append("\(variationCount) variations") }
     if !item.subtitle.isEmpty { parts.append(item.subtitle) }
     if let key = item.keyDisplay { parts.append(key) }
     if let tempo = item.tempoLineSpoken { parts.append(tempo) }

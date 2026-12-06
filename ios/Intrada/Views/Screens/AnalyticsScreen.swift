@@ -4,6 +4,7 @@ import SwiftUI
 struct AnalyticsScreen: View {
   @Environment(Store.self) private var store
   @Environment(\.openPractice) private var openPractice
+  @Environment(\.showsVariations) private var showsVariations
 
   private var analytics: AnalyticsView? { store.viewModel?.analytics }
 
@@ -26,13 +27,13 @@ struct AnalyticsScreen: View {
           }
           heroCard(analytics)
             .fadeUp(1)
-          if !variationCoverage.isEmpty {
+          if showsVariations && !variationCoverage.isEmpty {
             VariationCoverageSection(
               caption: analytics.variationCoverageCaption, rows: variationCoverage
             )
             .fadeUp(2)
           }
-          if !analytics.pooledVariations.isEmpty {
+          if showsVariations && !analytics.pooledVariations.isEmpty {
             PooledMarksSection(
               title: "Variations across the library", rows: analytics.pooledVariations
             )

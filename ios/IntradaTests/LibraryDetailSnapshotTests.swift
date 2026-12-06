@@ -150,7 +150,7 @@ final class LibraryDetailSnapshotTests: SnapshotTestCase {
     let pushed = NavigationStack(
       path: .constant([LibraryItemView.previewExercise.id])
     ) { LibraryScreen() }
-    assertSnapshot(of: host(pushed, store: store), as: config)
+    assertSnapshot(of: host(pushed.environment(\.showsVariations, true), store: store), as: config)
   }
 
   // #1083 C2: Variations section: solid / current / unrated ring states, horizontal
@@ -160,7 +160,7 @@ final class LibraryDetailSnapshotTests: SnapshotTestCase {
     let pushed = NavigationStack(
       path: .constant([LibraryItemView.previewExerciseWithVariations.id])
     ) { LibraryScreen() }
-    assertSnapshot(of: host(pushed, store: store), as: config)
+    assertSnapshot(of: host(pushed.environment(\.showsVariations, true), store: store), as: config)
   }
 
   // #1083 C2: 12-variation ladder: survives max realistic length without wrapping.
@@ -169,7 +169,7 @@ final class LibraryDetailSnapshotTests: SnapshotTestCase {
     let pushed = NavigationStack(
       path: .constant([LibraryItemView.previewExerciseWithTwelveVariations.id])
     ) { LibraryScreen() }
-    assertSnapshot(of: host(pushed, store: store), as: config)
+    assertSnapshot(of: host(pushed.environment(\.showsVariations, true), store: store), as: config)
   }
 
   func testExerciseDetailWithNamedVariations() {
@@ -177,7 +177,7 @@ final class LibraryDetailSnapshotTests: SnapshotTestCase {
     let pushed = NavigationStack(
       path: .constant([LibraryItemView.previewExerciseWithNamedVariations.id])
     ) { LibraryScreen() }
-    assertSnapshot(of: host(pushed, store: store), as: config)
+    assertSnapshot(of: host(pushed.environment(\.showsVariations, true), store: store), as: config)
   }
 
   // #1786: the list-row layout for non-key variations, replacing the ring.
@@ -186,7 +186,7 @@ final class LibraryDetailSnapshotTests: SnapshotTestCase {
     let pushed = NavigationStack(
       path: .constant([LibraryItemView.previewExerciseWithLongVariationName.id])
     ) { LibraryScreen() }
-    assertSnapshot(of: host(pushed, store: store), as: config)
+    assertSnapshot(of: host(pushed.environment(\.showsVariations, true), store: store), as: config)
   }
 
   // #2247: a scale exercise in twelve keys, three of them played, with its

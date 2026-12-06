@@ -157,6 +157,7 @@ final class PracticeSnapshotTests: SnapshotTestCase {
       of: host(
         NavigationStack {
           PracticeSessionDetailScreen(session: .previewWithVariations)
+            .environment(\.showsVariations, true)
         }, store: .previewPractice), as: config)
   }
 
@@ -167,6 +168,7 @@ final class PracticeSnapshotTests: SnapshotTestCase {
       of: host(
         NavigationStack {
           PracticeSessionDetailScreen(session: .previewWithOneVariation)
+            .environment(\.showsVariations, true)
         }, store: .previewPractice), as: config)
   }
 

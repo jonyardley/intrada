@@ -16,7 +16,7 @@ final class VariationManagementUITests: XCTestCase {
 
   private func openScalesEditor() -> XCUIApplication {
     let app = XCUIApplication()
-    app.launchArguments = ["--seed-sample-data", "--disable-animations"]
+    app.launchArguments = ["--seed-sample-data", "--disable-animations", "--show-variations"]
     app.launch()
 
     app.tabBars.buttons["Library"].tap()
@@ -67,7 +67,7 @@ final class VariationManagementUITests: XCTestCase {
   /// on the item screen, and the old name is gone.
   func testRenameVariationFromTheSheet() {
     let app = XCUIApplication()
-    app.launchArguments = ["--seed-sample-data", "--disable-animations"]
+    app.launchArguments = ["--seed-sample-data", "--disable-animations", "--show-variations"]
     app.launch()
     app.tabBars.buttons["Library"].tap()
     let scalesRow = app.row("library.row", spokenContaining: "Major Scales")

@@ -9,6 +9,7 @@ import SwiftUI
 struct SessionSummaryScreen: View {
   @Environment(Store.self) private var store
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.showsVariations) private var showsVariations
   @State private var note = ""
   @State private var entryNotes: [String: String] = [:]
   @State private var expandedEntryId: String?
@@ -227,7 +228,7 @@ struct SessionSummaryScreen: View {
       ForEach(entry.plays, id: \.id) { play in
         if entry.plays.count > 1 {
           HStack(alignment: .firstTextBaseline, spacing: IntradaSpacing.controlGap) {
-            Text(play.displayLabel)
+            Text(play.displayLabel(showingVariations: showsVariations))
               .font(IntradaFont.small)
               .foregroundStyle(IntradaColor.inkSecondary)
               .frame(maxWidth: .infinity, alignment: .leading)
@@ -241,7 +242,7 @@ struct SessionSummaryScreen: View {
             score: play.score.map(Int.init) ?? 0,
             range: scoreRange,
             accessibilityLabel: entry.plays.count > 1
-              ? "Confidence for \(entry.itemTitle), \(play.displayLabel)"
+              ? "Confidence for \(entry.itemTitle), \(play.displayLabel(showingVariations: showsVariations))"
               : "Confidence for \(entry.itemTitle)"
           ) { next in
             store.send(.session(.updateEntryScore(entryId: entry.id, playId: play.id, score: next)))
