@@ -510,7 +510,10 @@ is a judgement too.
 opens on one choice, the session length, and the core fills it with a warm-up
 then priorities then what is going cold, then the rest of the library, most
 overdue first, each at its usual minutes. Start
-session plays that plan and names its real total. This replaces the Up next
+session plays that plan and names the length the clock counts. Amended
+2026-12-06 (#3112): Start, here and in the builder, first fits the timed rows
+to the length, trimming when over and stretching when under, and leaves
+untimed rows alone; an over plan also offers "Make session N min". This replaces the Up next
 hero, the "Practise your priorities" text action, "Build my own instead" with
 "Show suggestion", and "Change it first": any change to the plan opens the
 session builder filled with it. The length is a `ScoreStepper` in the clock

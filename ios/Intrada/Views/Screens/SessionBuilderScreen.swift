@@ -558,7 +558,7 @@ struct SessionBuilderScreen: View {
           summary: fit.summary, stateLine: fit.stateLine, usedMins: Int(fit.usedMins),
           lengthMins: Int(fit.lengthMins),
           state: fit.state)
-        if !fit.offers.isEmpty { fitOffers(fit.offers) }
+        if !fit.offers.isEmpty { fitOffers(fit) }
       }
       BrandBarButton {
         store.send(.session(.startSession(now: SessionClock.nowRFC3339())))
@@ -569,7 +569,7 @@ struct SessionBuilderScreen: View {
       .accessibilityIdentifier("builder.start")
       .accessibilityElement(children: .ignore)
       .accessibilityLabel("Start session")
-      .accessibilityValue(setlist?.summary ?? "")
+      .accessibilityValue(startValue)
     }
     .padding(.horizontal, IntradaSpacing.card)
     .padding(.top, IntradaSpacing.cardCompact)
@@ -578,16 +578,23 @@ struct SessionBuilderScreen: View {
     .overlay(alignment: .top) { Rectangle().fill(IntradaColor.hairline).frame(height: 1) }
   }
 
-  private func fitOffers(_ offers: [FitOffer]) -> some View {
+  /// The clock counts the length, so VoiceOver hears it first (#3112).
+  private var startValue: String {
+    let summary = setlist?.summary ?? ""
+    guard let length = setlist?.lengthMins else { return summary }
+    return "\(length) \(length == 1 ? "minute" : "minutes"), \(summary)"
+  }
+
+  private func fitOffers(_ fit: FitView) -> some View {
     ViewThatFits(in: .horizontal) {
-      HStack(spacing: IntradaSpacing.controlGap) { offerButtons(offers) }
-      VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) { offerButtons(offers) }
+      HStack(spacing: IntradaSpacing.controlGap) { offerButtons(fit) }
+      VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) { offerButtons(fit) }
     }
   }
 
-  private func offerButtons(_ offers: [FitOffer]) -> some View {
-    ForEach(offers, id: \.self) { offer in
-      OutlineButton(title: offer.title) { apply(offer) }
+  private func offerButtons(_ fit: FitView) -> some View {
+    ForEach(fit.offers, id: \.self) { offer in
+      OutlineButton(title: offer.title(usedMins: fit.usedMins)) { apply(offer) }
         .accessibilityIdentifier("builder.offer")
     }
   }
@@ -614,6 +621,7 @@ struct SessionBuilderScreen: View {
     case .fillWithSuggestions:
       event = .session(.fillWithSuggestions(now: SessionClock.nowRFC3339()))
     case .dropLastItem: event = .session(.dropLastItem)
+    case .setLengthToPlan: event = .session(.setLengthToPlan)
     }
     store.send(event, onSuccess: .impact)
   }
@@ -708,12 +716,13 @@ extension View {
 }
 
 extension FitOffer {
-  fileprivate var title: String {
+  fileprivate func title(usedMins: UInt32) -> String {
     switch self {
     case .trimToFit: "Trim to fit"
     case .dropLastItem: "Drop last item"
     case .fillWithSuggestions: "Fill with suggestions"
     case .stretchToFit: "Stretch to fit"
+    case .setLengthToPlan: "Make session \(usedMins) min"
     }
   }
 }

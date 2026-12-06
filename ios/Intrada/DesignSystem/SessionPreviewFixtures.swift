@@ -226,7 +226,7 @@
       return PlanView(
         lengthMins: lengthMins, warmUp: warmUp, hasWarmUpItems: hasWarmUpItems,
         warmUpEnabled: warmUpEnabled, rows: rows, totalMins: total,
-        startTitle: "Start session · \(total) min")
+        startTitle: "Start session · \(lengthMins) min")
     }
 
     static var previewTypical: PlanView { preview() }
