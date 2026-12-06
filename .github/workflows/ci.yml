@@ -400,6 +400,10 @@ jobs:
       - name: Test (unit + snapshot)
         if: steps.proven.outputs.hit != 'true'
         run: just _ios-test-without-building -only-testing:IntradaTests 0
+      # Orphaned DTServiceHub helpers from an earlier run hang the UI-test
+      # listing (#3171); only helpers whose parent has gone are ended.
+      - name: Clear orphaned test helpers
+        run: bash scripts/runner-tidy.sh orphans
       # A skip, not an only, so a test target added later joins this step
       # instead of running nowhere (#1456). The third argument is the
       # justfile's `parallel` flag, back on now that the rename test clears
