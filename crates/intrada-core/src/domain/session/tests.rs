@@ -7902,7 +7902,7 @@ fn a_single_key_item_skipped_after_thirty_seconds_keeps_them() {
 }
 
 #[test]
-fn last_time_on_a_ticked_item_leads_today_s_keys() {
+fn last_time_on_a_ticked_item_replaces_today_s_keys() {
     let now = Utc::now();
     let mut m = scales_model();
     let at = now - chrono::Duration::days(1);
@@ -7933,10 +7933,9 @@ fn last_time_on_a_ticked_item_leads_today_s_keys() {
         Event::Session(SessionEvent::ApplyLastTime { entry_id }),
     );
 
-    assert_eq!(
-        session_entries(&m)[0].plan.keys,
-        vec![key("D major"), key("C major"), key("G major")]
-    );
+    let plan = &session_entries(&m)[0].plan;
+    assert!(plan.keys.is_empty());
+    assert_eq!(plan.key, Some(key("D major")));
 }
 
 #[test]

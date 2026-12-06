@@ -28,10 +28,7 @@ pub struct KeyChoiceView {
 pub struct EntryKeysView {
     pub entry_id: String,
     pub keys: Vec<KeyChoiceView>,
-    /// The planned key, spelt as its row in `keys`.
-    pub current: Option<crate::domain::key::Key>,
-    pub current_label: String,
-    /// The ticked keys, each as its row in `keys`; empty when none is ticked.
+    /// The ticked keys, each as its row in `keys`; the planned key when none is ticked.
     pub chosen: Vec<KeyChoiceView>,
 }
 

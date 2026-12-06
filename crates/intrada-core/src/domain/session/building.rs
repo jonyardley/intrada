@@ -51,13 +51,6 @@ pub(crate) fn played_key(item: &Item, key: Option<Key>) -> Option<Key> {
     key.or(item.key).or_else(|| item.keys.first().copied())
 }
 
-fn item_played_key(model: &Model, item_id: &str, key: Option<Key>) -> Option<Key> {
-    match model.items.iter().find(|i| i.id == item_id) {
-        Some(item) => played_key(item, key),
-        None => key,
-    }
-}
-
 /// The way a plan starts in, so "Last time" is offered over it as over a
 /// plain play.
 pub(crate) fn opening_way(model: &Model, item_id: &str) -> PlayWay {
@@ -200,20 +193,13 @@ pub(super) fn set_entry_keys(
     let first = item_id
         .as_deref()
         .and_then(|id| written_key_as_none(model, id, ticked.first().copied()));
+    if ticked.len() < 2 {
+        ticked.clear();
+    }
     set_planned(model, &entry_id, Ok(()), |entry| {
         entry.plan.key = first;
         entry.plan.keys = ticked;
     })
-}
-
-/// A key the last play used joins the front of today's keys, so the
-/// first play and the shares never disagree (#3010).
-fn lead_todays_keys(plan: &mut PlannedItem, key: Option<Key>) {
-    let Some(key) = key.filter(|_| !plan.keys.is_empty()) else {
-        return;
-    };
-    plan.keys.retain(|k| !k.same_key(&key));
-    plan.keys.insert(0, key);
 }
 
 pub(super) fn apply_last_time(model: &mut Model, entry_id: String) -> Command<Effect, Event> {
@@ -222,12 +208,10 @@ pub(super) fn apply_last_time(model: &mut Model, entry_id: String) -> Command<Ef
         model.raise_error("There's no last time to plan from".to_string());
         return crux_core::render::render();
     };
-    let leads = entry_for_plan(model, &entry_id)
-        .and_then(|e| item_played_key(model, &e.plan.item_id, way.key));
     set_planned(model, &entry_id, Ok(()), |entry| {
         entry.plan.key = way.key;
+        entry.plan.keys.clear();
         entry.plan.variation_ids = way.variation_ids;
-        lead_todays_keys(&mut entry.plan, leads);
     })
 }
 

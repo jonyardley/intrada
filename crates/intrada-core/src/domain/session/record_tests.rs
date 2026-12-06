@@ -1198,7 +1198,7 @@ fn an_unkeyed_plan_on_a_piece_with_no_written_key_reads_as_its_first_key() {
         .iter()
         .find(|k| k.entry_id == id)
         .expect("p keeps keys");
-    assert_eq!(keys.current_label, "G major");
+    assert_eq!(labels_of(&keys.chosen), [("G major", None)]);
 }
 
 #[test]
@@ -1219,8 +1219,8 @@ fn the_key_row_names_a_planned_key_outside_the_pieces_own() {
         .iter()
         .find(|k| k.entry_id == id)
         .expect("clair keeps keys");
-    assert_eq!(keys.current_label, "G major");
-    assert_eq!(keys.current, key("G major"));
+    assert_eq!(labels_of(&keys.chosen), [("G major", None)]);
+    assert_eq!(keys.chosen[0].key, key("G major"));
     let labels: Vec<&str> = keys.keys.iter().map(|k| k.label.as_str()).collect();
     assert_eq!(labels, ["D♭ major", "D major", "C major", "G major"]);
 }
@@ -1247,8 +1247,8 @@ fn the_key_row_names_the_written_key_when_nothing_is_planned() {
         .iter()
         .find(|k| k.entry_id == id)
         .expect("clair keeps keys");
-    assert_eq!(keys.current_label, "D♭ major");
-    assert_eq!(keys.current, None);
+    assert_eq!(labels_of(&keys.chosen), [("D♭ major", Some("Written key"))]);
+    assert_eq!(keys.chosen[0].key, None);
 }
 
 fn clair_mut(m: &mut Model) -> &mut Item {
@@ -1321,8 +1321,8 @@ fn the_key_row_spells_a_planned_key_as_the_piece_keeps_it() {
         .iter()
         .find(|k| k.entry_id == id)
         .expect("clair keeps keys");
-    assert_eq!(keys.current, key("G flat major"));
-    assert_eq!(keys.current_label, "G\u{266d} major");
+    assert_eq!(keys.chosen[0].key, key("G flat major"));
+    assert_eq!(labels_of(&keys.chosen), [("G\u{266d} major", None)]);
     assert_eq!(keys.keys.len(), 4, "listed once");
 }
 
@@ -1512,15 +1512,7 @@ fn a_new_plan_with_no_written_key_starts_on_the_first_key() {
     );
     assert_eq!(entries(&m)[0].plan.key, key("G major"));
     let id = entry_id(&m, 0);
-    assert_eq!(
-        building_view(&m)
-            .entry_keys
-            .iter()
-            .find(|k| k.entry_id == id)
-            .expect("two keys")
-            .current_label,
-        "G major"
-    );
+    assert_eq!(chosen_labels(&m, &id), ["G major"]);
 
     send(&mut m, SessionEvent::StartSession { now: t(0) });
 
@@ -2402,8 +2394,56 @@ fn unticking_every_key_falls_back_to_the_written_key_with_no_pill() {
     let plan = &entries(&m)[0].plan;
     assert!(plan.keys.is_empty());
     assert_eq!(plan.key, None);
-    assert!(chosen_labels(&m, &id).is_empty());
+    assert_eq!(chosen_labels(&m, &id), ["D♭ major"]);
     assert!(building_view(&m).entries[0].plan_tags.is_empty());
+}
+
+#[test]
+fn ticking_only_the_written_key_reads_as_ticking_none() {
+    let (mut m, id) = building_clair(false);
+    tick_keys(&mut m, &id, &[None]);
+    let only_written = (entries(&m)[0].plan.clone(), building_view(&m));
+    tick_keys(&mut m, &id, &[]);
+    let none = (entries(&m)[0].plan.clone(), building_view(&m));
+
+    for (plan, view) in [only_written, none] {
+        assert!(plan.keys.is_empty());
+        assert_eq!(plan.key, None);
+        assert!(view.entries[0].plan_tags.is_empty());
+        let chosen = &view.entry_keys[0].chosen;
+        assert_eq!(chosen.len(), 1);
+        assert_eq!(chosen[0].label, "D♭ major");
+        assert_eq!(chosen[0].key, None);
+    }
+}
+
+#[test]
+fn last_time_replaces_the_ticked_keys_with_its_one_key() {
+    let (mut m, id) = building_clair(false);
+    let mut saved = saved_session_playing("clair", PlayWay::default(), t(-100_000));
+    saved.entries[0].plays[0].key = key_of("D major");
+    m.sessions = vec![saved].into();
+    tick_keys(&mut m, &id, &[key_of("C major")]);
+
+    send(
+        &mut m,
+        SessionEvent::ApplyLastTime {
+            entry_id: id.clone(),
+        },
+    );
+
+    assert_eq!(chosen_labels(&m, &id), ["D major"]);
+    assert_eq!(building_view(&m).entries[0].plan_tags, ["D major"]);
+    send(&mut m, SessionEvent::StartSession { now: t(0) });
+    assert!(
+        Intrada
+            .view(&m)
+            .active_session
+            .expect("active view")
+            .key_shares
+            .len()
+            <= 1
+    );
 }
 
 #[test]

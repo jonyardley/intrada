@@ -1048,9 +1048,8 @@ final class LibraryBridgeTests: XCTestCase {
     XCTAssertEqual(keys.map(\.caption), ["Written key", nil])
     XCTAssertEqual(keys.map(\.key), [nil, dMajor])
     let keyRow = try XCTUnwrap(entryKeys.first { $0.entryId == entryId })
-    XCTAssertEqual(keyRow.currentLabel, "D\u{266D} major")
-    XCTAssertNil(keyRow.current)
-    XCTAssertEqual(keyRow.chosen, [])
+    XCTAssertEqual(keyRow.chosen.map(\.label), ["D\u{266D} major"])
+    XCTAssertEqual(keyRow.chosen.map(\.key), [nil])
 
     _ = try bridge.update(.session(.setEntryKeys(entryId: entryId, keys: [dMajor, nil])))
 
@@ -1062,10 +1061,12 @@ final class LibraryBridgeTests: XCTestCase {
     XCTAssertEqual(planned.chosen.map(\.label), ["D major", "D\u{266D} major"])
     XCTAssertEqual(planned.chosen.map(\.key), [dMajor, nil])
 
-    _ = try bridge.update(.session(.setEntryKeys(entryId: entryId, keys: [])))
-    let cleared = try XCTUnwrap(try bridge.rendered().buildingSetlist)
-    XCTAssertEqual(cleared.entryKeys.first?.chosen, [])
-    XCTAssertEqual(cleared.entries.first?.planTags, [])
+    for keys: [Key?] in [[], [nil]] {
+      _ = try bridge.update(.session(.setEntryKeys(entryId: entryId, keys: keys)))
+      let cleared = try XCTUnwrap(try bridge.rendered().buildingSetlist)
+      XCTAssertEqual(cleared.entryKeys.first?.chosen.map(\.key), [nil])
+      XCTAssertEqual(cleared.entries.first?.planTags, [])
+    }
   }
 
   /// The pickers send only what was ticked, and both ends read the links (#2379).

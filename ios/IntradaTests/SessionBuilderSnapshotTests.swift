@@ -150,8 +150,7 @@ final class SessionBuilderSnapshotTests: SnapshotTestCase {
   ]
 
   private static let clairKeys = EntryKeysView(
-    entryId: "plan-p", keys: clairChoices, current: dMajor, currentLabel: "D major",
-    chosen: [clairChoices[1], clairChoices[2]])
+    entryId: "plan-p", keys: clairChoices, chosen: [clairChoices[1], clairChoices[2]])
 
   private static var plannedInD: SetlistEntryView {
     var entry = SetlistEntryView.previewPlannedPiece

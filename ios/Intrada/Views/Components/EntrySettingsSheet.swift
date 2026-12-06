@@ -78,8 +78,7 @@ struct EntrySettingsSheet: View {
   }
 
   private func keySection(_ keys: EntryKeysView) -> some View {
-    let current =
-      keys.chosen.isEmpty ? keys.currentLabel : keys.chosen.map(\.label).joined(separator: ", ")
+    let current = keys.chosen.map(\.label).joined(separator: ", ")
     return NavigationLink {
       EntryKeyList(entryId: entry.id)
     } label: {

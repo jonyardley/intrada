@@ -322,24 +322,21 @@ pub fn entry_keys_view(entry: &SetlistEntry, item: &Item) -> Option<EntryKeysVie
     if keys.len() < 2 {
         return None;
     }
-    let current = spelt_as(item, &keys, planned);
-    let current_label = keys
-        .iter()
-        .find(|k| k.key == current)
-        .or_else(|| keys.first())
-        .map_or_else(String::new, |k| k.label.clone());
-    let chosen = ticked
-        .iter()
+    let shown: Vec<Option<Key>> = if ticked.is_empty() {
+        vec![planned]
+    } else {
+        ticked.into_iter().map(Some).collect()
+    };
+    let chosen = shown
+        .into_iter()
         .filter_map(|k| {
-            let spelt = spelt_as(item, &keys, Some(*k));
+            let spelt = spelt_as(item, &keys, k);
             keys.iter().find(|c| c.key == spelt).cloned()
         })
         .collect();
     Some(EntryKeysView {
         entry_id: entry.id.clone(),
         keys,
-        current,
-        current_label,
         chosen,
     })
 }
