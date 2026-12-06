@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Self-test for the leftover xcodebuild step of scripts/runner-tidy.sh orphans
-# (#3180). A stub ps replays one listing per call and a stub kill only logs, so
-# no real process is read or ended.
+# Self-test for runner-tidy.sh orphans (#3180); stub ps replays listings, stub kill only logs.
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
@@ -56,6 +54,23 @@ $(xb 200 50)
 ---
 "
 [ "$got" = "diagnose 200|kill -TERM 200|kill -KILL 200" ]; check "one that survives TERM is killed" $?
+
+run_tidy "$(xb 200 50)
+---
+$(xb 200 50)
+---
+$(xb 200 50)
+---
+$(xb 200 50)
+"
+[ "$got" = "diagnose 200|kill -TERM 200|kill -KILL 200" ] && grep -qF "Could not end xcodebuild 200" <<<"$out" && grep -qF "ended 0 leftover xcodebuild" <<<"$out"; check "one still there after KILL is a warning and not counted as ended" $?
+
+TIDY_GRACE=1 run_tidy "$(xb 200 50)
+---
+$(xb 200 50)
+---
+"
+[ "$got" = "diagnose 200|kill -TERM 200" ] && grep -qF "ended 1 leftover xcodebuild" <<<"$out"; check "a slow exit is polled for, not killed" $?
 
 other="300 50 /usr/bin/xcodebuild build -project ios/Intrada.xcodeproj
 301 50 /usr/bin/xcodebuild test-without-building -xctestrun /Users/other/build/dd/Build/Products/Other_x.xctestrun

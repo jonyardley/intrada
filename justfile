@@ -1064,6 +1064,28 @@ _ios-test-without-building filters retry parallel="0":
     # so a test target added later is dealt out rather than skipped (#1456).
     run_dealt() {
         local list=build/ui-test-list.json status=0 i part parts=() pids=() dealt=() made=()
+        # A cancelled run sends INT or TERM, which a background job ignores, so without this the xcodebuilds outlive the step (#3180).
+        descend() { local c; for c in $(pgrep -P "$1" 2>/dev/null || true); do echo "$c"; descend "$c"; done; }
+        stop_dealt() {
+            local p c tree=() alive
+            trap '' INT TERM
+            for p in ${pids[@]+"${pids[@]}"}; do
+                while IFS= read -r c; do tree+=("$c"); done < <(descend "$p")
+            done
+            tree+=(${pids[@]+"${pids[@]}"})
+            for p in ${tree[@]+"${tree[@]}"}; do kill -TERM "$p" 2>/dev/null || true; done
+            for _ in 1 2 3 4 5 6 7 8 9 10; do
+                alive=0
+                for p in ${tree[@]+"${tree[@]}"}; do kill -0 "$p" 2>/dev/null && alive=1; done
+                [ "$alive" -eq 0 ] && break
+                sleep 0.5
+            done
+            for p in ${tree[@]+"${tree[@]}"}; do kill -KILL "$p" 2>/dev/null || true; done
+            exit "$1"
+        }
+        trap 'stop_dealt 130' INT
+        trap 'stop_dealt 143' TERM
+        trap 'trap - INT TERM RETURN' RETURN
         rm -rf "$list" build/ui-test-list.xcresult
         xcodebuild test-without-building -xctestrun "${runs[0]}" -destination "id=$udid" \
             -derivedDataPath build/dd -quiet -enumerate-tests -test-enumeration-style flat \
@@ -1073,27 +1095,6 @@ _ios-test-without-building filters retry parallel="0":
         while IFS= read -r line; do dealt+=("$line"); done < <(
             python3 ../scripts/ios-ui-shards.py classes "$list" \
                 | python3 ../scripts/ios-ui-shards.py plan "${#udids[@]}" "$seconds")
-        # A cancelled run sends INT or TERM, which a background job of a
-        # non-interactive bash ignores, so without this the xcodebuilds outlive
-        # the step and break the next run on the same simulators (#3180).
-        stop_dealt() {
-            local p k kids=() alive
-            trap '' INT TERM
-            for p in ${pids[@]+"${pids[@]}"}; do
-                for k in $(pgrep -P "$p" 2>/dev/null || true); do kids+=("$k"); done
-            done
-            for p in ${kids[@]+"${kids[@]}"} ${pids[@]+"${pids[@]}"}; do kill -TERM "$p" 2>/dev/null || true; done
-            for _ in 1 2 3 4 5 6 7 8 9 10; do
-                alive=0
-                for p in ${kids[@]+"${kids[@]}"} ${pids[@]+"${pids[@]}"}; do kill -0 "$p" 2>/dev/null && alive=1; done
-                [ "$alive" -eq 0 ] && break
-                sleep 0.5
-            done
-            for p in ${kids[@]+"${kids[@]}"} ${pids[@]+"${pids[@]}"}; do kill -KILL "$p" 2>/dev/null || true; done
-            exit "$1"
-        }
-        trap 'stop_dealt 130' INT
-        trap 'stop_dealt 143' TERM
         for i in "${!udids[@]}"; do
             [ -n "${dealt[$i]:-}" ] || continue
             part="${latest%.xcresult}-$((i + 1)).xcresult"
@@ -1110,7 +1111,6 @@ _ios-test-without-building filters retry parallel="0":
         done
         [ "${#pids[@]}" -gt 0 ] || return 1
         for p in "${pids[@]}"; do wait "$p" || status=1; done
-        trap - INT TERM
         # A device that wrote no bundle is named, and the rest still count; the
         # total check below then fails the run for the tests it never ran.
         for part in "${parts[@]}"; do
