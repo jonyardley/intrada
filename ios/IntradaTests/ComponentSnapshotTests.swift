@@ -449,7 +449,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
 
   func testScoreStepper() {
     let states: [(Int, ScoreStepper.Origin)] = [
-      (4, .lastTime), (5, .today), (6, .suggested), (10, .today),
+      (4, .lastTime), (5, .today), (6, .suggested), (10, .today), (1, .notScored),
     ]
     let steppers = ZStack {
       PaperBackground()

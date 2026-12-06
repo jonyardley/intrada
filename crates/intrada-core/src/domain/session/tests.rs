@@ -6814,6 +6814,42 @@ fn submit_reflection_closes_the_item_with_every_answer() {
 }
 
 #[test]
+fn a_score_carries_between_item_complete_and_session_complete_both_ways() {
+    let (mut model, start) = model_with_active_session(1);
+    let entry_id = session_entries(&model)[0].id.clone();
+    let play_id = first_play_id(&model, &entry_id);
+    prepare(&mut model, start + chrono::Duration::seconds(30));
+
+    submit(
+        &mut model,
+        start + chrono::Duration::seconds(40),
+        answers_for(&play_id),
+    );
+
+    assert_eq!(
+        play_of(&summary_of(&model).entries[0]).score,
+        Some(7),
+        "the score from item complete is on the summary play"
+    );
+
+    update(
+        &mut model,
+        Event::Session(SessionEvent::UpdateEntryScore {
+            entry_id,
+            play_id,
+            score: Some(4),
+        }),
+    );
+
+    assert!(model.last_error.is_none());
+    assert_eq!(
+        play_of(&summary_of(&model).entries[0]).score,
+        Some(4),
+        "a change on session complete lands on the item's play"
+    );
+}
+
+#[test]
 fn a_refused_note_leaves_the_entry_current() {
     let (mut model, start) = model_with_active_session(2);
     let play_id = first_play_id(&model, &session_entries(&model)[0].id.clone());

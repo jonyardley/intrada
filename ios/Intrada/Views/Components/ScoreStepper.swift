@@ -5,13 +5,14 @@ import SwiftUI
 /// owns the number, the range from the core's limits and the write.
 struct ScoreStepper: View {
   enum Origin {
-    case lastTime, today, suggested
+    case lastTime, today, suggested, notScored
 
     var caption: String {
       switch self {
       case .lastTime: "last time"
       case .today: "today"
       case .suggested: "suggested"
+      case .notScored: "not scored"
       }
     }
   }

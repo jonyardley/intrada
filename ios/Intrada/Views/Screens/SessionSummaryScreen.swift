@@ -226,28 +226,31 @@ struct SessionSummaryScreen: View {
   private func scoreRow(_ entry: SetlistEntryView) -> some View {
     VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
       ForEach(entry.plays, id: \.id) { play in
-        if entry.plays.count > 1 {
-          HStack(alignment: .firstTextBaseline, spacing: IntradaSpacing.controlGap) {
-            Text(play.displayLabel(showingVariations: showsVariations))
-              .font(IntradaFont.small)
-              .foregroundStyle(IntradaColor.inkSecondary)
-              .frame(maxWidth: .infinity, alignment: .leading)
-            Text(play.metaParts.joined(separator: " · "))
-              .font(IntradaFont.small)
-              .foregroundStyle(IntradaColor.inkSecondary)
-          }
-        }
         if let scoreRange {
-          ScoreSelector(
-            score: play.score.map(Int.init) ?? 0,
-            range: scoreRange,
-            accessibilityLabel: entry.plays.count > 1
-              ? "Confidence for \(entry.itemTitle), \(play.displayLabel(showingVariations: showsVariations))"
-              : "Confidence for \(entry.itemTitle)"
-          ) { next in
-            store.send(.session(.updateEntryScore(entryId: entry.id, playId: play.id, score: next)))
+          StepperRow {
+            if entry.plays.count > 1 {
+              StepperRowLabel(
+                play.displayLabel(showingVariations: showsVariations),
+                detail: play.metaParts.isEmpty ? nil : play.metaParts.joined(separator: " · "))
+            } else {
+              StepperRowLabel("Confidence")
+            }
+          } stepper: {
+            ScoreStepper(
+              score: play.score.map(Int.init) ?? scoreRange.lowerBound,
+              origin: play.score == nil ? .notScored : .today,
+              range: scoreRange,
+              accessibilityLabel: entry.plays.count > 1
+                ? "Confidence for \(entry.itemTitle), \(play.displayLabel(showingVariations: showsVariations))"
+                : "Confidence for \(entry.itemTitle)"
+            ) { next in
+              store.send(
+                .session(
+                  .updateEntryScore(
+                    entryId: entry.id, playId: play.id, score: UInt8(clamping: next))))
+            }
+            .accessibilityIdentifier("summary.mark")
           }
-          .accessibilityIdentifier("summary.mark")
         }
       }
     }
