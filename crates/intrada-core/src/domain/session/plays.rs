@@ -242,10 +242,16 @@ pub(super) fn transition_to_summary(
     }
 
     if completion_status == CompletionStatus::EndedEarly {
+        // An item left by Go back keeps its time (#3066).
         for entry in active.entries.iter_mut().skip(active.current_index + 1) {
-            entry.status = EntryStatus::NotAttempted;
-            entry.duration_secs = 0;
-            entry.plays.clear();
+            if entry.plays.iter().all(Play::is_incidental) {
+                entry.status = EntryStatus::NotAttempted;
+                entry.duration_secs = 0;
+                entry.plays.clear();
+            } else {
+                entry.status = EntryStatus::Completed;
+                entry.duration_secs = item_seconds(entry);
+            }
         }
     }
 

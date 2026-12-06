@@ -142,6 +142,8 @@ pub struct ActiveSessionView {
     /// Where moving on goes, an index into `key_shares`: the first key after
     /// the open one whose share is not used up.
     pub next_key_share: Option<usize>,
+    /// Whether Go back has a key or an item to land on (#3066).
+    pub can_go_back: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]

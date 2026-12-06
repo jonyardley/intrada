@@ -1,3 +1,4 @@
+use super::building::start_score;
 use super::*;
 use crate::app::{Event, Intrada};
 use crate::domain::item::Item;
@@ -645,6 +646,78 @@ fn a_stray_play_dropped_at_close_gets_no_kept_score() {
     let plays = &active(&m).entries[0].plays;
     assert_eq!(plays.len(), 1, "the stray play is dropped");
     assert_eq!(plays[0].score, Some(7));
+}
+
+// ── Go back (#3066) ──
+
+#[test]
+fn a_reopened_item_starts_the_score_from_the_one_given_before() {
+    let mut m = model_with(None);
+    m.sessions = scored_in_g_and_a().into();
+    send(&mut m, SessionEvent::StartBuilding);
+    for item_id in ["p", "q"] {
+        send(
+            &mut m,
+            SessionEvent::AddToSetlist {
+                item_id: item_id.to_string(),
+            },
+        );
+    }
+    send(&mut m, SessionEvent::StartSession { now: t(0) });
+    send(
+        &mut m,
+        SessionEvent::PrepareReflection {
+            now: t(300),
+            reading: TempoReading::silent(),
+        },
+    );
+    let play_id = active(&m).entries[0].plays[0].id.clone();
+    submit(
+        &mut m,
+        ReflectionAnswers {
+            marks: vec![DraftMark { play_id, score: 9 }],
+            ..ReflectionAnswers::default()
+        },
+    );
+    send(
+        &mut m,
+        SessionEvent::GoBack {
+            now: t(400),
+            reading: TempoReading::silent(),
+        },
+    );
+    send(
+        &mut m,
+        SessionEvent::PrepareReflection {
+            now: t(460),
+            reading: TempoReading::silent(),
+        },
+    );
+
+    let starts: Vec<u8> = Intrada
+        .view(&m)
+        .active_session
+        .and_then(|v| v.reflection)
+        .expect("the sheet")
+        .tempos
+        .iter()
+        .map(|row| row.start_score)
+        .collect();
+    assert_eq!(starts, vec![9, 9], "today's 9, not last time's 7");
+
+    send(
+        &mut m,
+        SessionEvent::SubmitReflection {
+            next_item_started_at: t(460),
+            answers: ReflectionAnswers::default(),
+        },
+    );
+    let scores: Vec<Option<u8>> = active(&m).entries[0]
+        .plays
+        .iter()
+        .map(|p| p.score)
+        .collect();
+    assert_eq!(scores, vec![Some(9), Some(9)]);
 }
 
 #[test]

@@ -321,8 +321,143 @@ fn advance(active: &mut ActiveSession, started_at: DateTime<Utc>) {
     active.current_item_started_at = started_at;
     active.reflection = None;
     if let Some(entry) = active.entries.get_mut(active.current_index) {
-        open_first_play(entry, started_at);
+        active.current_item_started_at = carry_on(entry, started_at, false);
     }
+}
+
+/// An item opens its first play, or one left by Go back carries on where it
+/// stopped in its last way (#3066). Returns the item's clock, backdated by
+/// what its plays already hold.
+fn carry_on(entry: &mut SetlistEntry, now: DateTime<Utc>, paused: bool) -> DateTime<Utc> {
+    if entry.plays.is_empty() {
+        open_first_play(entry, now);
+    } else if validation::validate_play_capacity(entry).is_ok() {
+        let way = entry.open_play().map(Play::way).unwrap_or_default();
+        entry.plays.push(Play::opened(way, now));
+    } else if let Some(play) = entry.open_play_mut() {
+        // HACK(#3066): a full entry cannot open another play, so its last one
+        // reopens; Go back refuses first, so only a hand-made blob lands here.
+        play.started_at = backdated(now, play.seconds);
+    }
+    let Some((open, closed)) = entry.plays.split_last_mut() else {
+        return now;
+    };
+    if paused && pause_open(open).is_none() {
+        open.away.push(Away {
+            left_at: now,
+            back_at: None,
+            left_out: true,
+        });
+    }
+    let before = closed
+        .iter()
+        .fold(0u64, |sum, p| sum.saturating_add(p.seconds));
+    backdated(open.started_at, before)
+}
+
+fn backdated(at: DateTime<Utc>, secs: u64) -> DateTime<Utc> {
+    i64::try_from(secs)
+        .ok()
+        .and_then(chrono::Duration::try_seconds)
+        .and_then(|d| at.checked_sub_signed(d))
+        .unwrap_or(at)
+}
+
+/// Where Go back lands (#3066): the key before the open one in today's order,
+/// else the item before. Never while the item-complete sheet is up.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum BackTo {
+    Key(crate::domain::key::Key),
+    Item,
+}
+
+pub(crate) fn back_to(
+    active: &ActiveSession,
+    item: Option<&crate::domain::item::Item>,
+) -> Option<BackTo> {
+    if active.reflection.is_some() {
+        return None;
+    }
+    let entry = active.current_entry();
+    let keys = &entry.plan.keys;
+    let at = item
+        .zip(entry.open_play())
+        .and_then(|(item, open)| played_key(item, open.key))
+        .and_then(|open| keys.iter().position(|k| k.same_key(&open)));
+    match at {
+        Some(i) if i > 0 => Some(BackTo::Key(keys[i - 1])),
+        _ if active.current_index > 0 => Some(BackTo::Item),
+        _ => None,
+    }
+}
+
+const NOTHING_TO_GO_BACK_TO: &str = "There's nothing before this to go back to.";
+
+/// Going back never deletes recorded time (decided 27 November 2026, #3066):
+/// the play left closes with its seconds, and the one gone back to opens
+/// beside the plays it already holds.
+pub(super) fn go_back(
+    model: &mut Model,
+    now: DateTime<Utc>,
+    reading: TempoReading,
+) -> Command<Effect, Event> {
+    let SessionStatus::Active(ref active) = model.session_status else {
+        model.raise_error("Not in active state".to_string());
+        return crux_core::render::render();
+    };
+    let entry = active.current_entry();
+    let item = model.items.iter().find(|i| i.id == entry.plan.item_id);
+    match back_to(active, item) {
+        Some(BackTo::Key(key)) => {
+            let entry_id = entry.id.clone();
+            let variation_ids = entry
+                .open_play()
+                .map(|p| p.variation_ids.clone())
+                .unwrap_or_default();
+            let way = PlayWay {
+                key: Some(key),
+                variation_ids,
+            };
+            switch_play(model, entry_id, way, now, reading)
+        }
+        Some(BackTo::Item) => go_back_an_item(model, now, &reading),
+        None => {
+            model.raise_error(NOTHING_TO_GO_BACK_TO.to_string());
+            crux_core::render::render()
+        }
+    }
+}
+
+fn go_back_an_item(
+    model: &mut Model,
+    now: DateTime<Utc>,
+    reading: &TempoReading,
+) -> Command<Effect, Event> {
+    let SessionStatus::Active(ref mut active) = model.session_status else {
+        return crux_core::render::render();
+    };
+    let index = active.current_index;
+    // Both items open a play later, one now and one on the way forward again.
+    let full = active.entries[index - 1..=index]
+        .iter()
+        .find_map(|e| validation::validate_play_capacity(e).err());
+    if let Some(e) = full {
+        model.raise_error(e.to_string());
+        return crux_core::render::render();
+    }
+    let left = &mut active.entries[index];
+    let paused = left
+        .open_play()
+        .is_some_and(|play| pause_open(play).is_some());
+    let stamp = close_open_play(left, now, reading);
+    left.duration_secs = item_seconds(left);
+
+    active.current_index = index - 1;
+    active.current_item_started_at = carry_on(&mut active.entries[index - 1], now, paused);
+    model.last_error = None;
+    let persist = persist_active(active);
+    report_stamp(model, stamp);
+    persist
 }
 
 fn finish(model: &mut Model, summary: SummarySession, stamp: TempoStamp) -> Command<Effect, Event> {
@@ -463,7 +598,7 @@ pub(super) fn submit_reflection(
         .filter(|play| !answers.marks.iter().any(|m| m.play_id == play.id))
         .map(|play| DraftMark {
             play_id: play.id.clone(),
-            score: start_score(model, &entry.plan.item_id, &answers.way_of(play)),
+            score: sheet_start_score(model, entry, &answers.way_of(play)),
         })
         .collect();
     answers.marks.extend(kept);

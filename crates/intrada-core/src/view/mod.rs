@@ -4,7 +4,7 @@ use crate::domain::item::ItemKind;
 use crate::domain::key::Key;
 use crate::domain::profile::build_profile_view;
 use crate::domain::session::{
-    item_reads_as, last_score, last_time, opening_way, start_score, PlayWay, SessionStatus,
+    item_reads_as, last_score, last_time, opening_way, sheet_start_score, PlayWay, SessionStatus,
 };
 use crate::model::{
     BuildingSetlistView, EntryVariationsView, LimitsView, Model, SetlistBlockView, ViewModel,
@@ -208,7 +208,7 @@ pub(crate) fn build_view_at(model: &Model, now: chrono::DateTime<chrono::Utc>) -
                     if let Some(play) = current_entry.play(&row.play_id) {
                         let way = draft.answers.way_of(play);
                         row.last_score = last_score(model, item_id, &way);
-                        row.start_score = start_score(model, item_id, &way);
+                        row.start_score = sheet_start_score(model, current_entry, &way);
                     }
                 }
             }

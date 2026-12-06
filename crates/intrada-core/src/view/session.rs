@@ -691,6 +691,11 @@ pub fn build_active_session_view(
         key_started_at: shares.started_at,
         next_key_share: shares.next,
         key_shares: shares.views,
+        can_go_back: session::back_to(
+            active,
+            item_index.get(current.plan.item_id.as_str()).copied(),
+        )
+        .is_some(),
     }
 }
 

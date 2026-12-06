@@ -316,6 +316,20 @@ pub(crate) fn start_score(model: &Model, item_id: &str, way: &PlayWay) -> u8 {
         .unwrap_or(DEFAULT_START_SCORE)
 }
 
+/// An item reopened by Go back starts from the score given this way before
+/// it was left (#3066), else as `start_score`.
+pub(crate) fn sheet_start_score(model: &Model, entry: &SetlistEntry, way: &PlayWay) -> u8 {
+    let item_id = &entry.plan.item_id;
+    let wanted = score_way(model, item_id, way);
+    entry
+        .plays
+        .iter()
+        .rev()
+        .filter(|p| score_way(model, item_id, &p.way()).is_same_way(&wanted))
+        .find_map(|p| p.score)
+        .unwrap_or_else(|| start_score(model, item_id, way))
+}
+
 pub(super) fn set_session_length(
     model: &mut Model,
     length_mins: Option<u16>,

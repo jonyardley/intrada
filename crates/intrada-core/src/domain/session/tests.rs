@@ -1697,6 +1697,217 @@ fn test_skip_last_item_transitions_to_summary() {
     }
 }
 
+// --- Go back (#3066) ---
+
+fn go_back(model: &mut Model, now: DateTime<Utc>) {
+    update(
+        model,
+        Event::Session(SessionEvent::GoBack {
+            now,
+            reading: TempoReading::silent(),
+        }),
+    );
+}
+
+fn next_at(model: &mut Model, now: DateTime<Utc>) {
+    update(
+        model,
+        Event::Session(SessionEvent::NextItem {
+            now,
+            next_item_started_at: now,
+            reading: TempoReading::silent(),
+        }),
+    );
+}
+
+fn shown_item_start(model: &Model) -> String {
+    Intrada
+        .view(model)
+        .active_session
+        .expect("active view")
+        .current_item_started_at
+}
+
+/// Thirty seconds on the first item, then five minutes on the second.
+fn five_minutes_into_the_second() -> (Model, DateTime<Utc>) {
+    let (mut model, start) = model_with_active_session(3);
+    next_at(&mut model, start + chrono::Duration::seconds(30));
+    (model, start + chrono::Duration::seconds(330))
+}
+
+#[test]
+fn go_back_round_trips_on_ffi_bincode_wire() {
+    crate::domain::types::assert_round_trips(Event::Session(SessionEvent::GoBack {
+        now: Utc::now(),
+        reading: TempoReading::silent(),
+    }));
+}
+
+#[test]
+fn going_back_an_item_leaves_its_time_with_the_item_left() {
+    let (mut model, back) = five_minutes_into_the_second();
+
+    go_back(&mut model, back);
+
+    assert!(model.last_error.is_none());
+    let SessionStatus::Active(ref active) = model.session_status else {
+        panic!("Expected Active state");
+    };
+    assert_eq!(active.current_index, 0);
+    assert_eq!(active.entries[1].duration_secs, 300);
+    assert_eq!(active.entries[1].plays[0].seconds, 300);
+    assert_eq!(
+        active.entries[0]
+            .plays
+            .iter()
+            .map(|p| p.seconds)
+            .collect::<Vec<_>>(),
+        vec![30, 0],
+        "the earlier play is kept and a new one carries on from it"
+    );
+    assert_eq!(
+        shown_item_start(&model),
+        (back - chrono::Duration::seconds(30)).to_rfc3339()
+    );
+}
+
+#[test]
+fn moving_forward_again_carries_on_the_item_left() {
+    let (mut model, back) = five_minutes_into_the_second();
+    go_back(&mut model, back);
+    let forward = back + chrono::Duration::seconds(60);
+
+    next_at(&mut model, forward);
+
+    let SessionStatus::Active(ref active) = model.session_status else {
+        panic!("Expected Active state");
+    };
+    assert_eq!(active.current_index, 1);
+    assert_eq!(active.entries[0].duration_secs, 90);
+    assert_eq!(
+        shown_item_start(&model),
+        (forward - chrono::Duration::seconds(300)).to_rfc3339(),
+        "the item's clock shows the five minutes it already holds"
+    );
+
+    next_at(&mut model, forward + chrono::Duration::seconds(20));
+    assert_eq!(session_entries(&model)[1].duration_secs, 320);
+}
+
+#[test]
+fn ending_early_after_going_back_keeps_the_later_item_s_time() {
+    let (mut model, back) = five_minutes_into_the_second();
+    go_back(&mut model, back);
+
+    update(
+        &mut model,
+        Event::Session(SessionEvent::EndSessionEarly {
+            now: back + chrono::Duration::seconds(10),
+            reading: TempoReading::silent(),
+        }),
+    );
+
+    let SessionStatus::Summary(ref summary) = model.session_status else {
+        panic!("Expected Summary state");
+    };
+    assert_eq!(summary.entries[0].duration_secs, 40);
+    assert_eq!(summary.entries[1].duration_secs, 300);
+    assert_eq!(summary.entries[1].status, EntryStatus::Completed);
+    assert_eq!(summary.entries[2].status, EntryStatus::NotAttempted);
+}
+
+#[test]
+fn going_back_from_the_first_item_is_refused() {
+    let (mut model, start) = model_with_active_session(3);
+    let before = model.session_status.clone();
+    assert!(
+        !Intrada
+            .view(&model)
+            .active_session
+            .expect("active view")
+            .can_go_back
+    );
+
+    go_back(&mut model, start + chrono::Duration::seconds(30));
+
+    assert!(model.last_error.is_some());
+    let (SessionStatus::Active(after), SessionStatus::Active(before)) =
+        (&model.session_status, &before)
+    else {
+        panic!("Expected Active state");
+    };
+    assert_eq!(after, before);
+}
+
+#[test]
+fn going_back_is_refused_while_the_sheet_is_open() {
+    let (mut model, back) = five_minutes_into_the_second();
+    update(
+        &mut model,
+        Event::Session(SessionEvent::PrepareReflection {
+            now: back,
+            reading: TempoReading::silent(),
+        }),
+    );
+    assert!(
+        !Intrada
+            .view(&model)
+            .active_session
+            .expect("active view")
+            .can_go_back
+    );
+
+    go_back(&mut model, back + chrono::Duration::seconds(5));
+
+    assert!(model.last_error.is_some());
+    assert_eq!(active_index(&model), 1);
+}
+
+fn active_index(model: &Model) -> usize {
+    let SessionStatus::Active(ref active) = model.session_status else {
+        panic!("Expected Active state");
+    };
+    active.current_index
+}
+
+#[test]
+fn going_back_a_skipped_item_opens_its_first_play() {
+    let (mut model, start) = model_with_active_session(3);
+    update(
+        &mut model,
+        Event::Session(SessionEvent::SkipItem { now: start }),
+    );
+    let back = start + chrono::Duration::seconds(60);
+
+    go_back(&mut model, back);
+
+    let entry = &session_entries(&model)[0];
+    assert_eq!(active_index(&model), 0);
+    assert_eq!(entry.plays.len(), 1);
+    assert_eq!(entry.plays[0].started_at, back);
+}
+
+#[test]
+fn going_back_while_paused_stays_paused() {
+    let (mut model, back) = five_minutes_into_the_second();
+    update(
+        &mut model,
+        Event::Session(SessionEvent::Pause {
+            at: back - chrono::Duration::seconds(60),
+        }),
+    );
+
+    go_back(&mut model, back);
+
+    assert_eq!(session_entries(&model)[1].plays[0].seconds, 240);
+    assert!(Intrada
+        .view(&model)
+        .active_session
+        .expect("active view")
+        .paused_at
+        .is_some());
+}
+
 // --- Summary Phase Tests ---
 
 fn model_with_summary() -> Model {
@@ -7807,6 +8018,48 @@ fn going_back_to_a_key_starts_its_clock_from_its_earlier_time() {
         Some((back - chrono::Duration::seconds(100)).to_rfc3339())
     );
     assert_eq!(view.next_key_share, Some(1));
+}
+
+#[test]
+fn go_back_after_next_key_returns_to_the_key_before() {
+    let now = Utc::now();
+    let mut m = scales_started(&["C major", "G major", "D major"], now);
+    switch_key(&mut m, "G major", now + chrono::Duration::seconds(100));
+    let back = now + chrono::Duration::seconds(104);
+    assert!(
+        Intrada
+            .view(&m)
+            .active_session
+            .expect("active view")
+            .can_go_back
+    );
+
+    go_back(&mut m, back);
+
+    let view = Intrada.view(&m).active_session.expect("active view");
+    assert!(view.key_shares[0].current);
+    assert_eq!(
+        view.key_started_at,
+        Some((back - chrono::Duration::seconds(100)).to_rfc3339()),
+        "the key's timer carries on from where it stopped"
+    );
+    assert_eq!(
+        session_entries(&m)[0]
+            .plays
+            .iter()
+            .map(|p| (p.key, p.seconds))
+            .collect::<Vec<_>>(),
+        vec![
+            (Some(key("C major")), 100),
+            (Some(key("G major")), 4),
+            (Some(key("C major")), 0)
+        ],
+        "the few seconds in G stay on G"
+    );
+    assert!(
+        !view.can_go_back,
+        "the first key of the only item has nothing before it"
+    );
 }
 
 #[test]
