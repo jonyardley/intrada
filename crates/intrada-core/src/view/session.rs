@@ -727,15 +727,11 @@ fn key_share_views(
         .flatten();
     let shares = session::key_shares(current, planned, item, active.reflection.is_some());
     let at = shares.iter().position(|s| s.current);
+    // The shell adds the key's played_secs, so the anchor holds the open play only (#3066).
     let started_at = at
         .filter(|_| active.reflection.is_none())
-        .zip(current.open_play())
-        .and_then(|(i, open)| {
-            let before = chrono::Duration::seconds(i64::try_from(shares[i].closed_secs).ok()?);
-            open.started_at
-                .checked_sub_signed(before)
-                .map(|start| (start + open_left_out(active, open.started_at)).to_rfc3339())
-        });
+        .and(current.open_play())
+        .map(|open| (open.started_at + open_left_out(active, open.started_at)).to_rfc3339());
     KeyShareFields {
         count_label: at.map(|i| format!("Key {} of {}", i + 1, shares.len())),
         started_at,

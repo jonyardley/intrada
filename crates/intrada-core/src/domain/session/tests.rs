@@ -8124,10 +8124,7 @@ fn going_back_to_a_key_starts_its_clock_from_its_earlier_time() {
     switch_key(&mut m, "C major", back);
     let view = Intrada.view(&m).active_session.expect("active view");
 
-    assert_eq!(
-        view.key_started_at,
-        Some((back - chrono::Duration::seconds(100)).to_rfc3339())
-    );
+    assert_eq!(key_ring_secs(&view, back), 100);
     assert_eq!(view.next_key_share, Some(1));
 }
 
@@ -8150,8 +8147,8 @@ fn go_back_after_next_key_returns_to_the_key_before() {
     let view = Intrada.view(&m).active_session.expect("active view");
     assert!(view.key_shares[0].current);
     assert_eq!(
-        view.key_started_at,
-        Some((back - chrono::Duration::seconds(100)).to_rfc3339()),
+        key_ring_secs(&view, back),
+        100,
         "the key's timer carries on from where it stopped"
     );
     assert_eq!(
@@ -8170,6 +8167,39 @@ fn go_back_after_next_key_returns_to_the_key_before() {
     assert!(
         !view.can_go_back,
         "the first key of the only item has nothing before it"
+    );
+}
+
+// Summed as the shell's key ring sums it, KeyShareClock.currentSecs.
+fn key_ring_secs(view: &crate::ActiveSessionView, at: DateTime<Utc>) -> i64 {
+    let played = view
+        .key_shares
+        .iter()
+        .find(|s| s.current)
+        .map_or(0, |s| i64::try_from(s.played_secs).unwrap_or(i64::MAX));
+    let anchor = view
+        .key_started_at
+        .as_deref()
+        .and_then(|s| DateTime::parse_from_rfc3339(s).ok())
+        .expect("a key anchor");
+    played
+        + at.signed_duration_since(anchor.with_timezone(&Utc))
+            .num_seconds()
+}
+
+#[test]
+fn the_key_ring_carries_on_from_its_earlier_time_after_go_back() {
+    let now = Utc::now();
+    let mut m = scales_started(&["C major", "G major", "D major"], now);
+    switch_key(&mut m, "G major", now + chrono::Duration::seconds(21));
+    let back = now + chrono::Duration::seconds(30);
+    go_back(&mut m, back);
+    let view = Intrada.view(&m).active_session.expect("active view");
+
+    assert_eq!(key_ring_secs(&view, back), 21);
+    assert_eq!(
+        key_ring_secs(&view, back + chrono::Duration::seconds(6)),
+        27
     );
 }
 
@@ -8505,10 +8535,7 @@ fn going_back_to_the_written_key_counts_its_earlier_time() {
     assert_eq!(view.key_shares[1].played_secs, 60);
     assert!(view.key_shares[0].current);
     assert_eq!(view.key_count_label.as_deref(), Some("Key 1 of 3"));
-    assert_eq!(
-        view.key_started_at,
-        Some((back - chrono::Duration::seconds(200)).to_rfc3339())
-    );
+    assert_eq!(key_ring_secs(&view, back), 200);
     assert_eq!(view.next_key_share, Some(1));
 }
 

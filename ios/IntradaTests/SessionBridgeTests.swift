@@ -790,7 +790,10 @@ final class SessionBridgeTests: XCTestCase {
     let back = try XCTUnwrap(try bridge.rendered().activeSession)
     XCTAssertEqual(back.keyCountLabel, "Key 1 of 3")
     XCTAssertEqual(back.keyShares.map(\.playedSecs), [180, 5, 0])
-    XCTAssertEqual(back.keyStartedAt, "2026-06-16T10:00:05+00:00")
+    XCTAssertEqual(back.keyStartedAt, "2026-06-16T10:03:05+00:00")
+    let resumed = try XCTUnwrap(SessionClock.parseRFC3339("2026-06-16T10:03:05Z"))
+    XCTAssertEqual(KeyShareClock.currentSecs(back, at: resumed), 180)
+    XCTAssertEqual(KeyShareClock.currentSecs(back, at: resumed.addingTimeInterval(6)), 186)
     XCTAssertFalse(back.canGoBack, "the first key of the only item")
   }
 

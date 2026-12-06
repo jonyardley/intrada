@@ -136,8 +136,8 @@ pub struct ActiveSessionView {
     pub key_shares: Vec<KeyShareView>,
     /// "Key 1 of 3" while the open play is in one of `key_shares`.
     pub key_count_label: Option<String>,
-    /// Anchor (RFC3339 UTC) for the open key's time so far, as
-    /// `current_item_started_at` is for the item. `None` off `key_shares`.
+    /// Anchor (RFC3339 UTC) for the open play on the current key; the key's
+    /// time so far adds its share's `played_secs`. `None` off `key_shares`.
     pub key_started_at: Option<String>,
     /// Where moving on goes, an index into `key_shares`: the first key after
     /// the open one whose share is not used up.
