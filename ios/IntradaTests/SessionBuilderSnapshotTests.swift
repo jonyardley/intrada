@@ -141,15 +141,17 @@ final class SessionBuilderSnapshotTests: SnapshotTestCase {
       as: config)
   }
 
+  private static let dMajor = Key(letter: .d, accidental: .natural, mode: .major)
+  private static let cMajor = Key(letter: .c, accidental: .natural, mode: .major)
+  private static let clairChoices = [
+    KeyChoiceView(key: nil, label: "D\u{266D} major", caption: "Written key"),
+    KeyChoiceView(key: dMajor, label: "D major", caption: nil),
+    KeyChoiceView(key: cMajor, label: "C major", caption: nil),
+  ]
+
   private static let clairKeys = EntryKeysView(
-    entryId: "plan-p",
-    keys: [
-      KeyChoiceView(key: nil, label: "D\u{266D} major", caption: "Written key"),
-      KeyChoiceView(
-        key: Key(letter: .d, accidental: .natural, mode: .major), label: "D major", caption: nil),
-      KeyChoiceView(
-        key: Key(letter: .c, accidental: .natural, mode: .major), label: "C major", caption: nil),
-    ], current: Key(letter: .d, accidental: .natural, mode: .major), currentLabel: "D major")
+    entryId: "plan-p", keys: clairChoices, current: dMajor, currentLabel: "D major",
+    chosen: [clairChoices[1], clairChoices[2]])
 
   private static var plannedInD: SetlistEntryView {
     var entry = SetlistEntryView.previewPlannedPiece

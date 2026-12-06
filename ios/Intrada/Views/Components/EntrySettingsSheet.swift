@@ -78,12 +78,13 @@ struct EntrySettingsSheet: View {
   }
 
   private func keySection(_ keys: EntryKeysView) -> some View {
-    let current = keys.currentLabel
+    let current =
+      keys.chosen.isEmpty ? keys.currentLabel : keys.chosen.map(\.label).joined(separator: ", ")
     return NavigationLink {
       EntryKeyList(entryId: entry.id)
     } label: {
       HStack(spacing: IntradaSpacing.cardCompact) {
-        FieldLabel("Key")
+        FieldLabel(keys.chosen.count > 1 ? "Keys" : "Key")
         Spacer(minLength: IntradaSpacing.controlGap)
         Text(current)
           .font(IntradaFont.body)
