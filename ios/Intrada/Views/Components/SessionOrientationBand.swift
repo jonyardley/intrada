@@ -12,16 +12,13 @@ struct SessionOrientationBand<Menu: View>: View {
   var parts: [Double] = []
   @ViewBuilder let menu: () -> Menu
 
-  /// Equal side *minimums* keep the position label centred. A minimum rather
-  /// than a fixed width because `H:MM:SS` past an hour, and `.caption` under
-  /// Dynamic Type, both outgrow it, and an off-centre label beats a clipped clock.
-  static var slot: CGFloat { 56 }
-
   var body: some View {
-    VStack(spacing: IntradaSpacing.cardCompact) {
+    VStack(alignment: .leading, spacing: 0) {
+      caption
       HStack(spacing: IntradaSpacing.controlGap) {
+        // Equal flexible sides keep the label centred whatever the clock's width.
         clock
-          .frame(minWidth: Self.slot, alignment: .leading)
+          .frame(maxWidth: .infinity, alignment: .leading)
         Text(positionLabel)
           .font(IntradaFont.badge)
           .foregroundStyle(IntradaColor.inkSecondary)
@@ -29,11 +26,23 @@ struct SessionOrientationBand<Menu: View>: View {
           // ellipsis costs the item number, which is the half that carries the fact.
           .lineLimit(1)
           .minimumScaleFactor(0.5)
-          .frame(maxWidth: .infinity)
+          .layoutPriority(1)
         menu()
-          .frame(minWidth: Self.slot, alignment: .trailing)
+          .frame(maxWidth: .infinity, alignment: .trailing)
       }
       SegmentedProgress(types: types, filled: filled, parts: parts)
+        .padding(.top, IntradaSpacing.cardCompact)
+    }
+  }
+
+  @ViewBuilder private var caption: some View {
+    if session != nil {
+      Text(SessionReading.caption)
+        .font(IntradaFont.badge)
+        .foregroundStyle(IntradaColor.inkSecondary)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .accessibilityHidden(true)
     }
   }
 

@@ -96,12 +96,9 @@ struct SessionSummaryScreen: View {
   private func row(_ entry: SetlistEntryView) -> some View {
     let unfinished = entry.status == .notAttempted
     return VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
-      HStack(spacing: 11) {
-        dot(entry, unfinished: unfinished)
+      HStack {
         VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
-          Text(entry.itemTitle)
-            .font(IntradaFont.bodyMedium)
-            .foregroundStyle(unfinished ? IntradaColor.inkSecondary : IntradaColor.ink)
+          itemName(entry, unfinished: unfinished)
           Text(metaLine(entry, unfinished: unfinished))
             .font(IntradaFont.small)
             .foregroundStyle(IntradaColor.inkSecondary)
@@ -127,6 +124,20 @@ struct SessionSummaryScreen: View {
       }
     }
     .padding(.vertical, IntradaSpacing.cardCompact)
+  }
+
+  @ViewBuilder
+  private func itemName(_ entry: SetlistEntryView, unfinished: Bool) -> some View {
+    let name = Text(entry.itemTitle).font(IntradaFont.bodyMedium)
+    if unfinished {
+      name.foregroundStyle(IntradaColor.inkSecondary)
+    } else {
+      let ink = name.foregroundStyle(IntradaColor.ink)
+      ViewThatFits(in: .horizontal) {
+        ink.lineLimit(1).markerSwipe()
+        ink
+      }
+    }
   }
 
   // A written note stays on the row: a note the musician cannot see again is
@@ -161,7 +172,6 @@ struct SessionSummaryScreen: View {
         .accessibilityHint("Edit this note")
       }
     }
-    .padding(.leading, 19)
   }
 
   private func noteField(_ entry: SetlistEntryView) -> some View {
@@ -200,17 +210,6 @@ struct SessionSummaryScreen: View {
     focusedEntryId = entry.id
   }
 
-  @ViewBuilder
-  private func dot(_ entry: SetlistEntryView, unfinished: Bool) -> some View {
-    if unfinished {
-      Circle()
-        .strokeBorder(IntradaColor.inkFaintIcon, lineWidth: 1.5)
-        .frame(width: 8, height: 8)
-    } else {
-      Circle().fill(entry.itemType.accent).frame(width: 8, height: 8)
-    }
-  }
-
   private func metaLine(_ entry: SetlistEntryView, unfinished: Bool) -> String {
     if unfinished { return "Saved for next time" }
     var parts = [entry.itemType.label]
@@ -221,37 +220,40 @@ struct SessionSummaryScreen: View {
     return parts.joined(separator: " · ")
   }
 
-  // A selector per variation, each reading and writing its own play, so the
-  // dial never shows a mean it would then overwrite (#1739 decision 10).
   private func scoreRow(_ entry: SetlistEntryView) -> some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
-      ForEach(entry.plays, id: \.id) { play in
-        if entry.plays.count > 1 {
-          HStack(alignment: .firstTextBaseline, spacing: IntradaSpacing.controlGap) {
-            Text(play.displayLabel(showingVariations: showsVariations))
-              .font(IntradaFont.small)
-              .foregroundStyle(IntradaColor.inkSecondary)
-              .frame(maxWidth: .infinity, alignment: .leading)
-            Text(play.metaParts.joined(separator: " · "))
-              .font(IntradaFont.small)
-              .foregroundStyle(IntradaColor.inkSecondary)
-          }
-        }
+    VStack(alignment: .leading, spacing: 0) {
+      ForEach(Array(entry.plays.enumerated()), id: \.element.id) { index, play in
         if let scoreRange {
-          ScoreSelector(
-            score: play.score.map(Int.init) ?? 0,
-            range: scoreRange,
-            accessibilityLabel: entry.plays.count > 1
-              ? "Confidence for \(entry.itemTitle), \(play.displayLabel(showingVariations: showsVariations))"
-              : "Confidence for \(entry.itemTitle)"
-          ) { next in
-            store.send(.session(.updateEntryScore(entryId: entry.id, playId: play.id, score: next)))
+          if index > 0 { HairlineDivider() }
+          StepperRow {
+            if entry.plays.count > 1 {
+              StepperRowLabel(
+                play.displayLabel(showingVariations: showsVariations),
+                detail: play.metaParts.isEmpty ? nil : play.metaParts.joined(separator: " · "))
+            } else {
+              StepperRowLabel("Confidence")
+            }
+          } stepper: {
+            ScoreStepper(
+              score: play.score.map(Int.init) ?? scoreRange.lowerBound,
+              origin: play.score == nil ? .notScored : .today,
+              range: scoreRange,
+              accessibilityLabel: entry.plays.count > 1
+                ? "Confidence for \(entry.itemTitle), \(play.displayLabel(showingVariations: showsVariations))"
+                : "Confidence for \(entry.itemTitle)"
+            ) { next in
+              store.send(
+                .session(
+                  .updateEntryScore(
+                    entryId: entry.id, playId: play.id, score: UInt8(clamping: next))))
+            }
+            .accessibilityIdentifier("summary.mark")
           }
-          .accessibilityIdentifier("summary.mark")
+          .padding(.top, index > 0 ? IntradaSpacing.controlGap : 0)
+          .padding(.bottom, index < entry.plays.count - 1 ? IntradaSpacing.controlGap : 0)
         }
       }
     }
-    .padding(.leading, 19)
   }
 
   private func sessionScoreRow(_ summary: SummaryView) -> some View {

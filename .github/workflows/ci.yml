@@ -879,6 +879,8 @@ jobs:
         run: bash scripts/tests/sync-if-changed-test.sh
       - name: The runner health check still says when the Mac is broken
         run: bash scripts/tests/runner-health-test.sh
+      - name: The runner diagnosis still records leftovers and hangs
+        run: bash scripts/tests/runner-diagnose-test.sh
       - name: The weekly change due line still counts merges since the last row
         run: bash scripts/tests/weekly-change-due-test.sh
       # ── cargo-deny ─────────────────────────────────────────────────────

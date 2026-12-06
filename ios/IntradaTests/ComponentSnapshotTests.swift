@@ -449,7 +449,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
 
   func testScoreStepper() {
     let states: [(Int, ScoreStepper.Origin)] = [
-      (4, .lastTime), (5, .today), (6, .suggested), (10, .today),
+      (4, .lastTime), (5, .today), (6, .suggested), (10, .today), (1, .notScored),
     ]
     let steppers = ZStack {
       PaperBackground()
@@ -463,6 +463,26 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.section)
     }
+    assertFitted(steppers)
+  }
+
+  func testScoreStepperLargestText() {
+    let states: [(Int, ScoreStepper.Origin)] = [
+      (4, .lastTime), (6, .suggested), (1, .notScored), (5, .today),
+    ]
+    let steppers = ZStack {
+      PaperBackground()
+      VStack(spacing: IntradaSpacing.section) {
+        ForEach(Array(states.enumerated()), id: \.offset) { _, state in
+          ScoreStepper(
+            score: state.0, origin: state.1, range: LimitsView.preview.scoreRange,
+            accessibilityLabel: "Score for D major"
+          ) { _ in }
+        }
+      }
+      .padding(IntradaSpacing.section)
+    }
+    .dynamicTypeSize(.xxxLarge)
     assertFitted(steppers)
   }
 

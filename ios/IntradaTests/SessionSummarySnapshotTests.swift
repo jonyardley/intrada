@@ -24,6 +24,18 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
       of: host(SessionSummaryScreen(), store: .previewSummaryEndedEarly), as: config)
   }
 
+  /// A long name wraps at the largest text size the app allows and shows without the stripe (#3173).
+  func testSessionSummaryLongTitleLargestText() {
+    let tall = Snapshotting<UIViewController, UIImage>.image(
+      on: ViewImageConfig(
+        safeArea: .zero, size: CGSize(width: 390, height: 2000), traits: .init(displayScale: 1)),
+      perceptualPrecision: 0.98, traits: .init(displayScale: 1))
+    assertSnapshot(
+      of: host(
+        SessionSummaryScreen().dynamicTypeSize(.xxxLarge),
+        store: .previewSummaryLongTitle), as: tall)
+  }
+
   func testScoreSelectorPills() {
     let selectors = ZStack {
       PaperBackground()

@@ -5,13 +5,14 @@ import SwiftUI
 /// owns the number, the range from the core's limits and the write.
 struct ScoreStepper: View {
   enum Origin {
-    case lastTime, today, suggested
+    case lastTime, today, suggested, notScored
 
     var caption: String {
       switch self {
       case .lastTime: "last time"
       case .today: "today"
       case .suggested: "suggested"
+      case .notScored: "not scored"
       }
     }
   }
@@ -118,6 +119,9 @@ struct ScoreStepper: View {
     }
   }
 
+  /// Scales with caption text so every row grows together and the rings line up (#3108).
+  @ScaledMetric(relativeTo: .caption) private var columnMinWidth: CGFloat = 72
+
   private var column: some View {
     VStack(spacing: 0) {
       Text("\(score)")
@@ -132,8 +136,8 @@ struct ScoreStepper: View {
     }
     .opacity(typingFocused ? 0 : 1)
     // Keeps a caption that outgrows the column at large text clear of the rings.
-    .padding(.horizontal, IntradaSpacing.controlGap)
-    .frame(minWidth: StepperValue.width, minHeight: 44)
+    .padding(.horizontal, IntradaSpacing.xSmall)
+    .frame(minWidth: columnMinWidth, minHeight: 44)
   }
 
   /// Always present when typing is on, so focus can land on it; seen only while typing.
