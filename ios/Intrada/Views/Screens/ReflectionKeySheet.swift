@@ -135,9 +135,15 @@ struct StepperRow<Leading: View, Stepper: View>: View {
   @ViewBuilder let stepper: Stepper
 
   var body: some View {
-    HStack(spacing: IntradaSpacing.cardCompact) {
-      leading.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-      stepper
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: IntradaSpacing.cardCompact) {
+        leading.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        stepper
+      }
+      VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
+        leading.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        stepper
+      }
     }
   }
 }

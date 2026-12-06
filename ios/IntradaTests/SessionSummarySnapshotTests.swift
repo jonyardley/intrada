@@ -24,6 +24,18 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
       of: host(SessionSummaryScreen(), store: .previewSummaryEndedEarly), as: config)
   }
 
+  /// Key rows and a Confidence row at the largest text: the stepper drops under its label (#3108).
+  func testSessionSummaryKeyRowsLargestText() {
+    let tall = Snapshotting<UIViewController, UIImage>.image(
+      on: ViewImageConfig(
+        safeArea: .zero, size: CGSize(width: 390, height: 1350), traits: .init(displayScale: 2)),
+      perceptualPrecision: 0.98, traits: .init(displayScale: 2))
+    assertSnapshot(
+      of: host(
+        SessionSummaryScreen().environment(\.showsVariations, true).dynamicTypeSize(.xxxLarge),
+        store: .previewSummaryVariations), as: tall)
+  }
+
   func testScoreSelectorPills() {
     let selectors = ZStack {
       PaperBackground()
