@@ -35,7 +35,7 @@ is_large() {
       testPracticeScreenQuietDay | testPracticeScreenGreeting | \
       testFocusPlayerWithReps | testFocusPlayerWithTarget | testFocusPlayerLongSession | \
       testFocusPlayerWithVariations | testFocusPlayerKeyChip | testFocusPlayerOneKeyReadsAsText | \
-      testFocusPlayerKeyAndVariationChipsWithLastTime | \
+      testFocusPlayerKeyAndVariationChipsWithLastTime | testFocusPlayerHidesVariations | \
       testFocusPlayerHoldsTheItemTimerWhileTheSheetIsOpen | testFocusPlayerPausedHoldsBothClocks | \
       testFocusPlayerSectionTimeUp | testFocusPlayerAwayOffer | testFocusPlayerLastTimeOffer | \
       testFocusPlayerKeyShares | testFocusPlayerThirteenKeysDrawOneRing | testFocusPlayerKeyShareUsed | testFocusPlayerLastKeyShareUsed | \

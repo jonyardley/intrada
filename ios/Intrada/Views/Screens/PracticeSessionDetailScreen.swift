@@ -10,6 +10,7 @@ struct PracticeSessionDetailScreen: View {
   @Environment(Store.self) private var store
   @Environment(\.dismiss) private var dismiss
   @Environment(\.scoreRange) private var scoreRange
+  @Environment(\.showsVariations) private var showsVariations
 
   var body: some View {
     ScreenScaffold(title: session.dayLabel, subtitle: subtitle) {
@@ -129,7 +130,7 @@ struct PracticeSessionDetailScreen: View {
           }
         }
         .padding(.top, IntradaSpacing.xxSmall)
-      } else if let play = entry.plays.first, play.label != nil {
+      } else if let play = entry.plays.first, play.namesWay(showingVariations: showsVariations) {
         // A single variation still gets named (#1785), in the same style as
         // the multi-variation lines above rather than a one-off treatment.
         Text(singleVariationLine(play))
@@ -158,7 +159,7 @@ struct PracticeSessionDetailScreen: View {
       // With several variations each gets its own line below, so the entry
       // line stays what the item was and how long it took (#1739).
       var parts = [entry.itemType.label, entry.durationDisplay]
-      if entry.plays.count == 1, entry.plays[0].label == nil {
+      if entry.plays.count == 1, !entry.plays[0].namesWay(showingVariations: showsVariations) {
         parts.append(contentsOf: entry.plays[0].metaParts.dropFirst())
       }
       return parts.joined(separator: " · ")
@@ -166,7 +167,7 @@ struct PracticeSessionDetailScreen: View {
   }
 
   private func playLine(_ play: PlayView) -> String {
-    var parts = [play.displayLabel]
+    var parts = [play.displayLabel(showingVariations: showsVariations)]
     parts.append(contentsOf: play.metaParts)
     if let score = play.score { parts.append("confidence \(score)") }
     return parts.joined(separator: " · ")
@@ -175,7 +176,7 @@ struct PracticeSessionDetailScreen: View {
   /// The single-variation line's copy (#1785): the key plus its facts, minus
   /// the score, which the ring beside it already shows.
   private func singleVariationLine(_ play: PlayView) -> String {
-    var parts = [play.displayLabel]
+    var parts = [play.displayLabel(showingVariations: showsVariations)]
     parts.append(contentsOf: play.metaParts.dropFirst())
     return parts.joined(separator: " · ")
   }
@@ -184,7 +185,7 @@ struct PracticeSessionDetailScreen: View {
     var parts = [entry.itemTitle, entryMeta(entry)]
     if entry.plays.count > 1 {
       parts.append(contentsOf: entry.plays.map(playLine))
-    } else if let play = entry.plays.first, play.label != nil {
+    } else if let play = entry.plays.first, play.namesWay(showingVariations: showsVariations) {
       parts.append(singleVariationLine(play))
     }
     if entry.status == .completed, let score = entry.scoreSummary {

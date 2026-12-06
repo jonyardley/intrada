@@ -34,7 +34,9 @@ final class LibraryFormSnapshotTests: SnapshotTestCase {
     form.variations = ["C", "F", "c"].map { VariationRow(label: $0) }
     form.formError = "Duplicate variation \u{201c}c\u{201d}"
     form.mark(.piece(field: .variations))
-    assertSnapshot(of: host(LibraryAddScreen(previewForm: form)), as: config)
+    assertSnapshot(
+      of: host(LibraryAddScreen(previewForm: form).environment(\.showsVariations, true)),
+      as: config)
   }
 
   func testLibraryAddScreenStaged() {
@@ -146,7 +148,10 @@ final class LibraryFormSnapshotTests: SnapshotTestCase {
   /// #1783, #2246: the saved rows, read-only, ready to reorder and remove.
   func testLibraryEditScreenExerciseWithVariations() {
     assertSnapshot(
-      of: host(LibraryEditScreen(item: .previewExerciseWithVariations)), as: config)
+      of: host(
+        LibraryEditScreen(item: .previewExerciseWithVariations)
+          .environment(\.showsVariations, true)),
+      as: config)
   }
 
   func testKeyPickerCollapsed() {

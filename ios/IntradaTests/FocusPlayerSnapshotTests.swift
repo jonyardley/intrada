@@ -104,7 +104,8 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
   func testFocusPlayerKeyAndVariationChipsWithLastTime() {
     assertSnapshot(
       of: host(
-        FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate),
+        FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate)
+          .environment(\.showsVariations, true),
         store: Store(bridge: PreviewBridge(activeSession: .previewActiveKeysVariationsLastTime))),
       as: config)
   }
@@ -283,8 +284,17 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
   func testFocusPlayerWithVariations() {
     assertSnapshot(
       of: host(
-        FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate),
+        FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate)
+          .environment(\.showsVariations, true),
         store: .previewActiveVariations), as: config)
+  }
+
+  func testFocusPlayerHidesVariations() {
+    assertSnapshot(
+      of: host(
+        FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate),
+        store: Store(bridge: PreviewBridge(activeSession: .previewActiveKeysVariationsLastTime))),
+      as: config)
   }
 
   /// A variation played earlier this item, not just scored in a past session,

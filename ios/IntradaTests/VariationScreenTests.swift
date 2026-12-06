@@ -57,7 +57,7 @@ struct VariationScreenTests {
 
   @Test("an unattributed play is named rather than left blank")
   func unattributedPlaysAreNamed() {
-    #expect(play("p", nil, seconds: 0).displayLabel == "No variation")
-    #expect(play("p", "B♭ major", seconds: 0).displayLabel == "B♭ major")
+    #expect(play("p", nil, seconds: 0).displayLabel(showingVariations: true) == "No variation")
+    #expect(play("p", "B♭ major", seconds: 0).displayLabel(showingVariations: true) == "B♭ major")
   }
 }

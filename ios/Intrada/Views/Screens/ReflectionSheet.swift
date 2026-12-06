@@ -66,6 +66,7 @@ struct ReflectionPlay: Identifiable, Equatable {
 
 struct ReflectionSheet: View {
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.showsVariations) private var showsVariations
 
   let itemTitle: String
   let elapsedDisplay: String?
@@ -459,7 +460,14 @@ struct ReflectionSheet: View {
   }
 
   private func rowTitle(_ play: ReflectionPlay) -> String {
-    finishRow(play)?.label ?? play.title
+    guard showsVariations else { return keyTitle(play) ?? "Played" }
+    return finishRow(play)?.label ?? play.title
+  }
+
+  /// The key a row was played in, spelt as the sheet's key choices spell it.
+  private func keyTitle(_ play: ReflectionPlay) -> String? {
+    guard let key = finishRow(play)?.key else { return nil }
+    return finish?.keys.first { $0.key == key }?.label
   }
 
   /// The item's declared tempo in its metre's beat, the click's seed bar
@@ -485,7 +493,8 @@ struct ReflectionSheet: View {
   }
 
   private func singlePlayTitle(_ play: ReflectionPlay) -> String {
-    finishRow(play).map { "\(itemTitle), \($0.label)" } ?? itemTitle
+    let way = showsVariations ? finishRow(play)?.label : keyTitle(play)
+    return way.map { "\(itemTitle), \($0)" } ?? itemTitle
   }
 
   private func tempoRow(for playId: String) -> ReflectionTempoView? {

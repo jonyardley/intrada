@@ -9,6 +9,7 @@ struct EntrySettingsSheet: View {
   let limits: LimitsView
   @Environment(Store.self) private var store
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.showsVariations) private var showsVariations
 
   @State private var intention: String
   @State private var hasPlannedDuration: Bool
@@ -52,7 +53,7 @@ struct EntrySettingsSheet: View {
           if let keys {
             keySection(keys)
           }
-          if !variants.isEmpty {
+          if showsVariations && !variants.isEmpty {
             stepSection
           }
           durationSection

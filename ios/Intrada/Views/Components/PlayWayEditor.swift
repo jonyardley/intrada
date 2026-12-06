@@ -12,6 +12,8 @@ struct PlayWayEditor: View {
   let choices: PlayWayChoices
   let onChange: (DraftWay) -> Void
 
+  @Environment(\.showsVariations) private var showsVariations
+
   var body: some View {
     VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
       if !choices.keys.isEmpty {
@@ -26,7 +28,7 @@ struct PlayWayEditor: View {
           }
         }
       }
-      if !choices.variations.isEmpty {
+      if showsVariations && !choices.variations.isEmpty {
         group("Variations") {
           ChoiceGrid(
             options: choices.variations.map(\.id), isOn: { row.variationIds.contains($0) },

@@ -9,6 +9,7 @@ struct ItemFormScaffold<Sections: View>: View {
   @Environment(Store.self) private var store
   @Environment(\.dismiss) private var dismiss
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.showsVariations) private var showsVariations
 
   @Bindable var form: ItemFormModel
   let title: String
@@ -68,7 +69,7 @@ struct ItemFormScaffold<Sections: View>: View {
                 }
                 .cardSurface()
 
-                if form.kind == .exercise {
+                if showsVariations && form.kind == .exercise {
                   VariationRowsSection(rows: $form.variations, faulted: form.faults(.variations))
                     .cardSurface()
                     .id(FormAnchor.field(.variations))

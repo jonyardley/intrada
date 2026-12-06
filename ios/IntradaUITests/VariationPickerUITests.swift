@@ -15,9 +15,10 @@ final class VariationPickerUITests: XCTestCase {
     continueAfterFailure = false
   }
 
-  private func startScalesSession() -> XCUIApplication {
+  private func startScalesSession(showingVariations: Bool = true) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["--seed-sample-data", "--disable-animations"]
+    if showingVariations { app.launchArguments.append("--show-variations") }
     app.launch()
 
     app.tabBars.buttons["Practice"].tap()
@@ -73,6 +74,22 @@ final class VariationPickerUITests: XCTestCase {
   /// The stepper reads "5, last time": the score comes first.
   private func score(_ stepper: XCUIElement) -> Int {
     Int((stepper.value as? String)?.split(separator: ",").first ?? "") ?? 0
+  }
+
+  func testTheSwitchOffHidesTheVariationChipAndTheirMarks() {
+    let app = startScalesSession(showingVariations: false)
+
+    XCTAssertTrue(
+      app.buttons["player.advance"].waitForExistence(timeout: 10), "the player is up")
+    XCTAssertFalse(app.buttons["player.variation"].exists, "no variation chip")
+    playLongEnoughToMark()
+
+    app.control("player.advance", spoken: "Finish session").tap()
+
+    XCTAssertTrue(
+      app.mark("reflection.mark", "Score for Major Scales, C major").waitForExistence(timeout: 10),
+      "the one play is titled by its key")
+    XCTAssertFalse(app.staticTexts["No variation"].exists, "no variation title")
   }
 
   func testTheItemCompleteSheetOffersAMarkPerVariation() {
