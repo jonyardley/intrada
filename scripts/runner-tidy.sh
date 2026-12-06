@@ -9,19 +9,39 @@ if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "orphans" ]; }; then
   exit 2
 fi
 
+# A cancelled run leaves its test xcodebuilds running, as background jobs ignore
+# the cancel, and they fight the next run's tests on the same simulators (#3180).
+# Nothing of the current job runs at this step, so every one of this repo's is a
+# leftover. They go first: ending one orphans its helpers, found below.
+snapshot() { ps -axo pid=,ppid=,command=; }
+leftovers() {
+  awk '$3 ~ /(^|\/)xcodebuild$/ && index($0, "test-without-building") && index($0, "build/dd/Build/Products/Intrada_") {print $1}'
+}
+snap="$(snapshot)"
+leftover="$(leftovers <<<"$snap")"
+if [ -n "$leftover" ]; then
+  bash "${RUNNER_DIAGNOSE:-$(dirname "${BASH_SOURCE[0]}")/runner-diagnose.sh}" $leftover || true
+  for pid in $leftover; do env kill -TERM "$pid" 2>/dev/null || true; done
+  sleep "${TIDY_GRACE:-3}"
+  stuck="$(snapshot | leftovers)"
+  for pid in $stuck; do env kill -KILL "$pid" 2>/dev/null || echo "::warning::Could not end xcodebuild $pid."; done
+  snap="$(snapshot)"
+fi
+echo "ended $(grep -c . <<<"$leftover") leftover xcodebuild process(es)"
+
 # Xcode's test helper (DTServiceHub) left behind with its xcodebuild gone, so
 # its parent is launchd (pid 1), hung every later UI-test listing (#3171). A
 # helper with a live parent belongs to a running test and is never touched. Only
 # the executable is matched, as simulator-side helpers live under a runtime path.
 orphans() {
-  ps -axo pid=,ppid=,command= | awk '$2 == 1 && $3 ~ /\/DTServiceHub$/ {print $1}'
+  awk '$2 == 1 && $3 ~ /\/DTServiceHub$/ {print $1}'
 }
-found="$(orphans)"
+found="$(orphans <<<"$snap")"
 # Recorded before anything is ended, since ending them erases the evidence (#3174).
 [ -z "$found" ] || bash "${RUNNER_DIAGNOSE:-$(dirname "${BASH_SOURCE[0]}")/runner-diagnose.sh}" $found || true
 for pid in $found; do env kill -TERM "$pid" 2>/dev/null || true; done
 [ -z "$found" ] || sleep "${TIDY_GRACE:-3}"
-left="$(orphans)"
+left="$(snapshot | orphans)"
 ended=0
 for pid in $found; do
   if grep -qx "$pid" <<<"$left"; then

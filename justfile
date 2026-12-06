@@ -122,6 +122,7 @@ hygiene:
         "component-pictures-test:bash scripts/tests/component-pictures-test.sh"
         "runner-health-test:bash scripts/tests/runner-health-test.sh"
         "runner-diagnose-test:bash scripts/tests/runner-diagnose-test.sh"
+        "runner-tidy-test:bash scripts/tests/runner-tidy-test.sh"
     )
     source scripts/lib/diff-scope.sh
     selected=()
@@ -1072,6 +1073,27 @@ _ios-test-without-building filters retry parallel="0":
         while IFS= read -r line; do dealt+=("$line"); done < <(
             python3 ../scripts/ios-ui-shards.py classes "$list" \
                 | python3 ../scripts/ios-ui-shards.py plan "${#udids[@]}" "$seconds")
+        # A cancelled run sends INT or TERM, which a background job of a
+        # non-interactive bash ignores, so without this the xcodebuilds outlive
+        # the step and break the next run on the same simulators (#3180).
+        stop_dealt() {
+            local p k kids=() alive
+            trap '' INT TERM
+            for p in ${pids[@]+"${pids[@]}"}; do
+                for k in $(pgrep -P "$p" 2>/dev/null || true); do kids+=("$k"); done
+            done
+            for p in ${kids[@]+"${kids[@]}"} ${pids[@]+"${pids[@]}"}; do kill -TERM "$p" 2>/dev/null || true; done
+            for _ in 1 2 3 4 5 6 7 8 9 10; do
+                alive=0
+                for p in ${kids[@]+"${kids[@]}"} ${pids[@]+"${pids[@]}"}; do kill -0 "$p" 2>/dev/null && alive=1; done
+                [ "$alive" -eq 0 ] && break
+                sleep 0.5
+            done
+            for p in ${kids[@]+"${kids[@]}"} ${pids[@]+"${pids[@]}"}; do kill -KILL "$p" 2>/dev/null || true; done
+            exit "$1"
+        }
+        trap 'stop_dealt 130' INT
+        trap 'stop_dealt 143' TERM
         for i in "${!udids[@]}"; do
             [ -n "${dealt[$i]:-}" ] || continue
             part="${latest%.xcresult}-$((i + 1)).xcresult"
@@ -1088,6 +1110,7 @@ _ios-test-without-building filters retry parallel="0":
         done
         [ "${#pids[@]}" -gt 0 ] || return 1
         for p in "${pids[@]}"; do wait "$p" || status=1; done
+        trap - INT TERM
         # A device that wrote no bundle is named, and the rest still count; the
         # total check below then fails the run for the tests it never ran.
         for part in "${parts[@]}"; do
