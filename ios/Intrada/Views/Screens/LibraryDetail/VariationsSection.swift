@@ -9,6 +9,7 @@ struct VariationsSection: View {
   let onChooseVariations: () -> Void
 
   @Environment(\.showsVariations) private var showsVariations
+  @ScaledMetric(relativeTo: .caption) private var keyColumnWidth: CGFloat = 76
 
   var body: some View {
     VStack(alignment: .leading, spacing: IntradaSpacing.card) {
@@ -17,10 +18,15 @@ struct VariationsSection: View {
           SectionHeader(
             title: "Keys", caption: item.keysCaption, action: choose("keys", onChooseKeys))
           ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: IntradaSpacing.card) {
+            HStack(spacing: 0) {
               ForEach(Array(item.keys.enumerated()), id: \.offset) { _, key in
-                KeyRingItem(key: key)
+                KeyRingItem(key: key, columnWidth: keyColumnWidth)
               }
+            }
+            .containerRelativeFrame(.horizontal, alignment: .leading) { length, _ in
+              max(
+                length - IntradaSpacing.cardCompact * 2,
+                CGFloat(item.keys.count) * keyColumnWidth)
             }
             .padding(IntradaSpacing.cardCompact)
           }
@@ -69,6 +75,7 @@ struct VariationsSection: View {
 
 private struct KeyRingItem: View {
   let key: ItemKeyView
+  let columnWidth: CGFloat
 
   var body: some View {
     VStack(spacing: IntradaSpacing.small) {
@@ -76,7 +83,9 @@ private struct KeyRingItem: View {
       Text(key.caption)
         .font(IntradaFont.secondary)
         .foregroundStyle(IntradaColor.inkSecondary)
+        .lineLimit(1)
     }
+    .frame(minWidth: columnWidth, maxWidth: .infinity)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel("\(key.label), \(key.caption)")
   }

@@ -209,7 +209,7 @@ pub(crate) fn solid_caption(latest: impl Iterator<Item = Option<u8>>) -> Option<
 pub(crate) fn saved_mark_caption(latest_score: Option<u8>) -> String {
     match latest_score {
         Some(score) => format!("{score} of {}", crate::validation::MAX_SCORE),
-        None => "Not yet played".to_string(),
+        None => "Not played".to_string(),
     }
 }
 
@@ -357,7 +357,7 @@ mod tests {
             key,
             label: key.label(),
             latest_score: None,
-            caption: "Not yet played".to_string(),
+            caption: "Not played".to_string(),
         });
     }
 

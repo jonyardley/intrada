@@ -524,7 +524,7 @@
           PickerVariationView(
             id: "variation-f", label: "F", caption: "Playing now"),
           PickerVariationView(
-            id: "variation-bb", label: "B♭", caption: "Not yet played"),
+            id: "variation-bb", label: "B♭", caption: "Not played"),
         ],
         clickSeedBpm: 104,
         clickSeedPresets: LimitsView.preview.clickPresets(
