@@ -26,6 +26,18 @@ cat >"$tmp/bin/xcrun" <<'EOF'
 [ -z "${HANG_SIMCTL:-}" ] || exec sleep 30
 echo "iOS $HAVE_RUNTIME (1) - com.apple.CoreSimulator.SimRuntime.iOS"
 EOF
+# Stub ps and kill, so no case reads or ends a real process (#3171).
+cat >"$tmp/bin/ps" <<'EOF'
+#!/usr/bin/env bash
+case "$*" in
+*etime*) printf '%s\n' "${PS_ETIME_LINES:-}" ;;
+*) printf '%s\n' "${PS_LINES:-}" ;;
+esac
+EOF
+cat >"$tmp/bin/kill" <<'EOF'
+#!/usr/bin/env bash
+echo "kill $*" >>"${TIDY_LOG:-/dev/null}"
+EOF
 chmod +x "$tmp/bin/"*
 export PATH="$tmp/bin:$PATH"
 
@@ -160,6 +172,37 @@ tidy 0 "simctl delete X1" "with the switch unset, no runtime goes"
 tidy 1 "" "on main with no runtime pin, nothing is deleted" TIDY_RUNTIMES=true RUNNER_HEALTH_CI_FILE="$tmp/no-pins.yml"
 tidy 0 "simctl delete X1" "on a pull request with no runtime pin, simulators still go" RUNNER_HEALTH_CI_FILE="$tmp/no-pins.yml"
 TIDY_ARGS=weekly tidy 2 "" "an argument is refused"
+
+# The orphaned helpers (#3171): only parent pid 1 is ended.
+orphans="101 1 /Applications/Xcode.app/DTServiceHub
+102 5000 /Applications/Xcode.app/DTServiceHub
+103 1 /usr/bin/other
+104 1 /Applications/Xcode.app/DTServiceHub"
+: >"$tmp/tidy.log"
+out="$(PS_LINES="$orphans" TIDY_LOG="$tmp/tidy.log" bash "$root/scripts/runner-tidy.sh" orphans 2>&1)"
+if [ "$(paste -sd '|' "$tmp/tidy.log")" = "kill 101|kill 104" ] && grep -qF "ended 2 orphaned" <<<"$out"; then pass=$((pass + 1)); else
+  fail=$((fail + 1))
+  echo "✗ orphans: parent 1 ended, live parent and other programs kept: $(paste -sd '|' "$tmp/tidy.log") / $out" >&2
+fi
+: >"$tmp/tidy.log"
+out="$(PS_LINES="" TIDY_LOG="$tmp/tidy.log" bash "$root/scripts/runner-tidy.sh" orphans 2>&1)"
+if [ ! -s "$tmp/tidy.log" ] && grep -qF "ended 0 orphaned" <<<"$out"; then pass=$((pass + 1)); else
+  fail=$((fail + 1))
+  echo "✗ orphans: none found ends nothing: $out" >&2
+fi
+: >"$tmp/tidy.log"
+PS_LINES="$orphans" TIDY_LOG="$tmp/tidy.log" RUNNER_HEALTH_CI_FILE="$tmp/ci.yml" PATH="$tmp/tidy:$PATH" \
+  bash "$root/scripts/runner-tidy.sh" >/dev/null 2>&1
+if grep -qF "kill 101" "$tmp/tidy.log" && grep -qF "simctl delete X1" "$tmp/tidy.log"; then pass=$((pass + 1)); else
+  fail=$((fail + 1))
+  echo "✗ the full tidy ends orphans too: $(paste -sd '|' "$tmp/tidy.log")" >&2
+fi
+
+# The health age rule: under an hour passes, an hour or more fails.
+expect 0 "runner healthy" "an orphan of 59 minutes passes" PS_ETIME_LINES="101 1 59:59 /x/DTServiceHub"
+expect 1 "Fix: run bash scripts/runner-tidy.sh orphans" "an orphan of an hour fails and names the fix" PS_ETIME_LINES="101 1 01:00:00 /x/DTServiceHub"
+expect 1 "1 orphaned DTServiceHub" "an orphan of two days fails" PS_ETIME_LINES="101 1 2-03:00:00 /x/DTServiceHub"
+expect 0 "runner healthy" "an old helper with a live parent passes" PS_ETIME_LINES="101 5000 05:00:00 /x/DTServiceHub"
 
 echo "runner-health: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

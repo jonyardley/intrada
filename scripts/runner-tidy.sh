@@ -4,10 +4,20 @@
 # old iOS runtimes. A failed delete is a warning; the next run tries again.
 set -euo pipefail
 
-if [ "$#" -gt 0 ]; then
-  echo "usage: runner-tidy.sh" >&2
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "orphans" ]; }; then
+  echo "usage: runner-tidy.sh [orphans]" >&2
   exit 2
 fi
+
+# Xcode's test helper (DTServiceHub) left behind with its xcodebuild gone, so
+# its parent is launchd (pid 1), hung every later UI-test listing (#3171). A
+# helper with a live parent belongs to a running test and is never touched.
+ended=0
+for pid in $(ps -axo pid=,ppid=,command= | awk '$2 == 1 && $0 ~ /DTServiceHub/ {print $1}'); do
+  if env kill "$pid" 2>/dev/null; then ended=$((ended + 1)); fi
+done
+echo "ended $ended orphaned DTServiceHub process(es)"
+[ "${1:-}" != "orphans" ] || exit 0
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ci="${RUNNER_HEALTH_CI_FILE:-$root/.github/workflows/ci.yml}"

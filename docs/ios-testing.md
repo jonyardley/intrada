@@ -238,6 +238,11 @@ stray file under `ios/` trips the inputs fingerprint), deletes old result
 bundles, uninstalls the app (a leftover crash-recovery blob would satisfy
 `SessionRecoveryUITests`) and shuts down booted simulators.
 
+**Orphaned test helpers are ended before the UI tests** (#3171): a
+DTServiceHub whose parent is gone (pid 1) hung every later UI-test listing, so
+`scripts/runner-tidy.sh orphans` ends those and never one with a live parent.
+The hourly runner check fails when one is over an hour old.
+
 **The disk stays clear** (#2983). At the end of every run, pass or fail,
 `scripts/runner-tidy.sh` deletes every simulator except the test devices
 (`intrada-test-`), the clone template (`intrada-template-`) and main's smoke

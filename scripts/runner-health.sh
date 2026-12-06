@@ -77,6 +77,13 @@ elif ! grep -qF "iOS $runtime " "$out"; then
   broken "The iOS $runtime simulator runtime the snapshot references pin is missing."
 fi
 
+# An orphaned test helper (parent pid 1) older than an hour hangs every UI-test
+# listing (#3171); ps prints a long-running age as [dd-][hh:]mm:ss.
+stuck="$(ps -axo pid=,ppid=,etime=,command= 2>/dev/null | awk '$2 == 1 && $0 ~ /DTServiceHub/ && ($3 ~ /-/ || $3 ~ /:.*:/) {n++} END {print n + 0}')"
+if [ "$stuck" -gt 0 ]; then
+  broken "$stuck orphaned DTServiceHub process(es) older than an hour will hang the UI tests. Fix: run bash scripts/runner-tidy.sh orphans on the runner, or restart the simulator service."
+fi
+
 if [ "$problems" -gt 0 ]; then
   exit 1
 fi
