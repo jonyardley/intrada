@@ -35,7 +35,7 @@ A short label in a small rounded pill: a tag on an item, or a word that marks a 
 - **Outlined** (`style: .outlined`, `TagChipStyle.Outlined`): use for a chip on bare paper, where it needs its own edge.
 - **Removable** (`onRemove`): use where the musician edits the tags.
 
-A library card shows at most three chips and a sunken "+N" chip for the rest (`TagPills`).
+A library card shows at most three chips and a sunken "+N" chip for the rest (`TagPills`). The session builder passes `showAllUpTo: 4`, so a row with four tags or fewer shows them all and a longer one caps at three, which keeps a card with every key picked short. The row wraps onto a second line when a long name needs it.
 
 ## Behaviour
 

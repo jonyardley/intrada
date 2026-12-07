@@ -6,6 +6,14 @@ import SwiftUI
 struct FlowLayout: Layout {
   var spacing: CGFloat = IntradaSpacing.small
 
+  // The parent snaps the width it hands back to the pixel grid, so a row that
+  // filled the measured width can arrive a fraction short (#3182).
+  static let widthTolerance: CGFloat = 0.5
+
+  static func wraps(x: CGFloat, width: CGFloat, maxWidth: CGFloat) -> Bool {
+    x > 0 && x + width > maxWidth + widthTolerance
+  }
+
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
     let maxWidth = proposal.width ?? .infinity
     var x: CGFloat = 0
@@ -14,7 +22,7 @@ struct FlowLayout: Layout {
     var widest: CGFloat = 0
     for subview in subviews {
       let size = subview.sizeThatFits(.unspecified)
-      if x > 0, x + size.width > maxWidth {
+      if Self.wraps(x: x, width: size.width, maxWidth: maxWidth) {
         x = 0
         y += rowHeight + spacing
         rowHeight = 0
@@ -34,7 +42,7 @@ struct FlowLayout: Layout {
     var rowHeight: CGFloat = 0
     for subview in subviews {
       let size = subview.sizeThatFits(.unspecified)
-      if x > bounds.minX, x + size.width > bounds.maxX {
+      if Self.wraps(x: x - bounds.minX, width: size.width, maxWidth: bounds.width) {
         x = bounds.minX
         y += rowHeight + spacing
         rowHeight = 0

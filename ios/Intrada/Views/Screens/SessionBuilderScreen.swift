@@ -375,7 +375,6 @@ struct SessionBuilderScreen: View {
     HStack(spacing: IntradaSpacing.cardCompact) {
       if !isEditing { gripGlyph }
       HStack(spacing: IntradaSpacing.cardCompact) {
-        entry.itemType.bar.frame(width: 4, height: 34).clipShape(Capsule())
         VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
           HStack(spacing: IntradaSpacing.controlGap) {
             VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
@@ -403,7 +402,10 @@ struct SessionBuilderScreen: View {
       .accessibilityAction(named: "Move up") { moveUnit(block, by: -1) }
       .accessibilityAction(named: "Move down") { moveUnit(block, by: 1) }
     }
-    .padding(IntradaSpacing.cardCompact)
+    .padding(.vertical, IntradaSpacing.cardCompact)
+    .padding(.trailing, IntradaSpacing.cardCompact)
+    .padding(.leading, IntradaSpacing.card)
+    .overlay(alignment: .leading) { entry.itemType.bar.frame(width: 4) }
     .contentShape(Rectangle())
     .onTapGesture {
       guard !isEditing else { return }
@@ -419,7 +421,6 @@ struct SessionBuilderScreen: View {
     return HStack(spacing: IntradaSpacing.cardCompact) {
       if !isEditing { gripGlyph }
       HStack(spacing: IntradaSpacing.cardCompact) {
-        ItemKind.piece.bar.frame(width: 4, height: 34).clipShape(Capsule())
         VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
           HStack(spacing: IntradaSpacing.small) {
             Text(block.pieceTitle ?? "Related exercises")
@@ -455,8 +456,10 @@ struct SessionBuilderScreen: View {
         .font(IntradaFont.secondary).foregroundStyle(IntradaColor.inkFaintIcon).frame(width: 20)
         .accessibilityHidden(true)
     }
-    .padding(.horizontal, IntradaSpacing.cardCompact)
     .padding(.vertical, IntradaSpacing.cardCompact)
+    .padding(.trailing, IntradaSpacing.cardCompact)
+    .padding(.leading, IntradaSpacing.card)
+    .overlay(alignment: .leading) { ItemKind.piece.bar.frame(width: 4) }
     .contentShape(Rectangle())
     .onTapGesture {
       withAnimation(IntradaMotion.snappy) {
@@ -475,7 +478,6 @@ struct SessionBuilderScreen: View {
       HStack(spacing: IntradaSpacing.cardCompact) {
         if !isEditing { gripGlyph.frame(width: 24, height: 24) }
         HStack(spacing: IntradaSpacing.cardCompact) {
-          ItemKind.exercise.bar.frame(width: 3, height: 26).clipShape(Capsule())
           VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
             HStack(spacing: IntradaSpacing.controlGap) {
               VStack(alignment: .leading, spacing: 1) {
@@ -509,6 +511,7 @@ struct SessionBuilderScreen: View {
       }
       .padding(.horizontal, IntradaSpacing.card)
       .padding(.vertical, IntradaSpacing.controlGap)
+      .overlay(alignment: .leading) { ItemKind.exercise.bar.frame(width: 3) }
       .contentShape(Rectangle())
       .onTapGesture {
         guard !isEditing else { return }
@@ -552,10 +555,8 @@ struct SessionBuilderScreen: View {
   @ViewBuilder private func planLine(_ entry: SetlistEntryView) -> some View {
     let tags = entry.planTags
     if !tags.isEmpty {
-      FlowLayout(spacing: IntradaSpacing.small) {
-        ForEach(Array(tags.enumerated()), id: \.offset) { TagChip($0.element) }
-      }
-      .padding(.top, IntradaSpacing.xSmall)
+      TagPills(tags: tags, showAllUpTo: 4)
+        .padding(.top, IntradaSpacing.xSmall)
     }
   }
 
