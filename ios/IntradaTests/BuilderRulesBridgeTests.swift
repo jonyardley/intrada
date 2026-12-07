@@ -44,7 +44,7 @@ struct BuilderRulesBridgeTests {
 
     let building = try #require(try bridge.rendered().buildingSetlist)
     let tags: [String] = try entry(bridge).planTags
-    #expect(tags == ["Dotted"])
+    #expect(tags.isEmpty)
     let block: SetlistBlockView = try #require(building.blocks.first)
     #expect(block.caption == "Piece")
     #expect(block.plannedDisplay == "12 min")

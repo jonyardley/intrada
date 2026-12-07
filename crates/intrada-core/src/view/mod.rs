@@ -10,7 +10,7 @@ use crate::view::cache::ProjectionKey;
 use crate::view::library::{library_count_line, matches_query};
 use crate::view::session::{
     build_active_session_view, build_blocks, build_summary_view, entry_to_view, picker_variations,
-    plan_tags, ticked_keys,
+    ticked_keys,
 };
 
 pub mod cache;
@@ -70,10 +70,7 @@ pub(crate) fn build_view_at(model: &Model, now: chrono::DateTime<chrono::Utc>) -
                 .iter()
                 .map(|e| {
                     let mut view = entry_to_view(e, &labels);
-                    view.plan_tags = plan_tags(
-                        ticked_keys(e).into_iter().map(|k| k.label()),
-                        live_variation_labels(&cached.library, e).into_iter(),
-                    );
+                    view.plan_tags = ticked_keys(e).into_iter().map(|k| k.label()).collect();
                     view
                 })
                 .collect();
@@ -306,22 +303,6 @@ pub(crate) fn rendered_at(model: &Model, now: chrono::DateTime<chrono::Utc>) -> 
         sessions: cached.sessions.clone(),
         practice_weeks: cached.practice_weeks.clone(),
     }
-}
-
-fn live_variation_labels(
-    library: &[crate::model::LibraryItemView],
-    entry: &crate::domain::session::SetlistEntry,
-) -> Vec<String> {
-    let live = library
-        .iter()
-        .find(|i| i.id == entry.plan.item_id)
-        .map_or(&[][..], |i| i.variations.as_slice());
-    entry
-        .plan
-        .variation_ids
-        .iter()
-        .filter_map(|id| live.iter().find(|v| &v.id == id).map(|v| v.label.clone()))
-        .collect()
 }
 
 fn builder_summary(total: Option<&str>, blocks: &[SetlistBlockView], items: usize) -> String {
