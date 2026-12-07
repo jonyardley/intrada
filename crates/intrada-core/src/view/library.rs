@@ -166,7 +166,7 @@ pub(super) fn build_library_item_views(
             usual_minutes: usual_minutes
                 .get(item.id.as_str())
                 .copied()
-                .unwrap_or(STARTING_USUAL_MINUTES)
+                .unwrap_or_else(|| f64::from(model.practice_defaults.item_mins()))
                 .round() as u32,
             usual_minutes_from_history: usual_minutes.contains_key(item.id.as_str()),
             include_in_warm_up: item.include_in_warm_up,
@@ -1102,6 +1102,49 @@ mod tests {
     #[test]
     fn a_new_item_usually_takes_the_starting_time() {
         assert_eq!(usual_of(vec![]), (10, false));
+    }
+
+    fn usual_with_default(item_minutes: Option<u16>) -> (u32, bool) {
+        let model = Model {
+            items: vec![Item::fixture("item-1")].into(),
+            practice_defaults: crate::domain::practice_defaults::PracticeDefaults {
+                item_minutes,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let vm = crate::view::rendered(&model);
+        let item = vm
+            .items
+            .iter()
+            .find(|i| i.id == "item-1")
+            .expect("the item");
+        (item.usual_minutes, item.usual_minutes_from_history)
+    }
+
+    #[test]
+    fn a_never_played_item_takes_the_saved_default_item_time() {
+        assert_eq!(usual_with_default(Some(14)), (14, false));
+    }
+
+    #[test]
+    fn a_never_played_item_with_no_saved_default_takes_ten() {
+        assert_eq!(usual_with_default(None), (10, false));
+    }
+
+    #[test]
+    fn a_never_played_item_in_the_plan_takes_the_saved_default() {
+        let model = Model {
+            items: vec![Item::fixture("item-1")].into(),
+            practice_defaults: crate::domain::practice_defaults::PracticeDefaults {
+                item_minutes: Some(14),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let plan = derive_plan(&model, chrono::Utc::now()).expect("a plan");
+        assert_eq!(plan.rows.len(), 1);
+        assert_eq!(plan.rows[0].minutes, 14);
     }
 
     #[test]
