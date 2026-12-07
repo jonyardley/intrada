@@ -155,6 +155,15 @@ final class SessionBuilderSnapshotTests: SnapshotTestCase {
       as: config)
   }
 
+  func testSessionBuilderWrappedKeyPills() {
+    var wrapped = SetlistEntryView.previewPlannedPiece
+    wrapped.planTags = ["C major", "G major", "D major", "A major", "E major", "B major"]
+    assertSnapshot(
+      of: host(
+        NavigationStack { SessionBuilderScreen() }, store: .previewBuildingPlanned(wrapped)),
+      as: config)
+  }
+
   private static let overFit = FitView(
     usedMins: 22, lengthMins: 20, state: .over, summary: "22 of 20 min, plus 1 untimed",
     offers: [.setLengthToPlan, .trimToFit], stateLine: "2 min over")
