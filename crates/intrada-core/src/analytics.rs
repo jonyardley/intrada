@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use crate::domain::item::ItemKind;
 use crate::domain::session::PracticeSession;
 use crate::model::LibraryItemView;
-use crate::view::session::format_duration_summary;
+use crate::view::session::format_minutes_summary;
 
 /// Rows on the Progress screen's Variations section; past this a large
 /// library takes the screen over (#1762).
@@ -288,7 +288,7 @@ fn week_line(summary: &WeeklySummary) -> Option<String> {
         return None;
     }
     let noun = if sessions == 1 { "session" } else { "sessions" };
-    let time = format_duration_summary(u64::from(summary.total_minutes) * 60);
+    let time = format_minutes_summary(u64::from(summary.total_minutes));
     Some(format!("{sessions} {noun} · {time} this week"))
 }
 
@@ -1067,6 +1067,7 @@ mod tests {
     fn the_week_line_counts_sessions_and_time() {
         let cases = [
             (0, 0, None),
+            (1, 0, Some("1 session · 0m this week")),
             (1, 25, Some("1 session · 25m this week")),
             (3, 59, Some("3 sessions · 59m this week")),
             (2, 60, Some("2 sessions · 1h 0m this week")),
