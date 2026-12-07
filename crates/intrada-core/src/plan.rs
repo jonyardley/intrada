@@ -105,12 +105,7 @@ pub(crate) fn fill(
     let ticks = ticks.on(clock.today);
     let plan_row = |item: &LibraryItemView, reason: String| {
         let ticked = ticks.and_then(|t| t.get(&item.id)).map_or(&[][..], |t| t);
-        row(
-            item,
-            reason,
-            item.usual_minutes,
-            todays_keys(item, records, ticked, item.usual_minutes, clock),
-        )
+        row(item, reason, todays_keys(item, records, ticked, clock))
     };
     let ranked = ranking::rank_items(items, records, clock);
     let neediest = ranked.first()?;
@@ -159,19 +154,14 @@ pub(crate) fn fill(
     })
 }
 
-fn row(
-    item: &LibraryItemView,
-    reason: String,
-    minutes: u32,
-    keys: Vec<PlanKeyView>,
-) -> PlanRowView {
+fn row(item: &LibraryItemView, reason: String, keys: Vec<PlanKeyView>) -> PlanRowView {
     PlanRowView {
         item_id: item.id.clone(),
         title: item.title.clone(),
         reason,
-        minutes,
+        minutes: item.usual_minutes,
         kind: item.item_type.clone(),
-        keys_reason: keys_reason(&keys, minutes),
+        keys_reason: keys_reason(&keys, item.usual_minutes),
         keys,
     }
 }
@@ -182,11 +172,10 @@ fn todays_keys(
     item: &LibraryItemView,
     records: &PracticeRecords,
     ticked: &[Key],
-    minutes: u32,
     clock: LocalClock,
 ) -> Vec<PlanKeyView> {
     let ranked = ranking::rank_keys(item, records, clock);
-    let suggested = key_count(minutes, ranked.len());
+    let suggested = key_count(item.usual_minutes, ranked.len());
     let kept: Vec<Key> = ranked.iter().map(|k| k.key).collect();
     let ticked = crate::validation::kept_ticks(&kept, ticked);
     ranked
