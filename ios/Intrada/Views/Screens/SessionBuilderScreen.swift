@@ -109,6 +109,42 @@ struct SessionBuilderScreen: View {
       }
     }
 
+    /// The row under a list position; nil on a gap, which is no row (#3119).
+    static func rowIndex(atListIndex index: Int, in rows: [BuilderRow]) -> Int? {
+      var position = 0
+      for (rowIndex, row) in rows.enumerated() {
+        if row.startsUnit {
+          if position == index { return nil }
+          position += 1
+        }
+        if position == index { return rowIndex }
+        position += 1
+      }
+      return nil
+    }
+
+    /// How many rows sit before a list position, gaps not counted.
+    static func rowsBefore(listIndex index: Int, in rows: [BuilderRow]) -> Int {
+      var position = 0
+      var count = 0
+      for row in rows {
+        if row.startsUnit { position += 1 }
+        if position >= index { return count }
+        position += 1
+        count += 1
+      }
+      return count
+    }
+
+    /// A drop in list positions, gap rows included, as the core reads it.
+    static func listDrop(in rows: [BuilderRow], from listFrom: Int, to listDestination: Int)
+      -> Event?
+    {
+      guard let from = rowIndex(atListIndex: listFrom, in: rows) else { return nil }
+      return drop(
+        in: rows, from: from, to: rowsBefore(listIndex: listDestination, in: rows))
+    }
+
     /// A List drop as the core reads it: the dragged row and its neighbours
     /// once it is lifted out (#2231).
     static func drop(in rows: [BuilderRow], from: Int, to destination: Int) -> Event? {
@@ -126,6 +162,22 @@ struct SessionBuilderScreen: View {
 
   private var rows: [BuilderRow] {
     BuilderRow.rows(for: blocks, collapsed: collapsedGroups, isEditing: isEditing)
+  }
+
+  private enum ListItem: Identifiable {
+    case gap(String)
+    case row(BuilderRow)
+
+    var id: String {
+      switch self {
+      case .gap(let id): "gap-\(id)"
+      case .row(let row): row.id
+      }
+    }
+  }
+
+  private var listItems: [ListItem] {
+    rows.flatMap { row in row.startsUnit ? [ListItem.gap(row.id), .row(row)] : [.row(row)] }
   }
 
   var body: some View {
@@ -242,13 +294,24 @@ struct SessionBuilderScreen: View {
                   top: 0, leading: IntradaSpacing.card, bottom: IntradaSpacing.controlGap,
                   trailing: IntradaSpacing.card))
           }
-          ForEach(rows) { row in
-            rowView(row)
-              .listRowBackground(Color.clear)
-              .listRowSeparator(.hidden)
-              .listRowInsets(insets(for: row))
-              .moveDisabled(!row.isInteractive)
-              .deleteDisabled(!row.isInteractive)
+          ForEach(listItems) { item in
+            switch item {
+            case .gap:
+              Color.clear.frame(height: IntradaSpacing.controlGap)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets())
+                .moveDisabled(true)
+                .deleteDisabled(true)
+                .accessibilityHidden(true)
+            case .row(let row):
+              rowView(row)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(insets)
+                .moveDisabled(!row.isInteractive)
+                .deleteDisabled(!row.isInteractive)
+            }
           }
           .onMove(perform: moveRows)
           .onDelete(perform: deleteRows)
@@ -278,14 +341,9 @@ struct SessionBuilderScreen: View {
     }
   }
 
-  // Card-to-card gap rides the unit-starting row's top inset; rows inside a
-  // card butt up against each other so the segments read as one surface.
-  private func insets(for row: BuilderRow) -> EdgeInsets {
+  private var insets: EdgeInsets {
     EdgeInsets(
-      top: row.startsUnit ? IntradaSpacing.controlGap : 0,
-      leading: IntradaSpacing.card,
-      bottom: 0,
-      trailing: IntradaSpacing.card)
+      top: 0, leading: IntradaSpacing.card, bottom: 0, trailing: IntradaSpacing.card)
   }
 
   private var gripGlyph: some View {
@@ -319,15 +377,20 @@ struct SessionBuilderScreen: View {
       HStack(spacing: IntradaSpacing.cardCompact) {
         entry.itemType.bar.frame(width: 4, height: 34).clipShape(Capsule())
         VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
-          Text(entry.itemTitle).font(IntradaFont.cardTitle).foregroundStyle(IntradaColor.ink)
-            .lineLimit(1)
-          Text(block.caption)
-            .font(IntradaFont.small).foregroundStyle(IntradaColor.inkSecondary)
-            .lineLimit(1)
+          HStack(spacing: IntradaSpacing.controlGap) {
+            VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
+              Text(entry.itemTitle).font(IntradaFont.cardTitle)
+                .foregroundStyle(IntradaColor.ink)
+                .lineLimit(1)
+              Text(block.caption)
+                .font(IntradaFont.small).foregroundStyle(IntradaColor.inkSecondary)
+                .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            if !isEditing { opensCard(entry) }
+          }
           planLine(entry)
         }
-        Spacer(minLength: IntradaSpacing.controlGap)
-        if !isEditing { opensCard(entry) }
       }
       .accessibilityElement(children: .combine)
       .accessibilityAddTraits(isEditing ? [] : .isButton)
@@ -413,16 +476,21 @@ struct SessionBuilderScreen: View {
         if !isEditing { gripGlyph.frame(width: 24, height: 24) }
         HStack(spacing: IntradaSpacing.cardCompact) {
           ItemKind.exercise.bar.frame(width: 3, height: 26).clipShape(Capsule())
-          VStack(alignment: .leading, spacing: 1) {
-            Text(entry.itemTitle).font(IntradaFont.bodyMedium).foregroundStyle(IntradaColor.ink)
-              .lineLimit(1)
-            Text("Related").font(IntradaFont.small)
-              .foregroundStyle(IntradaColor.inkSecondary)
-              .lineLimit(1)
+          VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
+            HStack(spacing: IntradaSpacing.controlGap) {
+              VStack(alignment: .leading, spacing: 1) {
+                Text(entry.itemTitle).font(IntradaFont.bodyMedium)
+                  .foregroundStyle(IntradaColor.ink)
+                  .lineLimit(1)
+                Text("Related").font(IntradaFont.small)
+                  .foregroundStyle(IntradaColor.inkSecondary)
+                  .lineLimit(1)
+              }
+              Spacer(minLength: 0)
+              if !isEditing { opensCard(entry) }
+            }
             planLine(entry)
           }
-          Spacer(minLength: 0)
-          if !isEditing { opensCard(entry) }
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isEditing ? [] : .isButton)
@@ -614,7 +682,10 @@ struct SessionBuilderScreen: View {
     // entries with it, so skip children of groups already gone this batch.
     let snapshot = rows
     var removedGroups: Swift.Set<String> = []
-    for offset in offsets where snapshot.indices.contains(offset) {
+    for listOffset in offsets {
+      guard let offset = BuilderRow.rowIndex(atListIndex: listOffset, in: snapshot) else {
+        continue
+      }
       switch snapshot[offset] {
       case .standalone(let block, _), .header(let block, _, _):
         if let groupId = block.groupId { removedGroups.insert(groupId) }
@@ -649,8 +720,8 @@ struct SessionBuilderScreen: View {
   }
 
   private func moveRows(from source: IndexSet, to destination: Int) {
-    guard let from = source.first,
-      let drop = BuilderRow.drop(in: rows, from: from, to: destination)
+    guard let listFrom = source.first,
+      let drop = BuilderRow.listDrop(in: rows, from: listFrom, to: destination)
     else { return }
     // A drop home changes nothing, so it plays no tick (#1413).
     let order = setlist?.entries.map(\.id)
