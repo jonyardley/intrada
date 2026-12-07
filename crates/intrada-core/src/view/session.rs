@@ -246,13 +246,6 @@ pub fn entry_to_view(entry: &SetlistEntry, labels: &PlayLabels) -> SetlistEntryV
     }
 }
 
-pub(crate) fn plan_tags(
-    keys: impl IntoIterator<Item = String>,
-    variations: impl Iterator<Item = String>,
-) -> Vec<String> {
-    keys.into_iter().chain(variations).collect()
-}
-
 /// The keys the builder shows as ticked: today's keys, else the one planned key.
 pub(crate) fn ticked_keys(entry: &SetlistEntry) -> Vec<Key> {
     if entry.plan.keys.is_empty() {
@@ -1176,29 +1169,6 @@ mod tests {
                 planned_display.unwrap_or_default(),
                 "{name}"
             );
-        }
-    }
-
-    #[test]
-    fn tags_name_the_variations() {
-        /// Name, variation names, tags.
-        type Case<'a> = (&'a str, Vec<&'a str>, Vec<&'a str>);
-        let cases: [Case; 3] = [
-            ("nothing planned", vec![], vec![]),
-            (
-                "each variation is a tag",
-                vec!["Dotted", "Swung"],
-                vec!["Dotted", "Swung"],
-            ),
-            (
-                "a repeated name keeps both tags",
-                vec!["Dotted", "Dotted"],
-                vec!["Dotted", "Dotted"],
-            ),
-        ];
-        for (name, variations, expected) in cases {
-            let tags = plan_tags(None, variations.into_iter().map(str::to_string));
-            assert_eq!(tags, expected, "{name}");
         }
     }
 
@@ -2497,16 +2467,6 @@ mod tests {
 
         assert_eq!(view.achieved_tempo, Some(84));
         assert_eq!(view.tempo_display, Some(168));
-    }
-
-    /// A planned key reads before the variations, decided 2026-10-22 on #2392.
-    #[test]
-    fn a_planned_key_is_a_tag_before_the_variations() {
-        let tags = plan_tags(
-            Some("D major".to_string()),
-            std::iter::once("Dotted".to_string()),
-        );
-        assert_eq!(tags, vec!["D major", "Dotted"]);
     }
 
     /// The history reads the beat the musician counted (#2543).
