@@ -61,8 +61,7 @@ struct KeyPicker: View {
       VStack(alignment: .leading, spacing: IntradaSpacing.xSmall) {
         FieldLabel(label)
         if let display = key.flatMap(KeyHelper.display) {
-          Text(display)
-            .font(IntradaFont.body)
+          KeyText.text(display, .body)
             .foregroundStyle(IntradaColor.accent)
         } else {
           Text("Select a key")
@@ -128,8 +127,7 @@ struct KeyPicker: View {
       hub: {
         if let sel = selection {
           VStack(spacing: 0) {
-            Text(KeyHelper.prettify(sel.spelling))
-              .font(IntradaFont.title)
+            KeyText.text(KeyHelper.prettify(sel.spelling), .title)
               .foregroundStyle(IntradaColor.ink)
             Text(KeyHelper.modeWord(sel.mode))
               .font(IntradaFont.secondary)

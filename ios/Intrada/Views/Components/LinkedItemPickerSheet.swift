@@ -308,8 +308,7 @@ struct LinkedItemPickerSheet: View {
           .font(IntradaFont.cardTitle)
           .foregroundStyle(IntradaColor.ink)
         if let meta = metaLine(item) {
-          Text(meta)
-            .font(IntradaFont.secondary)
+          KeyText.text(meta, .secondary)
             .foregroundStyle(IntradaColor.inkSecondary)
         }
       }

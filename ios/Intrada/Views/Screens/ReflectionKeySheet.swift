@@ -155,12 +155,10 @@ struct StepperRowLabel: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Text(title)
-        .font(IntradaFont.bodyMedium)
+      KeyText.text(title, .bodyMedium)
         .foregroundStyle(IntradaColor.ink)
       if let detail {
-        Text(detail)
-          .font(IntradaFont.small)
+        KeyText.text(detail, .small)
           .foregroundStyle(IntradaColor.inkSecondary)
       }
     }

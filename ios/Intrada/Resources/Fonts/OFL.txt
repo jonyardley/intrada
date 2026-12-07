@@ -7,3 +7,9 @@ Hanken Grotesk (HankenGrotesk-Regular/-Medium/-SemiBold/-Bold.ttf)
 DM Mono (DMMono-Regular.ttf)
   Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono)
   Source: https://github.com/google/fonts/tree/main/ofl/dmmono
+
+IntradaAccidentals (IntradaAccidentals.otf)
+  A modified subset of Bravura 1.482: only U+266D, U+266E and U+266F, rescaled, moved and
+  emboldened to sit beside Hanken Grotesk, and renamed because the licence reserves the name "Bravura".
+  Copyright 2015, Steinberg Media Technologies GmbH (http://www.steinberg.net/), with Reserved Font Name "Bravura".
+  Source: https://github.com/steinbergmedia/bravura/releases (full licence text in OFL-Bravura.txt)

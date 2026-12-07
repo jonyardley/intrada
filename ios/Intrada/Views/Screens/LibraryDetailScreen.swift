@@ -378,8 +378,7 @@ private struct DetailRow: View {
     HStack {
       FieldLabel(label)
       Spacer(minLength: IntradaSpacing.card)
-      Text(value)
-        .font(IntradaFont.body)
+      KeyText.text(value, .body)
         .foregroundStyle(IntradaColor.ink)
         .multilineTextAlignment(.trailing)
     }

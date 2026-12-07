@@ -24,8 +24,7 @@ struct SolidCountRow: View {
   }
 
   private var titleText: some View {
-    Text(title)
-      .font(IntradaFont.bodyMedium)
+    KeyText.text(title, .bodyMedium)
       .foregroundStyle(IntradaColor.ink)
   }
 

@@ -35,8 +35,7 @@ struct TagChip: View {
   private var chip: some View {
     let removable = onRemove != nil
     return HStack(spacing: IntradaSpacing.segmentGap) {
-      Text(text)
-        .font(IntradaFont.smallMedium)
+      KeyText.text(text, .smallMedium)
         .foregroundStyle(IntradaColor.inkSecondary)
         .lineLimit(1)
       if removable {

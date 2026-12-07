@@ -17,8 +17,7 @@ struct SessionCard: View {
       if !session.playedSummary.isEmpty {
         // No `lineLimit`: the core's character budget is copy honesty, not a
         // one-line guarantee, so a long summary wraps rather than clips.
-        Text(session.playedSummary)
-          .font(IntradaFont.body)
+        KeyText.text(session.playedSummary, .body)
           .foregroundStyle(IntradaColor.ink)
           .padding(.top, IntradaSpacing.xxSmall)
       }

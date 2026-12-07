@@ -80,8 +80,7 @@ private struct KeyRingItem: View {
   var body: some View {
     VStack(spacing: IntradaSpacing.small) {
       ScoreRing(score: key.latestScore.map(Int.init), size: 44, labelOverride: shortLabel)
-      Text(key.caption)
-        .font(IntradaFont.secondary)
+      KeyText.text(key.caption, .secondary)
         .foregroundStyle(IntradaColor.inkSecondary)
         .lineLimit(1)
     }
@@ -105,13 +104,11 @@ private struct VariationListRow: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
-      Text(variation.label)
-        .font(IntradaFont.bodyMedium)
+      KeyText.text(variation.label, .bodyMedium)
         .foregroundStyle(IntradaColor.ink)
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
-      Text(variation.caption)
-        .font(IntradaFont.secondary)
+      KeyText.text(variation.caption, .secondary)
         .foregroundStyle(IntradaColor.inkSecondary)
     }
     .frame(maxWidth: .infinity, alignment: .leading)

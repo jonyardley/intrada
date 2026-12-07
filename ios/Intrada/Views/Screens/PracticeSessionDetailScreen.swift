@@ -118,14 +118,12 @@ struct PracticeSessionDetailScreen: View {
       Text(entry.itemTitle)
         .font(IntradaFont.bodyMedium)
         .foregroundStyle(played ? IntradaColor.ink : IntradaColor.inkSecondary)
-      Text(entryMeta(entry))
-        .font(IntradaFont.small)
+      KeyText.text(entryMeta(entry), .small)
         .foregroundStyle(IntradaColor.inkSecondary)
       if entry.plays.count > 1 {
         VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
           ForEach(entry.plays, id: \.id) { play in
-            Text(playLine(play))
-              .font(IntradaFont.small)
+            KeyText.text(playLine(play), .small)
               .foregroundStyle(IntradaColor.inkSecondary)
           }
         }
@@ -133,8 +131,7 @@ struct PracticeSessionDetailScreen: View {
       } else if let play = entry.plays.first, play.namesWay(showingVariations: showsVariations) {
         // A single variation still gets named (#1785), in the same style as
         // the multi-variation lines above rather than a one-off treatment.
-        Text(singleVariationLine(play))
-          .font(IntradaFont.small)
+        KeyText.text(singleVariationLine(play), .small)
           .foregroundStyle(IntradaColor.inkSecondary)
           .padding(.top, IntradaSpacing.xxSmall)
       }

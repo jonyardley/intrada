@@ -71,8 +71,7 @@ struct ChordChartEditSheet: View {
       Image(systemName: "key")
         .font(IntradaFont.secondary)
         .accessibilityHidden(true)
-      Text("Derives in \(keyDisplay)")
-        .font(IntradaFont.secondary)
+      KeyText.text("Derives in \(keyDisplay)", .secondary)
     }
     .foregroundStyle(IntradaColor.inkSecondary)
     .accessibilityElement(children: .combine)
