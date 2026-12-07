@@ -320,7 +320,7 @@ struct LibraryDetailScreen: View {
   private var warmUpSection: some View {
     SwitchRow(
       title: "Include in warm-up?",
-      isOn: Binding(get: { liveRow.includeInWarmUp }, set: setIncludeInWarmUp),
+      isOn: Binding(get: { liveRow.includeInWarmUp }, set: { setIncludeInWarmUp($0) }),
       identifier: "libraryDetail.warmUp.toggle",
       leadingSymbol: WarmUpGlyph.symbol
     )
