@@ -127,8 +127,7 @@ struct RelatedExercisesCard: View {
                 .font(IntradaFont.bodyMedium)
                 .foregroundStyle(IntradaColor.ink)
                 .multilineTextAlignment(.leading)
-              Text(suggestionSubtitle(preview))
-                .font(IntradaFont.secondary)
+              KeyText.text(suggestionSubtitle(preview), .secondary)
                 .foregroundStyle(IntradaColor.inkSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -217,8 +216,7 @@ private struct LinkedExerciseTitle: View {
         .font(IntradaFont.cardTitle)
         .foregroundStyle(IntradaColor.ink)
       if let meta = exercise.metaLine {
-        Text(meta)
-          .font(IntradaFont.secondary)
+        KeyText.text(meta, .secondary)
           .foregroundStyle(IntradaColor.inkSecondary)
       }
     }

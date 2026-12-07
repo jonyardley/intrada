@@ -22,8 +22,7 @@ struct DraftItemRow: View {
           // on it is announced to nobody.
           .accessibilityHint(faulted ? FaultMark.spoken(row: faultedField) : "")
         if let meta {
-          Text(meta)
-            .font(IntradaFont.secondary)
+          KeyText.text(meta, .secondary)
             .foregroundStyle(IntradaColor.inkSecondary)
         }
       }

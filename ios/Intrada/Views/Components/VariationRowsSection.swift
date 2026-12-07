@@ -84,8 +84,7 @@ struct VariationRowsSection: View {
             .accessibilityIdentifier("variationRow.label")
         } else {
           // A saved variation is renamed across the library, not on one item (#2247).
-          Text(current.label)
-            .font(IntradaFont.body)
+          KeyText.text(current.label, .body)
             .foregroundStyle(IntradaColor.ink)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .accessibilityLabel("Variation \(current.label)")

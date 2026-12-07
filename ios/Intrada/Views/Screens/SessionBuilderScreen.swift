@@ -381,8 +381,7 @@ struct SessionBuilderScreen: View {
               Text(entry.itemTitle).font(IntradaFont.cardTitle)
                 .foregroundStyle(IntradaColor.ink)
                 .lineLimit(1)
-              Text(block.caption)
-                .font(IntradaFont.small).foregroundStyle(IntradaColor.inkSecondary)
+              KeyText.text(block.caption, .small).foregroundStyle(IntradaColor.inkSecondary)
                 .lineLimit(1)
             }
             Spacer(minLength: 0)
@@ -435,7 +434,7 @@ struct SessionBuilderScreen: View {
             }
           }
           if let subtitle = collapsed ? block.plannedDisplay : block.caption {
-            Text(subtitle).font(IntradaFont.small).foregroundStyle(IntradaColor.inkSecondary)
+            KeyText.text(subtitle, .small).foregroundStyle(IntradaColor.inkSecondary)
               .lineLimit(1)
           }
           if let piece = block.piece { planLine(piece) }

@@ -99,8 +99,7 @@ struct SessionSummaryScreen: View {
       HStack {
         VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
           itemName(entry, unfinished: unfinished)
-          Text(metaLine(entry, unfinished: unfinished))
-            .font(IntradaFont.small)
+          KeyText.text(metaLine(entry, unfinished: unfinished), .small)
             .foregroundStyle(IntradaColor.inkSecondary)
           if let aim = entry.intention, !aim.isEmpty {
             Text("“\(aim)”")

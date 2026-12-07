@@ -35,6 +35,14 @@ struct KeyTextTests {
     #expect(signRuns("C major").signs.isEmpty)
   }
 
+  @Test("a sign followed by a combining mark still takes the sign face, and runs join")
+  func combiningMarkAndRuns() {
+    let marked = "D\u{266D}\u{0301} major"
+    #expect(signRuns(marked).signs == "\u{266D}\u{0301}")
+    #expect(KeyText.attributed("B\u{266D} and E\u{266D}", .body).runs.count == 4)
+    #expect(KeyText.attributed("C major", .body).runs.count == 1)
+  }
+
   @Test("the wheel's prettified spellings reach the sign face too")
   func prettifiedSpellingsGoThroughTheHelper() {
     #expect(signRuns(KeyHelper.prettify("Bb")).signs == "\u{266D}")

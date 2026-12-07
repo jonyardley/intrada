@@ -41,11 +41,26 @@ enum KeyText {
 
   static func attributed(_ string: String, _ face: Face) -> AttributedString {
     var out = AttributedString()
-    for character in string {
-      var run = AttributedString(String(character))
-      run.font = accidentals.contains(character) ? face.accidental : face.letters
+    var pending = ""
+    var pendingIsAccidental = false
+
+    func flush() {
+      guard !pending.isEmpty else { return }
+      var run = AttributedString(pending)
+      run.font = pendingIsAccidental ? face.accidental : face.letters
       out.append(run)
+      pending = ""
     }
+
+    for character in string {
+      let isAccidental =
+        character.unicodeScalars.first.map { accidentals.contains(Character($0)) }
+        ?? false
+      if isAccidental != pendingIsAccidental { flush() }
+      pendingIsAccidental = isAccidental
+      pending.append(character)
+    }
+    flush()
     return out
   }
 }

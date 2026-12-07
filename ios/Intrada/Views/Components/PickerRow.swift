@@ -18,8 +18,7 @@ struct PickerRow: View {
             .foregroundStyle(IntradaColor.ink)
             .multilineTextAlignment(.leading)
           if let caption {
-            Text(caption)
-              .font(IntradaFont.secondary)
+            KeyText.text(caption, .secondary)
               .foregroundStyle(IntradaColor.inkSecondary)
               .multilineTextAlignment(.leading)
           }

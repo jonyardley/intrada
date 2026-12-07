@@ -118,8 +118,7 @@ struct PracticeSessionDetailScreen: View {
       Text(entry.itemTitle)
         .font(IntradaFont.bodyMedium)
         .foregroundStyle(played ? IntradaColor.ink : IntradaColor.inkSecondary)
-      Text(entryMeta(entry))
-        .font(IntradaFont.small)
+      KeyText.text(entryMeta(entry), .small)
         .foregroundStyle(IntradaColor.inkSecondary)
       if entry.plays.count > 1 {
         VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {

@@ -21,8 +21,7 @@ struct RecoveryPromptCard: View {
         .font(IntradaFont.cardTitle)
         .foregroundStyle(IntradaColor.ink)
 
-      Text(meta)
-        .font(IntradaFont.secondary)
+      KeyText.text(meta, .secondary)
         .foregroundStyle(IntradaColor.inkSecondary)
 
       HStack(spacing: IntradaSpacing.controlGap) {
