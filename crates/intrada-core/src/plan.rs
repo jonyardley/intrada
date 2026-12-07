@@ -344,7 +344,7 @@ mod tests {
                 &PracticeDefaults::default(),
                 20,
                 &TodaysKeys::default(),
-                    clock()
+                clock()
             ),
             None
         );
