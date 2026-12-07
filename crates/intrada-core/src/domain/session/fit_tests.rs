@@ -491,3 +491,124 @@ fn with_a_length_start_names_the_length_the_clock_counts() {
         "Start session \u{b7} 10 min"
     );
 }
+
+fn hand_timed(m: &Model) -> Vec<String> {
+    match &m.session_status {
+        SessionStatus::Building(b) => b.hand_timed.iter().cloned().collect(),
+        other => panic!("not building: {other:?}"),
+    }
+}
+
+fn hand_set(m: &mut Model, index: usize, minutes: u32) {
+    let entry_id = entries(m)[index].id.clone();
+    send(
+        m,
+        SessionEvent::SetEntryDuration {
+            entry_id,
+            duration_secs: Some(minutes * 60),
+        },
+    );
+}
+
+#[test]
+fn start_trims_only_the_untouched_rows_and_keeps_a_hand_set_one() {
+    let mut m = building(10);
+    add_timed(&mut m, "a", Some(15));
+    add_timed(&mut m, "b", Some(15));
+    add_timed(&mut m, "c", Some(15));
+    untouched(&mut m);
+    hand_set(&mut m, 1, 4);
+
+    let active = start(&mut m);
+
+    assert_eq!(
+        played(&active),
+        [row("a", Some(3)), row("b", Some(4)), row("c", Some(3))]
+    );
+    assert_eq!(active.length_mins, Some(10));
+}
+
+#[test]
+fn start_trims_every_row_when_the_untouched_ones_cannot_reach_the_length_alone() {
+    let mut m = building(10);
+    add_timed(&mut m, "a", Some(15));
+    add_timed(&mut m, "b", Some(15));
+    add_timed(&mut m, "c", Some(15));
+    untouched(&mut m);
+    hand_set(&mut m, 1, 9);
+
+    let active = start(&mut m);
+
+    let secs = played_secs(&active);
+    assert_eq!(secs.iter().flatten().sum::<u32>(), 600);
+    assert_ne!(secs[1], Some(540));
+}
+
+#[test]
+fn start_counts_a_hand_set_row_to_the_second_when_stretching_the_rest() {
+    let mut m = building(10);
+    add_timed(&mut m, "a", Some(5));
+    add_timed(&mut m, "b", Some(5));
+    untouched(&mut m);
+    hand_set(&mut m, 1, 1);
+    set_secs(&mut m, &[300, 200]);
+
+    let active = start(&mut m);
+
+    assert_eq!(played_secs(&active), [Some(360), Some(200)]);
+    assert_eq!(active.length_mins, Some(10));
+}
+
+#[test]
+fn clearing_a_time_does_not_mark_the_row_as_hand_timed() {
+    let mut m = building(30);
+    add_timed(&mut m, "a", Some(10));
+    untouched(&mut m);
+
+    add_timed_clear(&mut m);
+
+    assert!(hand_timed(&m).is_empty());
+}
+
+fn add_timed_clear(m: &mut Model) {
+    let entry_id = entries(m)[0].id.clone();
+    send(
+        m,
+        SessionEvent::SetEntryDuration {
+            entry_id,
+            duration_secs: None,
+        },
+    );
+}
+
+#[test]
+fn removing_a_row_drops_its_hand_timed_mark() {
+    let mut m = building(30);
+    add_timed(&mut m, "a", Some(10));
+    add_timed(&mut m, "b", Some(10));
+    let gone = entries(&m)[0].id.clone();
+
+    send(&mut m, SessionEvent::RemoveFromSetlist { entry_id: gone });
+
+    assert_eq!(hand_timed(&m), [entries(&m)[0].id.clone()]);
+}
+
+#[test]
+fn removing_a_block_drops_its_hand_timed_marks() {
+    let mut m = building(30);
+    add_timed(&mut m, "a", Some(10));
+    add_timed(&mut m, "b", Some(10));
+    let SessionStatus::Building(b) = &mut m.session_status else {
+        panic!("not building");
+    };
+    b.entries[0].plan.group_id = Some("g".to_string());
+
+    send(
+        &mut m,
+        SessionEvent::RemoveBlock {
+            group_id: "g".to_string(),
+        },
+    );
+
+    assert_eq!(hand_timed(&m), [entries(&m)[0].id.clone()]);
+}

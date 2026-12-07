@@ -29,6 +29,8 @@ view names.
 pub struct PracticeDefaults {
     pub click: ClickStart,                 // EveryBeat until the musician changes it
     pub session_length_mins: Option<u16>,  // None until the musician sets one
+    pub start_with_warm_up: bool,          // on until the musician turns it off
+    pub item_minutes: Option<u16>,         // default item time; None until set (#3111)
 }
 
 pub enum ClickStart {
@@ -50,7 +52,7 @@ the default never starts a click the bar cannot hold.
 pub enum PracticeDefaultsEvent {
     Save(PracticeDefaults),   // the Profile screen's controls
     Loaded(PracticeDefaults), // the shell replaying the stored blob at launch
-    Carried(Vec<u8>),         // the previous blob's bytes, sent once
+    Carried { version: u32, bytes: Vec<u8> }, // an older blob and its version, sent once
 }
 ```
 
@@ -60,8 +62,10 @@ pub enum PracticeDefaultsEvent {
 - `Loaded` sets the model and renders, never re-saving. A length outside the
   current range is clamped into it rather than refused: a later change to
   the range must not throw away the musician's choice.
-- `Carried` reads the version 2 blob, which still held a repetition target,
-  drops the target, clamps, and saves in the new shape (#2791).
+- `Carried` reads a version 4 or version 2 blob. Version 2 still held a
+  repetition target and no warm-up switch: the target is dropped and the
+  warm-up starts on (#2791, #3006). Version 4 lacks the item time, which
+  starts unset (#3111). Each is clamped and saved in the version 5 shape.
 
 What the defaults change:
 
@@ -84,8 +88,8 @@ profile, with a versioned key and a Rust wire pin (offline-first invariant 8).
   bincode-serialises it under `Store.practiceDefaultsKey`, named by
   `PracticeDefaults::BLOB_VERSION` (#2216).
 - **Read:** at launch, beside the profile restore, the shell decodes the blob
-  and sends `Loaded`. With no current blob it sends the previous one's bytes
-  as `Carried`. Missing or undecodable is a no-op; the defaults stand.
+  and sends `Loaded`. With no version 5 blob it sends the first older blob it
+  finds, version 4 then version 2 (`CARRIED_BLOB_VERSIONS`), as `Carried`. Missing or undecodable is a no-op; the defaults stand.
 
 **Not on the profile.** The saved profile is positional bincode; a new field
 there makes every stored profile fail to decode, and the restore swallows the
@@ -117,8 +121,8 @@ default, so a change here never bumps that blob's version.
 
 - **Core:** `Save` updates the model and emits the save; an out-of-range
   length is refused, keeps the last value and writes nothing; `Loaded` never
-  re-saves and clamps into range; `Carried` drops the old target and saves
-  once; the starting mask for every beat and 2 and 4 in 4/4, 5/4, 3/4, 2/4,
+  re-saves and clamps into range; `Carried` reads versions 4 and 2, drops the old
+  target and saves once in the version 5 shape; the starting mask for every beat and 2 and 4 in 4/4, 5/4, 3/4, 2/4,
   6/8 and 7/8, and in 4/4 when the item has no metre; the wire bytes of a
   fixture pinned as hex; events, effect and view round-trip on the bincode
   wire (#846).

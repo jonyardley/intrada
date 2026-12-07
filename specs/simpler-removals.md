@@ -51,25 +51,28 @@ pattern, key) so the pin still tells shapes apart.
 ### The practice defaults blob (decision 4)
 
 `PracticeDefaults` loses `rep_target` and keeps the click start and session
-length. `BLOB_VERSION` goes from 2 to 3.
+length. `BLOB_VERSION` went from 2 to 3. Later work moved it on to 5, adding the
+warm-up switch (#3006) and the default item time (#3111); version 3 never
+reached a tagged build, and versions 4 and 2 are both carried into version 5.
 
 The musician's choices carry across once:
 
-- The core keeps the version 2 shape privately and exports its number
-  (`practice_defaults_previous_blob_version`), so neither shell names a version.
-- At launch, when the version 3 slot is empty and the version 2 slot holds
-  bytes, the shell sends those bytes in a new event,
-  `PracticeDefaultsEvent::Carried(Vec<u8>)`, then clears the version 2 slot.
-- The core decodes the version 2 shape, clamps the session length as `Loaded`
-  does, sets the model and emits `SavePracticeDefaults`, so the version 3 blob
+- The core keeps the older shapes privately and exports their numbers
+  (`practice_defaults_carried_blob_versions`, newest first: 4, 2), so neither
+  shell names a version.
+- At launch, when the version 5 slot is empty and an older slot holds bytes,
+  the shell sends the newest such blob in
+  `PracticeDefaultsEvent::Carried { version, bytes }`, then clears that slot.
+- The core decodes that version's shape, clamps the session length as `Loaded`
+  does, sets the model and emits `SavePracticeDefaults`, so the version 5 blob
   is written through the one write path. Bytes that will not decode write
   nothing and raise nothing the musician could act on: the defaults stay as
   they start.
 - `Loaded` is unchanged and still never re-saves.
 
 The test reads the two version 2 blobs pinned before #2791
-(`0501000000011900`, `0a0000000000`) as real device bytes, and refuses both
-version 3 pins sent by mistake.
+(`0501000000011900`, `0a0000000000`) as real device bytes, and refuses a
+blob of the wrong version sent by mistake.
 
 ### Saved sessions (store step v23)
 
@@ -121,8 +124,9 @@ apps and orphaned references deleted.
 - Store: a database at v22 holding every removed key, at entry and play
   level, plus a row from before #1739 and an unreadable row, upgrades with
   the raw remaining text unchanged. Deleting the v23 step fails it.
-- Practice defaults: both version 2 blobs carry into version 3 and emit the
-  save; garbage bytes write nothing; the version 3 wire is pinned.
+- Practice defaults: both version 2 blobs and a version 4 blob carry into
+  version 5 and emit the save; garbage bytes write nothing; the version 5 wire
+  is pinned.
 - Crash recovery: the version 11 pin, with the fuller fixture.
 - Bridge round trips for the reshaped events and views on all three sides.
 - Tests of removed behaviour are deleted, not repaired.

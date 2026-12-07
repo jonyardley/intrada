@@ -153,7 +153,11 @@ pub(super) fn set_entry_duration(
     });
     if let SessionStatus::Building(ref mut building) = model.session_status {
         if valid && building.entries.iter().any(|e| e.id == entry_id) {
-            building.hand_timed.insert(entry_id);
+            if duration_secs.is_some() {
+                building.hand_timed.insert(entry_id);
+            } else {
+                building.hand_timed.remove(&entry_id);
+            }
         }
     }
     command
@@ -342,9 +346,11 @@ fn fit_to_session_length(
     let used = timed_secs(entries);
     let has_untimed = entries.iter().any(|e| e.plan.duration_secs.is_none());
     if used > length * 60 {
-        scale_entries(entries, length);
+        if !fit_untouched(entries, length, hand_timed) {
+            scale_entries(entries, length);
+        }
     } else if used < length * 60 && !has_untimed {
-        stretch_untouched(entries, length, hand_timed);
+        fit_untouched(entries, length, hand_timed);
     }
     let fitted = timed_secs(entries).div_ceil(60);
     if fitted > length {
@@ -356,23 +362,38 @@ fn fit_to_session_length(
     }
 }
 
-fn stretch_untouched(entries: &mut [SetlistEntry], length_mins: u32, hand_timed: &HashSet<String>) {
-    let minutes = crate::fit::row_minutes(entries);
-    let (mut kept, mut free) = (0, Vec::with_capacity(entries.len()));
-    for (entry, mins) in entries.iter().zip(minutes) {
-        if hand_timed.contains(&entry.id) {
-            kept += mins.unwrap_or(0);
-            free.push(None);
-        } else {
-            free.push(mins);
-        }
+/// Only untouched rows move. False, with nothing changed, when no untouched row
+/// is timed or they cannot reach the length at one minute each.
+fn fit_untouched(
+    entries: &mut [SetlistEntry],
+    length_mins: u32,
+    hand_timed: &HashSet<String>,
+) -> bool {
+    let mut kept_secs = 0;
+    let free: Vec<Option<u32>> = entries
+        .iter()
+        .zip(crate::fit::row_minutes(entries))
+        .map(|(entry, mins)| {
+            if hand_timed.contains(&entry.id) {
+                kept_secs += entry.plan.duration_secs.unwrap_or(0);
+                None
+            } else {
+                mins
+            }
+        })
+        .collect();
+    let room_mins = (length_mins * 60).saturating_sub(kept_secs) / 60;
+    let free_rows = u32::try_from(free.iter().flatten().count()).unwrap_or(u32::MAX);
+    if free_rows == 0 || room_mins < free_rows * (validation::MIN_PLANNED_DURATION_SECS / 60) {
+        return false;
     }
-    let scaled = crate::fit::scale_to(&free, length_mins.saturating_sub(kept));
+    let scaled = crate::fit::scale_to(&free, room_mins);
     for (entry, scaled) in entries.iter_mut().zip(scaled) {
         if let Some(mins) = scaled {
             entry.plan.duration_secs = Some(mins * 60);
         }
     }
+    true
 }
 
 fn timed_secs(entries: &[SetlistEntry]) -> u32 {
@@ -731,10 +752,18 @@ pub(super) fn remove_from_setlist(model: &mut Model, entry_id: String) -> Comman
         return crux_core::render::render();
     }
 
+    prune_hand_timed(building);
     dissolve_pieceless_groups(&mut building.entries);
     reindex_entries(&mut building.entries);
     model.last_error = None;
     crux_core::render::render()
+}
+
+fn prune_hand_timed(building: &mut BuildingSession) {
+    let entries = &building.entries;
+    building
+        .hand_timed
+        .retain(|id| entries.iter().any(|e| &e.id == id));
 }
 
 pub(super) fn move_unit(
@@ -891,6 +920,7 @@ pub(super) fn remove_block(model: &mut Model, group_id: String) -> Command<Effec
         model.raise_error(format!("Block '{group_id}' not found in setlist"));
         return crux_core::render::render();
     }
+    prune_hand_timed(building);
     reindex_entries(&mut building.entries);
     model.last_error = None;
     crux_core::render::render()
