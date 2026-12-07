@@ -789,15 +789,6 @@ pub enum SessionEvent {
     /// No longer sent (#3112); kept for its place on the wire.
     DropLastItem,
 
-    // === Today's minutes (#3089), appended ===
-    /// Minutes for one plan row, for today only; the item's usual time is left
-    /// alone. Kept until a start from the plan or the next day.
-    SetTodaysMinutes {
-        item_id: String,
-        minutes: u32,
-        now: DateTime<Utc>,
-    },
-
     // === Pause (#1000), appended ===
     /// Stop the item and session clocks; the paused time is left out.
     Pause {
@@ -1064,11 +1055,6 @@ pub fn handle_session_event(event: SessionEvent, model: &mut Model) -> Command<E
         SessionEvent::FillWithSuggestions { now } => building::fill_with_suggestions(model, now),
         SessionEvent::DropLastItem => crux_core::render::render(),
         SessionEvent::SetLengthToPlan => building::set_length_to_plan(model),
-        SessionEvent::SetTodaysMinutes {
-            item_id,
-            minutes,
-            now,
-        } => building::set_todays_minutes(model, item_id, minutes, now),
 
         SessionEvent::Pause { at } => live::pause(model, at),
 

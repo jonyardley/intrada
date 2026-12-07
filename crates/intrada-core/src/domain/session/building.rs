@@ -541,26 +541,6 @@ pub(super) fn set_todays_keys(
     crux_core::render::render()
 }
 
-pub(super) fn set_todays_minutes(
-    model: &mut Model,
-    item_id: String,
-    minutes: u32,
-    now: DateTime<Utc>,
-) -> Command<Effect, Event> {
-    if !model.items.iter().any(|i| i.id == item_id) {
-        model.raise_error(LibraryError::NotFound { id: item_id }.to_string());
-        return crux_core::render::render();
-    }
-    let minutes = minutes.clamp(
-        validation::MIN_PLANNED_DURATION_SECS / 60,
-        validation::MAX_PLANNED_DURATION_SECS / 60,
-    );
-    let day = crate::analytics::LocalClock::from_now(now, model.utc_offset_minutes).today;
-    model.todays_minutes.set(day, item_id, minutes);
-    model.last_error = None;
-    crux_core::render::render()
-}
-
 pub(super) fn edit_planned_session(
     model: &mut Model,
     now: DateTime<Utc>,
@@ -585,8 +565,6 @@ fn seed_from_plan(model: &mut Model, now: DateTime<Utc>) -> bool {
         from_plan: true,
         hand_timed: HashSet::new(),
     };
-    let today = crate::analytics::LocalClock::from_now(now, model.utc_offset_minutes).today;
-    let set_today = model.todays_minutes.on(today);
     for row in plan.played_rows() {
         let Some(item) = model.items.iter().find(|i| i.id == row.item_id) else {
             continue;
@@ -611,9 +589,6 @@ fn seed_from_plan(model: &mut Model, now: DateTime<Utc>) -> bool {
             validation::MIN_PLANNED_DURATION_SECS,
             validation::MAX_PLANNED_DURATION_SECS,
         ));
-        if set_today.is_some_and(|set| set.contains_key(&item.id)) {
-            building.hand_timed.insert(entry.id.clone());
-        }
         building.entries.push(entry);
     }
     if building.entries.is_empty() {
@@ -1010,7 +985,6 @@ pub(super) fn start_session(model: &mut Model, now: DateTime<Utc>) -> Command<Ef
 
     if building.from_plan {
         model.todays_keys = Default::default();
-        model.todays_minutes = Default::default();
     }
     let persist = persist_active(&active);
     model.session_status = SessionStatus::Active(Box::new(active));
