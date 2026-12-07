@@ -195,9 +195,9 @@ if [ "$got" = "kill -TERM 101|kill -TERM 104" ] && grep -qF "ended 2 orphaned" <
   echo "✗ orphans: parent 1 ended with TERM, live parent and other programs kept: $got / $out" >&2
 fi
 orphan_run "104 1 /Applications/Xcode.app/DTServiceHub"
-if [ "$got" = "kill -TERM 101|kill -TERM 104|kill -KILL 104" ] && grep -qF "ended 2 orphaned" <<<"$out"; then pass=$((pass + 1)); else
+if [ "$got" = "kill -TERM 101|kill -TERM 104|kill -KILL 104" ] && grep -qF "Could not end DTServiceHub 104" <<<"$out" && grep -qF "ended 1 orphaned" <<<"$out"; then pass=$((pass + 1)); else
   fail=$((fail + 1))
-  echo "✗ orphans: one that survives TERM is killed: $got / $out" >&2
+  echo "✗ orphans: one that survives TERM is killed, and one that survives KILL is not counted: $got / $out" >&2
 fi
 PS_FIRST="" orphan_run ""
 if [ -z "$got" ] && grep -qF "ended 0 orphaned" <<<"$out"; then pass=$((pass + 1)); else
