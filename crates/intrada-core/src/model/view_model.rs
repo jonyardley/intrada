@@ -93,6 +93,8 @@ pub struct LimitsView {
     pub planned_duration_min_mins: u16,
     pub planned_duration_max_mins: u16,
     pub planned_duration_default_mins: u16,
+    /// What an added item gets before one is saved in settings (#3111).
+    pub item_minutes_default_mins: u16,
     /// Counted in Unicode scalars, as the core counts (#3004).
     pub play_note_max_chars: u32,
 }
@@ -139,6 +141,7 @@ impl Default for LimitsView {
             planned_duration_min_mins,
             planned_duration_max_mins,
             planned_duration_default_mins,
+            item_minutes_default_mins: validation::DEFAULT_ITEM_MINUTES,
             play_note_max_chars: u32::try_from(validation::MAX_PLAY_NOTE).unwrap_or(u32::MAX),
         }
     }
@@ -222,6 +225,27 @@ mod tests {
     #[test]
     fn the_limits_round_trip_on_the_ffi_bincode_wire() {
         crate::domain::types::assert_round_trips(LimitsView::default());
+    }
+
+    #[test]
+    fn the_offered_item_time_range_and_default_are_ones_the_core_keeps() {
+        let limits = LimitsView::default();
+
+        for m in [
+            limits.planned_duration_min_mins,
+            limits.planned_duration_max_mins,
+            limits.item_minutes_default_mins,
+        ] {
+            assert_eq!(
+                crate::validation::clamp_item_minutes(m),
+                m,
+                "the stepper offers {m} min, which the core moves"
+            );
+        }
+        assert_ne!(
+            crate::validation::clamp_item_minutes(limits.planned_duration_max_mins + 1),
+            limits.planned_duration_max_mins + 1
+        );
     }
 
     #[test]

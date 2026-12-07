@@ -35,6 +35,17 @@ final class ProfileSnapshotTests: SnapshotTestCase {
     assertSnapshot(of: host(NavigationStack { ProfileScreen() }), as: config)
   }
 
+  func testPracticeDefaultsWithAnItemTime() {
+    let section = PracticeDefaultsSection(
+      defaults: PracticeDefaults(
+        click: .everyBeat, sessionLengthMins: 30, startWithWarmUp: true, itemMinutes: 12),
+      limits: .preview, onSave: { _ in }
+    )
+    .padding(IntradaSpacing.card)
+    .background(PaperBackground())
+    assertSnapshot(of: host(section), as: config)
+  }
+
   func testProfileEditSheet() {
     assertSnapshot(of: host(ProfileEditSheet(), store: .previewProfile), as: config)
   }

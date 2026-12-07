@@ -46,6 +46,10 @@ struct PracticeDefaultsSection: View {
         .padding(IntradaSpacing.card)
         HairlineDivider()
           .padding(.leading, IntradaSpacing.card)
+        itemTime
+          .padding(IntradaSpacing.card)
+        HairlineDivider()
+          .padding(.leading, IntradaSpacing.card)
         SwitchRow(
           title: "Start with a warm-up",
           isOn: Binding(
@@ -64,6 +68,27 @@ struct PracticeDefaultsSection: View {
       Text("New sessions start with these. Change them in the session.")
         .font(IntradaFont.small)
         .foregroundStyle(IntradaColor.inkSecondary)
+    }
+  }
+
+  private var itemTime: some View {
+    let minutes = Int(defaults.itemMinutes ?? limits.itemMinutesDefaultMins)
+    return VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
+      FieldLabel("Item time")
+      ScoreStepper(
+        score: minutes, caption: .unit("minutes"),
+        range: Int(limits.plannedDurationMinMins)...Int(limits.plannedDurationMaxMins),
+        step: 1, figure: IntradaFont.timer(32), typing: true,
+        accessibilityLabel: "Item time",
+        accessibilityValue: SessionLengthControl.spokenMinutes(minutes)
+      ) { next in
+        save(
+          PracticeDefaults(
+            click: defaults.click, sessionLengthMins: defaults.sessionLengthMins,
+            startWithWarmUp: defaults.startWithWarmUp, itemMinutes: UInt16(clamping: next)))
+      }
+      .accessibilityIdentifier("profile.itemTime.stepper")
+      .frame(maxWidth: .infinity)
     }
   }
 
