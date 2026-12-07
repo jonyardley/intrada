@@ -24,7 +24,7 @@ procs() {
   ps -axo pid=,ppid=,etime=,command= | awk -v want="$*" -v hung="$since" '
     BEGIN { n = split(want, w, " "); for (i = 1; i <= n; i++) pick[w[i]] = 1 }
     $4 ~ /\/DTServiceHub$/ && (n == 0 || ($1 in pick)) { print "DTServiceHub", $1, $2, $3 }
-    hung != "" && $4 ~ /(^|\/)xcodebuild$/ { print "xcodebuild", $1, $2, $3 }'
+    $4 ~ /(^|\/)xcodebuild$/ && (hung != "" || ($1 in pick)) { print "xcodebuild", $1, $2, $3 }'
 }
 
 found=""
