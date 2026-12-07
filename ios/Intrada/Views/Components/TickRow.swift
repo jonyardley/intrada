@@ -19,8 +19,7 @@ struct TickRow: View {
           .iconSize(.control)
           .foregroundStyle(chosen ? IntradaColor.ink : IntradaColor.inkFaintIcon)
         VStack(alignment: .leading, spacing: 3) {
-          Text(label)
-            .font(IntradaFont.body)
+          KeyText.text(label, .body)
             .foregroundStyle(IntradaColor.ink)
           if let caption {
             Text(caption)

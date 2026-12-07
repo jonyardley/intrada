@@ -14,8 +14,7 @@ struct PickerRow: View {
     Button(action: action) {
       HStack(spacing: IntradaSpacing.cardCompact) {
         VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
-          Text(label)
-            .font(IntradaFont.bodyMedium)
+          KeyText.text(label, .bodyMedium)
             .foregroundStyle(IntradaColor.ink)
             .multilineTextAlignment(.leading)
           if let caption {

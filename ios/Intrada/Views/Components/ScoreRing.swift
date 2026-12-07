@@ -40,8 +40,7 @@ struct ScoreRing: View {
       }
       VStack(spacing: size * 0.02) {
         if let labelOverride {
-          Text(labelOverride)
-            .font(IntradaFont.scoreNumeral(size * 0.33))
+          KeyText.text(labelOverride, .scoreNumeral(size * 0.33))
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .foregroundStyle(isUnrated ? IntradaColor.inkSecondary : IntradaColor.ink)

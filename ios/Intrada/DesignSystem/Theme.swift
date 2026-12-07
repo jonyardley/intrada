@@ -173,6 +173,15 @@ enum IntradaFont {
   }
 }
 
+/// ♭ ♮ ♯ only: the Hanken faces have none (#3062), so key names draw them here.
+enum IntradaAccidental {
+  static let face = "IntradaAccidentals"
+
+  static func font(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
+    .custom(face, size: size, relativeTo: style)
+  }
+}
+
 /// The small steps are named for their size, so a 2 point nudge takes `xxSmall`.
 /// A fixed component height is a size, not spacing, and stays literal.
 enum IntradaSpacing {

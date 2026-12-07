@@ -71,16 +71,13 @@ struct KeyWheel<Hub: View>: View {
       if let alt = KeyHelper.enharmonicAlt(ring: ring, mode: .major) {
         let pair = displayedPair(ring: ring, mode: .major, primary: primary, alt: alt)
         VStack(spacing: 1) {
-          Text(KeyHelper.prettify(pair.top))
-            .font(IntradaFont.segment)
+          KeyText.text(KeyHelper.prettify(pair.top), .segment)
             .foregroundStyle(selected ? IntradaColor.onAccent : IntradaColor.ink)
-          Text("\u{21C5} \(KeyHelper.prettify(pair.bottom))")  // ⇅
-            .font(IntradaFont.small)
+          KeyText.text("\u{21C5} \(KeyHelper.prettify(pair.bottom))", .small)  // ⇅
             .foregroundStyle(selected ? IntradaColor.onAccent : IntradaColor.inkSecondary)
         }
       } else {
-        Text(KeyHelper.prettify(primary))
-          .font(IntradaFont.segment)
+        KeyText.text(KeyHelper.prettify(primary), .segment)
           .foregroundStyle(selected ? IntradaColor.onAccent : IntradaColor.ink)
       }
     }
@@ -98,10 +95,10 @@ struct KeyWheel<Hub: View>: View {
       if KeyHelper.enharmonicAlt(ring: ring, mode: .minor) != nil {
         VStack(spacing: 0) {
           Text("\u{21C5}").font(IntradaFont.small)  // ⇅
-          Text(label).font(IntradaFont.secondary)
+          KeyText.text(label, .secondary)
         }
       } else {
-        Text(label).font(IntradaFont.secondary)
+        KeyText.text(label, .secondary)
       }
     }
     .foregroundStyle(color)

@@ -35,8 +35,7 @@ struct ChordChartCard: View {
       item.keyDisplay ?? chart.key.flatMap(KeyHelper.display),
       "\(bars) \(bars == 1 ? "bar" : "bars")", "\(changes) changes",
     ].compactMap { $0 }
-    return Text(parts.joined(separator: " · "))
-      .font(IntradaFont.secondary)
+    return KeyText.text(parts.joined(separator: " · "), .secondary)
       .foregroundStyle(IntradaColor.inkSecondary)
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(.horizontal, IntradaSpacing.card)

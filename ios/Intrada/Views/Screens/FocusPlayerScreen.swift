@@ -283,14 +283,13 @@ struct FocusPlayerScreen: View {
   @ViewBuilder private func keyChip(_ active: ActiveSessionView) -> some View {
     if let label = active.currentKeyLabel {
       if active.currentKeyChoices.count > 1 {
-        chip(label, muted: false) { switchingKey = true }
+        chip(KeyText.text(label, .segment), muted: false) { switchingKey = true }
           .accessibilityLabel("Key")
           .accessibilityIdentifier("player.key")
           .accessibilityValue(active.keyCountLabel.map { "\(label), \($0)" } ?? label)
           .accessibilityHint("Switches to another key")
       } else if !active.currentKeyChoices.isEmpty {
-        Text(label)
-          .font(IntradaFont.segment)
+        KeyText.text(label, .segment)
           .foregroundStyle(IntradaColor.inkSecondary)
           .accessibilityLabel("Key, \(label)")
       }
@@ -299,7 +298,10 @@ struct FocusPlayerScreen: View {
 
   @ViewBuilder private func variationChip(_ active: ActiveSessionView) -> some View {
     if showsVariations && !active.currentVariations.isEmpty {
-      chip(active.currentPlayLabel ?? "Pick a variation", muted: active.currentPlayLabel == nil) {
+      chip(
+        KeyText.text(active.currentPlayLabel ?? "Pick a variation", .segment),
+        muted: active.currentPlayLabel == nil
+      ) {
         switchingVariation = true
       }
       .accessibilityLabel("Variation")
@@ -309,11 +311,10 @@ struct FocusPlayerScreen: View {
     }
   }
 
-  private func chip(_ text: String, muted: Bool, action: @escaping () -> Void) -> some View {
+  private func chip(_ text: Text, muted: Bool, action: @escaping () -> Void) -> some View {
     Button(action: action) {
       HStack(spacing: 7) {
-        Text(text)
-          .font(IntradaFont.segment)
+        text
           .foregroundStyle(muted ? IntradaColor.inkSecondary : IntradaColor.ink)
           // A variation named "2nd inversion" shrinks rather than
           // ellipsising, as the click's readout does (T19).

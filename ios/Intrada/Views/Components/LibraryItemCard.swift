@@ -28,8 +28,7 @@ struct LibraryItemCard: View {
             .foregroundStyle(IntradaColor.inkSecondary)
         }
         if let meta = metaLine {
-          Text(meta)
-            .font(IntradaFont.secondary)
+          KeyText.text(meta, .secondary)
             .foregroundStyle(IntradaColor.inkSecondary)
         } else if item.subtitle.isEmpty && showsMissingDetailsPrompt {
           // A prompt, not a collapsed ragged line (#1727).
