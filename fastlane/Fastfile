@@ -69,6 +69,7 @@ platform :ios do
       configuration: "Release",
       output_directory: "build",
       output_name: "Intrada.ipa",
+      buildlog_path: "build/gym-logs",
       # "app-store" is universally accepted; Xcode 26 prints a harmless
       # "use app-store-connect" deprecation warning.
       export_method: "app-store",
