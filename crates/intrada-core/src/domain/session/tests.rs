@@ -5024,9 +5024,6 @@ fn an_aim_at_the_limit_with_padding_is_accepted() {
     assert_eq!(b.entries[0].plan.intention.as_deref(), Some(full.as_str()));
 }
 
-/// The tags read the picker's own list, so a variation deleted or taken off
-/// the item since it was planned, which the picker can no longer untick, is
-/// not shown (#2467).
 #[test]
 fn twelve_ticked_keys_on_an_item_with_a_saved_variation_give_twelve_key_tags() {
     use crate::domain::item::ItemEvent;
@@ -5086,8 +5083,23 @@ fn twelve_ticked_keys_on_an_item_with_a_saved_variation_give_twelve_key_tags() {
         .plan_tags
         .clone();
     assert!(model.last_error.is_none(), "{:?}", model.last_error);
-    assert_eq!(tags.len(), 12);
-    assert!(!tags.iter().any(|t| t == "Dotted"));
+    assert_eq!(
+        tags,
+        [
+            "C major",
+            "G major",
+            "D major",
+            "A major",
+            "E major",
+            "B major",
+            "F major",
+            "D♭ major",
+            "A♭ major",
+            "E♭ major",
+            "B♭ major",
+            "F♯ major",
+        ]
+    );
 }
 
 const TAP_AT: &str = "2026-09-03T09:00:00Z";
