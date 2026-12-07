@@ -459,6 +459,8 @@ pub struct BuildingSession {
     pub length_mins: u16,
     /// Seeded from today's plan, so its start uses up today's ticks (#3008).
     pub from_plan: bool,
+    /// Entries whose time the musician set; a start never stretches them (#3111).
+    pub hand_timed: std::collections::HashSet<String>,
 }
 
 /// State during active practice (Active phase).

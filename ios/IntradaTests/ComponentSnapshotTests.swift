@@ -43,7 +43,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       clickMetrePresets: LimitsView.preview.clickMetrePresets,
       clickBars: LimitsView.preview.clickBars,
       plannedDurationMinMins: 1, plannedDurationMaxMins: 60, plannedDurationDefaultMins: 5,
-      playNoteMaxChars: 500)
+      itemMinutesDefaultMins: 10, playNoteMaxChars: 500)
     let rings = ZStack {
       PaperBackground()
       HStack(spacing: 24) {

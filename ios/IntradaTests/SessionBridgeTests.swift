@@ -183,7 +183,8 @@ final class SessionBridgeTests: XCTestCase {
   func testRealBridgePracticeDefaultsReachTheClick() throws {
     let bridge = RowsBridge()
     _ = try bridge.update(.startApp)
-    let saved = PracticeDefaults(click: .twoAndFour, sessionLengthMins: 20, startWithWarmUp: false)
+    let saved = PracticeDefaults(
+      click: .twoAndFour, sessionLengthMins: 20, startWithWarmUp: false, itemMinutes: 15)
     let requests = try bridge.update(.practiceDefaults(.save(saved)))
     XCTAssertTrue(
       requests.contains {
@@ -208,15 +209,16 @@ final class SessionBridgeTests: XCTestCase {
   }
 
   /// The version 2 bytes a v0.19.0 device holds cross the bridge and come
-  /// back as the version 4 save, keeping the click start and the session
+  /// back as the current save, keeping the click start and the session
   /// length and starting with a warm-up (#2791, #3006).
   func testRealBridgeAVersion2BlobIsCarriedIntoTheCurrentShape() throws {
     let bridge = RowsBridge()
     _ = try bridge.update(.startApp)
     let version2: [UInt8] = [0x05, 0x01, 0x00, 0x00, 0x00, 0x01, 0x19, 0x00]
-    let carried = PracticeDefaults(click: .twoAndFour, sessionLengthMins: 25, startWithWarmUp: true)
+    let carried = PracticeDefaults(
+      click: .twoAndFour, sessionLengthMins: 25, startWithWarmUp: true, itemMinutes: 10)
 
-    let requests = try bridge.update(.practiceDefaults(.carried(version2)))
+    let requests = try bridge.update(.practiceDefaults(.carried(version: 2, bytes: version2)))
 
     XCTAssertTrue(
       requests.contains {
@@ -230,11 +232,78 @@ final class SessionBridgeTests: XCTestCase {
     XCTAssertNil(try bridge.rendered().error)
   }
 
+  /// The version 4 bytes a device holds cross the bridge and come back as the
+  /// current save, keeping the click, the length and the warm-up switch, with
+  /// the default item time (#3111).
+  func testRealBridgeAVersion4BlobIsCarriedIntoTheCurrentShape() throws {
+    let bridge = RowsBridge()
+    _ = try bridge.update(.startApp)
+    let version4: [UInt8] = [0x01, 0x00, 0x00, 0x00, 0x01, 0x19, 0x00, 0x00]
+    let carried = PracticeDefaults(
+      click: .twoAndFour, sessionLengthMins: 25, startWithWarmUp: false, itemMinutes: 10)
+
+    let requests = try bridge.update(.practiceDefaults(.carried(version: 4, bytes: version4)))
+
+    XCTAssertTrue(
+      requests.contains {
+        if case .app(.savePracticeDefaults(carried)) = $0.effect {
+          return true
+        } else {
+          return false
+        }
+      }, "the carry saves the new shape")
+    XCTAssertEqual(try bridge.rendered().practiceDefaults, carried)
+    XCTAssertNil(try bridge.rendered().error)
+  }
+
+  /// A current blob under the version 4 key reads as version 4 with bytes left
+  /// over, so the core refuses it and saves nothing (#3111).
+  func testRealBridgeAVersion4KeyHoldingLongerBytesSavesNothing() throws {
+    let bridge = RowsBridge()
+    _ = try bridge.update(.startApp)
+    let before = try bridge.rendered().practiceDefaults
+    let current: [UInt8] = [0x01, 0x00, 0x00, 0x00, 0x01, 0x19, 0x00, 0x00, 0x01, 0x08, 0x00]
+
+    let requests = try bridge.update(.practiceDefaults(.carried(version: 4, bytes: current)))
+
+    XCTAssertFalse(
+      requests.contains {
+        if case .app(.savePracticeDefaults) = $0.effect { return true }
+        return false
+      }, "nothing is saved")
+    XCTAssertEqual(try bridge.rendered().practiceDefaults, before)
+  }
+
+  /// The saved item time reaches the next added item across the bincode wire;
+  /// a trailing optional u16 misdecodes on a field-order mismatch (#846, #3111).
+  func testRealBridgeTheDefaultItemTimeReachesAnAddedItem() throws {
+    let bridge = RowsBridge()
+    _ = try bridge.update(.startApp)
+    let saved = PracticeDefaults(
+      click: .everyBeat, sessionLengthMins: 30, startWithWarmUp: true, itemMinutes: 7)
+    _ = try bridge.update(.practiceDefaults(.save(saved)))
+    XCTAssertEqual(try bridge.rendered().practiceDefaults, saved)
+
+    _ = try bridge.update(
+      .item(
+        .add(
+          CreateItem(
+            title: "Scales", kind: .exercise, composer: nil, key: nil,
+            tempo: nil, notes: nil, tags: [], photoId: nil, variationLabels: []))))
+    let id = try XCTUnwrap(try bridge.rendered().items.first?.id)
+    _ = try bridge.update(.session(.startBuilding))
+    _ = try bridge.update(.session(.addToSetlist(itemId: id)))
+
+    let building = try XCTUnwrap(try bridge.rendered().buildingSetlist)
+    XCTAssertEqual(building.entries.first?.plannedDurationSecs, 7 * 60)
+  }
+
   /// An optional u16 after an enum tag misdecodes on a field-order mismatch (#846, #1736).
   func testRealBridgeSessionLengthReachesTheBuilder() throws {
     let bridge = RowsBridge()
     _ = try bridge.update(.startApp)
-    let saved = PracticeDefaults(click: .twoAndFour, sessionLengthMins: 25, startWithWarmUp: true)
+    let saved = PracticeDefaults(
+      click: .twoAndFour, sessionLengthMins: 25, startWithWarmUp: true, itemMinutes: 10)
     _ = try bridge.update(.practiceDefaults(.save(saved)))
     XCTAssertEqual(try bridge.rendered().practiceDefaults, saved)
     XCTAssertEqual(try bridge.rendered().limits.sessionLengthDefaultMins, 30)
@@ -256,8 +325,10 @@ final class SessionBridgeTests: XCTestCase {
     _ = try bridge.update(.startApp)
     XCTAssertEqual(try bridge.rendered().practiceDefaults.sessionLengthMins, 30)
 
-    let off = PracticeDefaults(click: .twoAndFour, sessionLengthMins: nil, startWithWarmUp: true)
-    let stored = PracticeDefaults(click: .twoAndFour, sessionLengthMins: 30, startWithWarmUp: true)
+    let off = PracticeDefaults(
+      click: .twoAndFour, sessionLengthMins: nil, startWithWarmUp: true, itemMinutes: nil)
+    let stored = PracticeDefaults(
+      click: .twoAndFour, sessionLengthMins: 30, startWithWarmUp: true, itemMinutes: 10)
     let requests = try bridge.update(.practiceDefaults(.save(off)))
     XCTAssertTrue(
       requests.contains {
@@ -1209,6 +1280,11 @@ final class SessionBridgeTests: XCTestCase {
     _ = try bridge.update(
       .session(.setEntryIntention(entryId: entryId, intention: "Warm up before the Prelude")))
     _ = try bridge.update(.session(.setEntryDuration(entryId: entryId, durationSecs: 300)))
+    let pieceEntryId = try XCTUnwrap(
+      building.buildingSetlist?.entries.first { $0.itemId == pieceId }?.id)
+    _ = try bridge.update(.session(.setEntryDuration(entryId: pieceEntryId, durationSecs: 600)))
+    // A fully timed plan is fitted to the length at the start (#3112), so the two add up to it.
+    _ = try bridge.update(.session(.setSessionLength(lengthMins: 15)))
     _ = try bridge.update(
       .session(.setEntryVariations(entryId: entryId, variationIds: [variantId])))
 

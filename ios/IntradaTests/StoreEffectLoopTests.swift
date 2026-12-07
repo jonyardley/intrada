@@ -265,7 +265,7 @@ final class StoreEffectLoopTests: XCTestCase {
     let profile = Profile(name: "Jon", instrument: "Cello", iconChoice: nil, colour: .butter)
     defaults.set(Data(try profile.bincodeSerialize()), forKey: Store.profileDefaultsKey)
     let practice = PracticeDefaults(
-      click: .twoAndFour, sessionLengthMins: nil, startWithWarmUp: true)
+      click: .twoAndFour, sessionLengthMins: nil, startWithWarmUp: true, itemMinutes: nil)
     defaults.set(Data(try practice.bincodeSerialize()), forKey: Store.practiceDefaultsKey)
     let firstRun = FirstRun(welcomeSeen: true)
     defaults.set(Data(try firstRun.bincodeSerialize()), forKey: Store.firstRunKey)
@@ -296,9 +296,13 @@ final class StoreEffectLoopTests: XCTestCase {
 
   // ── Practice defaults persistence ──────────────────────────────────────
 
+  private let version4Key = "intrada.practice-defaults.v4"  // gitleaks:allow
+  private let version2Key = "intrada.practice-defaults.v2"  // gitleaks:allow
+
   func testSavePracticeDefaultsEffectWritesToDefaultsUnderItsOwnKey() throws {
     let defaults = try XCTUnwrap(UserDefaults(suiteName: "practice-\(UUID().uuidString)"))
-    let saved = PracticeDefaults(click: .twoAndFour, sessionLengthMins: nil, startWithWarmUp: false)
+    let saved = PracticeDefaults(
+      click: .twoAndFour, sessionLengthMins: nil, startWithWarmUp: false, itemMinutes: 12)
     let bridge = FakeBridge()
     bridge.updateHandler = { _ in [Request(id: 7, effect: .app(.savePracticeDefaults(saved)))] }
     let store = Store(bridge: bridge, sortDefaults: defaults)
@@ -314,7 +318,8 @@ final class StoreEffectLoopTests: XCTestCase {
 
   func testRestorePersistedPracticeDefaultsReplaysLoaded() throws {
     let defaults = try XCTUnwrap(UserDefaults(suiteName: "practice-\(UUID().uuidString)"))
-    let saved = PracticeDefaults(click: .twoAndFour, sessionLengthMins: nil, startWithWarmUp: false)
+    let saved = PracticeDefaults(
+      click: .twoAndFour, sessionLengthMins: nil, startWithWarmUp: false, itemMinutes: 12)
     defaults.set(Data(try saved.bincodeSerialize()), forKey: Store.practiceDefaultsKey)
     let bridge = FakeBridge()
     var sentEvents: [Event] = []
@@ -327,6 +332,30 @@ final class StoreEffectLoopTests: XCTestCase {
     store.restorePersistedPracticeDefaults()
 
     XCTAssertEqual(sentEvents, [.practiceDefaults(.loaded(saved))])
+  }
+
+  /// Saves a carried blob in the new shape as the core does, unless its bytes
+  /// are in `undecodable`, which the core refuses and writes nothing for.
+  private func carryingBridge(
+    undecodable: [[UInt8]] = [], sent: @escaping (Event) -> Void
+  ) -> FakeBridge {
+    let saved = PracticeDefaults(
+      click: .everyBeat, sessionLengthMins: 30, startWithWarmUp: true, itemMinutes: 10)
+    let bridge = FakeBridge()
+    bridge.updateHandler = { event in
+      sent(event)
+      guard case .practiceDefaults(.carried(_, let bytes)) = event, !undecodable.contains(bytes)
+      else { return [] }
+      return [Request(id: 7, effect: .app(.savePracticeDefaults(saved)))]
+    }
+    return bridge
+  }
+
+  private func carriedOnly(_ events: [Event]) -> [Event] {
+    events.filter {
+      if case .practiceDefaults(.carried) = $0 { return true }
+      return false
+    }
   }
 
   /// A device updating from version 2 holds only the old key: its bytes go to
@@ -334,26 +363,82 @@ final class StoreEffectLoopTests: XCTestCase {
   func testAVersion2BlobIsSentToTheCoreOnceAndItsKeyCleared() throws {
     let defaults = try XCTUnwrap(UserDefaults(suiteName: "practice-\(UUID().uuidString)"))
     let version2: [UInt8] = [0x05, 0x01, 0x00, 0x00, 0x00, 0x01, 0x19, 0x00]
-    defaults.set(Data(version2), forKey: Store.previousPracticeDefaultsKey)
-    let bridge = FakeBridge()
+    defaults.set(Data(version2), forKey: version2Key)
     var sentEvents: [Event] = []
-    bridge.updateHandler = { event in
-      sentEvents.append(event)
-      return []
-    }
+    let bridge = carryingBridge { sentEvents.append($0) }
     let store = Store(bridge: bridge, sortDefaults: defaults)
 
     store.restorePersistedPracticeDefaults()
     store.restorePersistedPracticeDefaults()
 
-    XCTAssertEqual(sentEvents, [.practiceDefaults(.carried(version2))])
-    XCTAssertNil(defaults.data(forKey: Store.previousPracticeDefaultsKey))
+    XCTAssertEqual(
+      carriedOnly(sentEvents), [.practiceDefaults(.carried(version: 2, bytes: version2))])
+    XCTAssertNil(defaults.data(forKey: version2Key))
+  }
+
+  /// A device updating from version 4 sends those bytes, the newest it holds,
+  /// and both older keys go (#3111).
+  func testAVersion4BlobIsSentBeforeAVersion2OneAndBothKeysCleared() throws {
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: "practice-\(UUID().uuidString)"))
+    let version4: [UInt8] = [0x01, 0, 0, 0, 0x01, 0x19, 0x00, 0x00]
+    defaults.set(Data(version4), forKey: version4Key)
+    defaults.set(Data([0x0a, 0, 0, 0, 0, 0]), forKey: version2Key)
+    var sentEvents: [Event] = []
+    let bridge = carryingBridge { sentEvents.append($0) }
+    let store = Store(bridge: bridge, sortDefaults: defaults)
+
+    store.restorePersistedPracticeDefaults()
+
+    XCTAssertEqual(
+      carriedOnly(sentEvents), [.practiceDefaults(.carried(version: 4, bytes: version4))])
+    XCTAssertNil(defaults.data(forKey: version4Key))
+    XCTAssertNil(defaults.data(forKey: version2Key))
+  }
+
+  /// Version 4 bytes the core cannot read save nothing, so the version 2 blob
+  /// is sent next rather than cleared unsent (#3111).
+  func testAVersion4BlobThatFailsToDecodeFallsBackToTheVersion2One() throws {
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: "practice-\(UUID().uuidString)"))
+    let version4: [UInt8] = [0x01, 0, 0]
+    let version2: [UInt8] = [0x05, 0x01, 0x00, 0x00, 0x00, 0x01, 0x19, 0x00]
+    defaults.set(Data(version4), forKey: version4Key)
+    defaults.set(Data(version2), forKey: version2Key)
+    var sentEvents: [Event] = []
+    let bridge = carryingBridge(undecodable: [version4]) { sentEvents.append($0) }
+    let store = Store(bridge: bridge, sortDefaults: defaults)
+
+    store.restorePersistedPracticeDefaults()
+
+    XCTAssertEqual(
+      carriedOnly(sentEvents),
+      [
+        .practiceDefaults(.carried(version: 4, bytes: version4)),
+        .practiceDefaults(.carried(version: 2, bytes: version2)),
+      ])
+    XCTAssertNotNil(defaults.data(forKey: Store.practiceDefaultsKey))
+    XCTAssertNil(defaults.data(forKey: version4Key))
+    XCTAssertNil(defaults.data(forKey: version2Key))
+  }
+
+  /// With nothing saved, the only older blob stays for a later build to read.
+  func testAnOlderBlobThatSavesNothingKeepsItsKey() throws {
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: "practice-\(UUID().uuidString)"))
+    let version4: [UInt8] = [0x01, 0, 0]
+    defaults.set(Data(version4), forKey: version4Key)
+    let bridge = carryingBridge(undecodable: [version4]) { _ in }
+    let store = Store(bridge: bridge, sortDefaults: defaults)
+
+    store.restorePersistedPracticeDefaults()
+
+    XCTAssertNil(defaults.data(forKey: Store.practiceDefaultsKey))
+    XCTAssertEqual(defaults.data(forKey: version4Key), Data(version4))
   }
 
   func testAVersion2BlobBesideACurrentOneIsClearedUnsent() throws {
     let defaults = try XCTUnwrap(UserDefaults(suiteName: "practice-\(UUID().uuidString)"))
-    defaults.set(Data([0x0a, 0, 0, 0, 0, 0]), forKey: Store.previousPracticeDefaultsKey)
-    let saved = PracticeDefaults(click: .twoAndFour, sessionLengthMins: 25, startWithWarmUp: true)
+    defaults.set(Data([0x0a, 0, 0, 0, 0, 0]), forKey: version2Key)
+    let saved = PracticeDefaults(
+      click: .twoAndFour, sessionLengthMins: 25, startWithWarmUp: true, itemMinutes: 10)
     defaults.set(Data(try saved.bincodeSerialize()), forKey: Store.practiceDefaultsKey)
     let bridge = FakeBridge()
     var sentEvents: [Event] = []
@@ -366,7 +451,7 @@ final class StoreEffectLoopTests: XCTestCase {
     store.restorePersistedPracticeDefaults()
 
     XCTAssertEqual(sentEvents, [.practiceDefaults(.loaded(saved))])
-    XCTAssertNil(defaults.data(forKey: Store.previousPracticeDefaultsKey))
+    XCTAssertNil(defaults.data(forKey: version2Key))
   }
 
   func testAnOrphanVersion3BlobIsClearedUnsent() throws {
