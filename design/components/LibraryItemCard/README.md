@@ -34,7 +34,7 @@ One piece or exercise in a list, with what it is and how it is going at a glance
 
 ## Content
 
-- A 4 point bar on the left in the item type's colour, the only type signal; rows carry no type badge.
+- A 4 point bar on the left in the item type's colour, the only type signal; rows carry no type badge. The session builder draws the same flush, full-height bar on every row: a standalone card (4 points), a group header (4) and an exercise inside a group (3), with the drag handle to its right.
 - The title, then the composer, then key and tempo joined by a middle dot. The core writes the subtitle, key and tempo lines.
 - Then, when there are any: a warm-up glyph (`WarmUpGlyph`, drawn like the star) first, when the item is marked for the warm-up; a star for a priority, a count chip for linked exercises, and the tags.
 - A count chip for keys, and one for variations, shows only when there is more than one.

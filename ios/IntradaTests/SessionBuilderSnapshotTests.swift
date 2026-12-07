@@ -35,6 +35,54 @@ final class SessionBuilderSnapshotTests: SnapshotTestCase {
       as: config)
   }
 
+  private static let allKeyNames = [
+    "C", "C\u{266F}", "D", "E\u{266D}", "E", "F", "F\u{266F}", "G", "A\u{266D}", "A",
+    "B\u{266D}", "B",
+  ]
+
+  private static func tagged(_ entry: SetlistEntryView, _ tags: [String]) -> SetlistEntryView {
+    var entry = entry
+    entry.planTags = tags
+    return entry
+  }
+
+  func testSessionBuilderEveryKeyPicked() {
+    let store = Store.previewBuildingPlanned(
+      Self.tagged(.previewPlannedPiece, Self.allKeyNames))
+    assertSnapshot(of: host(NavigationStack { SessionBuilderScreen() }, store: store), as: config)
+  }
+
+  func testSessionBuilderGroupedWithKeys() {
+    let related = [
+      Self.tagged(.previewGroupedScales, Self.allKeyNames),
+      Self.tagged(.previewGroupedArpeggios, ["C", "G", "D"]),
+    ]
+    let piece = Self.tagged(.previewGroupedPiece, ["D\u{266D}", "A\u{266D}"])
+    let standalone = Self.tagged(.previewStandaloneExercise, Self.allKeyNames)
+    let block = related + [piece]
+    let store = Store(
+      bridge: PreviewBridge(
+        items: [.previewPiece, .previewExercise, .previewMinimal],
+        buildingSetlist: BuildingSetlistView(
+          entries: block + [standalone], itemCount: 4,
+          blocks: [
+            SetlistBlockView(
+              groupId: "g1", pieceTitle: "Clair de Lune", relatedCount: 2,
+              durationDisplay: "12 min", entries: block, piece: piece, related: related,
+              takenElsewhere: [], caption: "2 related, then piece \u{B7} 12 min",
+              plannedDisplay: "12 min", relatedLabel: "+2 related"),
+            SetlistBlockView(
+              groupId: nil, pieceTitle: nil, relatedCount: 0, durationDisplay: "",
+              entries: [standalone], piece: nil, related: [], takenElsewhere: [],
+              caption: "Exercise", plannedDisplay: nil, relatedLabel: "piece only"),
+          ],
+          totalDurationDisplay: nil, totalDurationSummary: nil, lengthMins: nil,
+          entryVariations: [], entryKeys: [],
+          summary: "12 min \u{B7} 2 blocks \u{B7} 4 items",
+          startTitle: "Start session", fit: nil)))
+    assertSnapshot(of: host(NavigationStack { SessionBuilderScreen() }, store: store), as: config)
+  }
+
   func testAddToSessionSheet() {
     assertSnapshot(of: host(AddToSessionSheet(), store: .previewBuilding), as: config)
   }
