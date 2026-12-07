@@ -72,30 +72,6 @@ impl TodaysKeys {
     }
 }
 
-/// Minutes set by hand on today's plan rows by item id, for the local day they
-/// were set; never saved, and the item's usual time is left alone (#3089).
-#[derive(Debug, Default, Clone, PartialEq)]
-pub struct TodaysMinutes {
-    day: Option<NaiveDate>,
-    by_item: HashMap<String, u32>,
-}
-
-impl TodaysMinutes {
-    pub(crate) fn set(&mut self, day: NaiveDate, item_id: String, minutes: u32) {
-        if self.day != Some(day) {
-            *self = TodaysMinutes {
-                day: Some(day),
-                by_item: HashMap::new(),
-            };
-        }
-        self.by_item.insert(item_id, minutes);
-    }
-
-    pub(crate) fn on(&self, day: NaiveDate) -> Option<&HashMap<String, u32>> {
-        (self.day == Some(day)).then_some(&self.by_item)
-    }
-}
-
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "facet_typegen", derive(facet::Facet))]
 pub struct PlanView {
@@ -124,26 +100,12 @@ pub(crate) fn fill(
     defaults: &PracticeDefaults,
     length_mins: u16,
     ticks: &TodaysKeys,
-    set_minutes: &TodaysMinutes,
     clock: LocalClock,
 ) -> Option<PlanView> {
     let ticks = ticks.on(clock.today);
-    let set_minutes = set_minutes.on(clock.today);
-    let minutes_of = |item: &LibraryItemView| {
-        set_minutes
-            .and_then(|m| m.get(&item.id))
-            .copied()
-            .unwrap_or(item.usual_minutes)
-    };
     let plan_row = |item: &LibraryItemView, reason: String| {
         let ticked = ticks.and_then(|t| t.get(&item.id)).map_or(&[][..], |t| t);
-        let minutes = minutes_of(item);
-        row(
-            item,
-            reason,
-            minutes,
-            todays_keys(item, records, ticked, minutes, clock),
-        )
+        row(item, reason, todays_keys(item, records, ticked, clock))
     };
     let ranked = ranking::rank_items(items, records, clock);
     let neediest = ranked.first()?;
@@ -152,8 +114,7 @@ pub(crate) fn fill(
     let chosen = ranked
         .iter()
         .find(|r| warm_up_on && r.item.include_in_warm_up && r.item.usual_minutes <= length);
-    let mut fitted = chosen.map_or(0, |r| r.item.usual_minutes);
-    let mut total = chosen.map_or(0, |r| minutes_of(r.item));
+    let mut total = chosen.map_or(0, |r| r.item.usual_minutes);
     let warm_up = chosen.map(|r| {
         plan_row(
             r.item,
@@ -171,15 +132,14 @@ pub(crate) fn fill(
         if spare_warm_up && !item.priority && !candidate.is_due() {
             continue;
         }
-        if fitted + item.usual_minutes <= length {
-            fitted += item.usual_minutes;
-            total += minutes_of(item);
+        if total + item.usual_minutes <= length {
+            total += item.usual_minutes;
             rows.push(plan_row(item, reason(candidate)));
         }
     }
 
     if warm_up.is_none() && rows.is_empty() {
-        total += minutes_of(neediest.item);
+        total += neediest.item.usual_minutes;
         rows.push(plan_row(neediest.item, reason(neediest)));
     }
 
@@ -194,19 +154,14 @@ pub(crate) fn fill(
     })
 }
 
-fn row(
-    item: &LibraryItemView,
-    reason: String,
-    minutes: u32,
-    keys: Vec<PlanKeyView>,
-) -> PlanRowView {
+fn row(item: &LibraryItemView, reason: String, keys: Vec<PlanKeyView>) -> PlanRowView {
     PlanRowView {
         item_id: item.id.clone(),
         title: item.title.clone(),
         reason,
-        minutes,
+        minutes: item.usual_minutes,
         kind: item.item_type.clone(),
-        keys_reason: keys_reason(&keys, minutes),
+        keys_reason: keys_reason(&keys, item.usual_minutes),
         keys,
     }
 }
@@ -217,11 +172,10 @@ fn todays_keys(
     item: &LibraryItemView,
     records: &PracticeRecords,
     ticked: &[Key],
-    minutes: u32,
     clock: LocalClock,
 ) -> Vec<PlanKeyView> {
     let ranked = ranking::rank_keys(item, records, clock);
-    let suggested = key_count(minutes, ranked.len());
+    let suggested = key_count(item.usual_minutes, ranked.len());
     let kept: Vec<Key> = ranked.iter().map(|k| k.key).collect();
     let ticked = crate::validation::kept_ticks(&kept, ticked);
     ranked
@@ -361,7 +315,6 @@ mod tests {
             &PracticeDefaults::default(),
             length,
             &TodaysKeys::default(),
-            &TodaysMinutes::default(),
             clock(),
         )
         .expect("a plan")
@@ -380,7 +333,6 @@ mod tests {
                 &PracticeDefaults::default(),
                 20,
                 &TodaysKeys::default(),
-                &TodaysMinutes::default(),
                 clock()
             ),
             None
@@ -416,7 +368,6 @@ mod tests {
             &defaults,
             20,
             &TodaysKeys::default(),
-            &TodaysMinutes::default(),
             clock(),
         )
         .expect("a plan");
@@ -442,7 +393,6 @@ mod tests {
             &defaults,
             20,
             &TodaysKeys::default(),
-            &TodaysMinutes::default(),
             clock(),
         )
         .expect("a plan");
@@ -704,7 +654,6 @@ mod tests {
             &PracticeDefaults::default(),
             120,
             ticks,
-            &TodaysMinutes::default(),
             clock(),
         )
         .expect("a plan");
@@ -832,7 +781,6 @@ mod tests {
             &PracticeDefaults::default(),
             20,
             &TodaysKeys::default(),
-            &TodaysMinutes::default(),
             clock(),
         )
         .expect("a plan");
@@ -855,79 +803,5 @@ mod tests {
         assert!(!row.keys.is_empty());
         crate::domain::types::assert_round_trips(row.keys[0].clone());
         crate::domain::types::assert_round_trips(row);
-    }
-
-    // ── Today's minutes (#3089) ──
-
-    fn with_minutes(items: &[LibraryItemView], length: u16, set: &[(&str, u32)]) -> PlanView {
-        let mut minutes = TodaysMinutes::default();
-        for (id, m) in set {
-            minutes.set(today(), (*id).to_string(), *m);
-        }
-        fill(
-            items,
-            &PracticeRecords::new(),
-            &PracticeDefaults::default(),
-            length,
-            &TodaysKeys::default(),
-            &minutes,
-            clock(),
-        )
-        .expect("a plan")
-    }
-
-    #[test]
-    fn a_set_row_uses_its_minutes_and_the_total_follows() {
-        let before = filled(&library(), 30);
-        let plan = with_minutes(&library(), 30, &[("sonata", 14)]);
-
-        let row = |p: &PlanView| {
-            p.rows
-                .iter()
-                .find(|r| r.item_id == "sonata")
-                .map(|r| r.minutes)
-        };
-        assert_eq!(row(&before), Some(10));
-        assert_eq!(row(&plan), Some(14));
-        assert_eq!(plan.total_mins, before.total_mins + 4);
-        assert_eq!(plan.start_title, "Start session · 30 min");
-    }
-
-    #[test]
-    fn the_warm_up_row_takes_a_set_minute_too() {
-        let plan = with_minutes(&library(), 30, &[("scales", 2)]);
-
-        assert_eq!(plan.warm_up.map(|r| r.minutes), Some(2));
-        assert_eq!(plan.total_mins, 27);
-    }
-
-    #[test]
-    fn setting_minutes_does_not_change_which_rows_are_planned() {
-        let before = filled(&library(), 30);
-        let plan = with_minutes(&library(), 30, &[("sonata", 25)]);
-
-        assert_eq!(ids(&plan), ids(&before));
-    }
-
-    #[test]
-    fn minutes_set_on_another_day_are_ignored() {
-        let mut minutes = TodaysMinutes::default();
-        minutes.set(
-            today().pred_opt().expect("a date"),
-            "sonata".to_string(),
-            14,
-        );
-        let plan = fill(
-            &library(),
-            &PracticeRecords::new(),
-            &PracticeDefaults::default(),
-            30,
-            &TodaysKeys::default(),
-            &minutes,
-            clock(),
-        )
-        .expect("a plan");
-
-        assert_eq!(plan, filled(&library(), 30));
     }
 }

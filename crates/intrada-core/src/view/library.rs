@@ -191,7 +191,6 @@ pub(crate) fn derive_plan(
         &model.practice_defaults,
         model.plan_length(),
         &model.todays_keys,
-        &model.todays_minutes,
         clock,
     )
 }

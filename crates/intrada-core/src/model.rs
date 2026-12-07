@@ -84,8 +84,6 @@ pub struct Model {
     pub plan_length_mins: Option<u16>,
     /// The keys ticked on today's plan; cleared by a planned start (#3008).
     pub todays_keys: crate::plan::TodaysKeys,
-    /// The minutes set on today's plan rows; cleared by a planned start (#3089).
-    pub todays_minutes: crate::plan::TodaysMinutes,
     /// Device data, never synced (#2116).
     pub first_run: FirstRun,
     /// Bumped each time an error is raised or surfaced, never because one is

@@ -34,7 +34,7 @@ Nudges a number up or down from where it starts, with minus and plus in thin rin
 
 - **Stepper** (`ScoreStepper`): use for a score. The caller passes the score, where it came from, the range, a spoken label and what to do with the change.
 - **Session length** (`ScoreStepper` with a unit caption): Look B, 32 point, with typing, picked by the owner on 2026-11-26. The number is in the large clock font (`IntradaFont.timer(32)`) with "minutes" under it, the step is the core's length step, and a tap on the number opens the number pad.
-- **Ring button alone** (`TempoStepButton`): use for minus or plus beside another control, or on its own as a round button, such as the metronome's settings button. It takes a ring size (the settings button is 44 points across) and a haptic, `selection` for a step and `impact` for a tap that opens something. The disabled state is an option on it. A plan row's minutes on Practice (#3089) use it too.
+- **Ring button alone** (`TempoStepButton`): use for minus or plus beside another control, or on its own as a round button, such as the metronome's settings button. It takes a ring size (the settings button is 44 points across) and a haptic, `selection` for a step and `impact` for a tap that opens something. The disabled state is an option on it. A plan row's minutes on Practice no longer use it, because a row's minutes can no longer be changed there (#3157).
 
 ## Behaviour
 
