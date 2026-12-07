@@ -9,26 +9,57 @@ if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "orphans" ]; }; then
   exit 2
 fi
 
+# A cancelled run leaves its test xcodebuilds running (#3180); none of the current job runs here, so they go first, orphaning helpers found below.
+snapshot() { ps -axo pid=,ppid=,command=; }
+leftovers() {
+  awk '$3 ~ /(^|\/)xcodebuild$/ && index($0, "test-without-building") && index($0, "build/dd/Build/Products/Intrada_") {print $1}'
+}
+# await_gone <filter> <pids>: polls until none of the pids still match, up to
+# TIDY_GRACE seconds, and prints those that remain.
+await_gone() {
+  local fn="$1" tries=0 max=$((${TIDY_GRACE:-3} * 2)) left
+  shift
+  [ "$#" -gt 0 ] || return 0
+  while :; do
+    left="$(snapshot | "$fn" | grep -Fx -f <(printf '%s\n' "$@") || true)"
+    if [ -z "$left" ] || [ "$tries" -ge "$max" ]; then break; fi
+    tries=$((tries + 1))
+    sleep 0.5
+  done
+  echo "$left"
+}
+count() { grep -c . <<<"$1" || true; }
+snap="$(snapshot)"
+leftover="$(leftovers <<<"$snap")"
+remaining=""
+if [ -n "$leftover" ]; then
+  bash "${RUNNER_DIAGNOSE:-$(dirname "${BASH_SOURCE[0]}")/runner-diagnose.sh}" $leftover || true
+  for pid in $leftover; do env kill -TERM "$pid" 2>/dev/null || true; done
+  stuck="$(await_gone leftovers $leftover)"
+  for pid in $stuck; do env kill -KILL "$pid" 2>/dev/null || true; done
+  # shellcheck disable=SC2086
+  remaining="$(await_gone leftovers $stuck)"
+  for pid in $remaining; do echo "::warning::Could not end xcodebuild $pid."; done
+  snap="$(snapshot)"
+fi
+echo "ended $(($(count "$leftover") - $(count "$remaining"))) leftover xcodebuild process(es)"
+
 # Xcode's test helper (DTServiceHub) left behind with its xcodebuild gone, so
 # its parent is launchd (pid 1), hung every later UI-test listing (#3171). A
 # helper with a live parent belongs to a running test and is never touched. Only
 # the executable is matched, as simulator-side helpers live under a runtime path.
 orphans() {
-  ps -axo pid=,ppid=,command= | awk '$2 == 1 && $3 ~ /\/DTServiceHub$/ {print $1}'
+  awk '$2 == 1 && $3 ~ /\/DTServiceHub$/ {print $1}'
 }
-found="$(orphans)"
+found="$(orphans <<<"$snap")"
 # Recorded before anything is ended, since ending them erases the evidence (#3174).
 [ -z "$found" ] || bash "${RUNNER_DIAGNOSE:-$(dirname "${BASH_SOURCE[0]}")/runner-diagnose.sh}" $found || true
 for pid in $found; do env kill -TERM "$pid" 2>/dev/null || true; done
-[ -z "$found" ] || sleep "${TIDY_GRACE:-3}"
-left="$(orphans)"
-ended=0
-for pid in $found; do
-  if grep -qx "$pid" <<<"$left"; then
-    env kill -KILL "$pid" 2>/dev/null || { echo "::warning::Could not end DTServiceHub $pid."; continue; }
-  fi
-  ended=$((ended + 1))
-done
+left="$(await_gone orphans $found)"
+for pid in $left; do env kill -KILL "$pid" 2>/dev/null || true; done
+remaining="$(await_gone orphans $left)"
+for pid in $remaining; do echo "::warning::Could not end DTServiceHub $pid."; done
+ended=$(($(count "$found") - $(count "$remaining")))
 echo "ended $ended orphaned DTServiceHub process(es)"
 [ "${1:-}" != "orphans" ] || exit 0
 

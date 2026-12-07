@@ -252,7 +252,9 @@ DTServiceHub whose parent is gone (pid 1) hung every later UI-test listing, so
 `scripts/runner-tidy.sh orphans` sends those TERM, waits a few seconds, then
 KILL to any left, and never touches one with a live parent. No health check
 watches for them: a passing UI-test run leaves its helpers at pid 1 until the
-next run, so an age rule would false-alarm on an idle runner.
+next run, so an age rule would false-alarm on an idle runner. The same step
+ends a cancelled run's test xcodebuilds first, before the unit tests too, as
+they ignore the cancel and fight the next run on the same simulators (#3180).
 
 **The disk stays clear** (#2983). At the end of every run, pass or fail,
 `scripts/runner-tidy.sh` deletes every simulator except the test devices

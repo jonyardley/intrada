@@ -397,6 +397,11 @@ jobs:
             xcrun simctl bootstatus "$udid" -b
             xcrun simctl uninstall "$udid" com.intrada.native || true
           fi
+      # A cancelled run's xcodebuilds outlive it and fight this run's tests on the
+      # same simulators (#3180); the step's output says how many were ended.
+      - name: Clear leftover test processes
+        if: steps.proven.outputs.hit != 'true'
+        run: bash scripts/runner-tidy.sh orphans
       - name: Test (unit + snapshot)
         if: steps.proven.outputs.hit != 'true'
         run: just _ios-test-without-building -only-testing:IntradaTests 0
@@ -881,6 +886,8 @@ jobs:
         run: bash scripts/tests/runner-health-test.sh
       - name: The runner diagnosis still records leftovers and hangs
         run: bash scripts/tests/runner-diagnose-test.sh
+      - name: The runner tidy still ends a cancelled run's leftovers
+        run: bash scripts/tests/runner-tidy-test.sh
       - name: The weekly change due line still counts merges since the last row
         run: bash scripts/tests/weekly-change-due-test.sh
       # ── cargo-deny ─────────────────────────────────────────────────────
