@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-08",
+  "commit": "4728f894416079e8a7cd83d6f066a6406b13e655",
+  "metrics": {
+    "simplicity.rust_core_lines": 52378,
+    "simplicity.swift_app_lines": 22812,
+    "simplicity.rust_largest_file_lines": 4971,
+    "simplicity.swift_largest_file_lines": 925,
+    "simplicity.allow_dead_code": 0,
+    "simplicity.todo_without_issue": 4,
+    "principles.rust_unwrap_outside_tests": 2,
+    "principles.swift_force_try_or_cast": 0,
+    "consistency.swift_raw_colours": 0,
+    "consistency.swift_numeric_spacing": 136,
+    "accessibility.swift_fixed_font_sizes": 0,
+    "accessibility.swift_accessibility_modifiers": 329,
+    "accessibility.swift_buttons": 143,
+    "tests.rust_tests": 1497,
+    "tests.swift_tests": 779,
+    "tests.snapshot_images": 226,
+    "data.grdb_migrations": 0,
+    "data.blob_version": 5,
+    "security.privacy_manifests": 0,
+    "security.file_protection_refs": 0,
+    "security.userdefaults_refs": 4,
+    "security.network_hosts": 0,
+    "security.gitleaks_history": 16,
+    "dependencies.cargo_lock_packages": 210,
+    "dependencies.cargo_deny_advisories": 0,
+    "drift.dead_paths": 0,
+    "drift.specs": 17,
+    "activity.commits_since_last": 862
+  },
+  "lists": {
+    "hotspots_rust": [
+      "4971 crates/intrada-core/src/app.rs",
+      "3231 crates/intrada-core/src/view/session.rs",
+      "2504 crates/intrada-core/src/analytics.rs",
+      "2315 crates/intrada-core/src/domain/session/record_tests.rs",
+      "2197 crates/intrada-core/src/validation.rs"
+    ],
+    "hotspots_swift": [
+      "925 ios/Intrada/DesignSystem/SessionPreviewFixtures.swift",
+      "859 ios/Intrada/Views/Screens/SessionBuilderScreen.swift",
+      "680 ios/Intrada/Views/Screens/FocusPlayerScreen.swift",
+      "566 ios/Intrada/Views/Screens/ReflectionSheet.swift",
+      "563 ios/Intrada/Views/Screens/PracticeScreen.swift"
+    ],
+    "churn": [
+      "68 crates/intrada-core/src/model.rs",
+      "55 ios/Intrada/DesignSystem/SessionPreviewFixtures.swift",
+      "52 crates/intrada-core/src/view/session.rs",
+      "48 crates/intrada-core/src/domain/session/tests.rs",
+      "47 crates/intrada-core/src/app.rs"
+    ],
+    "network_hosts": [],
+    "dead_paths": []
+  }
+}
