@@ -95,8 +95,8 @@ struct BrowseControlsBar: View {
       }
     }
     .padding(.horizontal, IntradaSpacing.card)
-    .padding(.top, IntradaSpacing.cardCompact)
-    .padding(.bottom, IntradaSpacing.card)
+    .padding(.top, IntradaSpacing.xSmall)
+    .padding(.bottom, IntradaSpacing.controlGap)
     // Opaque + on top so the bar emerges from behind the pills rather than
     // ghosting over them (see Design System Rules → animated reveals).
     .background(IntradaColor.paperTop)
@@ -104,21 +104,11 @@ struct BrowseControlsBar: View {
 
   @ViewBuilder private var starButton: some View {
     if showsStarFilter {
-      Button {
+      BrowseStarButton(isOn: priorityOnly) {
         applyQuery(
           kind: store.viewModel?.activeQuery?.itemType, text: searchText, tags: activeTags,
           priorityOnly: !priorityOnly)
-      } label: {
-        Image(systemName: priorityOnly ? "star.fill" : "star")
-          .font(IntradaFont.smallMedium)
-          .foregroundStyle(priorityOnly ? IntradaColor.accent : IntradaColor.inkFaintIcon)
-          .padding(.vertical, IntradaSpacing.small)
-          .padding(.horizontal, 10)
-          .overlay(Capsule().stroke(IntradaColor.divider, lineWidth: 1))
       }
-      .buttonStyle(.plain)
-      .accessibilityLabel("Show priorities only")
-      .accessibilityAddTraits(priorityOnly ? [.isSelected] : [])
     }
   }
 
@@ -132,33 +122,12 @@ struct BrowseControlsBar: View {
   }
 
   @ViewBuilder private var actionControls: some View {
-    LibrarySortMenu(
-      current: store.viewModel?.activeSort
+    BrowseActionButtons(
+      sort: store.viewModel?.activeSort
         ?? LibrarySort(field: .dateAdded, direction: .descending),
-      onChange: { store.send(.setSort($0)) })
-    Button {
-      filtering = true
-    } label: {
-      Image(
-        systemName: activeTags.isEmpty
-          ? "line.3.horizontal.decrease.circle"
-          : "line.3.horizontal.decrease.circle.fill"
-      )
-      .font(IntradaFont.smallMedium)
-      .foregroundStyle(activeTags.isEmpty ? IntradaColor.inkFaintIcon : IntradaColor.accent)
-      .padding(IntradaSpacing.controlGap)
-    }
-    .buttonStyle(.plain)
-    .accessibilityLabel("Filter by tag")
-    .accessibilityValue(activeTags.isEmpty ? "Off" : "\(activeTags.count) selected")
-    Button(action: toggleSearch) {
-      Image(systemName: "magnifyingglass")
-        .font(IntradaFont.smallMedium)
-        .foregroundStyle(searchRevealed ? IntradaColor.accent : IntradaColor.inkFaintIcon)
-        .padding(IntradaSpacing.controlGap)
-    }
-    .buttonStyle(.plain)
-    .accessibilityLabel("Search")
+      tagCount: activeTags.count, searchRevealed: searchRevealed,
+      onSort: { store.send(.setSort($0)) }, onTags: { filtering = true },
+      onSearch: toggleSearch)
   }
 
   private func toggleSearch() {

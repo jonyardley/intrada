@@ -9,7 +9,7 @@ ios/Intrada/DesignSystem/GlobalBanner.swift	.padding(.vertical, 10)	1	#2706
 ios/Intrada/DesignSystem/PlaceholderContent.swift	.padding(32)	1	#2706
 ios/Intrada/DesignSystem/ScreenScaffold.swift	spacing: 3	1	#2706
 ios/Intrada/Views/Components/AutocompleteField.swift	.padding(.vertical, 10)	1	#2706
-ios/Intrada/Views/Components/BrowseControlsBar.swift	.padding(.horizontal, 10)	1	#2706
+ios/Intrada/Views/Components/BrowseActionButtons.swift	.padding(.horizontal, 10)	1	#2706
 ios/Intrada/Views/Components/CapsuleActionButton.swift	.padding(.horizontal, 10)	1	#2706
 ios/Intrada/Views/Components/ClickControl.swift	spacing: 32	1	#2706
 ios/Intrada/Views/Components/ConsistencyBars.swift	spacing: 9	1	#2706
@@ -27,7 +27,6 @@ ios/Intrada/Views/Components/LibraryItemCard.swift	.padding(.vertical, 3)	1	#270
 ios/Intrada/Views/Components/LibraryItemCard.swift	spacing: 3	2	#2706
 ios/Intrada/Views/Components/LibrarySearchBar.swift	.padding(.vertical, 9)	1	#2706
 ios/Intrada/Views/Components/LibrarySearchBar.swift	spacing: 10	1	#2706
-ios/Intrada/Views/Components/LinkedItemPickerSheet.swift	.padding(.horizontal, 10)	1	#2706
 ios/Intrada/Views/Components/LinkedItemPickerSheet.swift	spacing: 3	1	#2706
 ios/Intrada/Views/Components/MasteryDelta.swift	.padding(.horizontal, 14)	1	#2706
 ios/Intrada/Views/Components/MasteryDelta.swift	.padding(.vertical, 11)	1	#2706
