@@ -41,6 +41,49 @@ final class SessionRecoveryUITests: XCTestCase {
     relaunch.abandonSession()
   }
 
+  func testDiscardOnRecoveryCardAsksFirst() {
+    let app = XCUIApplication()
+    app.launchArguments = ["--seed-sample-data", "--disable-animations"]
+    app.launch()
+    app.startOneItemSession()
+    app.control("player.options", spoken: "Session options", timeout: 10)
+    app.terminate()
+
+    let relaunch = XCUIApplication()
+    relaunch.launchArguments = ["--disable-animations", "--skip-welcome"]
+    relaunch.launch()
+    relaunch.tabBars.buttons["Practice"].tap()
+
+    relaunch.control("practice.discard", spoken: "Discard the interrupted session", timeout: 10)
+      .tap()
+    XCTAssertTrue(
+      relaunch.alerts["Discard this session?"].waitForExistence(timeout: 5),
+      "Discard asks before clearing the saved session")
+    relaunch.alerts.buttons["Keep"].tap()
+    XCTAssertTrue(
+      relaunch.control("practice.resume", spoken: "Resume the interrupted session").exists,
+      "Keep leaves the recovery card")
+
+    relaunch.control("practice.discard", spoken: "Discard the interrupted session").tap()
+    let confirm = relaunch.alerts.buttons["Discard"]
+    XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the discard confirmation")
+    confirm.tap()
+    XCTAssertFalse(
+      relaunch.descendants(matching: .any).matching(identifier: "practice.resume").firstMatch
+        .waitForExistence(timeout: 2),
+      "the recovery card goes once discarded")
+
+    relaunch.terminate()
+    let again = XCUIApplication()
+    again.launchArguments = ["--disable-animations", "--skip-welcome"]
+    again.launch()
+    again.tabBars.buttons["Practice"].tap()
+    XCTAssertFalse(
+      again.descendants(matching: .any).matching(identifier: "practice.resume").firstMatch
+        .waitForExistence(timeout: 3),
+      "the discarded session does not come back on the next launch")
+  }
+
   /// The item-complete sheet's answers are in the saved copy, so a kill
   /// before Next brings the sheet back with them (#2137). Animations stay on:
   /// resume presents the player and the sheet in one pass.
