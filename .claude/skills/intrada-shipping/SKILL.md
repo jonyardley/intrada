@@ -92,7 +92,7 @@ recipe output) so it names the right move; any doc line comes after (#2967):
 
 - **Queued**: a prose change of about 30 lines or fewer to the doc, rule,
   skill, agent brief or command that would have prevented it. It waits for
-  the weekly change (`/retro week`, due at 30 merges since the last, see
+  the weekly change (`/retro week`, due once 5 retro picks are queued and 30 pull requests have merged across all jonyardley repos, shown at session start in every project by the global setup, see
   [the guide](https://github.com/jonyardley/conductor/blob/main/docs/claude-code/weekly-change.md))
   and is not built now; the Process fixes line says "queued". The lesson stays
   under Lessons, so every session start still prints it, until the weekly

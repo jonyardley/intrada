@@ -105,7 +105,6 @@ hygiene:
         "issue-read-test:bash scripts/tests/issue-read-test.sh"
         "subagent-start-test:bash scripts/tests/subagent-start-test.sh"
         "session-claims-test:bash scripts/tests/session-claims-test.sh"
-        "weekly-change-due-test:bash scripts/tests/weekly-change-due-test.sh"
         "handover-test:bash scripts/tests/handover-test.sh"
         "ios-sim-lock-test:bash scripts/tests/ios-sim-lock-test.sh"
         "ios-sim-device-test:bash scripts/tests/ios-sim-device-test.sh"

@@ -5,7 +5,7 @@
 > [`reference.md`](reference.md). Set on 2026-09-15 (#1897).
 
 Each row is one weekly change or one out of band change. A process change waits
-for the weekly change, due at 30 merges since the last, and its row is added
+for the weekly change, due once 5 retro picks are queued and 30 pull requests have merged across all jonyardley repos, shown at session start in every project by the global setup, and its row is added
 then; an out of band change (a guard gap, a broken gate, red main or asked
 now) adds its row in its own PR. A machine-local change folds into the weekly
 row instead of getting a row of its own. Machine-local means a file under
@@ -119,3 +119,4 @@ Rows before 2026-12-06 are one per change and keep their old shape.
 | 2026-12-04 | #3096 (#3095) | One route from plan to merge: the `task` agent and its brief go, the builder runs the gates and the review, the fixer works in the builder's worktree, the plan Jon approves is posted to the issue unchanged, a plan's main claim is measured on main first, and the checker's screenshots are the visual check. The worktree guide shrinks to Orca's workspace plus the recipe for sessions outside Orca, and the tier examples table goes. The 200k context row and the "/compact, not /clear" row of the working guide go with them |
 | 2026-12-06 | #3153, conductor#163 | Weekly change: retro picks queue until the weekly change, due at 30 merges since the last; a session start line says when it is due; the harness log holds one row per weekly or out of band change. Aim: process changes nobody could credit, no measure. Picks: none |
 | 2026-12-08 | conductor#170 | Out of band: chat replies use short headers over one to three bullets, and the merge handover says what works differently, anything skipped or at risk, and one next action, because Jon asked for it now |
+| 2026-12-08 | #3210, conductor#171 | Out of band: weekly change due at 5 queued retro picks and 30 merges across all repos, shown in every project, because asked now; the intrada-only hook was removed in favour of the global one |
