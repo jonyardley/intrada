@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Practice</title>
+<link rel="stylesheet" href="base.css">
+<style>
+.hdr { padding: 12px 16px 0; display: flex; justify-content: space-between; align-items: center; }
+.hdr h1 { font: 600 30px "Hanken"; letter-spacing: -0.01em; }
+.badge { width: 44px; height: 44px; border-radius: 50%; background: var(--card); border: 1px solid var(--divider); display: grid; place-items: center; }
+.body { padding: 0 16px; }
+.len { margin-top: 24px; display: flex; align-items: center; justify-content: space-between; }
+.step { display: flex; align-items: center; gap: 10px; }
+.circ { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--divider); display: grid; place-items: center; font: 400 20px "Hanken"; margin: 6px; }
+.fig { min-width: 64px; text-align: center; }
+.fig b { font: 600 24px "Hanken"; font-variant-numeric: tabular-nums; } .fig span { font: 500 13px "Hanken"; color: var(--ink2); margin-left: 3px; }
+.sh { display: flex; justify-content: space-between; align-items: baseline; margin-top: 32px; }
+.sh .act { font: 500 15px "Hanken"; color: var(--ink); }
+.cardgap { margin-top: 8px; }
+.row { display: flex; align-items: flex-start; padding: 14px 16px; gap: 12px; }
+.row + .row { border-top: 1px solid var(--hairline); }
+.row .t { font: 600 17px "Hanken"; line-height: 22px; }
+.row .s { font: 400 15px "Hanken"; color: var(--ink2); margin-top: 4px; display: flex; align-items: center; gap: 6px; }
+.tb { font: 600 12px "Hanken"; color: var(--ink); padding: 2px 6px; border-radius: 4px; line-height: 16px; }
+.row .m { margin-left: auto; text-align: right; white-space: nowrap; line-height: 22px; }
+.row .m b { font: 500 17px "Hanken"; } .row .m span { font: 500 13px "Hanken"; color: var(--ink2); margin-left: 2px; }
+.foot { display: flex; justify-content: space-between; padding: 10px 16px; border-top: 1px solid var(--hairline); background: var(--sunken); border-radius: 0 0 8px 8px; }
+.foot b { font: 500 15px "Hanken"; }
+.week { display: grid; grid-template-columns: repeat(7,1fr); margin-top: 12px; text-align: center; row-gap: 6px; }
+.week .d { font: 500 13px "Hanken"; color: var(--ink2); } .week .d.on { color: var(--ink); font-weight: 600; }
+.week .n { font: 500 15px "Hanken"; font-variant-numeric: tabular-nums; width: 36px; height: 36px; margin: 0 auto; display: grid; place-items: center; border-radius: 50%; }
+.week .n.sel { background: var(--ink); color: #fff; } .week .n.today { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.dot { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); margin: 5px auto 0; }
+.startwrap { position: absolute; left: 0; right: 0; bottom: 83px; padding: 20px 16px 12px; background: linear-gradient(rgba(247,244,239,0), var(--paper) 30%); }
+.start { height: 52px; background: var(--marker); border-radius: 8px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font: 700 17px "Hanken"; box-shadow: var(--lifted); }
+.start .l { display: flex; gap: 12px; align-items: center; }
+.start .r { font: 600 17px "Hanken"; font-variant-numeric: tabular-nums; }
+.sess { padding: 14px 16px; display: flex; justify-content: space-between; }
+</style></head><body><div class="phone">
+<div class="status"><span>9:41</span><span class="dots"><span class="bat"><i></i></span></span></div>
+<div class="hdr"><h1><span class="swipe">Practice</span></h1>
+  <div class="badge"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M8 2v10.5" stroke="#2A2725" stroke-width="1.6" fill="none"/><ellipse cx="5.6" cy="13" rx="2.8" ry="2.2" fill="none" stroke="#2A2725" stroke-width="1.6"/><path d="M8 2c2 1.5 4.5 2 4.5 5" stroke="#2A2725" stroke-width="1.6" fill="none"/></svg></div></div>
+<div class="body">
+  <div class="len"><span class="label">How long have you got?</span>
+    <div class="step"><div class="circ">&minus;</div><div class="fig"><b>20</b><span>min</span></div><div class="circ">+</div></div></div>
+
+  <div class="sh"><span class="label">Today's plan</span><span class="act">Change</span></div>
+  <div class="card cardgap">
+    <div class="row"><div><div class="t">Major scales</div><div class="s"><span class="tb" style="background:var(--exercise)">Exercise</span>warm-up</div></div><div class="m"><b>3</b><span>min</span></div></div>
+    <div class="row"><div><div class="t">Prelude in C</div><div class="s"><span class="tb" style="background:var(--piece)">Piece</span>a priority</div></div><div class="m"><b>10</b><span>min</span></div></div>
+    <div class="row"><div><div class="t">ii V i enclosures</div><div class="s"><span class="tb" style="background:var(--exercise)">Exercise</span>going cold after 3 weeks</div></div><div class="m"><b>7</b><span>min</span></div></div>
+  </div>
+
+  <div class="sh"><span class="label">This week</span><span class="label">2 days practised</span></div>
+  <div class="week">
+    <span class="d">M</span><span class="d">T</span><span class="d">W</span><span class="d">T</span><span class="d">F</span><span class="d on">S</span><span class="d">S</span>
+    <span><span class="n">25</span></span><span><span class="n">26</span></span><span><span class="n">27</span></span><span><span class="n">28</span><i class="dot"></i></span><span><span class="n">29</span></span><span><span class="n sel">30</span><i class="dot"></i></span><span><span class="n today">31</span></span>
+  </div>
+  <div class="sh" style="margin-top:24px"><span class="label">Yesterday</span><span class="label">1 session</span></div>
+  <div class="card cardgap sess"><div><div style="font:600 17px Hanken">Evening</div><div class="label" style="margin-top:4px;font-weight:400">Major scales, Prelude in C</div></div><div class="m" style="text-align:right"><b style="font:500 17px Hanken">25</b><span style="font:500 13px Hanken;color:var(--ink2)"> min</span></div></div>
+</div>
+<div class="startwrap"><div class="start"><span class="l"><svg width="14" height="16" viewBox="0 0 16 18"><path d="M2 1.5v15l13-7.5z" fill="#2A2725"/></svg>Start session</span><span class="r">20 min</span></div></div>
+<div class="tabbar">
+  <div><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4v18M9 4v18M13 6l5 16"/></svg>Library</div>
+  <div class="on"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="13" cy="14" r="8"/><path d="M13 14V9M10 3h6"/></svg>Practice</div>
+  <div><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h10M4 12h10M4 17h7M19 6v11"/><circle cx="17" cy="18" r="2.3"/></svg>Routines</div>
+  <div><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19l6-6 4 3 8-9"/></svg>Progress</div>
+</div><div class="home-ind"></div>
+</div></body></html>
