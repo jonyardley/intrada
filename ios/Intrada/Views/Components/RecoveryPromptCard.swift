@@ -52,14 +52,16 @@ struct RecoveryPromptCard: View {
     .clipShape(RoundedRectangle(cornerRadius: IntradaRadius.card))
     .accessibilityElement(children: .contain)
     .alert("Discard this session?", isPresented: $confirmingDiscard) {
-      Button("Discard", role: .destructive, action: onDiscard)
+      Button("Discard", role: .destructive) {
+        Haptic.warning.play()
+        onDiscard()
+      }
       Button("Keep", role: .cancel) {}
     } message: {
-      if let started = startedText {
-        Text("What you played from \(started) won't be saved.")
-      } else {
-        Text("This practice won't be saved.")
-      }
+      Text(
+        Self.discardMessage(
+          startedAt: session.sessionStartedAt, referenceDate: referenceDate,
+          calendar: calendar, locale: locale))
     }
   }
 
@@ -68,6 +70,25 @@ struct RecoveryPromptCard: View {
     let count = "\(position) of \(session.entries.count) items"
     guard let started = startedText else { return count }
     return "\(count) · started \(started)"
+  }
+
+  static func discardMessage(
+    startedAt: String, referenceDate: Date, calendar: Calendar, locale: Locale
+  ) -> String {
+    guard let started = SessionClock.parseRFC3339(startedAt) else {
+      return "This practice won't be saved."
+    }
+    let formatter = DateFormatter()
+    let today = calendar.isDate(started, inSameDayAs: referenceDate)
+    formatter.dateStyle = today ? .none : .medium
+    formatter.timeStyle = today ? .short : .none
+    formatter.calendar = calendar
+    formatter.timeZone = calendar.timeZone
+    formatter.locale = locale
+    let when = formatter.string(from: started)
+    return today
+      ? "What you played from \(when) won't be saved."
+      : "What you played on \(when) won't be saved."
   }
 
   private var startedText: String? {

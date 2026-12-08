@@ -61,7 +61,8 @@ final class SessionRecoveryUITests: XCTestCase {
       "Discard asks before clearing the saved session")
     relaunch.alerts.buttons["Keep"].tap()
     XCTAssertTrue(
-      relaunch.control("practice.resume", spoken: "Resume the interrupted session").exists,
+      relaunch.control("practice.resume", spoken: "Resume the interrupted session")
+        .waitForExistence(timeout: 5),
       "Keep leaves the recovery card")
 
     relaunch.control("practice.discard", spoken: "Discard the interrupted session").tap()
