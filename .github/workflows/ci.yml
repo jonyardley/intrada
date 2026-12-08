@@ -888,8 +888,6 @@ jobs:
         run: bash scripts/tests/runner-diagnose-test.sh
       - name: The runner tidy still ends a cancelled run's leftovers
         run: bash scripts/tests/runner-tidy-test.sh
-      - name: The weekly change due line still counts merges since the last row
-        run: bash scripts/tests/weekly-change-due-test.sh
       # ── cargo-deny ─────────────────────────────────────────────────────
       # Replaces cargo-audit. Checks advisories (same RustSec DB), license
       # compliance, crate bans, and source restrictions in one pass.

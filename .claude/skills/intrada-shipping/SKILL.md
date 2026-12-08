@@ -30,7 +30,9 @@ review rule there.
 2. **Gates**, run by the builder: `just pre-review`, plus `just ios-test`
    when `ios/` changed, plus `just ios-test-ui-class <Class>` for each UI test
    class the diff adds or edits, and for each class that drives a form the
-   diff reshapes (#2993); CI runs the full UI tier (#2114). Stop at the
+   diff reshapes (#2993), and for each UI test class that calls a test helper
+   the diff changes, found by grepping the helper's name under
+   `ios/IntradaUITests` (#3146); CI runs the full UI tier (#2114). Stop at the
    first failure. A mutation check is run by the builder too: mutate a line, run the tests, then restore it (#2519).
 3. **Review** before the push, because one left until after gets skipped
    (#1550), run by the builder, which hands its findings back unfixed.
@@ -92,7 +94,7 @@ recipe output) so it names the right move; any doc line comes after (#2967):
 
 - **Queued**: a prose change of about 30 lines or fewer to the doc, rule,
   skill, agent brief or command that would have prevented it. It waits for
-  the weekly change (`/retro week`, due at 30 merges since the last, see
+  the weekly change (`/retro week`, due once 5 retro picks are queued and 30 pull requests have merged across all jonyardley repos, shown at session start in every project by the global setup, see
   [the guide](https://github.com/jonyardley/conductor/blob/main/docs/claude-code/weekly-change.md))
   and is not built now; the Process fixes line says "queued". The lesson stays
   under Lessons, so every session start still prints it, until the weekly
