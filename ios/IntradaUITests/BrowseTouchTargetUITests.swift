@@ -20,7 +20,7 @@ final class BrowseTouchTargetUITests: XCTestCase {
 
   func testLibraryToolbarButtonsAreAtLeast44Points() {
     let app = launch()
-    app.assertTouchTargets(prefix: "browse.", expecting: identifiers)
+    app.assertTouchTargets(identifiers)
   }
 
   func testLinkedPickerToolbarButtonsAreAtLeast44Points() {
@@ -31,11 +31,11 @@ final class BrowseTouchTargetUITests: XCTestCase {
     app.control(
       "libraryDetail.addExercise", spoken: "Add an exercise for this piece", timeout: 10
     ).tap()
-    let title = app.navigationBars.firstMatch
-    XCTAssertTrue(title.waitForExistence(timeout: 5), "the picker's title bar")
+    let title = app.navigationBars["Add exercises"]
+    XCTAssertTrue(title.waitForExistence(timeout: 5), "the picker's own title bar")
     title.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
       forDuration: 0.1,
       thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)))
-    app.assertTouchTargets(prefix: "browse.", expecting: identifiers)
+    app.assertTouchTargets(identifiers)
   }
 }

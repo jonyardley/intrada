@@ -141,8 +141,8 @@ struct LinkedItemPickerSheet: View {
         onSort: { sort = $0 }, onTags: { filteringTags = true }, onSearch: toggleSearch)
     }
     .padding(.horizontal, IntradaSpacing.card)
-    .padding(.top, IntradaSpacing.xxSmall)
-    .padding(.bottom, IntradaSpacing.xSmall)
+    .padding(.top, IntradaSpacing.xSmall)
+    .padding(.bottom, IntradaSpacing.controlGap)
     .background(IntradaColor.paperTop)
     .overlay(alignment: .bottom) { HairlineDivider() }
   }

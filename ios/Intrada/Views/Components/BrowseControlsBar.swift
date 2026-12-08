@@ -95,8 +95,8 @@ struct BrowseControlsBar: View {
       }
     }
     .padding(.horizontal, IntradaSpacing.card)
-    .padding(.top, IntradaSpacing.xSmall)
-    .padding(.bottom, IntradaSpacing.controlGap)
+    .padding(.top, IntradaSpacing.controlGap)
+    .padding(.bottom, IntradaSpacing.cardCompact)
     // Opaque + on top so the bar emerges from behind the pills rather than
     // ghosting over them (see Design System Rules → animated reveals).
     .background(IntradaColor.paperTop)

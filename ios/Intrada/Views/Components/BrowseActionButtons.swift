@@ -9,8 +9,6 @@ extension View {
   }
 }
 
-/// The "priorities only" star pill of a browse header. The pill is drawn at its
-/// own size; the tap area grows to 44 points around it (#3196).
 struct BrowseStarButton: View {
   let isOn: Bool
   let onToggle: () -> Void
@@ -29,12 +27,10 @@ struct BrowseStarButton: View {
     .accessibilityIdentifier("browse.star")
     .accessibilityLabel("Show priorities only")
     .accessibilityAddTraits(isOn ? [.isSelected] : [])
+    .padding(.horizontal, -IntradaSpacing.xSmall)
   }
 }
 
-/// Sort, tag filter and search, the trailing controls of a browse header, driven
-/// by plain values so the Library's core-backed bar and the picker's local state
-/// share one drawing (#3196).
 struct BrowseActionButtons: View {
   let sort: LibrarySort
   let tagCount: Int
@@ -44,6 +40,13 @@ struct BrowseActionButtons: View {
   let onSearch: () -> Void
 
   var body: some View {
+    HStack(spacing: 0) {
+      controls
+    }
+    .padding(.trailing, -IntradaSpacing.controlGap)
+  }
+
+  @ViewBuilder private var controls: some View {
     LibrarySortMenu(current: sort, onChange: onSort)
       .accessibilityIdentifier("browse.sort")
     Button(action: onTags) {
