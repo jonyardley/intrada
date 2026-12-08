@@ -1,0 +1,72 @@
+@font-face { font-family: "Hanken"; src: url(fonts/HankenGrotesk-Regular.ttf); font-weight: 400; }
+@font-face { font-family: "Hanken"; src: url(fonts/HankenGrotesk-Medium.ttf); font-weight: 500; }
+@font-face { font-family: "Hanken"; src: url(fonts/HankenGrotesk-SemiBold.ttf); font-weight: 600; }
+@font-face { font-family: "Hanken"; src: url(fonts/HankenGrotesk-Bold.ttf); font-weight: 700; }
+
+:root {
+  --paper: #F7F4EF; --card: #FFFFFF; --sunken: #F3EFE8; --hairline: #ECE6DA; --divider: #DDD7CA;
+  --ink: #2A2725; --ink2: #6E6A66; --faint: #8F8070; --fainter: #C2B8AA;
+  --marker: #FFE9A3; --piece: #CBD6E0; --exercise: #DCD3C0; --track: #EDE8DC;
+  --dash: #C9BFB0; --pTop: #FBFAF7; --pBot: #EFEAE1;
+  --shadow: 0 1px 1px rgba(42,39,37,.05);
+  --lifted: 0 3px 6px rgba(42,39,37,.06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #d9d4cc; }
+body { font-family: "Hanken", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+.phone { width: 393px; height: 852px; background: var(--paper); position: relative; overflow: hidden; }
+.tab { font-variant-numeric: tabular-nums; }
+
+.status { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 14px 32px 0 40px; font: 600 17px "Hanken"; }
+.status .dots { display: flex; gap: 6px; align-items: center; }
+.status .bat { width: 25px; height: 12px; border: 1.5px solid var(--ink); border-radius: 4px; padding: 1px; }
+.status .bat i { display: block; height: 100%; width: 80%; background: var(--ink); border-radius: 2px; }
+
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 83px; background: rgba(247,244,239,.94); border-top: .5px solid var(--divider); display: flex; justify-content: space-around; padding-top: 7px; }
+.tabbar div { display: flex; flex-direction: column; align-items: center; gap: 3px; font: 500 10px "Hanken"; color: var(--faint); width: 80px; }
+.tabbar div.on { color: var(--ink); }
+.tabbar svg { width: 26px; height: 26px; }
+.home-ind { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: var(--ink); }
+
+.swipe { position: relative; display: inline-block; z-index: 0; }
+.swipe::before { content: ""; position: absolute; left: -2px; right: -2px; bottom: 2px; height: 46%; background: var(--marker); border-radius: 3px; z-index: -1; transform: skewX(-4deg); }
+.card { background: var(--card); border: 1px solid var(--hairline); border-radius: 8px; box-shadow: var(--shadow); }
+.label { font: 500 15px "Hanken"; color: var(--ink2); }
+.ink { color: var(--ink); }
+.sec { color: var(--ink2); }
+
+/* flat option */
+:root { --paper: #F7F4EF; --card: #FFFFFF; --sunken: #FFFFFF; --hairline: #EEE8DD; --faint: #6A5D4F; --shadow: none; --lifted: none; --bar: #FFFFFF; }
+.card { border: 0; }
+.row + .row, .foot, .lk { border-color: #EEE8DD !important; }
+.badge, .circ, .pill, .star i { border: 0 !important; background: var(--card) !important; }
+.pill .sep { background: #EEE8DD; }
+.tabbar { background: var(--bar); border-top: 0; }
+.startwrap { background: transparent !important; padding: 12px 16px 12px !important; }
+.status .bat { border-color: var(--ink); }
+
+/* gradient option */
+.phone { background-color: #F7F4EF; background-image: linear-gradient(180deg, #FAF8F4 0%, #F2EDE4 100%); }
+.startwrap { background-image: linear-gradient(180deg, #FAF8F4 0%, #F2EDE4 100%) !important; background-color: #F7F4EF !important; background-size: 393px 852px !important; background-position: 0 -693px !important; }
+.circ { background: transparent !important; font: 500 26px "Hanken" !important; }
+/* joined start bar: the tab bar shows the page gradient, the strip fades in over the cards */
+.tabbar { background: transparent !important; }
+.startwrap { background-image: linear-gradient(180deg, rgba(243,239,230,0) 0px, #F3EFE6 22px) !important; background-color: transparent !important; background-size: auto !important; background-position: 0 0 !important; padding-top: 28px !important; }
+.start { box-shadow: none !important; }
+/* frosted start bar, after focused lift, on the page gradient */
+.startwrap { background-image: none !important; background-color: rgba(244,240,233,.86) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); padding: 12px 16px 12px !important; box-shadow: 0 -8px 20px -8px rgba(74,52,30,.12); border-top: .5px solid rgba(221,215,202,.7); }
+.start { box-shadow: 0 1px 2px rgba(74,52,30,.10), 0 6px 16px -4px rgba(74,52,30,.14) !important; }
+.tabbar { background: rgba(244,240,233,.94) !important; border-top: .5px solid rgba(221,215,202,.7) !important; }
+/* iOS 26 system glass tab bar: a floating capsule over the page, Start bar frosted paper above it */
+.tabbar { left: 16px !important; right: 16px !important; bottom: 22px !important; height: 62px !important; padding: 0 6px !important; border-radius: 31px; align-items: center; background: rgba(255,255,255,.55) !important; -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); border: .5px solid rgba(255,255,255,.9) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 6px 20px rgba(42,39,37,.10), 0 0 0 .5px rgba(42,39,37,.06); }
+.tabbar div { height: 52px; justify-content: center; border-radius: 26px; width: 84px !important; font: 500 10px -apple-system, "SF Pro Text", "Hanken", sans-serif !important; color: #2A2725 !important; }
+.tabbar div.on { background: rgba(42,39,37,.07); color: #2A2725 !important; font-weight: 600 !important; }
+.tabbar div:not(.on) svg { opacity: .9; }
+.startwrap { bottom: 96px !important; background-color: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; border-top: 0 !important; box-shadow: none !important; background-image: linear-gradient(180deg, rgba(243,239,230,0) 0px, rgba(243,239,230,.92) 20px) !important; padding-top: 24px !important; }
+
+/* final: figures in Hanken, tabular lining; rule under page title; frosted Start strip, one fill, one hairline */
+.phone { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: "tnum" 1, "lnum" 1; }
+.hdr { padding-bottom: 14px !important; border-bottom: 1px solid var(--divider); }
+.add, .badge { width: 44px !important; height: 44px !important; margin-top: 0 !important; }
+.fl { font-family: "Apple Symbols", "Helvetica Neue", sans-serif; margin-left: -1px; }
+.startwrap { background-image: none !important; background-color: rgba(244,240,233,.9) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: .5px solid rgba(221,215,202,.7) !important; box-shadow: none !important; padding: 12px 16px !important; }

@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Direction A, player</title>
+<link rel="stylesheet" href="base.css">
+<style>
+.band { padding: 8px 16px 0; }
+.band .line { display: flex; align-items: center; justify-content: space-between; height: 44px; }
+.band .pos { font: 500 15px "Hanken"; }
+.band .pos span { color: var(--ink2); }
+.band .clk { font: 500 15px "Hanken"; color: var(--ink2); display: flex; gap: 6px; align-items: baseline; }
+.band .clk b { font: 500 15px "Hanken"; color: var(--ink); }
+.segs { display: flex; gap: 4px; margin-top: 4px; } .segs i { flex: 1; height: 3px; border-radius: 2px; background: var(--track); } .segs i.on { background: var(--ink); }
+.centre { text-align: center; margin-top: 44px; padding: 0 16px; }
+.title { font: 600 30px "Hanken"; letter-spacing: -0.01em; line-height: 36px; }
+.meta { font: 400 15px "Hanken"; color: var(--ink2); margin-top: 6px; }
+.meta b { font-weight: 500; color: var(--ink); }
+.chip { display: inline-flex; gap: 10px; align-items: center; margin-top: 16px; background: var(--marker); border-radius: 22px; height: 44px; padding: 0 18px; }
+.chip span { font: 500 15px "Hanken"; } .chip b { font: 600 20px "Hanken"; }
+.ring { width: 236px; height: 236px; margin: 28px auto 0; position: relative; }
+.ring svg { position: absolute; inset: 0; }
+.ring .t { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring .t b { font: 600 64px "Hanken"; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1; }
+.ring .t span { font: 500 15px "Hanken"; color: var(--ink2); margin-top: 8px; font-variant-numeric: tabular-nums; }
+.click { display: flex; justify-content: center; margin-top: 24px; }
+.pill { height: 44px; border: 1px solid var(--divider); border-radius: 22px; display: flex; align-items: center; gap: 14px; padding: 0 6px 0 9px; }
+.pill .sep { width: 1px; height: 20px; background: var(--hairline); }
+.pill b { font: 500 15px "Hanken"; }
+.ic { width: 32px; height: 32px; display: grid; place-items: center; }
+.pause { width: 72px; height: 72px; border-radius: 50%; background: var(--ink); margin: 28px auto 0; display: grid; place-items: center; box-shadow: var(--lifted); }
+.next { position: absolute; left: 16px; right: 16px; bottom: 32px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+.next .n { font: 600 17px "Hanken"; margin-top: 4px; }
+</style></head><body><div class="phone">
+<div class="status"><span>9:41</span><span class="dots"><span class="bat"><i></i></span></span></div>
+<div class="band">
+  <div class="line"><span class="pos">Item 1 <span>of 3</span></span><span class="clk">Session <b>17:12</b></span><span style="font:700 16px Hanken;letter-spacing:2px;width:44px;text-align:right">•••</span></div>
+  <div class="segs"><i class="on"></i><i></i><i></i></div></div>
+<div class="centre">
+  <div class="title">ii V i enclosures</div>
+  <div class="meta"><b>Exercise</b>, aim: even tone through the turn</div>
+  <div class="chip"><span>Key</span><b>F</b><svg width="11" height="7" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="#2A2725" stroke-width="1.5" fill="none"/></svg></div>
+</div>
+<div class="ring"><svg viewBox="0 0 236 236"><circle cx="118" cy="118" r="113.5" fill="none" stroke="#EDE8DC" stroke-width="9"/><circle cx="118" cy="118" r="113.5" fill="none" stroke="#2A2725" stroke-width="9" stroke-linecap="round" stroke-dasharray="374 713" transform="rotate(-90 118 118)"/></svg>
+  <div class="t"><b>04:12</b><span>of 08:00</span></div></div>
+<div class="click"><div class="pill">
+  <span class="ic"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="none" stroke="#2A2725" stroke-width="1.3"/><path d="M10 8.5v9l7.5-4.5z" fill="#2A2725"/></svg></span>
+  <span class="sec" style="font:500 15px Hanken">4/4</span><span class="sep"></span><b>Metronome</b><span class="sep"></span>
+  <span class="ic"><svg width="16" height="14" viewBox="0 0 16 14" stroke="#2A2725" stroke-width="1.3" fill="none"><path d="M1 3h14M1 7h14M1 11h14"/><circle cx="5" cy="3" r="1.6" fill="#F7F4EF"/><circle cx="10" cy="7" r="1.6" fill="#F7F4EF"/><circle cx="6" cy="11" r="1.6" fill="#F7F4EF"/></svg></span></div></div>
+<div class="pause"><svg width="18" height="22" viewBox="0 0 20 24"><rect x="2" y="2" width="5" height="20" rx="1" fill="#fff"/><rect x="13" y="2" width="5" height="20" rx="1" fill="#fff"/></svg></div>
+<div class="card next"><div><div class="label">Next item</div><div class="n">Clair de Lune</div></div><svg width="9" height="15" viewBox="0 0 9 15"><path d="M1 1l7 6.5L1 14" stroke="#2A2725" stroke-width="1.6" fill="none"/></svg></div>
+<div class="home-ind"></div>
+</div></body></html>
