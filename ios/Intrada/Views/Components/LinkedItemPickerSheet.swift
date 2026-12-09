@@ -134,48 +134,15 @@ struct LinkedItemPickerSheet: View {
 
   private var header: some View {
     HStack(spacing: IntradaSpacing.controlGap) {
-      Button {
-        priorityOnly.toggle()
-      } label: {
-        Image(systemName: priorityOnly ? "star.fill" : "star")
-          .font(IntradaFont.smallMedium)
-          .foregroundStyle(priorityOnly ? IntradaColor.accent : IntradaColor.inkFaintIcon)
-          .padding(.vertical, IntradaSpacing.small)
-          .padding(.horizontal, 10)
-          .overlay(Capsule().stroke(IntradaColor.divider, lineWidth: 1))
-      }
-      .buttonStyle(.plain)
-      .accessibilityLabel("Show priorities only")
-      .accessibilityAddTraits(priorityOnly ? [.isSelected] : [])
+      BrowseStarButton(isOn: priorityOnly) { priorityOnly.toggle() }
       Spacer(minLength: IntradaSpacing.controlGap)
-      LibrarySortMenu(current: sort, onChange: { sort = $0 })
-      Button {
-        filteringTags = true
-      } label: {
-        Image(
-          systemName: selectedTags.isEmpty
-            ? "line.3.horizontal.decrease.circle"
-            : "line.3.horizontal.decrease.circle.fill"
-        )
-        .font(IntradaFont.smallMedium)
-        .foregroundStyle(selectedTags.isEmpty ? IntradaColor.inkFaintIcon : IntradaColor.accent)
-        .padding(IntradaSpacing.controlGap)
-      }
-      .buttonStyle(.plain)
-      .accessibilityLabel("Filter by tag")
-      .accessibilityValue(selectedTags.isEmpty ? "Off" : "\(selectedTags.count) selected")
-      Button(action: toggleSearch) {
-        Image(systemName: "magnifyingglass")
-          .font(IntradaFont.smallMedium)
-          .foregroundStyle(searchRevealed ? IntradaColor.accent : IntradaColor.inkFaintIcon)
-          .padding(IntradaSpacing.controlGap)
-      }
-      .buttonStyle(.plain)
-      .accessibilityLabel("Search")
+      BrowseActionButtons(
+        sort: sort, tagCount: selectedTags.count, searchRevealed: searchRevealed,
+        onSort: { sort = $0 }, onTags: { filteringTags = true }, onSearch: toggleSearch)
     }
     .padding(.horizontal, IntradaSpacing.card)
-    .padding(.top, IntradaSpacing.controlGap)
-    .padding(.bottom, IntradaSpacing.cardCompact)
+    .padding(.top, IntradaSpacing.xSmall)
+    .padding(.bottom, IntradaSpacing.controlGap)
     .background(IntradaColor.paperTop)
     .overlay(alignment: .bottom) { HairlineDivider() }
   }
