@@ -1,14 +1,6 @@
 import SharedTypes
 import SwiftUI
 
-private let minimumTarget: CGFloat = 44
-
-extension View {
-  func browseTarget() -> some View {
-    frame(minWidth: minimumTarget, minHeight: minimumTarget).contentShape(Rectangle())
-  }
-}
-
 struct BrowseStarButton: View {
   let isOn: Bool
   let onToggle: () -> Void
@@ -21,7 +13,7 @@ struct BrowseStarButton: View {
         .padding(.vertical, IntradaSpacing.small)
         .padding(.horizontal, 10)
         .overlay(Capsule().stroke(IntradaColor.divider, lineWidth: 1))
-        .browseTarget()
+        .tapTarget()
     }
     .buttonStyle(.plain)
     .accessibilityIdentifier("browse.star")
@@ -57,7 +49,7 @@ struct BrowseActionButtons: View {
       )
       .font(IntradaFont.smallMedium)
       .foregroundStyle(tagCount == 0 ? IntradaColor.inkFaintIcon : IntradaColor.accent)
-      .browseTarget()
+      .tapTarget()
     }
     .buttonStyle(.plain)
     .accessibilityIdentifier("browse.tags")
@@ -67,7 +59,7 @@ struct BrowseActionButtons: View {
       Image(systemName: "magnifyingglass")
         .font(IntradaFont.smallMedium)
         .foregroundStyle(searchRevealed ? IntradaColor.accent : IntradaColor.inkFaintIcon)
-        .browseTarget()
+        .tapTarget()
     }
     .buttonStyle(.plain)
     .accessibilityIdentifier("browse.search")

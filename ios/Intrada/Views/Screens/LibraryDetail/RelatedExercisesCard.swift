@@ -58,6 +58,7 @@ struct RelatedExercisesCard: View {
         accessibilityLabel: editing
           ? "Done editing related exercises" : "Edit related exercises",
         isDisabled: item.linkedExercises.isEmpty,
+        identifier: "libraryDetail.relatedEdit",
         perform: { editing.toggle() })
     )
     .padding(.horizontal, IntradaSpacing.card)
@@ -272,34 +273,35 @@ private struct LinkedExerciseEditRow: View {
   var body: some View {
     HStack(spacing: IntradaSpacing.cardCompact) {
       LinkedExerciseTitle(exercise: exercise)
-      HStack(spacing: IntradaSpacing.controlGap) {
-        VStack(spacing: 0) {
-          Button(action: onMoveUp) {
-            Image(systemName: "chevron.up")
-              .imageScale(.small)
-              .font(IntradaFont.secondary)
-              .foregroundStyle(isFirst ? IntradaColor.inkFainter : IntradaColor.inkSecondary)
-          }
-          .buttonStyle(.plain)
-          .disabled(isFirst)
-          .accessibilityLabel("Move \(exercise.title) up")
-          Button(action: onMoveDown) {
-            Image(systemName: "chevron.down")
-              .imageScale(.small)
-              .font(IntradaFont.secondary)
-              .foregroundStyle(isLast ? IntradaColor.inkFainter : IntradaColor.inkSecondary)
-          }
-          .buttonStyle(.plain)
-          .disabled(isLast)
-          .accessibilityLabel("Move \(exercise.title) down")
+      HStack(spacing: 0) {
+        TapButton(keepingLayout: .vertical, action: onMoveUp) {
+          Image(systemName: "chevron.up")
+            .imageScale(.small)
+            .font(IntradaFont.secondary)
+            .foregroundStyle(isFirst ? IntradaColor.inkFainter : IntradaColor.inkSecondary)
         }
-        Button(action: onRemove) {
+        .buttonStyle(.plain)
+        .disabled(isFirst)
+        .accessibilityLabel("Move \(exercise.title) up")
+        .accessibilityIdentifier("libraryDetail.moveUp")
+        TapButton(keepingLayout: .vertical, action: onMoveDown) {
+          Image(systemName: "chevron.down")
+            .imageScale(.small)
+            .font(IntradaFont.secondary)
+            .foregroundStyle(isLast ? IntradaColor.inkFainter : IntradaColor.inkSecondary)
+        }
+        .buttonStyle(.plain)
+        .disabled(isLast)
+        .accessibilityLabel("Move \(exercise.title) down")
+        .accessibilityIdentifier("libraryDetail.moveDown")
+        TapButton(keepingLayout: .vertical, action: onRemove) {
           Image(systemName: "minus.circle")
             .font(IntradaFont.bodyMedium)
             .foregroundStyle(IntradaColor.danger)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Remove \(exercise.title) from related exercises")
+        .accessibilityIdentifier("libraryDetail.removeRelated")
       }
     }
     .padding(.vertical, IntradaSpacing.cardCompact)

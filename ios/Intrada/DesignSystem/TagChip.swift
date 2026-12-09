@@ -18,15 +18,20 @@ struct TagChip: View {
 
   var body: some View {
     if let onRemove {
-      chip
-        .contentShape(Capsule())
-        .onTapGesture(perform: onRemove)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(text)
-        // `.isButton` so VoiceOver advertises the tap as activatable — a bare
-        // onTapGesture isn't surfaced reliably (matches the KeyPicker convention).
-        .accessibilityAddTraits(.isButton)
-        .accessibilityHint("Double tap to remove")
+      TapTargetFrame(
+        drawn: { chip },
+        control: { drawn in
+          drawn
+            .tapTarget()
+            .onTapGesture(perform: onRemove)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(text)
+            // `.isButton` so VoiceOver advertises the tap as activatable — a bare
+            // onTapGesture isn't surfaced reliably (matches the KeyPicker convention).
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint("Double tap to remove")
+            .accessibilityIdentifier("tagChip.remove")
+        })
     } else {
       chip
     }
