@@ -256,15 +256,20 @@ struct SessionSummaryScreen: View {
   }
 
   private func sessionScoreRow(_ summary: SummaryView) -> some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
-      FieldLabel("Overall")
+    Group {
       if let scoreRange {
-        ScoreSelector(
-          score: summary.sessionScore.map(Int.init) ?? 0,
-          range: scoreRange,
-          accessibilityLabel: "Overall confidence"
-        ) { next in
-          store.send(.session(.updateSessionScore(score: next)))
+        StepperRow {
+          FieldLabel("Overall")
+        } stepper: {
+          ScoreStepper(
+            score: summary.sessionScore.map(Int.init) ?? scoreRange.lowerBound,
+            origin: summary.sessionScore == nil ? .notScored : .today,
+            range: scoreRange,
+            accessibilityLabel: "Overall confidence"
+          ) { next in
+            store.send(.session(.updateSessionScore(score: UInt8(clamping: next))))
+          }
+          .accessibilityIdentifier("summary.mark")
         }
       }
     }

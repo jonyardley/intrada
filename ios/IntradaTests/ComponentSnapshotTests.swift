@@ -432,21 +432,6 @@ final class ComponentSnapshotTests: SnapshotTestCase {
     assertFitted(strip)
   }
 
-  func testScoreSelector() {
-    let selectors = ZStack {
-      PaperBackground()
-      VStack(spacing: IntradaSpacing.section) {
-        ForEach([0, 4, 10], id: \.self) { score in
-          ScoreSelector(
-            score: score, range: 1...10, accessibilityLabel: "Confidence for Clair de Lune"
-          ) { _ in }
-        }
-      }
-      .padding(IntradaSpacing.section)
-    }
-    assertFitted(selectors)
-  }
-
   func testScoreStepper() {
     let states: [(Int, ScoreStepper.Origin)] = [
       (4, .lastTime), (5, .today), (6, .suggested), (10, .today), (1, .notScored),

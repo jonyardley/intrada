@@ -1,3 +1,4 @@
+import SharedTypes
 import SwiftUI
 
 /// A number nudged with minus and plus in thin rings (T39), with a word under
@@ -265,6 +266,10 @@ struct ScoreStepper: View {
   }
 
   private var captionTint: Color { isToday ? IntradaColor.ink : IntradaColor.inkSecondary }
+}
+
+extension LimitsView {
+  var scoreRange: ClosedRange<Int> { Int(scoreMin)...Int(scoreMax) }
 }
 
 #if DEBUG

@@ -42,38 +42,6 @@ struct SheetBoundsTests {
     #expect(entrySheet().durationRange == 3...9)
   }
 
-  private func scoreSelector(score: Int) -> ScoreSelector {
-    ScoreSelector(score: score, range: limits.scoreRange, accessibilityLabel: "Confidence") { _ in }
-  }
-
-  @Test func theMarkPillsOfferTheScoresTheCoreAccepts() {
-    #expect(scoreSelector(score: 0).pillValues == [2, 3, 4, 5, 6])
-  }
-
-  @Test func theSpokenMarkIsOutOfTheCoresTopScore() {
-    #expect(scoreSelector(score: 4).spokenValue == "4 of 6")
-  }
-
-  @Test func noConfidenceIsSpokenAsNoneYet() {
-    #expect(scoreSelector(score: 0).spokenValue == "none yet")
-  }
-
-  @Test func aSwipeUpFromUnmarkedLandsOnTheCoresLowestScore() {
-    #expect(scoreSelector(score: 0).markAbove == 2)
-  }
-
-  @Test func aSwipeUpStopsAtTheCoresTopScore() {
-    #expect(scoreSelector(score: 6).markAbove == nil)
-  }
-
-  @Test func aSwipeDownFromTheCoresLowestScoreClears() {
-    #expect(scoreSelector(score: 2).markBelow == nil)
-  }
-
-  @Test func aSwipeDownWithinTheRangeStepsOneMark() {
-    #expect(scoreSelector(score: 4).markBelow == 3)
-  }
-
   @Test func anEntryWithNoPlannedDurationStartsAtTheCoresDefault() {
     #expect(
       EntrySettingsSheet.initialPlannedMinutes(for: .previewGroupedScales, limits: limits) == 7)

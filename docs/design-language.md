@@ -22,7 +22,7 @@ Intrada is a practice notebook for musicians, with an iPhone app. This is the wr
 - Draw a stepper and a single button other than the one primary MarkerButton as ink on the card, so it recedes behind the content it changes.
 - A stepper's minus and plus are ink glyphs inside thin circles, stroked one point in `divider`: about 32 points drawn, with a 44 point tap area. The value sits between them in DM Mono.
 - Never put a white box, a filled panel or a sunken strip round a stepper's minus and plus, or round a single button.
-- The catalogue's own looks stay as they are. Choosing one of a few options is SegmentedPills: a white track with a hairline edge, the chosen pill filled in ink. Giving a mark is ScoreSelector, with its ink filled boxes.
+- The catalogue's own looks stay as they are. Choosing one of a few options is SegmentedPills: a white track with a hairline edge, the chosen pill filled in ink. Giving a mark is ScoreStepper, with its minus and plus.
 - A text field keeps its white FieldCard or FormField look, so it reads as something you can type into.
 - Split rows with a hairline divider (HairlineDivider); never box them.
 - A stepper reads aloud as one adjustable control.
@@ -66,7 +66,6 @@ Plain British English in sentence case. A button starts with a verb, in two or t
 | Surfaces | HairlineDivider | The 1 point line between rows |
 | Actions | MarkerButton | The one call to action on a screen, in the musician's highlighter |
 | Actions | SegmentedPills | Choosing one of two to five options in place |
-| Actions | ScoreSelector | Giving an item, a play or a session its mark |
 | Actions | ScoreStepper | Nudging a key's score from last time, with minus and plus |
 | Actions | DragValue | Setting a tempo or other number by dragging it up or down |
 | Actions | WeekStrip | Picking a day of the week on the Practice home |
