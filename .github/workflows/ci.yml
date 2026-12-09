@@ -502,7 +502,7 @@ jobs:
           xcode-version: ${{ env.SELFHOSTED_XCODE }}
       - name: Fetch the iOS 26.5 runtime the snapshots pin
         run: |
-          if ! xcrun simctl list runtimes | grep -q "iOS 26.5 "; then
+          if ! grep -q "iOS 26.5 " <<<"$(xcrun simctl list runtimes)"; then
             xcodebuild -downloadPlatform iOS -buildVersion 26.5
           fi
       - name: Assert the pinned toolchain
@@ -512,7 +512,7 @@ jobs:
             echo "runner is on $have, this gate expects Xcode $SELFHOSTED_XCODE (#1637)" >&2
             exit 1
           fi
-          if ! xcrun simctl list runtimes | grep -q "iOS 26.5 "; then
+          if ! grep -q "iOS 26.5 " <<<"$(xcrun simctl list runtimes)"; then
             echo "the iOS 26.5 simulator runtime the snapshot references pin is missing" >&2
             exit 1
           fi
