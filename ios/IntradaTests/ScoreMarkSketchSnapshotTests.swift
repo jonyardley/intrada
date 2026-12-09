@@ -4,11 +4,24 @@ import XCTest
 
 @testable import Intrada
 
-/// The three score mark options for #3197, one picture each; deleted with the sketch when the pick is built.
+/// The score mark options for #3197, in order today, A, B, C: the three states, then the screen, then the screen at the largest text. Deleted with the sketch when the pick is built.
 final class ScoreMarkSketchSnapshotTests: SnapshotTestCase {
+  private func screenConfig(height: CGFloat) -> Snapshotting<UIViewController, UIImage> {
+    let traits = UITraitCollection(displayScale: 2)
+    return .image(
+      on: ViewImageConfig(
+        safeArea: .zero, size: CGSize(width: 390, height: height), traits: traits),
+      perceptualPrecision: 0.98, traits: traits)
+  }
+
   func testScoreMarkOptions() {
-    assertFitted(ScoreMarkSketchStates.optionA)
-    assertFitted(ScoreMarkSketchStates.optionB)
-    assertFitted(ScoreMarkSketchStates.optionC)
+    for option in ScoreMarkOption.allCases {
+      assertFitted(ScoreMarkSketchStates(option: option))
+      assertSnapshot(
+        of: host(ScoreMarkSketchScreen(option: option)), as: screenConfig(height: 900))
+      assertSnapshot(
+        of: host(ScoreMarkSketchScreen(option: option).dynamicTypeSize(.xxxLarge)),
+        as: screenConfig(height: 1100))
+    }
   }
 }

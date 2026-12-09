@@ -1,9 +1,10 @@
 #if DEBUG
   import SwiftUI
 
-  // ── Score mark options for #3197: every mark takes a 44 point tap ──
+  // ── Score mark options for #3197: Overall only; per play stays the ScoreStepper ──
 
-  /// What each option shares: the range, the haptic, and the adjustable action of ScoreSelector.
+  private let sketchRange = 1...10
+
   private struct MarkAccess: ViewModifier {
     let score: Int
     let range: ClosedRange<Int>
@@ -30,11 +31,12 @@
     }
   }
 
+  /// Filled is the musician's highlighter with an ink edge, so it never rests on colour alone (T3).
   private struct MarkBox: View {
     let value: Int
     let score: Int
-    let height: CGFloat
     let onSelect: (UInt8?) -> Void
+    @Environment(\.marker) private var marker
 
     var body: some View {
       let filled = score >= value
@@ -44,16 +46,15 @@
       } label: {
         Text("\(value)")
           .font(IntradaFont.badge)
-          .foregroundStyle(filled ? IntradaColor.onAccent : IntradaColor.inkSecondary)
-          .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
+          .foregroundStyle(filled ? IntradaColor.onMarker : IntradaColor.inkSecondary)
+          .frame(maxWidth: .infinity, minHeight: 44, maxHeight: 44)
           .background(
             RoundedRectangle(cornerRadius: IntradaRadius.card)
-              .fill(filled ? AnyShapeStyle(IntradaColor.accent) : AnyShapeStyle(Color.clear))
+              .fill(filled ? marker : Color.clear)
           )
           .overlay(
             RoundedRectangle(cornerRadius: IntradaRadius.card)
-              .strokeBorder(IntradaColor.divider, lineWidth: 1.5)
-              .opacity(filled ? 0 : 1)
+              .strokeBorder(filled ? IntradaColor.ink : IntradaColor.divider, lineWidth: 1.5)
           )
           .contentShape(Rectangle())
       }
@@ -61,70 +62,73 @@
     }
   }
 
-  /// A. Ten boxes in one row, 44 tall. Each is about 32 wide drawn.
+  /// A. Ten boxes in one row, 44 tall and about 32 wide.
   struct ScoreMarksTallRow: View {
     let score: Int
-    let range: ClosedRange<Int>
     let label: String
     var onSelect: (UInt8?) -> Void = { _ in }
 
     var body: some View {
       HStack(spacing: IntradaSpacing.xSmall) {
-        ForEach(Array(range), id: \.self) {
-          MarkBox(value: $0, score: score, height: 44, onSelect: onSelect)
+        ForEach(Array(sketchRange), id: \.self) {
+          MarkBox(value: $0, score: score, onSelect: onSelect)
         }
       }
-      .modifier(MarkAccess(score: score, range: range, label: label, onSelect: onSelect))
+      .modifier(MarkAccess(score: score, range: sketchRange, label: label, onSelect: onSelect))
     }
   }
 
-  /// B. Two rows of five, each at least 44 by 44.
+  /// B. Two rows of five, each about 65 by 44.
   struct ScoreMarksTwoRows: View {
     let score: Int
-    let range: ClosedRange<Int>
     let label: String
     var onSelect: (UInt8?) -> Void = { _ in }
 
     var body: some View {
-      let marks = Array(range)
-      let half = (marks.count + 1) / 2
       VStack(spacing: IntradaSpacing.controlGap) {
-        ForEach([Array(marks.prefix(half)), Array(marks.dropFirst(half))], id: \.self) { row in
+        ForEach([[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]], id: \.self) { row in
           HStack(spacing: IntradaSpacing.controlGap) {
-            ForEach(row, id: \.self) {
-              MarkBox(value: $0, score: score, height: 44, onSelect: onSelect)
-            }
+            ForEach(row, id: \.self) { MarkBox(value: $0, score: score, onSelect: onSelect) }
           }
         }
       }
-      .modifier(MarkAccess(score: score, range: range, label: label, onSelect: onSelect))
+      .modifier(MarkAccess(score: score, range: sketchRange, label: label, onSelect: onSelect))
     }
   }
 
-  /// C. A slider with the chosen mark in a ScoreRing beside it. Touch down or drag anywhere on
-  /// the 44 tall track to pick the nearest mark; a Clear button replaces tap-to-clear.
+  /// C. A slider with the mark in a ScoreRing. The touch sets the nearest mark at once, which on a
+  /// scrolling screen means a scroll that starts on the track can set a score.
   struct ScoreMarksSlider: View {
     let score: Int
-    let range: ClosedRange<Int>
     let label: String
     var onSelect: (UInt8?) -> Void = { _ in }
 
+    @Environment(\.marker) private var marker
     private let thumb: CGFloat = 28
+    private let range = sketchRange
 
     var body: some View {
-      VStack(alignment: .trailing, spacing: 0) {
+      VStack(spacing: 0) {
         HStack(spacing: IntradaSpacing.card) {
           ScoreRing(score: score == 0 ? nil : score, size: 64)
           track.frame(height: 64)
         }
-        Button("Clear") {
-          Haptic.selection.play()
-          onSelect(nil)
+        HStack {
+          if score == 0 {
+            Text("not scored")
+              .font(IntradaFont.small)
+              .foregroundStyle(IntradaColor.inkSecondary)
+          }
+          Spacer()
+          Button("Clear") {
+            Haptic.selection.play()
+            onSelect(nil)
+          }
+          .font(IntradaFont.small)
+          .foregroundStyle(score == 0 ? IntradaColor.inkSecondary : IntradaColor.ink)
+          .disabled(score == 0)
+          .frame(minWidth: 44, minHeight: 44)
         }
-        .font(IntradaFont.small)
-        .foregroundStyle(score == 0 ? IntradaColor.inkSecondary : IntradaColor.ink)
-        .disabled(score == 0)
-        .frame(minWidth: 44, minHeight: 44)
       }
       .modifier(MarkAccess(score: score, range: range, label: label, onSelect: onSelect))
     }
@@ -134,31 +138,31 @@
         let steps = CGFloat(range.count - 1)
         let usable = geo.size.width - thumb
         let x = { (mark: Int) in thumb / 2 + usable * CGFloat(mark - range.lowerBound) / steps }
+        let midY = geo.size.height / 2
         ZStack(alignment: .leading) {
           Capsule().fill(IntradaColor.divider).frame(height: 4)
           if score > 0 {
-            Capsule().fill(IntradaColor.accent)
-              .frame(width: x(score), height: 4)
+            Capsule().fill(IntradaColor.ink).frame(width: x(score), height: 4)
           }
           ForEach(Array(range), id: \.self) { mark in
             Circle()
               .fill(score >= mark && score > 0 ? IntradaColor.onAccent : IntradaColor.divider)
               .frame(width: 4, height: 4)
-              .position(x: x(mark), y: geo.size.height / 2)
+              .position(x: x(mark), y: midY)
           }
-          if score > 0 {
-            Circle().fill(IntradaColor.accent)
-              .frame(width: thumb, height: thumb)
-              .position(x: x(score), y: geo.size.height / 2)
-          }
+          Circle()
+            .fill(score > 0 ? marker : IntradaColor.cardFill)
+            .overlay(Circle().strokeBorder(IntradaColor.ink, lineWidth: 1.5))
+            .frame(width: thumb, height: thumb)
+            .position(x: x(score > 0 ? score : range.lowerBound), y: midY)
         }
         .frame(maxHeight: .infinity)
         .contentShape(Rectangle())
         .gesture(
           DragGesture(minimumDistance: 0).onChanged { drag in
             let raw = (drag.location.x - thumb / 2) / usable * steps
-            let mark = range.lowerBound + Int(raw.rounded())
-            let next = min(max(mark, range.lowerBound), range.upperBound)
+            let next = min(
+              max(range.lowerBound + Int(raw.rounded()), range.lowerBound), range.upperBound)
             guard next != score else { return }
             Haptic.selection.play()
             onSelect(UInt8(next))
@@ -168,85 +172,114 @@
     }
   }
 
-  // ── The states each option is drawn in ──
+  // ── In place on Session complete ──
 
-  struct ScoreMarkSketchStates<Mark: View>: View {
-    let mark: (Int, String) -> Mark
+  enum ScoreMarkOption: CaseIterable {
+    case today, tallRow, twoRows, slider
+
+    @ViewBuilder func control(score: Int) -> some View {
+      let label = "Overall confidence"
+      switch self {
+      case .today:
+        ScoreSelector(score: score, range: sketchRange, accessibilityLabel: label) { _ in }
+      case .tallRow: ScoreMarksTallRow(score: score, label: label)
+      case .twoRows: ScoreMarksTwoRows(score: score, label: label)
+      case .slider: ScoreMarksSlider(score: score, label: label)
+      }
+    }
+  }
+
+  /// Just the Overall row in three states, for the states picture.
+  struct ScoreMarkSketchStates: View {
+    let option: ScoreMarkOption
 
     var body: some View {
       VStack(alignment: .leading, spacing: IntradaSpacing.section) {
-        state("Overall, not scored") { overall(0) }
-        state("Overall, mark 4") { overall(4) }
-        state("Overall, top mark 10") { overall(10) }
-        state("Confidence under a long piece title, mark 4") { perPlay }
+        ForEach([(0, "Not scored"), (4, "Mark 4"), (10, "Top mark 10")], id: \.0) { score, title in
+          VStack(alignment: .leading, spacing: IntradaSpacing.small) {
+            Text(title).font(IntradaFont.small).foregroundStyle(IntradaColor.inkSecondary)
+            VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
+              FieldLabel("Overall")
+              option.control(score: score)
+            }
+          }
+        }
       }
       .padding(IntradaSpacing.card)
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(PaperBackground())
+      .marker(.coral)
     }
+  }
 
-    private func overall(_ score: Int) -> some View {
-      VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
-        FieldLabel("Overall")
-        mark(score, "Overall confidence")
-      }
-    }
+  /// The screen from its title down: a play's stepper, the session note, Overall, Save and Discard.
+  struct ScoreMarkSketchScreen: View {
+    let option: ScoreMarkOption
+    var score = 4
 
-    private var perPlay: some View {
-      VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
-        HStack(alignment: .top) {
-          Text("Nocturne in E flat major, Opus 9 number 2, slow movement")
-            .font(IntradaFont.bodyMedium)
-            .foregroundStyle(IntradaColor.ink)
-            .fixedSize(horizontal: false, vertical: true)
-          Spacer()
-          Text("12m 40s")
-            .font(IntradaFont.figure)
-            .foregroundStyle(IntradaColor.inkSecondary)
+    var body: some View {
+      ScreenScaffold(title: "Session complete") {
+        ScrollView {
+          VStack(alignment: .leading, spacing: IntradaSpacing.section) {
+            VStack(alignment: .leading, spacing: IntradaSpacing.xSmall) {
+              Text("12m 40s").font(IntradaFont.pageTitle).foregroundStyle(IntradaColor.ink)
+              Text("1 of 2 · ended early")
+                .font(IntradaFont.secondary).foregroundStyle(IntradaColor.inkSecondary)
+            }
+            VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+              SectionTitle("What you played")
+              VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
+                HStack(alignment: .top) {
+                  Text("Nocturne in E flat major, Opus 9 number 2, slow movement")
+                    .font(IntradaFont.bodyMedium).foregroundStyle(IntradaColor.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                  Spacer()
+                  Text("12m 40s").font(IntradaFont.figure).foregroundStyle(
+                    IntradaColor.inkSecondary)
+                }
+                Text("Piece").font(IntradaFont.small).foregroundStyle(IntradaColor.inkSecondary)
+                StepperRow {
+                  StepperRowLabel("Confidence")
+                } stepper: {
+                  ScoreStepper(
+                    score: 3, origin: .today, range: sketchRange,
+                    accessibilityLabel: "Confidence for the Nocturne"
+                  ) { _ in }
+                }
+                Text("Add a note").font(IntradaFont.small).foregroundStyle(IntradaColor.accent)
+                  .frame(minHeight: 44, alignment: .leading)
+              }
+            }
+            Text("A note on the whole session…")
+              .font(IntradaFont.body).foregroundStyle(IntradaColor.inkSecondary)
+              .frame(maxWidth: .infinity, minHeight: 56, alignment: .topLeading)
+              .padding(IntradaSpacing.cardCompact)
+              .background(IntradaColor.cardFill)
+              .clipShape(RoundedRectangle(cornerRadius: IntradaRadius.card))
+              .overlay(
+                RoundedRectangle(cornerRadius: IntradaRadius.card)
+                  .stroke(IntradaColor.hairline, lineWidth: 1))
+            VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
+              FieldLabel("Overall")
+              option.control(score: score)
+            }
+            VStack(spacing: IntradaSpacing.controlGap) {
+              MarkerButton("Save session") {}
+              Text("Discard").font(IntradaFont.bodyMedium).foregroundStyle(
+                IntradaColor.inkSecondary)
+            }
+          }
+          .padding(IntradaSpacing.card)
         }
-        Text("Piece")
-          .font(IntradaFont.small)
-          .foregroundStyle(IntradaColor.inkSecondary)
-        Text("Confidence")
-          .font(IntradaFont.bodyMedium)
-          .foregroundStyle(IntradaColor.ink)
-        mark(4, "Confidence for the Nocturne")
-        Text("Add a note")
-          .font(IntradaFont.small)
-          .foregroundStyle(IntradaColor.accent)
-          .frame(minHeight: 44, alignment: .leading)
       }
-    }
-
-    private func state(_ title: String, @ViewBuilder _ content: () -> some View) -> some View {
-      VStack(alignment: .leading, spacing: IntradaSpacing.small) {
-        Text(title)
-          .font(IntradaFont.small)
-          .foregroundStyle(IntradaColor.inkSecondary)
-        content()
-      }
+      .marker(.coral)
     }
   }
 
-  extension ScoreMarkSketchStates where Mark == ScoreMarksTallRow {
-    static var optionA: ScoreMarkSketchStates<ScoreMarksTallRow> {
-      .init { ScoreMarksTallRow(score: $0, range: 1...10, label: $1) }
-    }
+  #Preview("A. Taller boxes in one row") { ScoreMarkSketchScreen(option: .tallRow) }
+  #Preview("B. Two rows of five") { ScoreMarkSketchScreen(option: .twoRows) }
+  #Preview("C. Slider, not scored") { ScoreMarkSketchScreen(option: .slider, score: 0) }
+  #Preview("C. Slider, largest text") {
+    ScoreMarkSketchScreen(option: .slider).dynamicTypeSize(.xxxLarge)
   }
-
-  extension ScoreMarkSketchStates where Mark == ScoreMarksTwoRows {
-    static var optionB: ScoreMarkSketchStates<ScoreMarksTwoRows> {
-      .init { ScoreMarksTwoRows(score: $0, range: 1...10, label: $1) }
-    }
-  }
-
-  extension ScoreMarkSketchStates where Mark == ScoreMarksSlider {
-    static var optionC: ScoreMarkSketchStates<ScoreMarksSlider> {
-      .init { ScoreMarksSlider(score: $0, range: 1...10, label: $1) }
-    }
-  }
-
-  #Preview("A. Taller boxes in one row") { ScoreMarkSketchStates.optionA }
-  #Preview("B. Two rows of five") { ScoreMarkSketchStates.optionB }
-  #Preview("C. Slider with the mark shown large") { ScoreMarkSketchStates.optionC }
 #endif
