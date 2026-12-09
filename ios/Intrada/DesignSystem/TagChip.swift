@@ -26,7 +26,7 @@ struct TagChip: View {
             .onTapGesture(perform: onRemove)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(text)
-            // `.isButton` so VoiceOver advertises the tap as activatable — a bare
+            // `.isButton` so VoiceOver advertises the tap as activatable; a bare
             // onTapGesture isn't surfaced reliably (matches the KeyPicker convention).
             .accessibilityAddTraits(.isButton)
             .accessibilityHint("Double tap to remove")
