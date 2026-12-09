@@ -78,7 +78,7 @@
           ConsistencyWeekView(
             label: "Now", minutes: 82, isCurrent: true, spoken: "This week: 82 minutes"),
         ],
-        bestWeek: "best week · 95m",
+        bestWeek: "Best week · 95m",
         overallMastery: 3.4,
         topMover: ScoreChange(
           itemId: "exercise-1", itemTitle: "Hanon No. 1", previousScore: 2,
