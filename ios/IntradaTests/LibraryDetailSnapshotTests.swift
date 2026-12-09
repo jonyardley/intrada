@@ -110,8 +110,17 @@ final class LibraryDetailSnapshotTests: SnapshotTestCase {
     assertSnapshot(of: relatedExercisesCard(editing: true), as: config)
   }
 
-  private func relatedExercisesCard(editing: Bool) -> UIViewController {
-    let item = LibraryItemView.previewDetailWithLinkedExercises
+  // #3197: the 44 point move and remove taps share the row with the title.
+  func testRelatedExercisesCardEditingLongTitle() {
+    assertSnapshot(of: relatedExercisesCard(editing: true, longTitle: true), as: config)
+  }
+
+  private func relatedExercisesCard(editing: Bool, longTitle: Bool = false) -> UIViewController {
+    var item = LibraryItemView.previewDetailWithLinkedExercises
+    if longTitle {
+      item.linkedExercises[0].title =
+        "Hanon No. 1 The Virtuoso Pianist in Sixty Exercises for the Acquirement of Agility"
+    }
     let card = NavigationStack {
       ZStack {
         PaperBackground()

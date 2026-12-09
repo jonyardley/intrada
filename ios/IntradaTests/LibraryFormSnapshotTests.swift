@@ -235,6 +235,20 @@ final class LibraryFormSnapshotTests: SnapshotTestCase {
     assertSnapshot(of: host(fields), as: config)
   }
 
+  // #3197: a removable chip keeps its 44 point tap area and still truncates in a narrow slot.
+  func testTagChipLongTagNarrow() {
+    let fields = ZStack {
+      PaperBackground()
+      VStack(alignment: .leading, spacing: 16) {
+        TagChip("an-extremely-long-tag-name-that-cannot-fit-in-this-narrow-slot", onRemove: {})
+          .frame(width: 160)
+        TagChip("jazz", onRemove: {})
+      }
+      .padding(16)
+    }
+    assertSnapshot(of: host(fields), as: config)
+  }
+
   func testLinkedExercisePicker() {
     // Three exercises; the first is already related (pre-selected → check), the
     // rest show the outlined add control.

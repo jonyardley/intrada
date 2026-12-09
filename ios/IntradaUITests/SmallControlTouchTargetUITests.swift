@@ -28,6 +28,14 @@ final class SmallControlTouchTargetUITests: XCTestCase {
     edit.tap()
     app.assertTouchTargets(
       ["libraryDetail.moveUp", "libraryDetail.moveDown", "libraryDetail.removeRelated"])
+    for id in ["libraryDetail.moveUp", "libraryDetail.moveDown", "libraryDetail.removeRelated"] {
+      let rows = app.descendants(matching: .any).matching(identifier: id).allElementsBoundByIndex
+        .map(\.frame).sorted { $0.minY < $1.minY }
+      for (above, below) in zip(rows, rows.dropFirst()) {
+        XCTAssertLessThanOrEqual(
+          above.maxY, below.minY + 0.5, "\(id): a row's tap area must not reach the next row's")
+      }
+    }
   }
 
   func testTagChipIsAtLeast44Points() {

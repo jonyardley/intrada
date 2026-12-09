@@ -259,7 +259,7 @@ struct SessionSummaryScreen: View {
     Group {
       if let scoreRange {
         StepperRow {
-          FieldLabel("Overall")
+          StepperRowLabel("Overall")
         } stepper: {
           ScoreStepper(
             score: summary.sessionScore.map(Int.init) ?? scoreRange.lowerBound,

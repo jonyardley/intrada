@@ -25,12 +25,11 @@ private struct TapTargetLayout: Layout {
   func placeSubviews(
     in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
   ) {
-    let drawn = subviews[1].sizeThatFits(.unspecified)
     let target = ProposedViewSize(
-      width: max(drawn.width, minimumTapTarget), height: max(drawn.height, minimumTapTarget))
+      width: max(bounds.width, minimumTapTarget), height: max(bounds.height, minimumTapTarget))
     let centre = CGPoint(x: bounds.midX, y: bounds.midY)
     subviews[0].place(at: centre, anchor: .center, proposal: target)
-    subviews[1].place(at: centre, anchor: .center, proposal: .unspecified)
+    subviews[1].place(at: centre, anchor: .center, proposal: ProposedViewSize(bounds.size))
   }
 }
 
