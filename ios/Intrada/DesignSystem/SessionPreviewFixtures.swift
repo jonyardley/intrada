@@ -3,7 +3,7 @@
   import SharedTypes
 
   func previewMetaParts(_ duration: String, tempo: UInt16? = nil) -> [String] {
-    [duration] + [tempo.map { "\($0) bpm" }].compactMap { $0 }
+    [duration] + [tempo.map { "♩\u{00A0}=\u{00A0}\($0)" }].compactMap { $0 }
   }
 
   extension ActiveRecordView {
