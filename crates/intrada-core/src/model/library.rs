@@ -372,7 +372,7 @@ mod tests {
             key_label: Some("C minor".to_string()),
             tempo_marking: Some("Allegro".to_string()),
             tempo_bpm: Some(132),
-            tempo_line: Some("Allegro · ♩ = 132".to_string()),
+            tempo_line: Some("Allegro · ♩\u{a0}=\u{a0}132".to_string()),
             tempo_line_spoken: Some("Allegro, 132 beats per minute".to_string()),
             practice: None,
             piece_context_score: Some(7),

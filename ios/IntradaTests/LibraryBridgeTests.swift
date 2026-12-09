@@ -201,13 +201,13 @@ final class LibraryBridgeTests: XCTestCase {
   /// A stub bridge cannot see a skewed `TempoInput` decode (#846, #2224).
   func testClickTempoWordsComeFromTheCore() {
     let words = clickTempoWords(bpm: 168, unit: 8)
-    XCTAssertEqual(words.text, "♪ = 168")
+    XCTAssertEqual(words.text, "♪\u{00A0}=\u{00A0}168")
     XCTAssertEqual(words.spoken, "168 quaver beats per minute")
   }
 
   func testDeclaredTempoWordsComeFromTheCore() {
     let words = declaredTempoWords(bpm: 66)
-    XCTAssertEqual(words.text, "♩ = 66")
+    XCTAssertEqual(words.text, "♩\u{00A0}=\u{00A0}66")
     XCTAssertEqual(words.spoken, "66 beats per minute")
   }
 
@@ -230,7 +230,7 @@ final class LibraryBridgeTests: XCTestCase {
     }
     XCTAssertEqual(saved.map(\.tempo), [Tempo(marking: nil, bpm: 92)])
     XCTAssertNil(try bridge.rendered().error)
-    XCTAssertEqual(try bridge.rendered().items.first?.tempoLine, "♩ = 92")
+    XCTAssertEqual(try bridge.rendered().items.first?.tempoLine, "♩\u{00A0}=\u{00A0}92")
 
     _ = try add("Etude", "12a")
     let refused = try bridge.rendered()

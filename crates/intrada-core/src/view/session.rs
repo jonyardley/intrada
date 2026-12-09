@@ -5,6 +5,7 @@ use chrono::{DateTime, Utc};
 use crate::analytics::{LocalClock, ScoreChange};
 use crate::domain::item::{Item, ItemKind};
 use crate::domain::key::Key;
+use crate::domain::metre::Metre;
 use crate::domain::practice_defaults::PracticeDefaults;
 use crate::domain::session::{
     self as session, reads_as, ActiveSession, ClickState, EntryStatus, Play, PlayWay,
@@ -168,11 +169,13 @@ pub fn play_to_view(play: &Play, entry: &SetlistEntry, labels: &PlayLabels) -> P
 fn play_meta_parts(play: &Play) -> Vec<String> {
     let mut parts = vec![format_duration_display(play.seconds)];
     if let Some(crotchets) = play.achieved_tempo {
-        let tempo = play
+        let (bpm, unit) = play
             .click_pattern
             .as_ref()
-            .map_or(crotchets, |click| click.metre.displayed_bpm(crotchets));
-        parts.push(format!("{tempo} bpm"));
+            .map_or((crotchets, Metre::default().unit), |click| {
+                (click.metre.displayed_bpm(crotchets), click.metre.unit)
+            });
+        parts.push(tempo_words::click_readout(bpm, unit).text);
     }
     parts
 }
@@ -1667,7 +1670,7 @@ mod tests {
         assert_eq!(view.current_item_tempo_bpm, Some(132));
         assert_eq!(
             view.current_item_tempo_line.as_deref(),
-            Some("Allegro · ♩ = 132")
+            Some("Allegro · ♩\u{a0}=\u{a0}132")
         );
         assert_eq!(
             view.current_item_tempo_line_spoken.as_deref(),
@@ -1700,7 +1703,10 @@ mod tests {
             &PracticeDefaults::default(),
             &[],
         );
-        assert_eq!(view.current_item_tempo_line.as_deref(), Some("♪ = 176"));
+        assert_eq!(
+            view.current_item_tempo_line.as_deref(),
+            Some("♪\u{a0}=\u{a0}176")
+        );
     }
 
     #[test]
@@ -2317,7 +2323,7 @@ mod tests {
         type Row = (Option<u16>, Option<u8>, &'static [&'static str]);
         let table: &[Row] = &[
             (None, None, &["4m 0s"]),
-            (Some(92), None, &["4m 0s", "92 bpm"]),
+            (Some(92), None, &["4m 0s", "♩\u{a0}=\u{a0}92"]),
             (None, Some(6), &["4m 0s"]),
         ];
         let entry = make_entry("e1", "i1", "Scale", 0);
@@ -2426,7 +2432,7 @@ mod tests {
             label: Some("Coda · E\u{266d} major · Hands separately".to_string()),
             seconds: 180,
             duration_display: "3m 0s".to_string(),
-            meta_parts: vec!["3m 0s".to_string(), "84 bpm".to_string()],
+            meta_parts: vec!["3m 0s".to_string(), "♩\u{a0}=\u{a0}84".to_string()],
             achieved_tempo: Some(84),
             click_pattern: Some(ClickState {
                 metre: crate::domain::Metre {
@@ -2481,7 +2487,10 @@ mod tests {
             sounding: 0b001001,
         };
         let entry = SetlistEntry::fixture();
-        for (click, expected) in [(Some(six_eight), "176 bpm"), (None, "88 bpm")] {
+        for (click, expected) in [
+            (Some(six_eight), "♪\u{a0}=\u{a0}176"),
+            (None, "♩\u{a0}=\u{a0}88"),
+        ] {
             let play = Play {
                 seconds: 240,
                 achieved_tempo: Some(88),

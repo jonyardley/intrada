@@ -231,7 +231,7 @@ fn parse_chord(token: &str, bar_no: usize) -> Result<ChordSymbol, ChartParseErro
         .next()
         .ok_or_else(|| err("Empty chord.".to_string()))?;
     let mut root =
-        letter_pc(first).ok_or_else(|| err(format!("\"{first}\" isn't a note name (A–G).")))?;
+        letter_pc(first).ok_or_else(|| err(format!("“{first}” isn’t a note name (A to G).")))?;
 
     // Root accidentals: the char(s) right after the root letter. No quality
     // token starts with `#`/`b`, so a leading accidental is unambiguous — this
@@ -280,7 +280,7 @@ fn parse_bass(b: &str, bar_no: usize, raw: &str) -> Result<u8, ChartParseError> 
     let mut pc = letter_pc(first).ok_or(ChartParseError {
         bar: bar_no,
         token: raw.to_string(),
-        message: format!("\"{first}\" isn't a bass note (A–G)."),
+        message: format!("“{first}” isn’t a bass note (A to G)."),
     })?;
     for c in chars {
         match c {
@@ -790,7 +790,7 @@ mod tests {
         let err = parse_chart("| Cm7 | F7 | Hm7b5 |", key("C major")).unwrap_err();
         assert_eq!(err.bar, 3);
         assert_eq!(err.token, "Hm7b5");
-        assert!(err.message.contains("isn't a note name"));
+        assert_eq!(err.message, "“H” isn’t a note name (A to G).");
     }
 
     #[test]

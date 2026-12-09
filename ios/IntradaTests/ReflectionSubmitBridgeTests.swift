@@ -103,7 +103,7 @@ struct ReflectionSubmitBridgeTests {
     _ = try bridge.resolve(write.id, persistenceOutput: .ack)
     let trend = try #require(try bridge.rendered().items.first?.practice?.tempoTrend)
     #expect(trend.chip == nil)
-    #expect(trend.caption == "Measured once, at ♩ = 96 · no trend yet")
+    #expect(trend.caption == "Measured once, at ♩\u{00A0}=\u{00A0}96 · no trend yet")
     #expect(trend.spoken == "Measured tempo, measured once at 96 beats per minute, no trend yet")
   }
 

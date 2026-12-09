@@ -1308,7 +1308,7 @@ final class SessionBridgeTests: XCTestCase {
     XCTAssertFalse(play.durationDisplay.isEmpty)
     XCTAssertEqual(play.score, 6)
     XCTAssertEqual(
-      play.metaParts, [play.durationDisplay, "176 bpm"],
+      play.metaParts, [play.durationDisplay, "♪\u{00A0}=\u{00A0}176"],
       "read in the quavers the metronome counted (#2543)")
     XCTAssertEqual(play.achievedTempo, 88, "176 quavers halves to 88 crotchets")
     XCTAssertEqual(play.tempoDisplay, 176, "and reads back in the click's quavers")
@@ -1514,6 +1514,6 @@ final class SessionBridgeTests: XCTestCase {
     XCTAssertEqual(weeks.map(\.label), ["W1", "W2", "W3", "W4", "Now"])
     XCTAssertEqual(weeks.last?.isCurrent, true)
     XCTAssertEqual(weeks.last?.spoken, "This week: \(weeks.last?.minutes ?? 0) minutes")
-    XCTAssertEqual(view.analytics?.bestWeek.hasPrefix("best week · "), true)
+    XCTAssertEqual(view.analytics?.bestWeek.hasPrefix("Best week · "), true)
   }
 }

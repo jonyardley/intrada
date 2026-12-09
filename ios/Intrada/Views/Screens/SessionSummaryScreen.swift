@@ -213,8 +213,8 @@ struct SessionSummaryScreen: View {
     if unfinished { return "Saved for next time" }
     var parts = [entry.itemType.label]
     // With several variations the tempo belongs to the row that measured it.
-    if entry.plays.count == 1, let tempo = entry.plays[0].achievedTempo {
-      parts.append("\(tempo) bpm")
+    if entry.plays.count == 1 {
+      parts.append(contentsOf: entry.plays[0].metaParts.dropFirst())
     }
     return parts.joined(separator: " · ")
   }

@@ -19,7 +19,7 @@ pub struct PlayView {
     pub label: Option<String>,
     pub seconds: u64,
     pub duration_display: String,
-    /// "4m 0s", "92 bpm": only what this play recorded, the duration always
+    /// "4m 0s", "♩ = 92": only what this play recorded, the duration always
     /// first, since rows that show it elsewhere drop it (#2515).
     pub meta_parts: Vec<String>,
     pub achieved_tempo: Option<u16>,
