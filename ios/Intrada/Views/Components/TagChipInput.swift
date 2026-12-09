@@ -37,6 +37,7 @@ struct TagChipInput: View {
           .focused($focused)
           .submitLabel(.done)
           .onSubmit { add(draft) }
+          .accessibilityIdentifier("itemForm.tagInput")
           .accessibilityHint(FaultMark.spoken(faulted))
       }
       .padding(.vertical, 10)

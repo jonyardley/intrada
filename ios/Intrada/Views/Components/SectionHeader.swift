@@ -61,14 +61,16 @@ struct SectionHeader: View {
 
   @ViewBuilder private var actionButton: some View {
     if let action {
-      Button(action.title, action: action.perform)
-        .font(IntradaFont.bodyMedium)
-        .foregroundStyle(IntradaColor.accent)
-        .disabled(action.isDisabled)
-        .opacity(action.isDisabled ? 0 : 1)
-        .accessibilityLabel(action.accessibilityLabel ?? action.title)
-        .accessibilityHidden(action.isDisabled)
-        .accessibilityIdentifier(action.identifier ?? "")
+      TapButton(action: action.perform) {
+        Text(action.title)
+          .font(IntradaFont.button)
+          .foregroundStyle(IntradaColor.accent)
+      }
+      .disabled(action.isDisabled)
+      .opacity(action.isDisabled ? 0 : 1)
+      .accessibilityLabel(action.accessibilityLabel ?? action.title)
+      .accessibilityHidden(action.isDisabled)
+      .accessibilityIdentifier(action.identifier ?? "")
     }
   }
 
