@@ -1,6 +1,6 @@
 import XCTest
 
-/// #3197: the related exercise buttons, the tag chip and a section header action keep a 44 by 44 point tap area.
+/// #3197: the related exercise handle and remove button, the tag chip and a section header action keep a 44 by 44 point tap area.
 @MainActor
 final class SmallControlTouchTargetUITests: XCTestCase {
   override func setUp() {
@@ -26,9 +26,8 @@ final class SmallControlTouchTargetUITests: XCTestCase {
     for _ in 0..<4 where !edit.isHittable { app.swipeUp() }
     app.assertTouchTargets(["libraryDetail.relatedEdit"])
     edit.tap()
-    app.assertTouchTargets(
-      ["libraryDetail.moveUp", "libraryDetail.moveDown", "libraryDetail.removeRelated"])
-    for id in ["libraryDetail.moveUp", "libraryDetail.moveDown", "libraryDetail.removeRelated"] {
+    app.assertTouchTargets(["libraryDetail.reorder", "libraryDetail.removeRelated"])
+    for id in ["libraryDetail.reorder", "libraryDetail.removeRelated"] {
       let rows = app.descendants(matching: .any).matching(identifier: id).allElementsBoundByIndex
         .map(\.frame).sorted { $0.minY < $1.minY }
       for (above, below) in zip(rows, rows.dropFirst()) {

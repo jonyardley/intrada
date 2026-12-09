@@ -8,6 +8,7 @@ struct RelatedExercisesCard: View {
   let onShowSuggestions: () -> Void
 
   @Environment(Store.self) private var store
+  @State private var drag = DragReorder<String>()
 
   var body: some View {
     VStack(spacing: 0) {
@@ -69,15 +70,12 @@ struct RelatedExercisesCard: View {
   @ViewBuilder private var rows: some View {
     if editing {
       ForEach(Array(item.linkedExercises.enumerated()), id: \.element.id) { index, exercise in
-        if index > 0 {
-          HairlineDivider()
-        }
         LinkedExerciseEditRow(
           exercise: exercise,
-          isFirst: index == 0,
-          isLast: index == item.linkedExercises.count - 1,
-          onMoveUp: { moveExercise(at: index, by: -1) },
-          onMoveDown: { moveExercise(at: index, by: 1) },
+          showsDivider: index > 0,
+          drag: drag,
+          ids: { liveExercises.map(\.id) },
+          onMove: { moveExercise(id: exercise.id, by: $0) },
           onRemove: { removeExercise(id: exercise.id) })
       }
     } else {
@@ -187,17 +185,22 @@ struct RelatedExercisesCard: View {
     "From the chord chart: \(suggestionHeadline(preview)) · \(suggestionSubtitle(preview))"
   }
 
-  private func moveExercise(at index: Int, by delta: Int) {
-    let dest = index + delta
-    guard item.linkedExercises.indices.contains(index), dest >= 0,
-      dest < item.linkedExercises.count
+  // A drag moves several rows inside one gesture update, before the screen
+  // above has handed this card the new item, so the order is read from the store.
+  private var liveExercises: [LinkedExerciseView] {
+    store.libraryRows.first { $0.id == item.id }?.linkedExercises ?? item.linkedExercises
+  }
+
+  private func moveExercise(id: String, by delta: Int) {
+    let exercises = liveExercises
+    guard let index = exercises.firstIndex(where: { $0.id == id }),
+      exercises.indices.contains(index + delta)
     else { return }
     store.send(
       .item(
         .changePieceLink(
           pieceId: item.id,
-          change: .move(exerciseId: item.linkedExercises[index].id, to: UInt64(dest)))),
-      onSuccess: .selection)
+          change: .move(exerciseId: id, to: UInt64(index + delta)))))
   }
 
   private func removeExercise(id: String) {
@@ -261,40 +264,43 @@ private struct LinkedExerciseRow: View {
   }
 }
 
-/// Edit-mode row: remove button + title + meta + up/down move buttons (VoiceOver-accessible reorder).
+/// Edit-mode row: drag handle + title + meta + remove button. VoiceOver reorders
+/// with the handle's Move up and Move down actions, as on the variation rows.
 private struct LinkedExerciseEditRow: View {
   let exercise: LinkedExerciseView
-  let isFirst: Bool
-  let isLast: Bool
-  let onMoveUp: () -> Void
-  let onMoveDown: () -> Void
+  let showsDivider: Bool
+  let drag: DragReorder<String>
+  let ids: () -> [String]
+  let onMove: (Int) -> Void
   let onRemove: () -> Void
 
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
   var body: some View {
-    HStack(spacing: IntradaSpacing.cardCompact) {
-      LinkedExerciseTitle(exercise: exercise)
-      HStack(spacing: 0) {
-        TapButton(keepingLayout: .vertical, action: onMoveUp) {
-          Image(systemName: "chevron.up")
-            .imageScale(.small)
-            .font(IntradaFont.secondary)
-            .foregroundStyle(isFirst ? IntradaColor.inkFainter : IntradaColor.inkSecondary)
-        }
-        .buttonStyle(.plain)
-        .disabled(isFirst)
-        .accessibilityLabel("Move \(exercise.title) up")
-        .accessibilityIdentifier("libraryDetail.moveUp")
-        TapButton(keepingLayout: .vertical, action: onMoveDown) {
-          Image(systemName: "chevron.down")
-            .imageScale(.small)
-            .font(IntradaFont.secondary)
-            .foregroundStyle(isLast ? IntradaColor.inkFainter : IntradaColor.inkSecondary)
-        }
-        .buttonStyle(.plain)
-        .disabled(isLast)
-        .accessibilityLabel("Move \(exercise.title) down")
-        .accessibilityIdentifier("libraryDetail.moveDown")
-        TapButton(keepingLayout: .vertical, action: onRemove) {
+    let isDragged = drag.dragged == exercise.id
+    VStack(spacing: 0) {
+      if showsDivider {
+        HairlineDivider()
+      }
+      HStack(spacing: IntradaSpacing.cardCompact) {
+        TapTargetFrame(
+          drawn: { handle(isDragged: isDragged) },
+          control: { drawn in
+            drawn
+              .tapTarget()
+              .gesture(
+                drag.gesture(for: exercise.id, ids: ids, reduceMotion: reduceMotion) { _, step in
+                  onMove(step)
+                }
+              )
+              .accessibilityLabel("Reorder \(exercise.title)")
+              .accessibilityHint("Drag to change this exercise's position")
+              .accessibilityIdentifier("libraryDetail.reorder")
+              .accessibilityAction(named: "Move up") { onMove(-1) }
+              .accessibilityAction(named: "Move down") { onMove(1) }
+          })
+        LinkedExerciseTitle(exercise: exercise)
+        TapButton(action: onRemove) {
           Image(systemName: "minus.circle")
             .font(IntradaFont.bodyMedium)
             .foregroundStyle(IntradaColor.danger)
@@ -303,9 +309,16 @@ private struct LinkedExerciseEditRow: View {
         .accessibilityLabel("Remove \(exercise.title) from related exercises")
         .accessibilityIdentifier("libraryDetail.removeRelated")
       }
+      .padding(.vertical, IntradaSpacing.cardCompact)
+      .padding(.horizontal, IntradaSpacing.card)
     }
-    .padding(.vertical, IntradaSpacing.cardCompact)
-    .padding(.horizontal, IntradaSpacing.card)
     .background(IntradaColor.cardFill)
+    .reorderableRow(exercise.id, in: drag)
+  }
+
+  private func handle(isDragged: Bool) -> some View {
+    Image(systemName: "line.3.horizontal")
+      .imageScale(.small)
+      .foregroundStyle(isDragged ? IntradaColor.ink : IntradaColor.inkFaintIcon)
   }
 }

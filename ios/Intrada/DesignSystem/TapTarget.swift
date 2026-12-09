@@ -49,15 +49,14 @@ struct TapTargetFrame<Drawn: View, Control: View>: View {
   }
 }
 
-/// A `Button` whose 44 point tap area leaves the layout as drawn on `keepingLayout`.
+/// A `Button` whose 44 point tap area leaves the layout as drawn.
 struct TapButton<Label: View>: View {
-  var keepingLayout: Axis.Set = [.horizontal, .vertical]
   let action: () -> Void
   @ViewBuilder let label: () -> Label
 
   var body: some View {
     TapTargetFrame(
-      keepingLayout: keepingLayout, drawn: label,
+      drawn: label,
       control: { drawn in Button(action: action) { drawn.tapTarget() } })
   }
 }
