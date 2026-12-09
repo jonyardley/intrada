@@ -143,7 +143,7 @@ pub struct AnalyticsView {
     /// week's first session.
     pub week_line: Option<String>,
     pub consistency_weeks: Vec<ConsistencyWeekView>,
-    /// `best week · 95m`, beside the last five weeks.
+    /// `Best week · 95m`, beside the last five weeks.
     pub best_week: String,
     /// The mean latest mark of every library item that has one (#2046).
     pub overall_mastery: f64,
@@ -320,7 +320,7 @@ fn consistency_weeks(weekly_minutes: &[u32]) -> Vec<ConsistencyWeekView> {
 
 fn best_week(weekly_minutes: &[u32]) -> String {
     let best = weekly_minutes.iter().max().copied().unwrap_or(0);
-    format!("best week · {best}m")
+    format!("Best week · {best}m")
 }
 
 fn compute_pooled_variations(item_views: &[LibraryItemView]) -> Vec<PooledMarkView> {
@@ -1115,9 +1115,9 @@ mod tests {
 
     #[test]
     fn the_best_week_is_the_busiest_bar() {
-        assert_eq!(best_week(&[40, 75, 55, 95, 82]), "best week · 95m");
-        assert_eq!(best_week(&[0; 5]), "best week · 0m");
-        assert_eq!(best_week(&[]), "best week · 0m");
+        assert_eq!(best_week(&[40, 75, 55, 95, 82]), "Best week · 95m");
+        assert_eq!(best_week(&[0; 5]), "Best week · 0m");
+        assert_eq!(best_week(&[]), "Best week · 0m");
     }
 
     #[test]
@@ -1153,7 +1153,7 @@ mod tests {
         crate::domain::types::assert_round_trips(AnalyticsView {
             week_line: Some("2 sessions · 40m this week".to_string()),
             consistency_weeks: consistency_weeks(&[25, 0, 0, 30, 40]),
-            best_week: "best week · 40m".to_string(),
+            best_week: "Best week · 40m".to_string(),
             overall_mastery: 6.5,
             top_mover: Some(change("a", Some(3), 5)),
             mastery_change: Some("+0.7 this week".to_string()),

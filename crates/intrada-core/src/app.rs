@@ -742,7 +742,10 @@ mod tests {
         assert_eq!(piece_view.subtitle, "Beethoven");
         assert_eq!(piece_view.tempo_marking, Some("Allegro".to_string()));
         assert_eq!(piece_view.tempo_bpm, Some(132));
-        assert_eq!(piece_view.tempo_line.as_deref(), Some("Allegro · ♩ = 132"));
+        assert_eq!(
+            piece_view.tempo_line.as_deref(),
+            Some("Allegro · ♩\u{a0}=\u{a0}132")
+        );
         assert_eq!(piece_view.tags, vec!["classical".to_string()]);
 
         // bpm-only item: marking and bpm pass through independently.
@@ -2207,7 +2210,7 @@ mod tests {
             trend.points.iter().map(|p| p.tempo).collect::<Vec<_>>(),
             vec![Some(88), None, Some(104)]
         );
-        assert_eq!(trend.chip.as_deref(), Some("♩ = 88 → 104"));
+        assert_eq!(trend.chip.as_deref(), Some("♩\u{a0}=\u{a0}88 → 104"));
         assert_eq!(
             trend.spoken,
             "Measured tempo, 88 to 104 beats per minute across 2 of 3 sessions"

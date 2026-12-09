@@ -28,7 +28,7 @@ pub fn click_readout(bpm: u16, unit: u8) -> TempoWords {
         _ => ("♩", format!("{bpm} beats per minute")),
     };
     TempoWords {
-        text: format!("{glyph} = {bpm}"),
+        text: format!("{glyph}\u{a0}=\u{a0}{bpm}"),
         spoken,
     }
 }
@@ -79,13 +79,13 @@ pub fn trend_words(measured: &[u16], sessions: usize) -> TrendWords {
         },
         [only] => TrendWords {
             chip: None,
-            caption: Some(format!("Measured once, at ♩ = {only} · no trend yet")),
+            caption: Some(format!("Measured once, at ♩\u{a0}=\u{a0}{only} · no trend yet")),
             spoken: format!(
                 "Measured tempo, measured once at {only} beats per minute, no trend yet"
             ),
         },
         [first, .., latest] => TrendWords {
-            chip: Some(format!("♩ = {first} → {latest}")),
+            chip: Some(format!("♩\u{a0}=\u{a0}{first} → {latest}")),
             caption: None,
             spoken: format!(
                 "Measured tempo, {first} to {latest} beats per minute across {} of {sessions} sessions",
@@ -113,7 +113,7 @@ mod tests {
             trend_words(&[72], 3),
             TrendWords {
                 chip: None,
-                caption: Some("Measured once, at ♩ = 72 · no trend yet".to_string()),
+                caption: Some("Measured once, at ♩\u{a0}=\u{a0}72 · no trend yet".to_string()),
                 spoken: "Measured tempo, measured once at 72 beats per minute, no trend yet"
                     .to_string(),
             }
@@ -121,7 +121,7 @@ mod tests {
         assert_eq!(
             trend_words(&[88, 96, 104], 5),
             TrendWords {
-                chip: Some("♩ = 88 → 104".to_string()),
+                chip: Some("♩\u{a0}=\u{a0}88 → 104".to_string()),
                 caption: None,
                 spoken: "Measured tempo, 88 to 104 beats per minute across 3 of 5 sessions"
                     .to_string(),
@@ -132,10 +132,10 @@ mod tests {
     #[test]
     fn the_click_names_the_note_value_it_counts_in() {
         let cases = [
-            (60, 2, "minim = 60", "60 minim beats per minute"),
-            (72, 4, "♩ = 72", "72 beats per minute"),
-            (168, 8, "♪ = 168", "168 quaver beats per minute"),
-            (100, 16, "♩ = 100", "100 beats per minute"),
+            (60, 2, "minim\u{a0}=\u{a0}60", "60 minim beats per minute"),
+            (72, 4, "♩\u{a0}=\u{a0}72", "72 beats per minute"),
+            (168, 8, "♪\u{a0}=\u{a0}168", "168 quaver beats per minute"),
+            (100, 16, "♩\u{a0}=\u{a0}100", "100 beats per minute"),
         ];
         for (bpm, unit, text, spoken) in cases {
             let words = click_readout(bpm, unit);
@@ -153,12 +153,20 @@ mod tests {
         let cases = [
             (
                 tempo(Some("Lent"), Some(70)),
-                "Lent · ♩ = 70",
+                "Lent · ♩\u{a0}=\u{a0}70",
                 "Lent, 70 beats per minute",
             ),
-            (tempo(None, Some(96)), "♩ = 96", "96 beats per minute"),
+            (
+                tempo(None, Some(96)),
+                "♩\u{a0}=\u{a0}96",
+                "96 beats per minute",
+            ),
             (tempo(Some("Largo"), None), "Largo", "Largo"),
-            (tempo(Some(""), Some(80)), "♩ = 80", "80 beats per minute"),
+            (
+                tempo(Some(""), Some(80)),
+                "♩\u{a0}=\u{a0}80",
+                "80 beats per minute",
+            ),
         ];
         for (tempo, text, spoken) in cases {
             let words = tempo_line(Some(&tempo), None);
@@ -180,17 +188,22 @@ mod tests {
             (
                 Some(metre(6, 8)),
                 176,
-                "♪ = 176",
+                "♪\u{a0}=\u{a0}176",
                 "176 quaver beats per minute",
             ),
-            (Some(metre(4, 4)), 132, "♩ = 132", "132 beats per minute"),
+            (
+                Some(metre(4, 4)),
+                132,
+                "♩\u{a0}=\u{a0}132",
+                "132 beats per minute",
+            ),
             (
                 Some(metre(2, 2)),
                 60,
-                "minim = 60",
+                "minim\u{a0}=\u{a0}60",
                 "60 minim beats per minute",
             ),
-            (None, 96, "♩ = 96", "96 beats per minute"),
+            (None, 96, "♩\u{a0}=\u{a0}96", "96 beats per minute"),
         ];
         for (metre, bpm, text, spoken) in cases {
             let tempo = Tempo {

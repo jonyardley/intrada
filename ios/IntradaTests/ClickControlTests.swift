@@ -38,18 +38,20 @@ struct ClickControlTests {
   @Test func aStoppedPillWithNoMarkingReadsMetronomeUntilMoved() {
     #expect(control(marking: nil).readoutText(shown: 96, dragging: false) == "Metronome")
     #expect(
-      control(marking: nil, atSeeded: false).readoutText(shown: 100, dragging: false) == "♩ = 100")
+      control(marking: nil, atSeeded: false).readoutText(shown: 100, dragging: false)
+        == "♩\u{00A0}=\u{00A0}100")
   }
 
   @Test func aStoppedDragDropsTheMarkingOnceTheTempoLeavesThePiecesOwn() {
     #expect(
-      control(bpm: 76, atSeeded: false).readoutText(shown: 76, dragging: false) == "♩ = 76")
+      control(bpm: 76, atSeeded: false).readoutText(shown: 76, dragging: false)
+        == "♩\u{00A0}=\u{00A0}76")
     #expect(
-      control(marking: nil).readoutText(shown: 98, dragging: true) == "♩ = 98",
+      control(marking: nil).readoutText(shown: 98, dragging: true) == "♩\u{00A0}=\u{00A0}98",
       "no marking: a drag that has begun reads the number")
     #expect(
       control(bpm: 76, metre: Metre(beats: 6, unit: 8, groups: [3, 3]), atSeeded: false)
-        .readoutText(shown: 76, dragging: false) == "♪ = 76")
+        .readoutText(shown: 76, dragging: false) == "♪\u{00A0}=\u{00A0}76")
   }
 
   @Test func theSpokenValueDropsTheMarkingOnceTheTempoLeavesThePiecesOwn() {
@@ -58,7 +60,9 @@ struct ClickControlTests {
   }
 
   @Test func aRunningPillReadsTheTempoWithNoMarking() {
-    #expect(control(bpm: 72, running: true).readoutText(shown: 72, dragging: false) == "♩ = 72")
+    #expect(
+      control(bpm: 72, running: true).readoutText(shown: 72, dragging: false)
+        == "♩\u{00A0}=\u{00A0}72")
   }
 
   @Test func aClickThatCouldNotStartSaysSoInPlace() {

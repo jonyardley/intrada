@@ -1043,10 +1043,10 @@ mod tests {
         };
         let vm = crate::view::rendered(&model);
         let piece_view = vm.items.iter().find(|i| i.id == "p1").expect("the piece");
-        assert_eq!(piece_view.tempo_line.as_deref(), Some("♩ = 176"));
+        assert_eq!(piece_view.tempo_line.as_deref(), Some("♩\u{a0}=\u{a0}176"));
         assert_eq!(
             piece_view.linked_exercises[0].tempo_line.as_deref(),
-            Some("♪ = 176")
+            Some("♪\u{a0}=\u{a0}176")
         );
     }
 
