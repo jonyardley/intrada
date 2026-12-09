@@ -28,7 +28,7 @@ A mark from 1 to 10 as a ring that fills clockwise, with the number in the middl
 
 ## When not to use
 
-- Setting a mark: use `ScoreStepper`, on the reflection and summary.
+- Setting a mark: use `ScoreSelector`, the row of boxes on the reflection and summary.
 - A count or a duration: set the figure on its own, in mono (T35 in [the design principles](../../../docs/design-principles.md)).
 - Progress through a session: use `SegmentedProgress`.
 
@@ -74,4 +74,4 @@ ScoreRing(score: key.latestScore.map(Int.init), size: 44, labelOverride: shortLa
 
 ## Related
 
-`ScoreStepper` to set a mark, `MasteryDelta` for a change of mark.
+`ScoreSelector` to set a mark, `MasteryDelta` for a change of mark.

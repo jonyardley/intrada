@@ -21,11 +21,12 @@ Nudges a number up or down from where it starts, with minus and plus in thin rin
 
 ## When to use
 
-- Scoring each key or variation of an item on the reflection sheet and the session summary, and the overall session mark on the summary. A key starts on last time's score or a suggested one, and most keys need a small change or none. Overall starts at "not scored" until the musician sets it.
+- Scoring each key or variation of an item on the reflection sheet, where the number starts on last time's score or a suggested one and most keys need a small change or none.
 - Setting the session length on Practice (#3007), where the musician nudges the usual length or types the minutes they have.
 
 ## When not to use
 
+- Giving a mark from nothing, or the overall session mark: use `ScoreSelector`.
 - Showing a score already given: use `ScoreRing`.
 - A tempo: use `DragValue` (`TempoDrag`).
 
@@ -89,4 +90,4 @@ ScoreStepper(
 
 ## Related
 
-The metronome's settings button shares the ring button; `DragValue` sets a tempo. `ScoreRing` shows a score already given.
+The metronome's settings button shares the ring button; `DragValue` sets a tempo. `ScoreSelector` gives a mark from nothing. `ScoreRing` shows a score already given.

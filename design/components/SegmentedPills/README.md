@@ -68,4 +68,4 @@ SegmentedPills(
 
 ## Related
 
-`TickRow` for longer choices, `ScoreStepper` for a score.
+`TickRow` for longer choices, `ScoreSelector` for a score.

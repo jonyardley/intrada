@@ -69,4 +69,4 @@ MasteryDeltaToast(
 
 ## Related
 
-`MasteryDelta`, the list row. `ScoreRing`, the marks themselves. `ScoreStepper`, where a mark is given.
+`MasteryDelta`, the list row. `ScoreRing`, the marks themselves. `ScoreSelector`, where a mark is given.

@@ -473,7 +473,7 @@ between them is in DM Mono. No white box, filled panel or sunken strip goes
 round a stepper's minus and plus or round a single button, and rows are split
 by a hairline divider, not boxed. The catalogue's own looks stay: choosing
 one of a few options is `SegmentedPills` (a white track, the chosen pill in
-ink, as in T24) and giving a mark is `ScoreStepper` (minus and plus). A
+ink, as in T24) and giving a mark is `ScoreSelector` (ink filled boxes). A
 text field keeps its white `FieldCard` or `FormField` look so it reads as
 editable; the owner asked for this on 25 November 2026. A stepper reads aloud
 as one adjustable control. Last time's value differs from today's by a word
