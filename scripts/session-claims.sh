@@ -39,37 +39,60 @@ fi
 claimed="$(gh issue list --repo "$repo" --label in-flight --state open --limit 50 \
   --json number,title 2>/dev/null)" || exit 0
 open_prs="$(gh pr list --repo "$repo" --state open --limit 50 \
-  --json number,closingIssuesReferences 2>/dev/null)" || exit 0
+  --json number,headRefName,closingIssuesReferences 2>/dev/null)" || exit 0
+
+iso_epoch() {
+  jq -nr --arg d "$1" '$d | fromdateiso8601' 2>/dev/null
+}
 
 lines=""
 while IFS= read -r row; do
   [ -z "$row" ] && continue
   number="$(jq -r '.number' <<<"$row")"
   title="$(jq -r '.title' <<<"$row")"
-  claim_body="$(gh issue view "$number" --repo "$repo" --json comments -q \
-    '[.comments[] | select(.body | test("^Claimed"; "i"))] | last | .body // empty' 2>/dev/null)" || claim_body=""
+  claim_ok=1
+  comments="$(gh issue view "$number" --repo "$repo" --json comments 2>/dev/null)" || {
+    comments=""
+    claim_ok=0
+  }
+  claim="$(jq -c '[.comments[]? | select(.body | test("^Claimed"; "i"))] | last // empty' <<<"$comments" 2>/dev/null)" || claim=""
+  claim_body="$(jq -r '.body // empty' <<<"$claim" 2>/dev/null)" || claim_body=""
+  claim_at="$(jq -r '.createdAt // empty' <<<"$claim" 2>/dev/null)" || claim_at=""
   branch="$(claim_branch_from_body "$claim_body")"
   [ -z "$branch" ] && branch="unknown"
-  pr="$(jq -r --argjson n "$number" \
-    '[.[] | select(.closingIssuesReferences[]?.number == $n)][0].number // empty' <<<"$open_prs")"
+  # An open PR counts when it closes the issue or when its head is the
+  # claimed branch, so a draft saying only "Refs #N" is still a PR.
+  pr="$(jq -r --argjson n "$number" --arg b "$branch" \
+    '[.[] | select(.headRefName == $b or (.closingIssuesReferences[]?.number == $n))][0].number // empty' <<<"$open_prs")"
   parked=""
-  if [ -z "$pr" ]; then
+  if [ -z "$pr" ] && [ "$claim_ok" -eq 1 ]; then
     # The stale-claim rule in docs/working-with-agents.md (#3102), with a day
-    # of silence in place of its half hour: no open PR and nothing new on the
-    # branch since the claim, or since its newest commit ahead of main.
-    claim_at="$(gh issue view "$number" --repo "$repo" --json comments -q \
-      '[.comments[] | select(.body | test("^Claimed"; "i"))] | last | .createdAt // empty' 2>/dev/null)" || claim_at=""
-    commit_at=""
-    if [ "$branch" != "unknown" ]; then
-      commit_at="$(gh api "repos/$repo/compare/main...$branch" \
-        --jq '.commits[-1].commit.committer.date // empty' 2>/dev/null)" || commit_at=""
+    # of silence in place of its half hour: no open PR and nothing new since
+    # the later of the claim comment and the branch head's commit. A failed
+    # lookup leaves the claim in flight rather than parked.
+    last_epoch=""
+    last_at=""
+    if [ -n "$claim_at" ]; then
+      last_epoch="$(iso_epoch "$claim_at")" || last_epoch=""
+      last_at="$claim_at"
     fi
-    last_at="${commit_at:-$claim_at}"
-    if [ -n "$last_at" ]; then
-      last_epoch="$(jq -nr --arg d "$last_at" '$d | fromdateiso8601' 2>/dev/null)" || last_epoch=""
-      if [ -n "$last_epoch" ] && [ $((now - last_epoch)) -gt 86400 ]; then
-        parked="${last_at%%T*}"
+    lookup_ok=1
+    if [ "$branch" != "unknown" ]; then
+      if commit_at="$(gh api "repos/$repo/commits/$branch" \
+        --jq '.commit.committer.date // empty' 2>/dev/null)"; then
+        if [ -n "$commit_at" ]; then
+          commit_epoch="$(iso_epoch "$commit_at")" || commit_epoch=""
+          if [ -n "$commit_epoch" ] && { [ -z "$last_epoch" ] || [ "$commit_epoch" -gt "$last_epoch" ]; }; then
+            last_epoch="$commit_epoch"
+            last_at="$commit_at"
+          fi
+        fi
+      else
+        lookup_ok=0
       fi
+    fi
+    if [ "$lookup_ok" -eq 1 ] && [ -n "$last_epoch" ] && [ $((now - last_epoch)) -gt 86400 ]; then
+      parked="${last_at%%T*}"
     fi
   fi
   if [ -n "$parked" ]; then
