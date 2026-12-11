@@ -25,14 +25,27 @@ sub="${1:-}"
 
 case "$cmd $sub" in
   "issue list")
-    echo '[{"number":42,"title":"Fix the thing"},{"number":43,"title":"Do the other thing"}]'
+    echo '[{"number":42,"title":"Fix the thing"},{"number":43,"title":"Do the other thing"},{"number":44,"title":"Parked thing"},{"number":45,"title":"Quiet claim, fresh branch commit"},{"number":46,"title":"Old claim, branch head older than claim"},{"number":47,"title":"New claim on old branch"},{"number":48,"title":"Draft PR with no closing keyword"},{"number":49,"title":"Commit lookup fails"},{"number":50,"title":"Comment lookup fails"}]'
     ;;
   "pr list")
-    echo '[{"number":7,"closingIssuesReferences":[{"number":43}]}]'
+    echo '[{"number":7,"headRefName":"branch-b","closingIssuesReferences":[{"number":43}]},{"number":9,"headRefName":"refs-branch","closingIssuesReferences":[]}]'
+    ;;
+  "api "*)
+    case "$1" in
+      */commits/parked-branch) cat "$FIXTURES/head_parked.json" ;;
+      */commits/active-branch) cat "$FIXTURES/head_active.json" ;;
+      */commits/empty-branch) cat "$FIXTURES/head_empty.json" ;;
+      */commits/old-branch) cat "$FIXTURES/head_old.json" ;;
+      */commits/refs-branch) cat "$FIXTURES/head_old.json" ;;
+      */commits/error-branch) echo "HTTP 502" >&2; exit 1 ;;
+      *) echo '{}' ;;
+    esac | jq -r "${3:-.}"
     ;;
   "issue view")
     number="$2"
     shift 2
+    if [ -e "$FIXTURES/comments_$number.fail" ]; then echo "HTTP 502" >&2; exit 1; fi
+    echo "$number" >>"$FIXTURES/view_calls"
     q=""
     args=("$@")
     for i in "${!args[@]}"; do
@@ -68,6 +81,36 @@ cat >"$work/fixtures/comments_43.json" <<'JSON'
   {"body":"Claimed: branch `branch-b`, doing it."}
 ]}
 JSON
+
+# #44 to #46 have no PR. Claim dates are fixed far back or built from now, so
+# nothing here calls GitHub and the one-day line is crossed on purpose.
+now_iso="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+cat >"$work/fixtures/comments_44.json" <<'JSON'
+{"comments":[{"body":"Claimed: branch `parked-branch`, doing it.","createdAt":"2026-11-01T09:00:00Z"}]}
+JSON
+echo '{"commit":{"committer":{"date":"2026-11-02T10:00:00Z"}}}' >"$work/fixtures/head_parked.json"
+cat >"$work/fixtures/comments_45.json" <<JSON
+{"comments":[{"body":"Claimed: branch \`active-branch\`, doing it.","createdAt":"2026-11-01T09:00:00Z"}]}
+JSON
+echo "{\"commit\":{\"committer\":{\"date\":\"$now_iso\"}}}" >"$work/fixtures/head_active.json"
+cat >"$work/fixtures/comments_46.json" <<'JSON'
+{"comments":[{"body":"Claimed: branch `empty-branch`, doing it.","createdAt":"2026-11-03T09:00:00Z"}]}
+JSON
+echo '{"commit":{"committer":{"date":"2026-10-01T10:00:00Z"}}}' >"$work/fixtures/head_empty.json"
+echo '{"commit":{"committer":{"date":"2026-10-01T10:00:00Z"}}}' >"$work/fixtures/head_old.json"
+# #47: a claim made just now on a branch whose newest commit is weeks old.
+cat >"$work/fixtures/comments_47.json" <<JSON
+{"comments":[{"body":"Claimed: branch \`old-branch\`, taking over.","createdAt":"$now_iso"}]}
+JSON
+# #48: an old claim, but a draft PR on the branch that only says "Refs #48".
+cat >"$work/fixtures/comments_48.json" <<'JSON'
+{"comments":[{"body":"Claimed: branch `refs-branch`, doing it.","createdAt":"2026-11-01T09:00:00Z"}]}
+JSON
+# #49: old claim, the commit lookup errors. #50: the comment lookup errors.
+cat >"$work/fixtures/comments_49.json" <<'JSON'
+{"comments":[{"body":"Claimed: branch `error-branch`, doing it.","createdAt":"2026-11-01T09:00:00Z"}]}
+JSON
+touch "$work/fixtures/comments_50.fail"
 
 export FIXTURES="$work/fixtures"
 
@@ -107,6 +150,28 @@ check "$out" "ignores a non-claim comment's backtick token" "branch branch-a"
 check "$out" "the newest Claimed comment wins, not the first" "branch branch-b"
 refute "$out" "the newest Claimed comment wins, not the first" "stale-branch"
 check "$out" "names its open PR" "PR #7"
+
+# ── Parked claims: no open PR and a day of silence ─────────────────────────
+
+check "$out" "a claim with no PR and an old branch commit is parked, dated by the commit" "branch parked-branch, parked since 2026-11-02, take over or close"
+check "$out" "a claim with a branch commit inside the day is still in flight" "branch active-branch"
+refute "$out" "a claim with a branch commit inside the day is still in flight" "active-branch, parked"
+check "$out" "a claim with no branch commits is dated by the claim comment" "branch empty-branch, parked since 2026-11-03, take over or close"
+refute "$out" "an issue with an open PR is never parked" "branch-b, parked"
+check "$out" "a newer claim on an old branch is in flight" "branch old-branch"
+refute "$out" "a newer claim on an old branch is in flight" "old-branch, parked"
+check "$out" "a PR on the branch without a closing keyword counts" "branch refs-branch, PR #9"
+refute "$out" "a PR on the branch without a closing keyword counts" "refs-branch, parked"
+refute "$out" "an API error on the commit lookup is not parked" "error-branch, parked"
+check "$out" "an API error on the commit lookup falls back to in flight" "branch error-branch"
+refute "$out" "an API error on the comment lookup is not parked" "branch unknown, parked"
+views_for_42="$(grep -c '^42$' "$work/fixtures/view_calls" || true)"
+if [ "$views_for_42" -eq 1 ]; then
+  pass=$((pass + 1))
+else
+  fail=$((fail + 1))
+  printf '✗ comment lookup runs once per issue, ran %s times\n' "$views_for_42" >&2
+fi
 
 # ── Serves from cache within the TTL, without calling gh again ─────────────
 
