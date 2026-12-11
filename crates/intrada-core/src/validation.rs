@@ -136,7 +136,11 @@ pub fn validate_title(title: &str) -> Result<(), LibraryError> {
     if title.is_empty() || exceeds_chars(title, MAX_TITLE) {
         return Err(LibraryError::Validation {
             field: "title".to_string(),
-            message: format!("Title must be between 1 and {MAX_TITLE} characters"),
+            message: if title.is_empty() {
+                "Add a title".to_string()
+            } else {
+                format!("Title must be between 1 and {MAX_TITLE} characters")
+            },
         });
     }
     Ok(())
@@ -154,7 +158,11 @@ pub fn validate_create_item(input: &CreateItem) -> Result<Option<Tempo>, Library
         if composer.is_empty() || exceeds_chars(composer, MAX_COMPOSER) {
             return Err(LibraryError::Validation {
                 field: "composer".to_string(),
-                message: format!("Composer must be between 1 and {MAX_COMPOSER} characters"),
+                message: if composer.is_empty() {
+                    "Add a composer".to_string()
+                } else {
+                    format!("Composer must be between 1 and {MAX_COMPOSER} characters")
+                },
             });
         }
     }
@@ -199,7 +207,11 @@ pub fn validate_update_item(input: &UpdateItem) -> Result<Option<Option<Tempo>>,
         if composer.is_empty() || exceeds_chars(composer, MAX_COMPOSER) {
             return Err(LibraryError::Validation {
                 field: "composer".to_string(),
-                message: format!("Composer must be between 1 and {MAX_COMPOSER} characters"),
+                message: if composer.is_empty() {
+                    "Add a composer".to_string()
+                } else {
+                    format!("Composer must be between 1 and {MAX_COMPOSER} characters")
+                },
             });
         }
     }
@@ -256,7 +268,11 @@ pub fn validate_tags(tags: &[String]) -> Result<(), LibraryError> {
         if tag.is_empty() || exceeds_chars(tag, MAX_TAG) {
             return Err(LibraryError::Validation {
                 field: "tags".to_string(),
-                message: format!("Each tag must be between 1 and {MAX_TAG} characters"),
+                message: if tag.is_empty() {
+                    "Add a tag name".to_string()
+                } else {
+                    format!("Each tag must be between 1 and {MAX_TAG} characters")
+                },
             });
         }
     }
@@ -1030,7 +1046,7 @@ mod tests {
         match err {
             LibraryError::Validation { field, message } => {
                 assert_eq!(field, "title");
-                assert_eq!(message, "Title must be between 1 and 500 characters");
+                assert_eq!(message, "Add a title");
             }
             _ => panic!("Expected Validation error"),
         }
@@ -1092,7 +1108,7 @@ mod tests {
         match err {
             LibraryError::Validation { field, message } => {
                 assert_eq!(field, "composer");
-                assert_eq!(message, "Composer must be between 1 and 200 characters");
+                assert_eq!(message, "Add a composer");
             }
             _ => panic!("Expected Validation error"),
         }
@@ -1272,7 +1288,7 @@ mod tests {
         match err {
             LibraryError::Validation { field, message } => {
                 assert_eq!(field, "title");
-                assert_eq!(message, "Title must be between 1 and 500 characters");
+                assert_eq!(message, "Add a title");
             }
             _ => panic!("Expected Validation error"),
         }
@@ -1318,7 +1334,7 @@ mod tests {
         match err {
             LibraryError::Validation { field, message } => {
                 assert_eq!(field, "composer");
-                assert_eq!(message, "Composer must be between 1 and 200 characters");
+                assert_eq!(message, "Add a composer");
             }
             _ => panic!("Expected Validation error"),
         }
@@ -1401,7 +1417,7 @@ mod tests {
         match err {
             LibraryError::Validation { field, message } => {
                 assert_eq!(field, "tags");
-                assert_eq!(message, "Each tag must be between 1 and 100 characters");
+                assert_eq!(message, "Add a tag name");
             }
             _ => panic!("Expected Validation error"),
         }
@@ -1567,7 +1583,7 @@ mod tests {
         match err {
             LibraryError::Validation { field, message } => {
                 assert_eq!(field, "title");
-                assert_eq!(message, "Title must be between 1 and 500 characters");
+                assert_eq!(message, "Add a title");
             }
             _ => panic!("Expected Validation error"),
         }
@@ -1599,7 +1615,7 @@ mod tests {
         match err {
             LibraryError::Validation { field, message } => {
                 assert_eq!(field, "composer");
-                assert_eq!(message, "Composer must be between 1 and 200 characters");
+                assert_eq!(message, "Add a composer");
             }
             _ => panic!("Expected Validation error"),
         }
@@ -1649,7 +1665,7 @@ mod tests {
         match err {
             LibraryError::Validation { field, message } => {
                 assert_eq!(field, "tags");
-                assert_eq!(message, "Each tag must be between 1 and 100 characters");
+                assert_eq!(message, "Add a tag name");
             }
             _ => panic!("Expected Validation error"),
         }
@@ -1712,7 +1728,7 @@ mod tests {
         match err {
             LibraryError::Validation { field, message } => {
                 assert_eq!(field, "tags");
-                assert_eq!(message, "Each tag must be between 1 and 100 characters");
+                assert_eq!(message, "Add a tag name");
             }
             _ => panic!("Expected Validation error"),
         }

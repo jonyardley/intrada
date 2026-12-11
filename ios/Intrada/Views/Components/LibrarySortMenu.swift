@@ -79,7 +79,7 @@ struct LibrarySortMenu: View {
       Image(systemName: "arrow.up.arrow.down")
         .font(IntradaFont.smallMedium)
         .foregroundStyle(IntradaColor.inkFaintIcon)
-        .padding(IntradaSpacing.controlGap)
+        .tapTarget()
     }
     .accessibilityLabel("Sort")
     .accessibilityValue("\(LibrarySortField(current.field).label), \(directionAccessibility)")

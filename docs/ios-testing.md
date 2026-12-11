@@ -104,7 +104,11 @@ orphans fail CI. Optimise before committing or **Snapshot Hygiene** fails.
 `ios/IntradaUITests/` and the live check drive the running app, seeded with the
 demo set through `--seed-sample-data` (`crates/intrada-core/src/sample.rs`).
 The checker agent picks a seeded item that fits each check before typing new
-data, because simulator taps can miss form fields (#3099). Use a UI test, not a snapshot, to prove an
+data, because simulator taps can miss form fields (#3099). It holds each key
+and item for 10 seconds, since anything under 5 is dropped as a stray tap, and
+before judging it confirms the screen shows the branch's change, rerunning
+`just ios-run` once if it shows main's, because sessions share the simulator.
+Use a UI test, not a snapshot, to prove an
 interaction works: a snapshot cannot catch a gesture that never fired.
 
 ## Host gotchas (these eat hours)

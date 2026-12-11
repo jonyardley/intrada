@@ -135,7 +135,10 @@ Context length sets the bill (#1985, #1849).
   definitions carry no pins. `guard-spawn.sh` brings a spawn with no model
   named, on Fable, or above medium effort to Jon as a permission prompt.
 - **Brief by file and line**, with acceptance criteria that can fail tomorrow,
-  and have research agents mark observed against inferred.
+  and have research agents mark observed against inferred. For a screen
+  change the brief also lists every way into the changed code (each caller,
+  found by search) and every data state (empty, at the limit, the person's own
+  value), because reviews found the missed ones late (#3146, #3178).
 - **Build what was asked.** An option the owner did not ask for turns a
   clear ask into a decision; offer the alternative in one line, never as a
   separate option (#3004).

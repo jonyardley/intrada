@@ -2318,7 +2318,7 @@ fn adding_a_piece_keeps_what_a_musician_types_and_refuses_what_is_too_long() {
         (
             "a blank title",
             one_pass_piece_input("   "),
-            refused("Title must be between 1 and 500 characters"),
+            refused("Add a title"),
         ),
         (
             "an accented title one over the limit",
@@ -2420,7 +2420,7 @@ fn editing_a_piece_keeps_what_a_musician_types_and_refuses_what_is_too_long() {
                 title: Some("   ".to_string()),
                 ..Default::default()
             },
-            refused("Title must be between 1 and 500 characters"),
+            refused("Add a title"),
         ),
         (
             "an accented composer one over the limit",

@@ -39,7 +39,7 @@ A library card shows at most three chips and a sunken "+N" chip for the rest (`T
 
 ## Behaviour
 
-A removable chip has no pressed look; tapping it removes the tag at once. Its touch area is at least 44 points each way, without the drawn chip growing; reaching 44 points is #2662.
+A removable chip has no pressed look; tapping it removes the tag at once. Its touch area is at least 44 points each way (`tapTarget`), without the drawn chip or the row spacing changing (#3197).
 
 ## Content
 

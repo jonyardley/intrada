@@ -21,7 +21,7 @@ Names a section above its card, with an optional count, a fact at the trailing e
 
 ## When to use
 
-- A section that carries more than its name: a count ("Used in · 3 pieces"), a fact ("best week · 95m", "2 of 4 solid"), or an action (Reorder, Choose, Add, Edit).
+- A section that carries more than its name: a count ("Used in · 3 pieces"), a fact ("Best week · 95m", "2 of 4 solid"), or an action (Reorder, Choose, Add, Edit).
 
 ## When not to use
 
@@ -48,8 +48,8 @@ Reading the caption and hiding an off action are the rules.
 - The title is `IntradaFont.label` in `inkSecondary`, sentence case, one to three words. It is drawn by `SectionTitle`.
 - The caption and the trailing fact are `IntradaFont.secondary` in `inkSecondary`.
 - The caption follows one middle dot with single spaces, "Used in · 3 pieces" ([tone of voice](../../../docs/tone-of-voice.md), rule 5). The double gap before the dot is #2608.
-- The action is one verb in `accent` at 15 point, the size T35 in [the design principles](../../../docs/design-principles.md) gives buttons. The action at 15 point is #2659.
-- The core writes captions and facts that are data ("2 of 4 solid", "best week · 95m"); the shell writes the rest.
+- The action is one verb in `accent` at 15 point, the size T35 in [the design principles](../../../docs/design-principles.md) gives buttons. The action has a 44 point tap area (`tapTarget`) that leaves the header's height unchanged (#3197).
+- The core writes captions and facts that are data ("2 of 4 solid", "Best week · 95m"); the shell writes the rest.
 
 ## Accessibility
 

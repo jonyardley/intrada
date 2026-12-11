@@ -893,7 +893,7 @@ mod tests {
         assert_eq!(
             click_tempo_words(168, 8),
             TempoWords {
-                text: "♪ = 168".to_string(),
+                text: "♪\u{a0}=\u{a0}168".to_string(),
                 spoken: "168 quaver beats per minute".to_string(),
             }
         );
@@ -904,7 +904,7 @@ mod tests {
         assert_eq!(
             declared_tempo_words(66),
             TempoWords {
-                text: "♩ = 66".to_string(),
+                text: "♩\u{a0}=\u{a0}66".to_string(),
                 spoken: "66 beats per minute".to_string(),
             }
         );

@@ -49,11 +49,11 @@
         words =
           measured.count == 1
           ? (
-            nil, "Measured once, at ♩ = \(first) · no trend yet",
+            nil, "Measured once, at ♩\u{00A0}=\u{00A0}\(first) · no trend yet",
             "Measured tempo, measured once at \(first) beats per minute, no trend yet"
           )
           : (
-            "♩ = \(first) → \(latest)", nil,
+            "♩\u{00A0}=\u{00A0}\(first) → \(latest)", nil,
             "Measured tempo, \(first) to \(latest) beats per minute across \(measured.count) of \(points.count) sessions"
           )
       }
@@ -129,14 +129,15 @@
         id: "piece-1", title: "Clair de Lune", subtitle: "Claude Debussy",
         key: Key(letter: .d, accidental: .flat, mode: .major), keyLabel: "D♭ major",
         tempoMarking: "Andante",
-        tempoBpm: 72, tempoLine: "Andante · ♩ = 72",
+        tempoBpm: 72, tempoLine: "Andante · ♩\u{00A0}=\u{00A0}72",
         tempoLineSpoken: "Andante, 72 beats per minute",
         linkedExercises: [
           LinkedExerciseView(
             id: "exercise-1", title: "Hanon No. 1",
             key: Key(letter: .c, accidental: .natural, mode: .major), keyLabel: "C major",
             tempoMarking: nil,
-            tempoBpm: 108, tempoLine: "♩ = 108", tempoLineSpoken: "108 beats per minute",
+            tempoBpm: 108, tempoLine: "♩\u{00A0}=\u{00A0}108",
+            tempoLineSpoken: "108 beats per minute",
             practice: nil, pieceContextScore: 7),
           LinkedExerciseView(
             id: "exercise-2", title: "Db Major Scale",
@@ -153,7 +154,7 @@
         id: "exercise-1", itemType: .exercise, title: "Hanon No. 1",
         subtitle: "Charles-Louis Hanon",
         key: Key(letter: .c, accidental: .natural, mode: .major), keyLabel: "C major",
-        tempoBpm: 108, tempoLine: "♩ = 108",
+        tempoBpm: 108, tempoLine: "♩\u{00A0}=\u{00A0}108",
         tempoLineSpoken: "108 beats per minute",
         keySelection: KeyWheelSelection(ring: 0, modality: .major, spelling: "C"))
     }
@@ -169,7 +170,7 @@
         id: "piece-3", title: "Clair de Lune", subtitle: "Claude Debussy",
         key: Key(letter: .d, accidental: .flat, mode: .major), keyLabel: "D♭ major",
         tempoMarking: "Andante",
-        tempoBpm: 72, tempoLine: "Andante · ♩ = 72",
+        tempoBpm: 72, tempoLine: "Andante · ♩\u{00A0}=\u{00A0}72",
         tempoLineSpoken: "Andante, 72 beats per minute",
         notes: "Focus on the rubato in the opening phrase; keep the left hand soft.",
         tags: ["recital", "impressionist", "memorised"],
@@ -210,7 +211,7 @@
         id: "piece-3", title: "Clair de Lune", subtitle: "Claude Debussy",
         key: Key(letter: .d, accidental: .flat, mode: .major), keyLabel: "D♭ major",
         tempoMarking: "Andante",
-        tempoBpm: 72, tempoLine: "Andante · ♩ = 72",
+        tempoBpm: 72, tempoLine: "Andante · ♩\u{00A0}=\u{00A0}72",
         tempoLineSpoken: "Andante, 72 beats per minute",
         notes: "Focus on the rubato in the opening phrase; keep the left hand soft.",
         tags: ["recital", "impressionist"],
@@ -231,7 +232,8 @@
             id: "exercise-1", title: "Hanon No. 1",
             key: Key(letter: .c, accidental: .natural, mode: .major), keyLabel: "C major",
             tempoMarking: nil,
-            tempoBpm: 108, tempoLine: "♩ = 108", tempoLineSpoken: "108 beats per minute",
+            tempoBpm: 108, tempoLine: "♩\u{00A0}=\u{00A0}108",
+            tempoLineSpoken: "108 beats per minute",
             practice: ItemPracticeSummary.fixture(
               sessionCount: 8, totalMinutes: 60, latestScore: 7, scoreHistory: [],
               tempoTrend: .fixture([100, 104, 108]),
@@ -260,7 +262,7 @@
         id: "exercise-1", itemType: .exercise, title: "Hanon No. 1",
         subtitle: "Charles-Louis Hanon",
         key: Key(letter: .c, accidental: .natural, mode: .major), keyLabel: "C major",
-        tempoBpm: 108, tempoLine: "♩ = 108",
+        tempoBpm: 108, tempoLine: "♩\u{00A0}=\u{00A0}108",
         tempoLineSpoken: "108 beats per minute",
         practice: ItemPracticeSummary.fixture(
           sessionCount: 9, totalMinutes: 90, latestScore: 7,
@@ -292,7 +294,7 @@
         id: "exercise-1", itemType: .exercise, title: "Enclosures",
         subtitle: "Bebop vocabulary",
         key: Key(letter: .c, accidental: .natural, mode: .major), keyLabel: "C major",
-        tempoBpm: 120, tempoLine: "♩ = 120",
+        tempoBpm: 120, tempoLine: "♩\u{00A0}=\u{00A0}120",
         tempoLineSpoken: "120 beats per minute",
         practice: ItemPracticeSummary.fixture(
           sessionCount: 10, totalMinutes: 120, latestScore: 7,
@@ -337,7 +339,7 @@
       .fixture(
         id: "exercise-2", itemType: .exercise, title: "ii–V–i Enclosures",
         subtitle: "Bebop vocabulary, 12 keys",
-        tempoBpm: 132, tempoLine: "♩ = 132",
+        tempoBpm: 132, tempoLine: "♩\u{00A0}=\u{00A0}132",
         tempoLineSpoken: "132 beats per minute",
         variations: [
           VariationView(
@@ -360,7 +362,7 @@
       return .fixture(
         id: "exercise-3", itemType: .exercise, title: "Chromatic run",
         subtitle: "All 12 keys",
-        tempoBpm: 72, tempoLine: "♩ = 72",
+        tempoBpm: 72, tempoLine: "♩\u{00A0}=\u{00A0}72",
         tempoLineSpoken: "72 beats per minute",
         variations: keys.enumerated().map { index, label in
           let solid = index < 4
@@ -409,7 +411,7 @@
         id: "piece-4", title: "Gymnopédie No. 1", subtitle: "Erik Satie",
         key: Key(letter: .d, accidental: .natural, mode: .major), keyLabel: "D major",
         tempoMarking: "Lent et douloureux",
-        tempoBpm: 60, tempoLine: "Lent et douloureux · ♩ = 60",
+        tempoBpm: 60, tempoLine: "Lent et douloureux · ♩\u{00A0}=\u{00A0}60",
         tempoLineSpoken: "Lent et douloureux, 60 beats per minute",
         keySelection: KeyWheelSelection(ring: 2, modality: .major, spelling: "D"))
     }

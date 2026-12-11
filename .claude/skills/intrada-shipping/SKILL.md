@@ -30,7 +30,9 @@ review rule there.
 2. **Gates**, run by the builder: `just pre-review`, plus `just ios-test`
    when `ios/` changed, plus `just ios-test-ui-class <Class>` for each UI test
    class the diff adds or edits, and for each class that drives a form the
-   diff reshapes (#2993); CI runs the full UI tier (#2114). Stop at the
+   diff reshapes (#2993), and for each UI test class that calls a test helper
+   the diff changes, found by grepping the helper's name under
+   `ios/IntradaUITests` (#3146); CI runs the full UI tier (#2114). Stop at the
    first failure. A mutation check is run by the builder too: mutate a line, run the tests, then restore it (#2519).
 3. **Review** before the push, because one left until after gets skipped
    (#1550), run by the builder, which hands its findings back unfixed.

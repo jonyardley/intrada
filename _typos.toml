@@ -12,6 +12,8 @@ extend-ignore-re = [
     # 1st…). A recurring domain token class in chart-to-scaffold, not prose;
     # typos otherwise splits "7ths" and flags "ths"→"the".
     '\b\d+(st|nd|rd|ths?)\b',
+    # A retro note's file name, quoted in the harness log's picks (#3222)
+    'costa-benchmark-sav-review-fixes',
 ]
 
 [files]

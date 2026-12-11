@@ -63,10 +63,10 @@ struct ExerciseMetaLineTests {
       name: "words typed as a tempo", key: Key(letter: .c, accidental: .natural, mode: .major),
       bpm: "fast", meta: "C major"),
     StagedCase(name: "nothing filled in", key: nil, bpm: "", meta: nil),
-    StagedCase(name: "a padded tempo", key: nil, bpm: " 96 ", meta: "♩ = 96"),
+    StagedCase(name: "a padded tempo", key: nil, bpm: " 96 ", meta: "♩\u{00A0}=\u{00A0}96"),
     StagedCase(
       name: "key and tempo", key: Key(letter: .b, accidental: .flat, mode: .minor), bpm: "80",
-      meta: "B♭ minor · ♩ = 80"),
+      meta: "B♭ minor · ♩\u{00A0}=\u{00A0}80"),
   ]
 
   @Test func aStagedExerciseShowsOnlyTheKeyAndTempoThatWillSave() {
