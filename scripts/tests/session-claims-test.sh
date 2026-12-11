@@ -25,10 +25,17 @@ sub="${1:-}"
 
 case "$cmd $sub" in
   "issue list")
-    echo '[{"number":42,"title":"Fix the thing"},{"number":43,"title":"Do the other thing"}]'
+    echo '[{"number":42,"title":"Fix the thing"},{"number":43,"title":"Do the other thing"},{"number":44,"title":"Parked thing"},{"number":45,"title":"Quiet claim, fresh branch commit"},{"number":46,"title":"Old claim, no branch commits"}]'
     ;;
   "pr list")
     echo '[{"number":7,"closingIssuesReferences":[{"number":43}]}]'
+    ;;
+  "api "*)
+    case "$1" in
+      */compare/main...parked-branch) cat "$FIXTURES/compare_parked.json" ;;
+      */compare/main...active-branch) cat "$FIXTURES/compare_active.json" ;;
+      *) echo '{}' ;;
+    esac | jq -r "${3:-.}"
     ;;
   "issue view")
     number="$2"
@@ -69,6 +76,21 @@ cat >"$work/fixtures/comments_43.json" <<'JSON'
 ]}
 JSON
 
+# #44 to #46 have no PR. Claim dates are fixed far back or built from now, so
+# nothing here calls GitHub and the one-day line is crossed on purpose.
+now_iso="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+cat >"$work/fixtures/comments_44.json" <<'JSON'
+{"comments":[{"body":"Claimed: branch `parked-branch`, doing it.","createdAt":"2026-11-01T09:00:00Z"}]}
+JSON
+echo '{"commits":[{"commit":{"committer":{"date":"2026-11-02T10:00:00Z"}}}]}' >"$work/fixtures/compare_parked.json"
+cat >"$work/fixtures/comments_45.json" <<JSON
+{"comments":[{"body":"Claimed: branch \`active-branch\`, doing it.","createdAt":"2026-11-01T09:00:00Z"}]}
+JSON
+echo "{\"commits\":[{\"commit\":{\"committer\":{\"date\":\"$now_iso\"}}}]}" >"$work/fixtures/compare_active.json"
+cat >"$work/fixtures/comments_46.json" <<'JSON'
+{"comments":[{"body":"Claimed: branch `empty-branch`, doing it.","createdAt":"2026-11-03T09:00:00Z"}]}
+JSON
+
 export FIXTURES="$work/fixtures"
 
 git -C "$work/repo" init -q -b main
@@ -107,6 +129,14 @@ check "$out" "ignores a non-claim comment's backtick token" "branch branch-a"
 check "$out" "the newest Claimed comment wins, not the first" "branch branch-b"
 refute "$out" "the newest Claimed comment wins, not the first" "stale-branch"
 check "$out" "names its open PR" "PR #7"
+
+# ── Parked claims: no open PR and a day of silence ─────────────────────────
+
+check "$out" "a claim with no PR and an old branch commit is parked, dated by the commit" "branch parked-branch, parked since 2026-11-02, take over or close"
+check "$out" "a claim with a branch commit inside the day is still in flight" "branch active-branch"
+refute "$out" "a claim with a branch commit inside the day is still in flight" "active-branch, parked"
+check "$out" "a claim with no branch commits is dated by the claim comment" "branch empty-branch, parked since 2026-11-03, take over or close"
+refute "$out" "an issue with an open PR is never parked" "branch-b, parked"
 
 # ── Serves from cache within the TTL, without calling gh again ─────────────
 

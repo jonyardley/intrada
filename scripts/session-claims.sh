@@ -52,9 +52,34 @@ while IFS= read -r row; do
   [ -z "$branch" ] && branch="unknown"
   pr="$(jq -r --argjson n "$number" \
     '[.[] | select(.closingIssuesReferences[]?.number == $n)][0].number // empty' <<<"$open_prs")"
-  line="- #$number: $title
+  parked=""
+  if [ -z "$pr" ]; then
+    # The stale-claim rule in docs/working-with-agents.md (#3102), with a day
+    # of silence in place of its half hour: no open PR and nothing new on the
+    # branch since the claim, or since its newest commit ahead of main.
+    claim_at="$(gh issue view "$number" --repo "$repo" --json comments -q \
+      '[.comments[] | select(.body | test("^Claimed"; "i"))] | last | .createdAt // empty' 2>/dev/null)" || claim_at=""
+    commit_at=""
+    if [ "$branch" != "unknown" ]; then
+      commit_at="$(gh api "repos/$repo/compare/main...$branch" \
+        --jq '.commits[-1].commit.committer.date // empty' 2>/dev/null)" || commit_at=""
+    fi
+    last_at="${commit_at:-$claim_at}"
+    if [ -n "$last_at" ]; then
+      last_epoch="$(jq -nr --arg d "$last_at" '$d | fromdateiso8601' 2>/dev/null)" || last_epoch=""
+      if [ -n "$last_epoch" ] && [ $((now - last_epoch)) -gt 86400 ]; then
+        parked="${last_at%%T*}"
+      fi
+    fi
+  fi
+  if [ -n "$parked" ]; then
+    line="- #$number: $title
+    branch $branch, parked since $parked, take over or close"
+  else
+    line="- #$number: $title
     branch $branch"
-  [ -n "$pr" ] && line="$line, PR #$pr"
+    [ -n "$pr" ] && line="$line, PR #$pr"
+  fi
   lines="$lines$line
 "
 done < <(jq -c '.[]' <<<"$claimed")

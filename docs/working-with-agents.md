@@ -161,7 +161,10 @@ Who reviews, and when, is the review step of the route in the
 [shipping skill](../.claude/skills/intrada-shipping/SKILL.md#the-route). After
 the fixes the `checker` agent runs once on the last commit against the story's
 checks (the plan's Done looks like lines), with screenshots where there is a
-screen; those are the screenshots Jon gives his word on.
+screen; its brief names the device route in `ios-testing.md` (iOS 27,
+`SIM_WORKTREE=live`) by line, since the checker skipped it twice when told only
+to read its agent file (#3203); those are the screenshots Jon gives his word
+on.
 
 ## 7. Ship
 
