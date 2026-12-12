@@ -1,6 +1,6 @@
 # Decisions
 
-Decisions whose full records were removed from the repo, one line each; git history holds every record.
+Decisions whose full records were removed from the repo, one line each; git history holds every record. An entry is current unless it says "Superseded by <date, title>".
 
 ## Product direction
 
@@ -21,14 +21,14 @@ Decisions whose full records were removed from the repo, one line each; git hist
 - An exercise shows one "Used in" list of pieces, not a single related breadcrumb (#1363).
 - On a piece, writing your own exercise comes before chart-generated ones (#1431).
 - Related exercises: "related" over "linked"; the 0 to 10 ring replaced bars and dots (#1020).
-- May 2026: a light paper direction explored in Pencil; the 8f look (T24, #1723) replaced it (#771).
+- Superseded by 2026-09-13, the 8f look, closed in #1723: May 2026: a light paper direction explored in Pencil; the 8f look (T24, #1723) replaced it (#771).
 
 ## Core and data
 
 - A session records each play with its variation and tempo, not one score per item (#1739); old history is read, not migrated.
 - Store events and the musician's own answers, never a verdict the app works out; verdicts are computed when read (#50).
-- How a section is going is worked out from plays when read, never stored on it (#2245, #2321).
-- Links live on the piece, one row per exercise and section, reconciled so relinking revives the old row (#2248).
+- Superseded by 2026-11-08, sections and trouble spots removed (#2767): How a section is going is worked out from plays when read, never stored on it (#2245, #2321).
+- Superseded by 2026-11-08, sections and trouble spots removed (#2767): Links live on the piece, one row per exercise and section, reconciled so relinking revives the old row (#2248).
 - Sections and trouble spots removed on 2026-11-08, with their saved data, to simplify the app while the basics are worked on; a piece is one whole thing again, and a way back is parked in #2768 (#2767).
 - A key is one typed value everywhere and keeps its spelling (#2246, #2106).
 - Clearing a key crosses the bridge as a three-way KeyEdit, because Kotlin cannot tell `Option<Option>` apart (#2461).
@@ -64,17 +64,20 @@ Decisions whose full records were removed from the repo, one line each; git hist
   the unbroken copy first and expect green: a copy that cannot run fails
   every case, which reads as a mutant caught (#2967).
 - Rented macOS runners replaced by the self-hosted Mac (#1577, #1962).
-- Harness changes were judged on speed, rework and spend, with a revert after two unmoved reads (#1897, #1898); the reads and the revert rule were dropped on 2026-11-24 (#2959), since no read was ever recorded.
+- Superseded by 2026-11-24, harness reads dropped (#2959): Harness changes were judged on speed, rework and spend, with a revert after two unmoved reads (#1897, #1898); the reads and the revert rule were dropped on 2026-11-24 (#2959), since no read was ever recorded.
 - Components: one spec per component in the repo, pictures from snapshot tests, a check in just check; the design page is a view (#2603).
 - August 2026 audit of the restored builder: fix and trim first, then the tone of voice doc and one copy sweep (#1344, #1359).
 - September 2026 audit: silent data loss first, then wrong on screen, then drag (#1967).
-- Agents take a ready issue to a draft PR; sign-off on plan, mockup, screenshots and merge stays with a person (#2799).
-- Pencil (pen.dev) is trialled beside Claude Design on the next new screen, then one is chosen; the trial moved to the design tooling epic on 2026-11-12 (#2804, #2698).
-- The agent crew builds on this repo's own harness: claim, leased worktrees, task, reviewer and test agents, guards (#2799).
-- Claude models only. The crew loop is a script that starts one Claude Code background session per issue, once it passes seven checks; the one-evening bake-off was dropped on 2026-11-12, since one run per candidate could not separate them (#2799, #2802).
-- The crew loop is started by hand with `just crew` and runs one issue at a time, capped at 3 hours a session, 45 minutes of silence, 3 issues a run and $150 of spend over 24 hours (#2803, #2821).
-- The crew acts as its own agent account (ostinato#11), which GitHub refuses a merge into main, and the crew only works on an issue whose `ready` label the owner added (#2811). Agents merge nothing, whatever the risk (#2799).
-- From 2026-11-14, model and effort for every spawn, and the lead's raise for sensitive surfaces, come from the role table in the owner's global `~/.claude/CLAUDE.md`; agent definitions lost their `model:`, `effort:` and `effort-ceiling:` pins, and `guard-spawn.sh` now prompts rather than refuses a spawn with no model named, on Fable or above medium effort; the table's Sonnet rows supersede #1893's Opus floor for judgement (#1893, #2044, #2866).
+- Superseded by 2026-11-19, crew loop and Ostinato removed (#2909): Agents take a ready issue to a draft PR (#2799).
+- Sign-off on plan, mockup, screenshots and merge stays with a person (#2799).
+- Superseded by 2026-11-20, no Pencil trial, recorded in the comments of #2804: Pencil (pen.dev) is trialled beside Claude Design on the next new screen, then one is chosen; the trial moved to the design tooling epic on 2026-11-12 (#2804, #2698).
+- Superseded by 2026-11-19, crew loop and Ostinato removed (#2909): The agent crew builds on this repo's own harness: claim, leased worktrees, task, reviewer and test agents, guards (#2799).
+- Superseded by 2026-11-19, crew loop and Ostinato removed (#2909): Claude models only. The crew loop is a script that starts one Claude Code background session per issue, once it passes seven checks; the one-evening bake-off was dropped on 2026-11-12, since one run per candidate could not separate them (#2799, #2802).
+- Superseded by 2026-11-19, crew loop and Ostinato removed (#2909): The crew loop is started by hand with `just crew` and runs one issue at a time, capped at 3 hours a session, 45 minutes of silence, 3 issues a run and $150 of spend over 24 hours (#2803, #2821).
+- Superseded by 2026-11-19, crew loop and Ostinato removed (#2909): The crew acts as its own agent account (ostinato#11), which GitHub refuses a merge into main, and the crew only works on an issue whose `ready` label the owner added (#2811).
+- Agents merge nothing, whatever the risk (#2799).
+- Superseded by 2026-11-20, a session stays on its level (#2929): From 2026-11-14, the lead's raise for sensitive surfaces comes from the role table in the owner's global `~/.claude/CLAUDE.md` (#1893, #2044, #2866).
+- From 2026-11-14, model and effort for every spawn come from the role table in the owner's global `~/.claude/CLAUDE.md`; agent definitions lost their `model:`, `effort:` and `effort-ceiling:` pins, and `guard-spawn.sh` now prompts rather than refuses a spawn with no model named, on Fable or above medium effort; the table's Sonnet rows supersede #1893's Opus floor for judgement (#1893, #2044, #2866).
 - From 2026-11-20, a session stays on the level it opens on, sensitive surfaces included, and never asks the owner to type `/effort`; this supersedes the lead's raise for sensitive surfaces in the 2026-11-14 line (#2929).
 - From 2026-11-25, the `ready` label is retired: the owner's approval of the plan comment is the go, and `just status` ranks every open issue; this supersedes the label in the crew account line (#2811) (#2800, #3016).
 - Agent knowledge stays in the repo and on GitHub: hand-offs as issue comments, one pruned lessons file, no wiki or memory database (#2799).
