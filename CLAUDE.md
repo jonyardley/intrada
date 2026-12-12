@@ -1,6 +1,6 @@
 # intrada Development Guidelines
 
-<!-- Loads into every session: invariants, gotchas, commands, about 470 words. Everything
+<!-- Loads into every session: invariants, gotchas, commands, about 540 words. Everything
 else lives in the path-scoped rules, the skills and the docs below. -->
 
 intrada is a **practice notebook** for musicians: plan a session, play it, score it
