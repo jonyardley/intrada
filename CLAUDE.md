@@ -1,6 +1,6 @@
 # intrada Development Guidelines
 
-<!-- Loads into every session: invariants, gotchas, commands, about 430 words. Everything
+<!-- Loads into every session: invariants, gotchas, commands, about 470 words. Everything
 else lives in the path-scoped rules, the skills and the docs below. -->
 
 intrada is a **practice notebook** for musicians: plan a session, play it, score it
@@ -8,6 +8,8 @@ intrada is a **practice notebook** for musicians: plan a session, play it, score
 app was removed on 20 November 2026 (#2924); restore it from the tag `android-paused-2026-11-20`.
 The web and Tauri shells were deleted (`docs/decisions.md`): **a request implying web work? Confirm the platform first.**
 Direction: `docs/roadmap.md`; in flight: `just status`.
+
+Where these instructions describe the code or its conventions and disagree with it, follow the code and tell me which doc is out of date. Where a design page states a rule that must hold, stop and ask.
 
 ## Commands
 
