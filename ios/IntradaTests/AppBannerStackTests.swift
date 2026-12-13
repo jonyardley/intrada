@@ -18,15 +18,18 @@ struct AppBannerStackTests {
 
   @Test func storageFailureAloneStillShows() {
     #expect(
-      AppBanner.stack(halted: false, degraded: true, error: nil, notice: nil, undoDelete: nil,
+      AppBanner.stack(
+        halted: false, degraded: true, error: nil, notice: nil, undoDelete: nil,
         undoPhoto: nil)
         == [.storageUnavailable])
   }
 
   @Test func nothingToShowIsEmpty() {
     #expect(
-      AppBanner.stack(halted: false, degraded: false, error: nil, notice: nil, undoDelete: nil,
-        undoPhoto: nil)
-        .isEmpty)
+      AppBanner.stack(
+        halted: false, degraded: false, error: nil, notice: nil, undoDelete: nil,
+        undoPhoto: nil
+      )
+      .isEmpty)
   }
 }
