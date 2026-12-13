@@ -57,9 +57,9 @@ before anything else.
 7. **Prose.** On every changed doc, spec and the author's PR summary, prose
    issues are one-line Nits, each naming the instance; "no drift" with nothing
    named is not a review. Flag an unsourced claim, an inference written as
-   fact, an internal name that resolves nowhere, and a relative date. Dashes
-   and spellings in committed files are `scripts/check-dashes.sh`'s job; flag
-   them in the PR summary, which the script never sees.
+   fact, an internal name that resolves nowhere, a relative date, and a dash
+   or spelling in the PR summary, which `scripts/check-dashes.sh` never sees;
+   in committed files they are that script's job.
 
 ## What not to do
 
