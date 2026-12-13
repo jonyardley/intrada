@@ -7,11 +7,15 @@ import XCTest
 /// Pictures of the two rename looks for Jon's pick (#2615). Deleted with the
 /// sketch when the picked look is built (docs/design-workflow.md step 7).
 final class VariationRenameSketchSnapshotTests: SnapshotTestCase {
-  func testLookAPencilOnEveryRow() {
-    assertFitted(VariationRenameLookAGallery())
+  func testLookA2RenameInTheCaption() {
+    assertFitted(VariationRenameLookA2Gallery())
   }
 
-  func testLookBRenameModeFromTheHeader() {
-    assertFitted(VariationRenameLookBGallery())
+  func testLookB2RenameModeFromTheHeader() {
+    assertFitted(VariationRenameLookB2Gallery())
+  }
+
+  func testLookB2RenameModeEdges() {
+    assertFitted(VariationRenameLookB2EdgesGallery())
   }
 }
