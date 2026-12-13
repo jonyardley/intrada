@@ -16,7 +16,7 @@ route changes. Models, review rounds, plan waits and the live check follow
    diff reshapes (#2993), and for each UI test class that calls a test helper
    the diff changes, found by grepping the helper's name under
    `ios/IntradaUITests` (#3146); CI runs the full UI tier (#2114). Stop at the
-   first failure. A mutation check is run by the builder too: mutate a line, run the tests, then restore it (#2519).
+   first failure.
 2. **Review** before the push, because one left until after gets skipped
    (#1550), run by the builder, which fixes its own findings.
    `just review-route` decides: `reviewer` on code or tests, launched from
