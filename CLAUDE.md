@@ -55,8 +55,8 @@ User → Events → crux_core (Rust) → Effects (Persistence, App, Render, Sync
   opens a matching file with the Read tool, and usually for its helpers. A session in
   main reading a worktree's files gets none, no helper can count on them, and a shell
   read loads none: then read them by hand. Every rule binds either way.
-- Review, model, effort and lane size: `~/.claude/CLAUDE.md`, "Subagents, review and lane
-  size" and "Speed and reliability"; here only the local detail.
+- Review, model, effort and lane size: `~/.claude/CLAUDE.md`, "Agents and review" and
+  "Speed and reliability"; here only the local detail.
 - Claim, worktree, plan, build and routing (unplanned work: discuss first):
   [`docs/working-with-agents.md`](docs/working-with-agents.md); epics:
   [`docs/how-the-work-runs.md`](docs/how-the-work-runs.md#epics).

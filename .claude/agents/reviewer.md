@@ -52,15 +52,14 @@ before anything else.
 5. **Tests that pass for the wrong reason**, per `code-and-tests.md`. When you
    mutation-test, say which line you deleted and what happened, then restore
    it and check `git status` shows only the builder's changes.
-6. **Comment policy.** Violations are Blockers: a comment that restates the
-   code, narrates the task, or runs past two lines without a tracked reason.
-7. **Prose.** On every changed doc, spec and the author's PR summary, work
-   through `docs/style-guide.md` "Signs of machine writing" item by item and
-   name what you found; "no drift" with nothing named is not a review. Flag an
-   unsourced claim, an inference written as fact, an internal name that
-   resolves nowhere, and a relative date. Dashes and spellings in committed
-   files are `scripts/check-dashes.sh`'s job; flag them in the PR summary,
-   which the script never sees.
+6. **Comment policy.** Violations are one-line Nits: a comment that restates
+   the code, narrates the task, or runs past two lines without a tracked reason.
+7. **Prose.** On every changed doc, spec and the author's PR summary, prose
+   issues are one-line Nits, each naming the instance; "no drift" with nothing
+   named is not a review. Flag an unsourced claim, an inference written as
+   fact, an internal name that resolves nowhere, a relative date, and a dash
+   or spelling in the PR summary, which `scripts/check-dashes.sh` never sees;
+   in committed files they are that script's job.
 
 ## What not to do
 

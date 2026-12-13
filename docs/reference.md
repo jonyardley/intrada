@@ -115,8 +115,7 @@ and its `Failed` keeps the summary and raises the banner (#974).
 The `pre-push` hook (`.githooks/`) flags a branch pushing too many comment lines
 against code, exempting diffs under 25 added code lines. Bypass a justified
 case with `SKIP_COMMENT_CHECK=1 git push`, or in CI with the
-`comments-justified` label. When asking any review agent to review a PR,
-include "comment-policy violations are Blockers, not Nits". The policy is in
+`comments-justified` label. The policy is in
 `.claude/rules/code-and-tests.md`.
 
 ## How a rule leaves CLAUDE.md
