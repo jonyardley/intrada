@@ -233,6 +233,7 @@ impl Intrada {
                 PersistenceOutput::Items(items) => match model.items_sync.load_landed() {
                     persistence::Landed::Apply => {
                         model.items = items.into();
+                        crate::domain::item::forget_replaced_photo(model);
                         crux_core::render::render()
                     }
                     persistence::Landed::Drop => Command::done(),

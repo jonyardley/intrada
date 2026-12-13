@@ -30,6 +30,7 @@ pub(super) fn set_photo(
     item.photo_id = next;
     item.updated_at = chrono::Utc::now();
     let item = item.clone();
+    forget_replaced_photo(model);
 
     model.clear_error();
     Command::all([
@@ -63,6 +64,18 @@ pub(super) fn undo_clear(model: &mut Model) -> Command<Effect, Event> {
 pub(crate) fn undo_photo_offer(model: &Model) -> Option<String> {
     let (id, _) = model.cleared_photo.as_ref()?;
     still_cleared(model, id).then(|| "Photo removed".to_string())
+}
+
+/// Once the item holds a photo again, or is gone, the old one never comes
+/// back, even if a later reload empties the item again.
+pub(crate) fn forget_replaced_photo(model: &mut Model) {
+    let replaced = model
+        .cleared_photo
+        .as_ref()
+        .is_some_and(|(id, _)| !still_cleared(model, id));
+    if replaced {
+        model.cleared_photo = None;
+    }
 }
 
 fn still_cleared(model: &Model, id: &str) -> bool {

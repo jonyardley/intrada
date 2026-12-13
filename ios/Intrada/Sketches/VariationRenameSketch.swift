@@ -71,7 +71,7 @@
               } label: {
                 Image(systemName: "pencil")
                   .iconSize(.inline, weight: .medium)
-                  .foregroundStyle(IntradaColor.inkSecondary)
+                  .foregroundStyle(IntradaColor.ink)
                   .frame(width: 44, height: 44)
                   .contentShape(Rectangle())
               }

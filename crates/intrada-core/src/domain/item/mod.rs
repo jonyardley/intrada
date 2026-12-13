@@ -289,7 +289,7 @@ mod edit;
 mod links;
 mod metre;
 mod photo;
-pub(crate) use photo::undo_photo_offer;
+pub(crate) use photo::{forget_replaced_photo, undo_photo_offer};
 #[cfg(test)]
 impl Item {
     pub(crate) fn fixture(id: &str) -> Self {

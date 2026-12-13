@@ -1655,6 +1655,22 @@ fn a_new_photo_after_a_removal_is_never_replaced_by_its_undo() {
 }
 
 #[test]
+fn a_new_photo_ends_the_undo_even_if_the_item_is_emptied_again_later() {
+    let mut model = model_with_piece_and_exercise();
+    send(&mut model, set_photo_event("piece-1", PHOTO));
+    clear_photo(&mut model, "piece-1");
+    send(&mut model, set_photo_event("piece-1", OTHER_PHOTO));
+
+    // A reload or merge, not a ClearPhoto, empties it again.
+    for item in model.items.iter_mut() {
+        item.photo_id = None;
+    }
+    assert_eq!(photo_offer(&model), None);
+    send(&mut model, ItemEvent::UndoClearPhoto);
+    assert_eq!(photo_of(&model, "piece-1"), None);
+}
+
+#[test]
 fn clearing_an_item_with_no_photo_keeps_the_earlier_undo() {
     let mut model = model_with_piece_and_exercise();
     send(&mut model, set_photo_event("piece-1", PHOTO));
