@@ -144,7 +144,7 @@ belong here: they follow the plain-language rule (`docs/style-guide.md`).
   core and shell together.
 - **tier**: how much ceremony a change gets. Tier 1 is a small change off the
   sensitive surfaces that builds straight after its plan is shown (a bug fix,
-  copy, a one-file change); anything on a sensitive surface, a migration
+  copy, a one-file change); anything on a silent-failure surface, a migration
   default for example, is at least tier 2. Tier 2 is a planned change; tier 3
   is a planned change that also needs a short spec (a net-new top-level
   feature, a non-additive bridge change, Crux core architecture, auth or
@@ -171,9 +171,7 @@ belong here: they follow the plain-language rule (`docs/style-guide.md`).
 - **shell-dead**: core code no screen calls any more; a deletion candidate
   (#1374).
 - **harness**, the machinery around the model: rules, skills, agents, hooks,
-  settings, the recipes agents drive, and memory. A weekly change or an out of
-  band change gets a row in [`harness-log.md`](harness-log.md); a process change
-  is queued until the weekly change.
+  settings, the recipes agents drive, and memory.
 - **process**, the steps one unit of work takes: claim, isolate, route, plan,
   build, review, ship.
 - **isolation**, worktrees and who may edit where

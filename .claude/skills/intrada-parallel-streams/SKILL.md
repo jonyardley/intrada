@@ -30,7 +30,7 @@ streams colliding in the same files.
   shell-only pairs collide here, so check these files before assuming two are
   independent.
 - **One worktree per session**: Orca's workspace is the session's, and a
-  builder or fixer lane gets Claude Code's isolated worktree, named by absolute
+  builder lane gets Claude Code's isolated worktree, named by absolute
   path in its brief. `just worktree-new <name>` (fresh `origin/main`, seeds
   `ios/generated` and the Swift packages, #2191) is for a session started outside
   Orca, then `cd <worktree> && claude`. After the PR merges, `just worktree-done`
