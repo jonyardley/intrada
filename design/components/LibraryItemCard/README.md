@@ -29,7 +29,7 @@ One piece or exercise in a list, with what it is and how it is going at a glance
 
 ## Variants
 
-- **Library row** (`showsMastery` and `showsMissingDetailsPrompt` on): use in the Library. It adds the mark ring and, when an item has no composer, key or tempo, a prompt to add them.
+- **Library row** (`showsMastery` and `showsMissingDetailsPrompt` on): use in the Library. It adds the mark ring once the item has a mark and, when an item has no composer, key or tempo, a prompt to add them.
 - **Picker row** (`SelectableLibraryRow`): use where a tap adds or removes the item. Once added it gains a 2 point ink edge and a filled tick; before, a plus.
 
 ## Content
@@ -39,7 +39,7 @@ One piece or exercise in a list, with what it is and how it is going at a glance
 - Then, when there are any: a warm-up glyph (`WarmUpGlyph`, drawn like the star) first, when the item is marked for the warm-up; a star for a priority, a count chip for linked exercises, and the tags.
 - A count chip for keys, and one for variations, shows only when there is more than one.
 - With no composer, key or tempo, the shell writes "Add composer, key and tempo" for a piece, or "Add key and tempo" for an exercise.
-- The mark ring on the right shows the latest mark, or the rest when it has none.
+- The mark ring on the right shows the latest mark. An item with no mark yet shows no ring; the ring appears with its first mark (#3212).
 
 ## Accessibility
 

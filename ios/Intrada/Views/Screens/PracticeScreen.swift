@@ -164,13 +164,19 @@ struct PracticeScreen: View {
     }
   }
 
+  // One line with no card (#3212); stacks only when the largest text will not fit.
   private func lengthSection(_ plan: PlanView) -> some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
-      SectionTitle("How long have you got?")
-      lengthStepper(plan)
-        .frame(maxWidth: .infinity)
-        .padding(IntradaSpacing.card)
-        .cardSurface()
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: IntradaSpacing.controlGap) {
+        SectionTitle("How long have you got?")
+        Spacer(minLength: IntradaSpacing.controlGap)
+        lengthStepper(plan)
+      }
+      VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+        SectionTitle("How long have you got?")
+        lengthStepper(plan)
+          .frame(maxWidth: .infinity)
+      }
     }
   }
 
