@@ -60,8 +60,8 @@ struct PracticeScreen: View {
       Button {
         showingProfile = true
       } label: {
-        ProfileBadge(icon: store.viewModel?.profile.icon ?? .other, size: IntradaGlyph.bar)
-          .frame(width: 44, height: 44)
+        // Drawn the full 44 points, the same as the Library add disc (#3212).
+        ProfileBadge(icon: store.viewModel?.profile.icon ?? .other, size: 44)
           .contentShape(Circle())
       }
       .buttonStyle(.plain)
