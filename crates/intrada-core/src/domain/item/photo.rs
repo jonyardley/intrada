@@ -37,3 +37,37 @@ pub(super) fn set_photo(
         crux_core::render::render(),
     ])
 }
+
+/// The file stays on disk (see `set_photo`), so its undo only sets the id back.
+pub(super) fn clear_photo(model: &mut Model, id: String) -> Command<Effect, Event> {
+    let removed = model
+        .items
+        .iter()
+        .find(|i| i.id == id)
+        .and_then(|i| i.photo_id.clone());
+    if let Some(photo_id) = removed {
+        model.cleared_photo = Some((id.clone(), photo_id));
+    }
+    set_photo(model, id, None)
+}
+
+pub(super) fn undo_clear(model: &mut Model) -> Command<Effect, Event> {
+    match model.cleared_photo.take() {
+        Some((id, photo_id)) if still_cleared(model, &id) => set_photo(model, id, Some(photo_id)),
+        _ => crux_core::render::render(),
+    }
+}
+
+/// The banner's words while the last removed photo can be put back. A photo
+/// added since, or the item deleted, leaves nothing to undo.
+pub(crate) fn undo_photo_offer(model: &Model) -> Option<String> {
+    let (id, _) = model.cleared_photo.as_ref()?;
+    still_cleared(model, id).then(|| "Photo removed".to_string())
+}
+
+fn still_cleared(model: &Model, id: &str) -> bool {
+    model
+        .items
+        .iter()
+        .any(|i| i.id == id && i.photo_id.is_none())
+}

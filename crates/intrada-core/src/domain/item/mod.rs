@@ -179,6 +179,10 @@ pub enum ItemEvent {
         piece_id: String,
         change: LinkChange,
     },
+    /// Puts back the photo the last `ClearPhoto` removed (#2615).
+    UndoClearPhoto,
+    /// Closes the photo undo banner; the removal stands.
+    DismissUndoClearPhoto,
 }
 
 /// Acts on the library's own variation rows, not on any one item's set.
@@ -285,6 +289,7 @@ mod edit;
 mod links;
 mod metre;
 mod photo;
+pub(crate) use photo::undo_photo_offer;
 #[cfg(test)]
 impl Item {
     pub(crate) fn fixture(id: &str) -> Self {
@@ -333,7 +338,12 @@ pub fn handle_item_event(event: ItemEvent, model: &mut Model) -> Command<Effect,
         } => edit::edit(model, id, input, variation_ids, new_labels),
         ItemEvent::Delete { id } => edit::delete(model, id),
         ItemEvent::SetPhoto { id, photo_id } => photo::set_photo(model, id, Some(photo_id)),
-        ItemEvent::ClearPhoto { id } => photo::set_photo(model, id, None),
+        ItemEvent::ClearPhoto { id } => photo::clear_photo(model, id),
+        ItemEvent::UndoClearPhoto => photo::undo_clear(model),
+        ItemEvent::DismissUndoClearPhoto => {
+            model.cleared_photo = None;
+            crux_core::render::render()
+        }
         ItemEvent::SetMetre { id, metre } => metre::set_metre(model, id, metre),
         ItemEvent::SetChordChart {
             piece_id,

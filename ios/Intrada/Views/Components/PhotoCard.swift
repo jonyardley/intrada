@@ -14,7 +14,6 @@ struct PhotoCard: View {
   @Environment(Store.self) private var store
   @State private var image: UIImage?
   @State private var captureState = PhotoCaptureState()
-  @State private var confirmingRemove = false
   @State private var viewing = false
   @State private var failure: String?
 
@@ -49,12 +48,6 @@ struct PhotoCard: View {
     .cardSurface()
     .onChange(of: photoId) { _, next in image = next.flatMap(loadImage) }
     .photoCapture($captureState, using: capture)
-    .alert("Remove this photo?", isPresented: $confirmingRemove) {
-      Button("Remove", role: .destructive, action: remove)
-      Button("Cancel", role: .cancel) {}
-    } message: {
-      Text("You'll need to scan or choose it again.")
-    }
   }
 
   // ── Layout ──
@@ -79,9 +72,8 @@ struct PhotoCard: View {
           Label("Choose a photo", systemImage: "photo.on.rectangle")
         }
         if photoId != nil {
-          Button(role: .destructive) {
-            confirmingRemove = true
-          } label: {
+          // No confirm: the banner offers Undo (#2615).
+          Button(role: .destructive, action: remove) {
             Label("Remove", systemImage: "trash")
           }
         }

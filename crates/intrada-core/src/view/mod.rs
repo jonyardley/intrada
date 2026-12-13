@@ -252,6 +252,7 @@ pub(crate) fn build_view_at(model: &Model, now: chrono::DateTime<chrono::Utc>) -
         } else {
             None
         },
+        undo_photo: crate::domain::item::undo_photo_offer(model),
     }
 }
 

@@ -1596,6 +1596,73 @@ fn photo_events_round_trip_on_the_ffi_bincode_wire() {
     crate::domain::types::assert_round_trips(crate::app::Event::Item(ItemEvent::ClearPhoto {
         id: "piece-1".to_string(),
     }));
+    crate::domain::types::assert_round_trips(crate::app::Event::Item(ItemEvent::UndoClearPhoto));
+    crate::domain::types::assert_round_trips(crate::app::Event::Item(
+        ItemEvent::DismissUndoClearPhoto,
+    ));
+}
+
+// ── Undo a removed photo (#2615) ──
+
+fn clear_photo(model: &mut Model, id: &str) {
+    send(model, ItemEvent::ClearPhoto { id: id.to_string() });
+}
+
+fn photo_offer(model: &Model) -> Option<String> {
+    Intrada.view(model).undo_photo
+}
+
+#[test]
+fn undo_puts_back_exactly_the_removed_photo_and_saves_it() {
+    let mut model = model_with_piece_and_exercise();
+    send(&mut model, set_photo_event("piece-1", PHOTO));
+    assert_eq!(photo_offer(&model), None);
+
+    clear_photo(&mut model, "piece-1");
+    assert_eq!(photo_offer(&model).as_deref(), Some("Photo removed"));
+
+    let mut cmd = send_cmd(&mut model, ItemEvent::UndoClearPhoto);
+    assert_eq!(photo_of(&model, "piece-1").as_deref(), Some(PHOTO));
+    assert!(emits_save(&mut cmd, "piece-1"));
+    assert_eq!(photo_offer(&model), None);
+}
+
+#[test]
+fn a_dismissed_photo_undo_lets_the_removal_stand() {
+    let mut model = model_with_piece_and_exercise();
+    send(&mut model, set_photo_event("piece-1", PHOTO));
+    clear_photo(&mut model, "piece-1");
+
+    send(&mut model, ItemEvent::DismissUndoClearPhoto);
+    assert_eq!(photo_offer(&model), None);
+
+    let mut cmd = send_cmd(&mut model, ItemEvent::UndoClearPhoto);
+    assert_eq!(photo_of(&model, "piece-1"), None);
+    assert!(!emits_save(&mut cmd, "piece-1"));
+}
+
+#[test]
+fn a_new_photo_after_a_removal_is_never_replaced_by_its_undo() {
+    let mut model = model_with_piece_and_exercise();
+    send(&mut model, set_photo_event("piece-1", PHOTO));
+    clear_photo(&mut model, "piece-1");
+    send(&mut model, set_photo_event("piece-1", OTHER_PHOTO));
+    assert_eq!(photo_offer(&model), None);
+
+    let mut cmd = send_cmd(&mut model, ItemEvent::UndoClearPhoto);
+    assert_eq!(photo_of(&model, "piece-1").as_deref(), Some(OTHER_PHOTO));
+    assert!(!emits_save(&mut cmd, "piece-1"));
+}
+
+#[test]
+fn clearing_an_item_with_no_photo_keeps_the_earlier_undo() {
+    let mut model = model_with_piece_and_exercise();
+    send(&mut model, set_photo_event("piece-1", PHOTO));
+    clear_photo(&mut model, "piece-1");
+
+    clear_photo(&mut model, "ex-1");
+    send(&mut model, ItemEvent::UndoClearPhoto);
+    assert_eq!(photo_of(&model, "piece-1").as_deref(), Some(PHOTO));
 }
 
 // ── AddPieceInFull ──
