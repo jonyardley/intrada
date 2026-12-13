@@ -19,12 +19,12 @@ Intrada is a practice notebook for musicians, with an iPhone app. This is the wr
 
 ## Controls
 
-- Draw a stepper and a single button other than the one primary MarkerButton as ink on the card, so it recedes behind the content it changes.
+- Draw a stepper and a single button other than the one primary MarkerButton in ink, on the card or row it changes, so it recedes behind that content.
 - A stepper's minus and plus are ink glyphs inside thin circles, stroked one point in `divider`: about 32 points drawn, with a 44 point tap area. The value sits between them in DM Mono.
 - Never put a white box, a filled panel or a sunken strip round a stepper's minus and plus, or round a single button. A stepper that sets something for the whole screen, such as the session length on Practice, sits on one line on the paper with its label on the left, and stacks under the label only when the text is too large to fit.
 - The Library's round add button is a solid ink disc 44 points across, its tap area and its drawn size the same.
 - One rule sits under a page title, and none under the Library's filter row.
-- A list row shows its ScoreRing only once the item has a mark; an item with none shows no ring.
+- A Library row shows its ScoreRing only once the item has a mark; an item with none shows no ring.
 - The catalogue's own looks stay as they are. Choosing one of a few options is SegmentedPills: a white track with a hairline edge, the chosen pill filled in ink. Giving a mark is ScoreSelector, with its ink filled boxes.
 - A text field keeps its white FieldCard or FormField look, so it reads as something you can type into.
 - Split rows with a hairline divider (HairlineDivider); never box them.

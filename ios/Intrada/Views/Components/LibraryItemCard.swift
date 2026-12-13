@@ -8,7 +8,7 @@ struct LibraryItemCard: View {
   // Trailing space reserved for an external accessory the card doesn't own
   // (e.g. an overlaid control) so a long title wraps clear of it.
   var trailingGutter: CGFloat = 0
-  // When true, a scored row shows a trailing ScoreRing; an unscored one shows none (#3212).
+  // An unscored row shows no ring (#3212).
   var showsMastery: Bool = false
   // Library list only, not the picker sheets, which have their own "Add" (#1727).
   var showsMissingDetailsPrompt: Bool = false
