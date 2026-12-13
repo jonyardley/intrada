@@ -63,7 +63,7 @@ coverage:
 # justfile or .github/ (scripts/lib/diff-scope.sh, #2734); CI runs its own list directly.
 # A check whose tool is absent prints a line starting "skipped:" and passes;
 # those lines are echoed on a green run so a skip never reads as a pass.
-[doc("Run the hygiene checks in parallel: spelling, unused deps, workflow lint, links, comment density, dashes, snapshots, cargo-deny, Gitleaks, the script self-tests when tooling changed, and the release-name, app-version, faint-ink, theme-value, sketch-kit, component-pictures, haptics, lessons, bridge-test and grep pipe checks")]
+[doc("Run the hygiene checks in parallel: spelling, unused deps, workflow lint, links, comment density, dashes, snapshots, cargo-deny, Gitleaks, the script self-tests when tooling changed, and the release-name, app-version, faint-ink, theme-value, sketch-kit, component-pictures, haptics, bridge-test and grep pipe checks")]
 hygiene:
     #!/usr/bin/env bash
     set -uo pipefail
@@ -82,7 +82,6 @@ hygiene:
         "check-sketch-kit:python3 scripts/sketch-kit.py --check"
         "check-component-pictures:python3 scripts/component-pictures.py --check"
         "check-haptics:bash scripts/check-haptics.sh"
-        "check-lessons:bash scripts/check-lessons.sh"
         "check-bridge-tests:bash scripts/check-bridge-tests.sh"
         "check-grep-pipes:bash scripts/check-grep-pipes.sh"
         "comment-density:bash scripts/check-comment-density.sh"
@@ -490,8 +489,6 @@ usage *args:
     else
         echo "no usage-report.py in ~/.claude/hooks on this machine, so nothing to read"
     fi
-    # Read from the repo, so it prints on any machine (#2968).
-    bash scripts/lesson-fixes.sh
 
 # Neither language server resolved before this existed: `rust-analyzer` on PATH
 # is a rustup shim that fails unless the component is installed for the pinned

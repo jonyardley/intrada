@@ -82,7 +82,8 @@ the plan comment is the go.
 
 ## Changing the harness
 
-Rule, skill, agent, hook and settings changes land together in a weekly change, due once 5 retro picks are queued and 30 pull requests have merged across all jonyardley repos, shown at session start in every project by the global setup: see [the guide](https://github.com/jonyardley/conductor/blob/main/docs/claude-code/weekly-change.md).
+When and how rule, skill, agent, hook and settings changes land is in
+`~/.claude/CLAUDE.md`.
 
 ## Cutting a release
 

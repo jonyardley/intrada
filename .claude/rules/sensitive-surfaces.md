@@ -15,29 +15,22 @@ exploitable gap in a public PR body: say a gap exists and route the detail to
 Jon. A diff is on this surface when it changes a type that crosses the bridge
 (an item deriving Facet: view types, `Event` and its sub-events, effect
 operations), a `BLOB_VERSION` line, the store or the FFI source, wherever the
-file sits, and `just review-route` names them (#2922); auth is judged by hand. Before editing:
+file sits, and `just review-route` names them (#2922).
+
+**Not sensitive work on its own.** Sensitive work, which keeps the second
+reviewer, is sign-in, secrets, and the guards and hooks (`~/.claude/CLAUDE.md`).
+Changes here take the one review like any other, with the rules below.
 
 **Additive or not.** An additive bridge change adds a field, an event variant
-or a view type and renames, removes, reorders or retypes nothing. It keeps its
-tier, may be built by a `builder` or the lead, and ships with its LiveBridge
-round-trip test. Everything else here is lead-only: the `ActiveSession`
+or a view type and renames, removes, reorders or retypes nothing. Every
+bridge change ships with its LiveBridge round-trip test. Read the hazard
+below before editing the `ActiveSession`
 crash-recovery blob, any type under a wire-pinned settings key (library sort,
 profile, practice defaults, first run: bincode on the device, like the blob), store
-migrations, auth, and any bridge change that is not additive.
+migrations, or any bridge change that is not additive.
 
-1. **Lead-only work runs at the session's opening level**, which is the
-   level the role table in `~/.claude/CLAUDE.md` gives sensitive surfaces
-   (Subagents, review and lane size); nobody types `/effort`. The model and
-   effort now live in Jon's global user settings, not this repo, and that
-   table is the reference.
-2. **Pair the `reviewer` agent on the core diff before the screens**, whoever
-   built it, spawned at the model and effort that table gives a second reviewer.
-   A field removed from a view type that is never saved takes one review
-   instead (`intrada-shipping`, Review).
-3. **One PR across the stack**: core commits first, `reviewer` reads them alone,
-   then the screens commits. Lead-only work goes up at least one tier in
-   ceremony but is still one PR: a merged core with no caller is shell-dead
-   (#1374).
+**One PR across the stack**: core commits first, then the screens commits: a
+merged core with no caller is shell-dead (#1374).
 
 The hazards, by file:
 

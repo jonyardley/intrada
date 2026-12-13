@@ -35,7 +35,7 @@ branch (#1702).
 | About to edit anything | Work in a worktree of your own. A session started in Orca's workspace is already in one and makes no second; outside Orca, `just worktree-new <name>` from the main checkout, then `cd <worktree> && claude` |
 | Handing work to another session | `just handover [N]` prints the opener; add the stream by hand when there is more than one. Paste it into a session started inside a worktree, never the main checkout; the session that wrote it exits first, or its lease blocks the next (#2788) |
 | Thinking of a second stream | Read `intrada-parallel-streams` first: two by default, at most one touching `crates/` (#1839) |
-| Spawning a builder or fixer | Give it Claude Code's isolated worktree, or work in yours and name its absolute path in the brief; a fixer works in the builder's worktree on the same branch, so the worktree stays put between review and fix. Launch it inside that worktree, since one launched in the main checkout can neither write nor move itself in (#2967) |
+| Spawning a builder | Give it Claude Code's isolated worktree, or work in yours and name its absolute path in the brief. Launch it inside that worktree, since one launched in the main checkout can neither write nor move itself in (#2967) |
 | Your PR has merged | `just worktree-done` inside the worktree, once, then end the session |
 
 The main checkout is for status, claims and making worktrees: never edit a
@@ -55,43 +55,26 @@ are in [`worktrees.md`](worktrees.md).
 
 ## 3. Route
 
-| You are | Do |
-|---|---|
-| Opening a session | The model and effort Jon's global user settings open it on |
-| Reaching work on the sensitive surfaces | Stay on the opening level, which is the role table's; never ask Jon to type `/effort`, and never a new chat |
-| Handing work down | Settled work goes to the builder (step 5); a new chat only frees the session (#1836) |
-
-A session opens on Jon's global user settings. Every spawn's model and effort
-come from the role table in
-`~/.claude/CLAUDE.md` (Subagents, review and lane size), named on each Agent
-call; this repo keeps no levels of its own. Review
-rounds, lane size and the one approved plan per change are in the same file's
-"Speed and reliability"; here only the local detail.
-
-`/effort` saves to settings, so a session never runs it. Fast mode costs twice the standard
-rate: use it only when latency matters, never to save money.
+Models, effort, review rounds, plan waits and lane size follow
+`~/.claude/CLAUDE.md`; this repo keeps no levels or rounds of its own.
+`/effort` saves to settings, so a session never runs it. Fast mode costs twice
+the standard rate: use it only when latency matters, never to save money.
 
 Superpowers is disabled on purpose, because its "invoke a skill for anything"
 posture fights this route; four of its skills stay as globals
 (`test-driven-development`, `requesting-code-review`, `receiving-code-review`,
 `using-git-worktrees`), and `/speckit-*` is deprecated.
 
-**The sensitive surfaces** are where wrong is silent: what crosses the FFI
-bridge (positional bincode, #846), store migrations, the wire-pinned blobs and
-auth. They are judged by type, not folder: a changed item deriving Facet (view
-types, `Event` and its sub-events, effect operations), a `BLOB_VERSION` line,
-the store or the FFI source, as `just review-route` names them (#2922); auth
-is judged by hand. That work, including
-any bridge change that is not additive (`.claude/rules/sensitive-surfaces.md`),
-runs at the role table's level for sensitive surfaces with `reviewer` paired
-from the core diff. A plan, direction
-call or unexplained bug counts only when its work is on that list (#1985).
+**Sensitive work** here is sign-in and secrets, plus the guards and hooks, as
+the global rules define it. The bridge, store migrations and wire-pinned blobs
+are silent-failure surfaces: they keep their hazards in
+`.claude/rules/sensitive-surfaces.md` and take the one review like any other
+change.
 
 ## 4. Plan
 
-The plan is made in Plannotator, by the global rule in `~/.claude/CLAUDE.md`
-(Work): plan first, and a lane under about 150 added lines off the sensitive
-surfaces builds straight after the plan is shown. Once Jon approves it, post it
+The plan is made in Plannotator; when it waits for Jon is the global rule in
+`~/.claude/CLAUDE.md`. Once Jon approves it, post it
 to the issue unchanged as the plan comment, before the first commit; the story's
 "When I ..., I see ..." checks are its Done looks like lines for app work. A plan
 comment older than a merge it waited on is rewritten against main before
@@ -107,21 +90,18 @@ bridge change, or auth or schema change also gets one `specs/<feature>.md` of
 the screens ship unless an open issue cites it (`specs/README.md`).
 
 A feature ships as one PR across the stack, core commits first, then iOS:
-a merged core with no caller is shell-dead (#1374). On the sensitive
-surfaces, `reviewer` reviews the core commits before the screens commits
-start, and lead-only work goes up a model level.
+a merged core with no caller is shell-dead (#1374).
 
 The plan names the issue's epic, and new issues go under it the same turn with
 `just epic-add`; three or more ordered issues with no epic are a new one
-([Epics](how-the-work-runs.md#epics)). It also names, per lane, whether it is on
-the sensitive surfaces, where it runs, and its streams and serialisation points
-per `intrada-parallel-streams`.
+([Epics](how-the-work-runs.md#epics)). It also names, per lane, where it runs,
+and its streams and serialisation points per `intrada-parallel-streams`.
 
 ## 5. Build
 
 | You are | Do |
 |---|---|
-| Holding an approved plan | One slice per `builder` spawn, briefed by worktree, file and line; the builder runs the gates and the review and hands its findings back; check its report against the gate counts, never by re-reading its files (#1846) |
+| Holding an approved plan | One slice per `builder` spawn, briefed by worktree, file and line; the builder runs the gates and the review and fixes its findings; check its report against the gate counts, never by re-reading its files (#1846) |
 | Needing facts from many files | `Explore`, at the role table's level for searches; its findings are leads, not facts |
 | Looking at a file for the second time | grep, then a range; a screenshot is read once and described. The read guard denies a repeat whole-file read, by Read or `cat`, `sed`, `head` or `tail` (#1986), and one over 400 lines (#1844) |
 | Warned at 150k context | Finish the slice in hand; the rest goes to a builder |
@@ -132,8 +112,7 @@ Context length sets the bill (#1985, #1849).
 - **One agent per vertical slice.** Fan out only on independent pieces; the
   lead integrates.
 - **Name model and effort on every spawn**, from the role table; agent
-  definitions carry no pins. `guard-spawn.sh` brings a spawn with no model
-  named, on Fable, or above medium effort to Jon as a permission prompt.
+  definitions carry no pins.
 - **Brief by file and line**, with acceptance criteria that can fail tomorrow,
   and have research agents mark observed against inferred. For a screen
   change the brief also lists every way into the changed code (each caller,
@@ -160,14 +139,9 @@ nothing, so callers stay a grep job. Restart Claude Code after. Installs:
 
 ## 6. Review
 
-Who reviews, and when, is the review step of the route in the
-[shipping skill](../.claude/skills/intrada-shipping/SKILL.md#the-route). After
-the fixes the `checker` agent runs once on the last commit against the story's
-checks (the plan's Done looks like lines), with screenshots where there is a
-screen; its brief names the device route in `ios-testing.md` (iOS 27,
-`SIM_WORKTREE=live`) by line, since the checker skipped it twice when told only
-to read its agent file (#3203); those are the screenshots Jon gives his word
-on.
+Who reviews, and when the live check runs, are the review and live check
+steps of the route in the
+[shipping skill](../.claude/skills/intrada-shipping/SKILL.md#the-route).
 
 ## 7. Ship
 
@@ -195,9 +169,8 @@ back on. Red left standing hides the next real break (#2747).
 
 | You are | Do |
 |---|---|
-| Changing the harness | A process change waits for the weekly change, and its row in [`harness-log.md`](harness-log.md) is added then; an out of band change adds its "Out of band:" row in its own PR, with the number read once the draft opens, never guessed |
 | Correcting a rule that failed | Edit that rule; never add a second beside it |
-| Wanting session costs | `just usage`, or `just usage 14` for a fortnight; it ends with how many fixed lessons came back, the fixes that did not hold (#2968) |
+| Wanting session costs | `just usage`, or `just usage 14` for a fortnight |
 | Switching a user hook off or on | Delete its line from `hooks` in `~/.claude/settings.json`, leaving the script; restore it from the dated backup in `~/.claude/backups/` (#1990) |
 
 The numbers are **speed** (Jon's time from claim to merged PR), **rework**
@@ -232,7 +205,6 @@ lists each removed line in the PR with its new home, or says it is dropped.
 | `just check` says already green | The stamp matches HEAD; delete it |
 | Unformatted code reaching CI | The format hook loads at session start; `just fmt` and `just ios-fmt` |
 | PR hangs on a check that never reports | A renamed job left its old required context (#1542) |
-| The spawn guard refused a subagent | It lifted the pin or asked for Fable; drop the override |
 | Read denied as "already in context" after `/clear` | The guard reads the transcript (#1866); range-read |
 | Edit denied in the main checkout | The session is not in its worktree; start one there with `cd <worktree> && claude`; see `worktrees.md` |
 | `just worktree-done` refused | The PR is not merged, the tree has changes, or a commit is not in the merged PR; the message names which |
