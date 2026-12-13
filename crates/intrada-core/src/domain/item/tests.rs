@@ -1671,6 +1671,64 @@ fn a_new_photo_ends_the_undo_even_if_the_item_is_emptied_again_later() {
 }
 
 #[test]
+fn a_refused_removal_that_reloads_the_photo_ends_the_undo_for_good() {
+    use crate::app::{Effect, Event};
+    use crate::persistence::PersistenceOutput;
+
+    fn store_request(
+        cmd: &mut Command<Effect, Event>,
+    ) -> crux_core::Request<crate::persistence::PersistenceOperation> {
+        cmd.effects()
+            .find_map(|e| match e {
+                Effect::Persistence(req) => Some(req),
+                _ => None,
+            })
+            .expect("a persistence request")
+    }
+    fn piece_with(photo_id: Option<&str>) -> Vec<Item> {
+        let mut piece = make_piece("piece-1");
+        piece.photo_id = photo_id.map(str::to_string);
+        vec![piece]
+    }
+
+    let mut model = model_with_piece_and_exercise();
+    let mut cmd = send_cmd(&mut model, set_photo_event("piece-1", PHOTO));
+    store_request(&mut cmd)
+        .resolve(PersistenceOutput::Ack)
+        .expect("resolves once");
+    let saved = cmd.events().next().expect("the write's answer");
+    let _ = Intrada.update(saved, &mut model);
+    let mut cmd = send_cmd(
+        &mut model,
+        ItemEvent::ClearPhoto {
+            id: "piece-1".into(),
+        },
+    );
+    store_request(&mut cmd)
+        .resolve(PersistenceOutput::Failed)
+        .expect("resolves once");
+    let written = cmd.events().next().expect("the write's answer");
+    let mut cmd = Intrada.update(written, &mut model);
+    store_request(&mut cmd)
+        .resolve(PersistenceOutput::Items(piece_with(Some(PHOTO))))
+        .expect("resolves once");
+    let reloaded = cmd.events().next().expect("the reload");
+    let _ = Intrada.update(reloaded, &mut model);
+    assert_eq!(photo_of(&model, "piece-1").as_deref(), Some(PHOTO));
+
+    // Another device's removal arriving later must not bring the offer back.
+    let _ = Intrada.update(
+        Event::StoreLoaded(PersistenceOutput::Items(piece_with(None))),
+        &mut model,
+    );
+    assert_eq!(photo_of(&model, "piece-1"), None, "the later load landed");
+    assert_eq!(photo_offer(&model), None);
+    let mut cmd = send_cmd(&mut model, ItemEvent::UndoClearPhoto);
+    assert_eq!(photo_of(&model, "piece-1"), None);
+    assert!(!emits_save(&mut cmd, "piece-1"));
+}
+
+#[test]
 fn clearing_an_item_with_no_photo_keeps_the_earlier_undo() {
     let mut model = model_with_piece_and_exercise();
     send(&mut model, set_photo_event("piece-1", PHOTO));
