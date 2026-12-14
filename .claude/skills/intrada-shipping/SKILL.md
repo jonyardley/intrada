@@ -44,13 +44,17 @@ route changes. Models, review rounds, plan waits and the live check follow
    `docs/ios-testing.md` (iOS 27, `SIM_WORKTREE=live`) by line, since the
    checker skipped it twice when told only to read its agent file (#3203).
    Those screenshots are the ones the owner gives a word on at Ready.
-6. **CI**: stop once the draft is open; never wait on CI, in the background
-   or otherwise. On the owner's next message read the checks and the PR's
-   mergeability, and on a red check only the failed step's last lines.
-   Reproduce a red UI test with `just ios-test-ui-class`. Compare Codecov's
-   patch comment with the body's Coverage line; an unexpected gap gets a test
-   or a PR comment. Then go on to Ready once every check is green; checks
-   still running, or a fix just pushed, means say so and stop again.
+6. **CI**: in T3 Code, once the draft is open, call `watch_pull_request` and
+   end the turn; T3 wakes the session when checks, reviews or the merge state
+   change. On a wake read the checks and the PR's mergeability with
+   `pull_request_read`, and on a red check only the failed step's last lines
+   with `ci_logs`. Reproduce a red UI test with `just ios-test-ui-class`.
+   Compare Codecov's patch comment with the body's Coverage line; an
+   unexpected gap gets a test or a PR comment. Then go on to Ready once every
+   check is green; checks still running, or a fix just pushed, means end the
+   turn again. Once merged or closed, `unwatch_pull_request`. Never poll or
+   stream logs. Without T3's pull request tools, stop once the draft is open
+   and read the same on the owner's next message.
 7. **Ready**: `just pr-ready <pr> <issue>` refuses until the route is done. A
    screen change also waits for the owner's yes on its pictures.
 8. **After ready**: stop; never wait on the merge. On the owner's next

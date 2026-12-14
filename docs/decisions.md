@@ -82,3 +82,4 @@ Decisions whose full records were removed from the repo, one line each; git hist
 - From 2026-11-25, the `ready` label is retired: the owner's approval of the plan comment is the go, and `just status` ranks every open issue; this supersedes the label in the crew account line (#2811) (#2800, #3016).
 - Agent knowledge stays in the repo and on GitHub: hand-offs as issue comments, one pruned lessons file, no wiki or memory database (#2799).
 - On 2026-11-19 the crew loop and Ostinato were removed from intrada, so the owner can try them on a new project; sessions are owner-driven again (#2909).
+- From 2026-12-14, a session in T3 Code watches its draft PR with T3's `watch_pull_request` until it merges or closes, and T3 wakes it on a change; never a polling script, `gh --watch`, Monitor or ScheduleWakeup. A session without those tools still stops at the open draft and reads the checks on the owner's next message (jonyardley/conductor#214).
