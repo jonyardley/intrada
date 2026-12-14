@@ -1,7 +1,8 @@
 import XCTest
 
 /// Real-app UITest for #2687: the banner's dismiss cross takes a tap anywhere in
-/// its 44 point square, which stops short of Undo's target.
+/// its 44 point square, which stops short of Undo's target. And for #2615: an
+/// Undo banner closes by itself, without undoing.
 @MainActor
 final class GlobalBannerUITests: XCTestCase {
   override func setUp() { continueAfterFailure = false }
@@ -17,7 +18,7 @@ final class GlobalBannerUITests: XCTestCase {
   /// so the setup plays two sessions through rather than four.
   func testTheDismissCrossTakesATapBesideAndAboveTheGlyph() {
     let app = XCUIApplication()
-    app.launchArguments = ["--seed-sample-data", "--disable-animations"]
+    app.launchArguments = ["--seed-sample-data", "--disable-animations", "--undo-banners-stay"]
     app.launch()
 
     app.startOneItemSession()
@@ -47,6 +48,22 @@ final class GlobalBannerUITests: XCTestCase {
     XCTAssertTrue(
       banner.waitForNonExistence(timeout: 5), "a tap left of the drawn cross dismisses")
     expectCount(cards, 0, "a tap left of the cross dismisses rather than undoes")
+  }
+
+  func testTheUndoBannerClosesByItselfWithoutUndoing() {
+    let app = XCUIApplication()
+    app.launchArguments = ["--seed-sample-data", "--disable-animations"]
+    app.launch()
+
+    app.startOneItemSession()
+    app.endSessionEarly()
+    app.saveSummary()
+    let cards = app.rows("practice.sessionCard", spokenContaining: "1 piece")
+    expectCount(cards, 1, "one saved session in history")
+
+    let banner = deleteASession(app)
+    XCTAssertTrue(banner.waitForNonExistence(timeout: 10), "the banner closes by itself")
+    expectCount(cards, 0, "closing by itself does not undo")
   }
 
   private func playASecondSession(_ app: XCUIApplication) {
