@@ -59,7 +59,8 @@ Decisions whose full records were removed from the repo, one line each; git hist
 
 ## Process
 
-- Agent teams retired: one agent per vertical slice (#1239).
+- Agent teams retired (#1239).
+- Superseded by 2026-12-16, who builds a slice. One agent per vertical slice (#1239).
 - Mutation-test by deleting a line, not inverting it (#1423), and count the
   changed line with `grep -c` before the run: a pattern that matched nothing
   leaves the tests green, which reads as a mutant they missed (#2962). Run
