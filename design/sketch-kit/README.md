@@ -1,5 +1,7 @@
 # Sketch kit
 
+Owner: Jon. Last checked against the code on 16 Dec 2026.
+
 The tokens and icons an optional Design canvas draws on, made from the code.
 SwiftUI is the one design surface; the canvas is a sketchpad for a wild idea
 and is never signed off (T38 in [the design principles](../../docs/design-principles.md),
@@ -13,7 +15,7 @@ its font faces look; without them the canvas falls back to system fonts; the wri
 
 | Path | What it is | Made by |
 |---|---|---|
-| `tokens.json` | Every colour, type style, spacing, radius, shadow, opacity and icon size | `just sketch-kit`, from `Theme.swift` |
+| `tokens.json` | Every colour, type style, spacing, radius, shadow, opacity, icon size and instrument glyph size | `just sketch-kit`, from `Theme.swift` |
 | `tokens.css` | `tokens.json` as CSS: a variable per token, the font faces and a class per type style | `just sketch-kit` |
 | `token-notes.json` | The usage note shown beside each token | By hand; the recipe fails when a token has no note or a note has no token |
 | `icons/*.svg` | The app's icons, in ink | `just sketch-kit`, from the `ic_*.xml` vector drawables in `drawables/` |

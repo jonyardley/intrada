@@ -1,11 +1,11 @@
 # Decisions
 
-Decisions whose full records were removed from the repo, one line each; git history holds every record. An entry is current unless it says "Superseded by <date, title>".
+Decisions whose full records were removed from the repo, one line each; git history holds every record. An entry is current unless it starts "Superseded by <date, title>", which names the entry that replaced it; where a later entry replaced only part of an earlier one, the entry is split under its topic into a marked part and an unmarked part that still stands, and only an entry whose two parts cannot be cut apart without rewording keeps a mark ending "for ... only", which replaces just that part. Reading an old entry for what to do now, check that it is not marked.
 
 ## Product direction
 
 - Native shells on the one Rust core replaced the Tauri webview in June 2026: an instrument side tool must feel native and work offline (#775).
-- The Leptos web shell and Tauri iOS host were removed in July 2026, leaving the two native shells (PR #1133).
+- Superseded by 2026-11-20, the paused Android app removed (#2924), for the two native shells only: The Leptos web shell and Tauri iOS host were removed in July 2026, leaving the two native shells (PR #1133).
 - Coach pivot reversed on 2026-08-13 (#1344): session builder restored, coach machinery removed; it went too far, too fast, in an unwanted direction.
 - API, account, sync service and MCP removed on 2026-09-12 (#1746): nothing on the roadmap needed a server; any return starts from scratch.
 - The paused Android app (#2860) was removed on 2026-11-20 (#2924): every feature ships on iPhone only; its last state is on the tag `android-paused-2026-11-20`.
@@ -30,14 +30,16 @@ Decisions whose full records were removed from the repo, one line each; git hist
 - Superseded by 2026-11-08, sections and trouble spots removed (#2767): How a section is going is worked out from plays when read, never stored on it (#2245, #2321).
 - Superseded by 2026-11-08, sections and trouble spots removed (#2767): Links live on the piece, one row per exercise and section, reconciled so relinking revives the old row (#2248).
 - Sections and trouble spots removed on 2026-11-08, with their saved data, to simplify the app while the basics are worked on; a piece is one whole thing again, and a way back is parked in #2768 (#2767).
+- Focus, repetitions and the Add detail choices removed on 2026-11-13, from the apps, the core and saved data (#2791).
 - A key is one typed value everywhere and keeps its spelling (#2246, #2106).
 - Clearing a key crosses the bridge as a three-way KeyEdit, because Kotlin cannot tell `Option<Option>` apart (#2461).
 - Session intention, time target and the three reflection boxes removed for good (#1766, #1374); their five columns stay, unread, in the session table.
-- The core owns a saved session's stored form, including pre-play rows, so both phones read them the same way (#2234).
+- Superseded by 2026-11-20, the paused Android app removed (#2924), for both phones only: The core owns a saved session's stored form, including pre-play rows, so both phones read them the same way (#2234).
 - Saving a session clears the summary and the crash copy only once the store confirms the write (#974).
 - The profile is device data, never account data: name, instrument, icon and highlighter colour, saved as its own singleton (#1691).
 - First run ticks are worked out from library and history, never stored; only the welcome's dismissal is saved (#2116).
-- The click start is a device default the core owns and applies; the shell only saves the blob (#1915). The repetition target it once held went with #2791.
+- The click start is a device default the core owns and applies; the shell only saves the blob (#1915).
+- Superseded by 2026-11-13, focus, repetitions and the Add detail choices removed (#2791): The repetition target it once held went with #2791.
 - A preferred length of 10 to 120 minutes lives on the practice defaults; the builder can change it for today only (#1736).
 - Library sort is a saved device setting the core applies; the default is newest first (#848).
 - The core can send a notice as well as an error; notices show as a calm grey banner (#1325).
@@ -83,3 +85,4 @@ Decisions whose full records were removed from the repo, one line each; git hist
 - Agent knowledge stays in the repo and on GitHub: hand-offs as issue comments, one pruned lessons file, no wiki or memory database (#2799).
 - On 2026-11-19 the crew loop and Ostinato were removed from intrada, so the owner can try them on a new project; sessions are owner-driven again (#2909).
 - From 2026-12-14, a session in T3 Code watches its draft PR with T3's `watch_pull_request` until it merges or closes, and T3 wakes it on a change; never a polling script, `gh run watch`, `gh pr checks --watch`, Monitor or ScheduleWakeup. A session without those tools still stops at the open draft and reads the checks on the owner's next message (jonyardley/conductor#214).
+- From 2026-12-16, an entry is current unless it starts "Superseded by <date, title>"; a partly replaced entry is split into a marked part and a part that still stands, and a mark ending "for ... only" is kept for an entry whose parts cannot be cut apart without rewording, as the header says (#3241).

@@ -1,5 +1,7 @@
 # Worktrees
 
+Owner: Jon. Last checked against the code: not yet.
+
 Every session or helper agent that edits works in its own checkout. The
 rule: **at most one session mutates the tracked files, index and HEAD of one
 working tree at a time** (#1741). Reading is never banned.
@@ -22,7 +24,8 @@ Worktrunk's machine-local config
   Older ones finish in `../intrada-worktrees/`; the recipes ask git, so both work.
 - **Warm caches.** A `pre-start` hook runs `wt step copy-ignored`, which
   reflinks the gitignored files the main checkout's `.worktreeinclude` names
-  (`ios/generated/`, `ios/build/spm/`, `.env`, `.claude/settings.local.json`)
+  (`ios/generated/`, `ios/build/spm/`, `crates/intrada-ffi/generated/`, `.env`,
+  `.claude/settings.local.json`)
   before anything builds. `target/` and the
   Xcode build folders stay out (#2191). The file is read from the main
   checkout's working tree, so a change to it takes effect once that checkout
