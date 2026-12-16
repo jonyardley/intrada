@@ -39,7 +39,7 @@ Decisions whose full records were removed from the repo, one line each; git hist
 - The profile is device data, never account data: name, instrument, icon and highlighter colour, saved as its own singleton (#1691).
 - First run ticks are worked out from library and history, never stored; only the welcome's dismissal is saved (#2116).
 - The click start is a device default the core owns and applies; the shell only saves the blob (#1915).
-- Superseded by 2026-11-13, focus and repetitions removed (#2791): The repetition target it once held went with #2791.
+- Superseded by 2026-11-13, focus, repetitions and the Add detail choices removed (#2791): The repetition target it once held went with #2791.
 - A preferred length of 10 to 120 minutes lives on the practice defaults; the builder can change it for today only (#1736).
 - Library sort is a saved device setting the core applies; the default is newest first (#848).
 - The core can send a notice as well as an error; notices show as a calm grey banner (#1325).
