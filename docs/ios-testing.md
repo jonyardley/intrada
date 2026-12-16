@@ -1,5 +1,7 @@
 # Testing the native iOS app on the simulator
 
+Owner: Jon. Last checked against the code on 16 Dec 2026.
+
 How to build, run, snapshot-test and UI-test the SwiftUI app (`ios/`) on the
 iOS Simulator, the tools an agent uses to do it, and the host gotchas that
 waste the most time.
@@ -249,7 +251,8 @@ needs nothing done on the Mac. The gate fails when `xcodebuild -version` differs
 **The workspace stays warm**, so each run: `git clean -ffd` without `-x` (a
 stray file under `ios/` trips the inputs fingerprint), deletes old result
 bundles, uninstalls the app (a leftover crash-recovery blob would satisfy
-`SessionRecoveryUITests`) and shuts down booted simulators.
+`SessionRecoveryUITests`) and shuts down booted simulators other than the
+test devices.
 
 **Orphaned test helpers are ended before the UI tests** (#3171): a
 DTServiceHub whose parent is gone (pid 1) hung every later UI-test listing, so
