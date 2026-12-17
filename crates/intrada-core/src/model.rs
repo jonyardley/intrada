@@ -58,6 +58,8 @@ pub struct Model {
     pub saving_session: Option<PracticeSession>,
     /// The saved session the last delete took out, for its undo (#2581).
     pub deleted_session: Option<(PracticeSession, chrono::DateTime<chrono::Utc>)>,
+    /// The item and photo id the last photo removal took off, for its undo (#2615).
+    pub cleared_photo: Option<(String, String)>,
     pub active_query: Option<ListQuery>,
     pub active_sort: LibrarySort,
     pub last_error: Option<String>,

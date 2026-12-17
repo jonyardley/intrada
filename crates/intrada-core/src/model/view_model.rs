@@ -62,6 +62,8 @@ pub struct ViewModel {
     /// Practice's plan from time, only while nothing is being built, played
     /// or summarised and the library has items (#3007).
     pub suggested_plan: Option<crate::plan::PlanView>,
+    /// The undo banner's text while the last removed photo can be put back (#2615).
+    pub undo_photo: Option<String>,
 }
 
 /// The bounds `validation.rs` enforces, projected so no sheet repeats them: a

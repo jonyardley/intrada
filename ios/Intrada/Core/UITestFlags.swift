@@ -7,6 +7,10 @@ enum UITestFlags {
 
   static var seedSampleData: Bool { has("--seed-sample-data") }
 
+  /// A test that taps an Undo banner's controls would otherwise pass on a
+  /// missed tap once the banner closes by itself (#2615).
+  static var undoBannersStay: Bool { has("--undo-banners-stay") }
+
   /// The profile outlives the app in UserDefaults, so a UI test that proves a
   /// save survives a relaunch starts by forgetting the last run's, and meets
   /// the welcome again.
