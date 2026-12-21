@@ -121,9 +121,11 @@ happened, the build and the device; logs and measurements go last.
 
 ## Plan comment
 
-The plan Jon approves in Plannotator is the plan. Post it on the issue before
-the first commit, as the global plannotate skill
-(`~/.claude/skills/plannotate/SKILL.md`) says; intrada keeps no form of its own. A term outside
+The plan Jon approves in Plannotator is the plan. Its layout, and how to post
+it on the issue, come from the global plannotate skill
+(`~/.claude/skills/plannotate/SKILL.md`); post it before the first commit. The
+repo is public, so the posted plan never spells out an exploitable gap, and a
+picked option's picture is linked. While writing it, a term outside
 the glossary (`docs/reference.md`) is said plainly or added; an internal name
 carries the document it resolves in on first use. **Tier** means the ceremony
 level the PR body's length cap and coverage line use; the test gates are "the
