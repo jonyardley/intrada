@@ -77,7 +77,8 @@ change.
 
 The plan is made in Plannotator; when it waits for Jon is the global rule in
 `~/.claude/CLAUDE.md`. Once Jon approves it, post it
-to the issue unchanged as the plan comment, before the first commit; the story's
+to the issue as the plan comment, as the global plannotate skill says, before the
+first commit; the story's
 "When I ..., I see ..." checks are its Done looks like lines for app work. A plan
 comment older than a merge it waited on is rewritten against main before
 building: platforms, line numbers and blockers move (#2792). Before researching

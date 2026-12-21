@@ -121,8 +121,9 @@ happened, the build and the device; logs and measurements go last.
 
 ## Plan comment
 
-The plan Jon approves in Plannotator is the plan. Post it on the issue
-unchanged, before the first commit; there is no separate form. A term outside
+The plan Jon approves in Plannotator is the plan. Post it on the issue before
+the first commit, as the global plannotate skill
+(`~/.claude/skills/plannotate/SKILL.md`) says; intrada keeps no form of its own. A term outside
 the glossary (`docs/reference.md`) is said plainly or added; an internal name
 carries the document it resolves in on first use. **Tier** means the ceremony
 level the PR body's length cap and coverage line use; the test gates are "the
