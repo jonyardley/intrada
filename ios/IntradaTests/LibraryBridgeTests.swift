@@ -351,6 +351,33 @@ final class LibraryBridgeTests: XCTestCase {
       "an absent Option must decode as absent, not as the previous value")
   }
 
+  /// The photo undo's two events and its banner text cross the wire (#846, #2615).
+  func testRealBridgeARemovedPhotoComesBackOnUndoAndStaysGoneOnDismiss() throws {
+    let photoId = "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+    let bridge = RowsBridge()
+    _ = try bridge.update(.startApp)
+    _ = try bridge.update(
+      .item(
+        .add(
+          CreateItem(
+            title: "Nocturne", kind: .piece, composer: nil, key: nil,
+            tempo: nil, notes: nil, tags: [], photoId: photoId, variationLabels: []))))
+    let id = try XCTUnwrap(try bridge.rendered().items.first?.id)
+    func photo() throws -> String? { try bridge.rendered().items.first { $0.id == id }?.photoId }
+
+    _ = try bridge.update(.item(.clearPhoto(id: id)))
+    XCTAssertEqual(try bridge.view().undoPhoto, "Photo removed")
+    _ = try bridge.update(.item(.undoClearPhoto))
+    XCTAssertEqual(try photo(), photoId)
+    XCTAssertNil(try bridge.view().undoPhoto)
+
+    _ = try bridge.update(.item(.clearPhoto(id: id)))
+    _ = try bridge.update(.item(.dismissUndoClearPhoto))
+    XCTAssertNil(try bridge.view().undoPhoto)
+    _ = try bridge.update(.item(.undoClearPhoto))
+    XCTAssertNil(try photo())
+  }
+
   /// `CreateItem` gained a field, and it is the field that stops the user
   /// photographing the same page twice (#1436).
   func testRealBridgeCreateCarriesTheScannedPage() throws {

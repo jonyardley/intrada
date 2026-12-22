@@ -1,3 +1,4 @@
+import SharedTypes
 import SwiftUI
 
 enum AppBanner: Equatable, Identifiable {
@@ -6,11 +7,15 @@ enum AppBanner: Equatable, Identifiable {
   case error(String)
   case notice(String)
   case undoDelete(String)
+  case undoPhoto(String)
 
   static let storageMessage = "Storage unavailable · changes this session won't be saved."
 
+  static let undoLifetime: Duration = .seconds(5)
+
   static func stack(
-    halted: Bool, degraded: Bool, error: String?, notice: String?, undoDelete: String?
+    halted: Bool, degraded: Bool, error: String?, notice: String?, undoDelete: String?,
+    undoPhoto: String?
   ) -> [AppBanner] {
     var banners: [AppBanner] = []
     if halted { banners.append(.halted) }
@@ -18,6 +23,7 @@ enum AppBanner: Equatable, Identifiable {
     if let error { banners.append(.error(error)) }
     if let notice { banners.append(.notice(notice)) }
     if let undoDelete { banners.append(.undoDelete(undoDelete)) }
+    if let undoPhoto { banners.append(.undoPhoto(undoPhoto)) }
     return banners
   }
 
@@ -28,6 +34,7 @@ enum AppBanner: Equatable, Identifiable {
     case .error: "error"
     case .notice: "notice"
     case .undoDelete: "undoDelete"
+    case .undoPhoto: "undoPhoto"
     }
   }
 }
@@ -50,7 +57,7 @@ struct AppBannerStack: View {
     AppBanner.stack(
       halted: store.halted, degraded: store.degraded,
       error: store.viewModel?.error, notice: store.viewModel?.notice,
-      undoDelete: store.viewModel?.undoDelete)
+      undoDelete: store.viewModel?.undoDelete, undoPhoto: store.viewModel?.undoPhoto)
   }
 
   @ViewBuilder
@@ -71,6 +78,21 @@ struct AppBannerStack: View {
           store.send(.session(.undoDelete(now: SessionClock.nowRFC3339())))
         }
       ) { store.send(.session(.dismissUndoDelete)) }
+      .task { await closeAfterLifetime(.session(.dismissUndoDelete)) }
+    case .undoPhoto(let message):
+      GlobalBanner(
+        message: message, tone: .notice,
+        action: .init(label: "Undo") { store.send(.item(.undoClearPhoto)) }
+      ) { store.send(.item(.dismissUndoClearPhoto)) }
+      .task { await closeAfterLifetime(.item(.dismissUndoClearPhoto)) }
     }
+  }
+
+  /// A VoiceOver user may need longer than the lifetime to reach Undo (WCAG 2.2.1),
+  /// so the banner waits for them; checked after the wait, as it can turn on meanwhile.
+  private func closeAfterLifetime(_ dismiss: Event) async {
+    guard (try? await Task.sleep(for: AppBanner.undoLifetime)) != nil else { return }
+    guard !UIAccessibility.isVoiceOverRunning, !UITestFlags.undoBannersStay else { return }
+    store.send(dismiss)
   }
 }
