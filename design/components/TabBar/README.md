@@ -42,7 +42,7 @@ None. The four tabs are fixed, in this order.
 ## Accessibility
 
 - Each tab is read as its title, with the tab role and whether it is selected.
-- Switching tabs gives no haptic; whether it should is #2676.
+- Switching tabs gives no haptic, matching the system tab bar (#2676).
 
 ## Do and don't
 
