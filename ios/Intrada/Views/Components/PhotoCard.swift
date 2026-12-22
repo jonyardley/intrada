@@ -5,6 +5,7 @@ import SwiftUI
 /// The photo an item carries as an aide-memoire (#1355): the page you practise
 /// from, kept with the piece.
 struct PhotoCard: View {
+  @HotReload private var hotReload
   let itemId: String
   let photoId: String?
   /// Injected so a snapshot test can hand over a fixed image instead of

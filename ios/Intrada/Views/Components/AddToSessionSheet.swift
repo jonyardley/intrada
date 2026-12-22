@@ -5,6 +5,7 @@ import SwiftUI
 /// the building setlist. A piece brings its related exercises as a group (the
 /// core forms the block); the shell only sends add/remove.
 struct AddToSessionSheet: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
 
   private var visibleItems: [LibraryItemView] { store.visibleItems }

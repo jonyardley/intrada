@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SectionEmptyState<Action: View>: View {
+  @HotReload private var hotReload
   let message: String
   @ViewBuilder let action: Action
 

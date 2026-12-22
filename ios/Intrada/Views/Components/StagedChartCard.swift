@@ -2,6 +2,7 @@ import SharedTypes
 import SwiftUI
 
 struct StagedChartCard: View {
+  @HotReload private var hotReload
   let text: String
   /// True while the chart is what a refused save named, with `faultedBarNumber`
   /// the bar it stopped at where there was one to name (#1595).

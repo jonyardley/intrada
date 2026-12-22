@@ -2,6 +2,7 @@ import SharedTypes
 import SwiftUI
 
 struct LibraryScreen: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var adding = false

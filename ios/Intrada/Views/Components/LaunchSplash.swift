@@ -228,6 +228,7 @@ extension SplashFrame {
 }
 
 struct ReturningSplash: View {
+  @HotReload private var hotReload
   enum Phase {
     case deciding, playing, welcome, done
 
@@ -273,6 +274,7 @@ struct ReturningSplash: View {
 }
 
 struct ReturningSplashLayer: View {
+  @HotReload private var hotReload
   let frame: SplashFrame
 
   var body: some View {
@@ -293,6 +295,7 @@ struct ReturningSplashLayer: View {
 }
 
 struct Wordmark: View {
+  @HotReload private var hotReload
   let swipe: CGFloat
 
   var body: some View {
@@ -304,6 +307,7 @@ struct Wordmark: View {
 }
 
 struct LaunchSplashLayer: View {
+  @HotReload private var hotReload
   let frame: SplashFrame
   var rise: CGFloat = 0
   @Environment(\.marker) private var marker
@@ -368,6 +372,7 @@ struct LaunchSplashLayer: View {
 }
 
 struct AppIconTile: View {
+  @HotReload private var hotReload
   let keyFill: Double
   let keyDip: CGFloat
   @Environment(\.marker) private var marker

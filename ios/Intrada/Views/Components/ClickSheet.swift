@@ -6,6 +6,7 @@ import SwiftUI
 /// the piece's answer already in it, and which beats of the bar sound. Both
 /// hold for this session only; the piece keeps its own metre.
 struct ClickSheet: View {
+  @HotReload private var hotReload
   let click: ClickController
   let bpm: Int
   let limits: LimitsView

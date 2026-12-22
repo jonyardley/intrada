@@ -5,6 +5,7 @@ import SwiftUI
 /// way out (design-principles T19). Store-free so it can be exercised at the
 /// sizes that break it; the screen supplies its own options menu.
 struct SessionOrientationBand<Menu: View>: View {
+  @HotReload private var hotReload
   let session: SessionReading?
   let positionLabel: String
   let types: [ItemKind]

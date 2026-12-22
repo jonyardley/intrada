@@ -2,6 +2,7 @@ import SwiftUI
 
 /// 16pt input minimum avoids iOS zoom-on-focus (CLAUDE.md iOS rules).
 struct FormField: View {
+  @HotReload private var hotReload
   let label: String
   @Binding var text: String
   var placeholder: String = ""

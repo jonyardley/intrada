@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct RoutinesScreen: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
   @Environment(\.openPractice) private var openPractice
 

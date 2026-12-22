@@ -71,6 +71,7 @@ extension InstrumentIcon {
 /// One instrument icon at a `IntradaGlyph` size, tinted by the inherited
 /// foreground style: ink on paper, the highlighter where the design says so.
 struct InstrumentGlyph: View {
+  @HotReload private var hotReload
   let icon: InstrumentIcon
   var size: CGFloat = IntradaGlyph.tile
 

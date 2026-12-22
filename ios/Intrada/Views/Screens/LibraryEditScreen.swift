@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Edit sheet for a library item; the core validates and saves all or nothing.
 struct LibraryEditScreen: View {
+  @HotReload private var hotReload
   let item: LibraryItemView
   @Environment(Store.self) private var store
   @State private var form: ItemFormModel

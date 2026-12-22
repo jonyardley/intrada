@@ -3,6 +3,7 @@ import SwiftUI
 /// One row of a sheet's tick list: a circle that fills when chosen, the
 /// label, and an optional caption beneath it.
 struct TickRow: View {
+  @HotReload private var hotReload
   let label: String
   var caption: String? = nil
   let chosen: Bool

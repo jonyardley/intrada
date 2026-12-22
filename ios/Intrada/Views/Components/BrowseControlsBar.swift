@@ -6,6 +6,7 @@ import SwiftUI
 /// / `activeSort` (#792). Extracted from LibraryScreen so the builder reuses it
 /// instead of cloning the orchestration (#942).
 struct BrowseControlsBar: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
   private let elevated: Bool
   // Opt-in leading "priorities only" star.

@@ -8,6 +8,7 @@ import SwiftUI
 /// so no spec content crosses the wire (#1106). Already-linked specs are shown
 /// but not selectable (dedup); "Add N" commits the rest.
 struct ScaffoldPreviewSheet: View {
+  @HotReload private var hotReload
   let preview: ScaffoldPreviewView
   let onCommit: (Swift.Set<ScaffoldKind>) -> Void
 
@@ -110,6 +111,7 @@ struct ScaffoldPreviewSheet: View {
 }
 
 private struct SpecRow: View {
+  @HotReload private var hotReload
   let spec: ScaffoldSpecView
   let isOn: Bool
   let selectable: Bool
@@ -179,6 +181,7 @@ private struct SpecRow: View {
 }
 
 private struct FlagBadge: View {
+  @HotReload private var hotReload
   let text: String
   let tint: Color
 

@@ -8,6 +8,7 @@ import SwiftUI
 /// Scoped to exercises: those already in the block, plus any not in the
 /// setlist at all.
 struct AddRelatedExerciseSheet: View {
+  @HotReload private var hotReload
   let groupId: String
   @Environment(Store.self) private var store
 

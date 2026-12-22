@@ -6,6 +6,7 @@ import SwiftUI
 // long-press lift, swipe-to-remove, and Edit-mode delete apply everywhere;
 // blocks render as joined card segments and move whole via their header row.
 struct SessionBuilderScreen: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
   @Environment(\.dismiss) private var dismiss
   @State private var confirmingCancel = false

@@ -4,6 +4,7 @@ import SwiftUI
 /// The key rows Build session and the player's key chip share, so the two
 /// lists cannot drift apart (#2788).
 struct KeyChoiceRows: View {
+  @HotReload private var hotReload
   let choices: [KeyChoiceView]
   let current: Key?
   let hint: String

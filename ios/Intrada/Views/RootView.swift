@@ -2,6 +2,7 @@ import SharedTypes
 import SwiftUI
 
 struct RootView: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.intradaMotionDisabled) private var motionDisabled

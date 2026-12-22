@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct MoveOnCard: View {
+  @HotReload private var hotReload
   let caption: String
   var name: String?
   var timeUp: Bool = false

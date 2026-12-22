@@ -4,6 +4,7 @@ import SwiftUI
 /// `LibraryScreen`'s header. Cancel clears the text and resigns focus, which the
 /// screen reads to tuck the bar away again.
 struct LibrarySearchBar: View {
+  @HotReload private var hotReload
   @Binding var text: String
   var focused: FocusState<Bool>.Binding
   var onCancel: () -> Void
@@ -49,6 +50,7 @@ struct LibrarySearchBar: View {
 
 #if DEBUG
   private struct LibrarySearchBarPreview: View {
+    @HotReload private var hotReload
     @State private var text = "clair"
     @FocusState private var focused: Bool
     var body: some View {

@@ -5,6 +5,7 @@ import SwiftUI
 /// the way an item page does (#1692). Everything shown comes from the core's
 /// profile view; the screen decides nothing.
 struct ProfileScreen: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
   @State private var editing = false
 

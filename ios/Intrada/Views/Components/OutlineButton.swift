@@ -3,6 +3,7 @@ import SwiftUI
 /// A small outlined action under the content it changes, such as "Trim to fit"
 /// under the minutes used bar.
 struct OutlineButton: View {
+  @HotReload private var hotReload
   let title: String
   let action: () -> Void
 

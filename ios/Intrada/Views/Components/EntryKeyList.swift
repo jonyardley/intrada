@@ -4,6 +4,7 @@ import SwiftUI
 /// The keys one entry is planned in (#2249, #3104). Each tick goes to the core
 /// at once and the screen stays open, like Today's keys on Practice.
 struct EntryKeyList: View {
+  @HotReload private var hotReload
   let entryId: String
   @Environment(Store.self) private var store
 

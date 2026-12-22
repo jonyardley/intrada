@@ -5,6 +5,7 @@ import SwiftUI
 /// semantics — any selected tag matches). The shell supplies `available` +
 /// `selected` and writes back via `onChange`; this view owns no domain logic.
 struct TagFilterSheet: View {
+  @HotReload private var hotReload
   let available: [String]
   let selected: [String]
   let onChange: ([String]) -> Void

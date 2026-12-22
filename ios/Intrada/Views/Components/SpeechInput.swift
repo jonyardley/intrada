@@ -293,6 +293,7 @@ final class LiveSpeechRecogniser: SpeechRecogniser {
 
 /// A microphone button that speaks into any bound text, after what is there.
 struct SpeechInputButton: View {
+  @HotReload private var hotReload
   @Binding var text: String
   let accessibilityLabel: String
 

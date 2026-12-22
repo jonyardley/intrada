@@ -87,6 +87,7 @@ struct TempoTrendDisplay {
 /// a number, and whether there is a trend at all, are the core's rulings
 /// (`TempoTrendView`, design-principles T17).
 struct TempoTrend: View {
+  @HotReload private var hotReload
   let display: TempoTrendDisplay
 
   private let plotHeight: CGFloat = 84

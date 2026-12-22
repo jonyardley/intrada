@@ -5,6 +5,7 @@ import SwiftUI
 /// a way to pick another, and the eight swatches. Save sends one event; the
 /// core validates, and the sheet dismisses only when it accepts (#1692).
 struct ProfileEditSheet: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
   @Environment(\.dismiss) private var dismiss
 
