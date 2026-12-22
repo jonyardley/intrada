@@ -34,10 +34,10 @@ branch (#1702).
 
 | You are | Do |
 |---|---|
-| About to edit anything | Work in a worktree of your own. A session started in Orca's workspace is already in one and makes no second; outside Orca, `just worktree-new <name>` from the main checkout, then `cd <worktree> && claude` |
+| About to edit anything | Work in a worktree of your own. A session started in a T3 Code task folder is already in one and makes no second, but warms it first ([`worktrees.md`](worktrees.md#in-t3-code)); in a terminal, `just worktree-new <name>` from the main checkout, then `cd <worktree> && claude` |
 | Handing work to another session | `just handover [N]` prints the opener; add the stream by hand when there is more than one. Paste it into a session started inside a worktree, never the main checkout; the session that wrote it exits first, or its lease blocks the next (#2788) |
-| Thinking of a second stream | Read `intrada-parallel-streams` first: two by default, at most one touching `crates/` (#1839) |
-| Spawning a builder | Give it Claude Code's isolated worktree, or work in yours and name its absolute path in the brief. Launch it inside that worktree, since one launched in the main checkout can neither write nor move itself in (#2967) |
+| Thinking of a second stream | Read `intrada-parallel-streams` first: at most one touching `crates/` (#1839); how many run is the planner skill's limit |
+| Spawning a builder | From a T3 Code planner it has its own task folder, warmed first. Otherwise give it Claude Code's isolated worktree, or work in yours and name its absolute path in the brief. Launch it inside that worktree, since one launched in the main checkout can neither write nor move itself in (#2967) |
 | Your PR has merged | `just worktree-done` inside the worktree, once, then end the session |
 
 The main checkout is for status, claims and making worktrees: never edit a
