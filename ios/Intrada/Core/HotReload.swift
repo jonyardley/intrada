@@ -11,7 +11,8 @@ struct HotReload: DynamicProperty {
     @ObservedObject private var reloads = HotReloadCounter.shared
   #endif
 
-  var wrappedValue: Void { () }
+  // Not Void: Swift warns on every property inferred as Void.
+  var wrappedValue: Self { self }
 }
 
 #if DEBUG

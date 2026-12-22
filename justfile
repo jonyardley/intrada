@@ -591,7 +591,7 @@ ios-run: _ios-sync
     fi
     bash scripts/ios-run-sim.sh
 
-[doc("Launch the app with hot reload: a saved view edit shows in about a second, with no rebuild")]
+[doc("Launch the app with hot reload: a saved view edit shows in about two seconds, with no rebuild")]
 [group('iOS')]
 ios-hot:
     HOT_RELOAD=1 just ios-run

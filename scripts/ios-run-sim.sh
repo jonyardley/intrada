@@ -118,16 +118,17 @@ xcrun simctl install "$UDID" "$APP"
 # Override with SEED=0 to launch against the empty/real-data state.
 LAUNCH_ARGS=()
 [ "${SEED:-1}" = "1" ] && LAUNCH_ARGS+=(--seed-sample-data)
-# Watch this worktree's ios folder only; the default is the whole home folder,
-# where another worktree's save would be compiled into this app (#3245). Naming
+# Watch this worktree's app sources only: a save elsewhere (another worktree, a
+# test, a package checkout) would queue ahead of a real edit (#3245). Naming
 # the build log up front stops InjectionLite adding ~/Library to look for it.
 LAUNCH_OPTS=()
 if [ "${HOT_RELOAD:-}" = "1" ]; then
     HOT_LOG="$PWD/$DD/hot-reload.log"
+    : >"$HOT_LOG"
     BUILD_LOG=$(find "$PWD/$DD/Logs/Build" -name '*.xcactivitylog' -print -quit)
     LAUNCH_ARGS+=(-HotReloadingBuildLogsDir "$BUILD_LOG")
     LAUNCH_OPTS+=(--terminate-running-process "--stdout=$HOT_LOG" "--stderr=$HOT_LOG")
-    export SIMCTL_CHILD_INJECTION_DIRECTORIES="$PWD"
+    export SIMCTL_CHILD_INJECTION_DIRECTORIES="$PWD/Intrada"
     # Its command cache in /tmp outlives a rebuild, so read the build log instead.
     export SIMCTL_CHILD_NO_CACHING=1
 fi

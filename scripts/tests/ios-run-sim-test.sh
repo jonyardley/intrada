@@ -141,7 +141,7 @@ expect "a hot reload run builds the hot project in its own folders" true \
   grep -q -- "-project IntradaHot.xcodeproj .*-derivedDataPath build/dd-hot .*-clonedSourcePackagesDirPath build/spm-hot " "$XCODEBUILD_LOG"
 expect "a hot reload build leaves the compilation cache off" false grep -q "COMPILATION_CACHE" "$XCODEBUILD_LOG"
 expect "a hot reload run installs the hot app" true grep -q "^install .*build/dd-hot/" "$XCRUN_LOG"
-expect "a hot reload run watches this worktree's ios folder only" true grep -Eq "^watching $tmp/tree/ios$|^watching /private$tmp/tree/ios$" "$XCRUN_LOG"
+expect "a hot reload run watches this worktree's app sources only" true grep -Eq "^watching (/private)?$tmp/tree/ios/Intrada$" "$XCRUN_LOG"
 
 fresh plain "$one_device" "$runtimes"
 REUSE_BUILD="" expect "a plain run succeeds" true run plain
