@@ -10,7 +10,7 @@ struct RecoveryPromptCard: View {
 
   let session: ActiveSession
   /// Injected for deterministic snapshots; production passes "now".
-  var referenceDate: Date = Date()
+  var referenceDate: Date = AppClock.now
   let onResume: () -> Void
   let onDiscard: () -> Void
 

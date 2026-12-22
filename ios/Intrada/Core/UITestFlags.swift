@@ -20,6 +20,11 @@ enum UITestFlags {
   /// keeps whatever earlier tests wrote to disk (#2242).
   static var emptyStore: Bool { has("--empty-store") }
 
+  #if DEBUG
+    /// Lets `just ios-clock-jump` move the app's clock forward (#3128).
+    static var clockJump: Bool { has("--clock-jump") }
+  #endif
+
   /// Foundation Models runs in a simulator when the *host Mac* has Apple
   /// Intelligence on, putting a slow, nondeterministic call in the unit suite.
   static var onDeviceModelDisabled: Bool {

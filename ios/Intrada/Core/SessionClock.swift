@@ -9,7 +9,7 @@ import Foundation
 enum SessionClock {
   /// RFC3339 string for an event `now:` argument (millisecond precision + `Z`).
   /// chrono's serde deserializer parses this on the core side.
-  static func nowRFC3339(_ date: Date = Date()) -> String {
+  static func nowRFC3339(_ date: Date = AppClock.now) -> String {
     fractionalFormatter().string(from: date)
   }
 

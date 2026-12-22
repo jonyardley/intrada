@@ -86,6 +86,28 @@ seeded 10 minutes for a multi-key check (#3102).
 
 Xcode's Device Hub open on the same simulator makes Orca drop input.
 
+### Jumping the clock (Debug builds only)
+
+To see a key run over its time without waiting (#3128), launch with the
+`--clock-jump` flag, then jump a running app forward as often as you like, in
+seconds from 1 to 86400:
+
+```bash
+xcrun simctl launch --terminate-running-process <UDID> com.intrada.native --seed-sample-data --clock-jump
+just ios-clock-jump <UDID> 240
+```
+
+In T3 Code, relaunch through the device tool with the same two flags instead of
+`simctl`. The player shows the jump at its next tick, within a second.
+
+- **Moves:** the player's timers, ring and strip, and the time on every session
+  event, so the saved plays are longer too.
+- **Stays real:** animations, the click and its beat dots, photo ids, and the
+  core's own clock, which stamps library edits and decides which day is today.
+  Avoid a jump past midnight: that practice counts for tomorrow.
+- It only goes forward, and a relaunch puts it back. Without the flag, or in a
+  Release build, a jump does nothing.
+
 ## Snapshot tests (the per-PR UI regression gate)
 
 References live in `ios/IntradaTests/__Snapshots__/**`, recorded on

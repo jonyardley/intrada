@@ -57,6 +57,9 @@ struct IntradaApp: App {
 
   init() {
     IntradaFonts.register()
+    #if DEBUG
+      AppClock.listenForJumps()
+    #endif
 
     if UITestFlags.animationsDisabled {
       UIView.setAnimationsEnabled(false)
