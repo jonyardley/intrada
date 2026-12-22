@@ -67,6 +67,37 @@ jobs:
                 xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
                 xcrun simctl erase "$udid"
               done
+      # An erased simulator is slow to start, and the next pull request paid for
+      # it: up to 670 seconds of UI tests against about 200 (#3257). A failure here
+      # only warns, since the gate boots whatever is still down.
+      - name: Start the test simulators and open the app once
+        timeout-minutes: 10
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          apps=("$RUNNER_WORKSPACE"/*/ios/build/dd/Build/Products/Debug-iphonesimulator/Intrada.app)
+          warm() {
+            xcrun simctl bootstatus "$1" -b >/dev/null || return 1
+            [ -d "${apps[0]}" ] || return 0
+            xcrun simctl install "$1" "${apps[0]}" || return 1
+            xcrun simctl launch "$1" com.intrada.native >/dev/null || return 1
+            sleep 5
+            xcrun simctl uninstall "$1" com.intrada.native
+          }
+          [ -d "${apps[0]}" ] || echo "::warning::No built app to open, so the simulators are only started."
+          udids="$(xcrun simctl list devices --json \
+            | python3 -c "import json,sys; [print(d['udid']) for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('intrada-test-')]")"
+          for udid in $udids; do
+            (
+              if warm "$udid"; then
+                echo "warmed test simulator $udid in ${SECONDS}s"
+              else
+                echo "::warning::Could not warm test simulator $udid."
+                xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
+              fi
+            ) &
+          done
+          wait
       # The gate adds one small record per green tree (#2113); a month-old
       # tree will not be merged again.
       - name: Drop green-tree records older than 30 days

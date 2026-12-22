@@ -296,7 +296,8 @@ device (`iPhone 16`), so a simulator made by hand on this Mac does not survive
 the next run. On a push to main it also deletes old iOS runtimes, keeping the
 one `SELFHOSTED_IOS_RUNTIME` pins (with its patch releases) and the newest
 installed. A pull request never deletes runtimes, since it may change the pin. Runner housekeeping erases
-the six test simulators each Monday, since they grow to 5 to 6 GB each. The
+the six test simulators each Monday, since they grow to 5 to 6 GB each, then starts
+them again so the next pull request does not wait for them (#3257). The
 runner check fails "not your code" below 40 GB free, well before the tests
 start failing (they did at 11 GB). Runner housekeeping has no checkout, since
 one would share the gate's warm folder, so its steps are inline, never a repo
