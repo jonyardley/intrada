@@ -12,9 +12,14 @@ struct DraftExerciseSheet: View {
   let onDone: (StagedExercise) -> Void
 
   var body: some View {
-    NavigationStack {
-      ZStack {
-        PaperBackground()
+    BottomSheet(
+      title: "New exercise",
+      confirmationIdentifier: "draftExercise.done",
+      confirmationDisabled: title.trimmingCharacters(in: .whitespaces).isEmpty,
+      dismissesOnDone: false,
+      onDone: done,
+      leadingAction: { Button("Cancel") { dismiss() } },
+      content: {
         ScrollView {
           VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
             VStack(spacing: 0) {
@@ -38,20 +43,7 @@ struct DraftExerciseSheet: View {
           .padding(IntradaSpacing.card)
         }
       }
-      .navigationTitle("New exercise")
-      .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button("Cancel") { dismiss() }
-        }
-        ToolbarItem(placement: .confirmationAction) {
-          Button("Done", action: done)
-            .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
-            .accessibilityIdentifier("draftExercise.done")
-        }
-      }
-    }
-    .presentationDetents([.medium, .large])
+    )
   }
 
   private func done() {

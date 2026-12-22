@@ -37,18 +37,19 @@ A short task that rises over the current screen, with its title, a way out and o
 - **Confirmation disabled:** use while there is nothing to confirm, such as no suggestion chosen.
 - **Stays open on confirm** (`dismissesOnDone: false`): use when the sheet closes itself after a save, so a refused save keeps it open.
 - **Full height only** (`detents: [.large]`): use for a long list or a form; otherwise the sheet opens at half height and drags up.
+- **Fits its content** (`fitsContent: true`): use when half height would leave the sheet mostly empty. It opens as tall as its content, scrolls when that is taller than the screen, and drags up. The sheet does the scrolling, so pass content without a `ScrollView`.
+- **Confirmation identifier** (`confirmationIdentifier`): use when a UI test needs to tell this sheet's confirming action from another's.
 
 ## Behaviour
 
 - Callers present it with `.sheet`, so it rises, drags down to dismiss and takes its corners from the system.
 - Tapping the confirming action runs `onDone`, then closes the sheet unless the caller keeps it open.
 - No haptic of its own; the action inside fires any haptic the store confirms.
-- iPhone sheets that build their own top bar move onto `BottomSheet` in #3200, which also covers sheets that sit mostly empty at full height.
 
 ## Content
 
 - The sheet's background is the paper (`PaperBackground`), so cards inside it lift off it as they do on a screen.
-- The top bar holds the title inline in the centre, the leading action on the left and the confirming action on the right. The confirming action carries the identifier `sheet.done`.
+- The top bar holds the title inline in the centre, the leading action on the left and the confirming action on the right. The confirming action carries the identifier `sheet.done` unless the caller names its own.
 - The title names the task in sentence case, two or three words: "Keys", "Filter by tag", "Add to session".
 - A disabled confirming action greys out and does nothing.
 

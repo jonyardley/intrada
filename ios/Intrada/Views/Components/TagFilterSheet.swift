@@ -13,6 +13,7 @@ struct TagFilterSheet: View {
   var body: some View {
     BottomSheet(
       title: "Filter by tag",
+      fitsContent: available.isEmpty,
       leadingAction: {
         Button("Clear", action: { onChange([]) })
           .disabled(selected.isEmpty)
@@ -21,7 +22,8 @@ struct TagFilterSheet: View {
         if available.isEmpty {
           PlaceholderContent(
             systemImage: "tag",
-            message: "No tags yet. Add tags to items to filter by them.")
+            message: "No tags yet. Add tags to items to filter by them.",
+            fillsHeight: false)
         } else {
           ScrollView {
             VStack(spacing: 0) {
