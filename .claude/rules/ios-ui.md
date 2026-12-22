@@ -67,8 +67,9 @@ emerges from behind is also opaque and sits on top (`.zIndex(1)`).
   a choice is made or a value steps, such as a confidence mark, `impact` for a
   tap that starts, opens, adds, removes or clears something, such as the camera
   shutter, `warning` for destructive confirms, `success` only after the core
-  confirms, through `store.send(_:onSuccess:)`. Switching tabs or `SegmentedPills` gives none
-  (#2676). `scripts/check-haptics.sh` enforces the one route (#2013).
+  confirms, through `store.send(_:onSuccess:)`. Switching tabs or
+  `SegmentedPills` gives none (#2676). `scripts/check-haptics.sh` enforces the
+  one route (#2013).
 - iPad list-to-detail screens use `ListDetailSplit`, built with the view.
 
 A new screen follows the route in `docs/design-workflow.md`: a design brief on
