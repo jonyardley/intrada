@@ -32,7 +32,7 @@ The musician's instrument on a disc of their highlighter: who this notebook belo
 
 ## Variants
 
-- **Bar** (`IntradaGlyph.bar`, 36): use in a header.
+- **Header** (44): use in a header, as on Practice, drawn the full 44 point tap area so it matches the Library's add disc (#3212). The 36 point `IntradaGlyph.bar` size is no longer used for the badge.
 - **Tile** (`IntradaGlyph.tile`, 56, the default): use beside a page title, as on the first run.
 - **Hero** (`IntradaGlyph.hero`, 88): use at the top of the profile.
 

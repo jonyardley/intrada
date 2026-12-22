@@ -32,7 +32,7 @@ The frame of every top-level screen: paper behind it, the page title and its lin
 
 ## Variants
 
-- **Round add button** (`trailing`): use for the page's own add. A 30 point `accent` disc with an `onAccent` plus, in a 44 point target, beside the title.
+- **Round add button** (`trailing`): use for the page's own add. A 44 point `accent` (ink) disc with an `onAccent` plus, the disc itself the tap target, beside the title (#3212).
 - **Toolbar actions** (`trailingContent`): use for a screen's other actions on iPhone, as system toolbar items (T28 in [the design principles](../../../docs/design-principles.md)).
 - **Header content** (`trailingPlacement: .header`): use for a view beside the title, such as the profile badge.
 - **Leading action** (`leadingContent`): use only to replace the back chevron when leaving must catch unsaved work, such as the builder's Cancel.

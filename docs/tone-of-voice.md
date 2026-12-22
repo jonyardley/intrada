@@ -255,7 +255,7 @@ and the button reads `Set up profile`, never `Get started` (rule 3).
 
 **Decided 2026-11-26 (the owner, #3007).** The one second-person question allowed as
 a heading on chrome, an exception to V2. It sits at a real decision (rule 6):
-the answer is the session length right under it, and the plan fills from it.
+the answer is the session length right beside it, or under it at large text (#3212), and the plan fills from it.
 No other heading follows it as precedent.
 
 ### V10: `Time for the next key` and `Time for the next item` on the player

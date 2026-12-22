@@ -489,6 +489,8 @@ move on card (`MoveOnCard`) is boxed so it reads as something to tap, and once
 a key's share is up it takes the highlighter fill with ink on it. This adds
 the move on card to the places T24 lets the marker fill.
 
+**Amended 2026-12-13 (#3212):** a stepper that sets something for the whole screen, such as the session length on Practice, sits on the paper on one line with its label.
+
 ### T40: A score left unchanged keeps last time's, taken as agreement
 
 **DECIDED 2026-11-25 (#3004).** Each key on the item-complete sheet starts on

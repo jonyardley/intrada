@@ -213,9 +213,8 @@ enum ScreenScaffoldIconButton {
     Image(systemName: systemImage)
       .iconSize(.inline, weight: .semibold)
       .foregroundStyle(IntradaColor.onAccent)
-      .frame(width: 30, height: 30)
-      .background(IntradaColor.accent, in: Circle())
       .frame(width: 44, height: 44)
+      .background(IntradaColor.accent, in: Circle())
       .contentShape(Circle())
   }
 }

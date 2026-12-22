@@ -61,8 +61,8 @@ struct PracticeScreen: View {
       Button {
         showingProfile = true
       } label: {
-        ProfileBadge(icon: store.viewModel?.profile.icon ?? .other, size: IntradaGlyph.bar)
-          .frame(width: 44, height: 44)
+        // Drawn the full 44 points, the same as the Library add disc (#3212).
+        ProfileBadge(icon: store.viewModel?.profile.icon ?? .other, size: 44)
           .contentShape(Circle())
       }
       .buttonStyle(.plain)
@@ -165,13 +165,19 @@ struct PracticeScreen: View {
     }
   }
 
+  // One line with no card (#3212); stacks only when the largest text will not fit.
   private func lengthSection(_ plan: PlanView) -> some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
-      SectionTitle("How long have you got?")
-      lengthStepper(plan)
-        .frame(maxWidth: .infinity)
-        .padding(IntradaSpacing.card)
-        .cardSurface()
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: IntradaSpacing.controlGap) {
+        SectionTitle("How long have you got?")
+        Spacer(minLength: IntradaSpacing.controlGap)
+        lengthStepper(plan)
+      }
+      VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+        SectionTitle("How long have you got?")
+        lengthStepper(plan)
+          .frame(maxWidth: .infinity)
+      }
     }
   }
 

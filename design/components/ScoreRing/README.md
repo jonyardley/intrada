@@ -70,7 +70,9 @@ On iPhone the arc draws in from empty when the ring appears, easing out over `In
 ## Usage
 
 ```swift
-ScoreRing(score: item.practice?.latestScore.map(Int.init), size: 32)
+if showsMastery, let score = item.practice?.latestScore {
+  ScoreRing(score: Int(score), size: 32)
+}
 ScoreRing(score: key.latestScore.map(Int.init), size: 44, labelOverride: shortLabel)
 ```
 

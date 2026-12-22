@@ -44,7 +44,7 @@ extension HighlighterColour {
 #if DEBUG
   #Preview {
     HStack(spacing: IntradaSpacing.card) {
-      ProfileBadge(icon: .cello, size: IntradaGlyph.bar)
+      ProfileBadge(icon: .cello, size: 44)
       ProfileBadge(icon: .cello)
       ProfileBadge(icon: .other, size: IntradaGlyph.hero)
     }

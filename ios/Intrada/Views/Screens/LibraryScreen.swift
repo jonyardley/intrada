@@ -76,7 +76,6 @@ struct LibraryScreen: View {
         .padding(.vertical, IntradaSpacing.card)
       }
       .scrollDismissesKeyboard(.interactively)
-      .scrollEdgeShadow()
     }
   }
 

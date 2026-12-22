@@ -385,7 +385,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
     let badges = ZStack {
       PaperBackground()
       HStack(spacing: IntradaSpacing.card) {
-        ProfileBadge(icon: .cello, size: IntradaGlyph.bar)
+        ProfileBadge(icon: .cello, size: 44)
         ProfileBadge(icon: .cello).marker(.mint)
         ProfileBadge(icon: .other, size: IntradaGlyph.hero).marker(.lavender)
       }
