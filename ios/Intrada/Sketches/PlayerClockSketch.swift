@@ -2,19 +2,17 @@
   import SharedTypes
   import SwiftUI
 
-  // ── Three ways the player makes room when it is full (#3213); deleted at the build ──
+  // ── Two ways the player makes room when it is full (#3213); deleted at the build ──
 
   enum PlayerClockLayout: CaseIterable {
     /// The clock and buttons keep their place; the notes fold into one line that opens a sheet.
     case notesFold
     /// Pause sits beside the card that moves on, and the words take the row it leaves.
     case oneRowOfButtons
-    /// The clock and buttons keep their place; the words scroll above them.
-    case wordsScroll
   }
 
   /// Three fixed sizes chosen by the height the phone offers, so the clock never
-  /// changes size between items. The small one is the size the app ships today.
+  /// changes size between items.
   enum PlayerClockSize {
     case large, medium, small
 
@@ -33,8 +31,17 @@
     var digits: CGFloat {
       switch self {
       case .large: 56
-      case .medium: 52
-      case .small: 48
+      case .medium: 50
+      case .small: 44
+      }
+    }
+
+    /// Seven characters need more room from the ring than five.
+    var hourDigits: CGFloat {
+      switch self {
+      case .large: 50
+      case .medium: 45
+      case .small: 40
       }
     }
 
@@ -42,10 +49,16 @@
     var lineGap: CGFloat {
       switch self {
       case .large: KeyRingLayout.centreGap
-      case .medium: 19
-      case .small: 17
+      case .medium: 18
+      case .small: 15
       }
     }
+
+    /// The lines around the digits, 13 only where 15 would crowd the ring.
+    var lineText: CGFloat { self == .small ? 13 : KeyRingLayout.lineSize }
+    var lineFont: Font { self == .small ? IntradaFont.small : IntradaFont.secondary }
+    /// From the middle of one line to the middle of the next.
+    var lineStep: CGFloat { self == .small ? 16 : 18 }
 
     var controlGap: CGFloat { self == .small ? IntradaSpacing.cardCompact : IntradaSpacing.section }
     var metronomeGap: CGFloat {
@@ -57,10 +70,22 @@
     }
   }
 
+  /// Where "4 min over" goes (#3011 put it under the strip).
+  enum PlayerOverPlace { case underStrip, inRing }
+
+  /// How far the digits rise when lines sit below them and none above, as a share
+  /// of the rise that would centre the whole group.
+  enum PlayerClockRise {
+    static let digitsOnMiddle: CGFloat = 0
+    static let between: CGFloat = 0.45
+    static let groupOnMiddle: CGFloat = 1
+  }
+
   struct PlayerClockSketch: View {
     @HotReload private var hotReload
     let layout: PlayerClockLayout
     let active: ActiveSessionView
+    var overPlace = PlayerOverPlace.underStrip
 
     @Environment(\.showsVariations) private var showsVariations
     @State private var readingNotes = false
@@ -82,6 +107,12 @@
     private func content(_ size: PlayerClockSize) -> some View {
       VStack(spacing: 0) {
         band
+        if overPlace == .underStrip, let over {
+          Text("\(over) min over")
+            .font(IntradaFont.secondary)
+            .foregroundStyle(IntradaColor.inkSecondary)
+            .padding(.top, IntradaSpacing.controlGap)
+        }
         if layout == .oneRowOfButtons {
           awayBanner.padding(.top, IntradaSpacing.controlGap)
         }
@@ -140,39 +171,12 @@
 
     private enum Detail { case all, notesFolded, folded }
 
-    @ViewBuilder private var words: some View {
-      switch layout {
-      case .notesFold:
-        ViewThatFits(in: .vertical) {
-          wordsAndChips(.all)
-          wordsAndChips(.notesFolded)
-          wordsAndChips(.folded)
-          wordsAndChips(.folded, title: IntradaFont.title)
-        }
-      case .oneRowOfButtons:
-        ViewThatFits(in: .vertical) {
-          wordsAndChips(.all)
-          wordsAndChips(.notesFolded)
-          wordsAndChips(.folded)
-          wordsAndChips(.folded, title: IntradaFont.title)
-        }
-      case .wordsScroll:
-        VStack(spacing: IntradaSpacing.controlGap) {
-          ViewThatFits(in: .vertical) {
-            heading(.all)
-            ScrollView { heading(.all).padding(.bottom, IntradaSpacing.section) }
-              .mask(alignment: .bottom) { scrollFade }
-          }
-          wayChips
-        }
-      }
-    }
-
-    private var scrollFade: some View {
-      VStack(spacing: 0) {
-        Rectangle()
-        LinearGradient(colors: [IntradaColor.ink, .clear], startPoint: .top, endPoint: .bottom)
-          .frame(height: 28)
+    private var words: some View {
+      ViewThatFits(in: .vertical) {
+        wordsAndChips(.all)
+        wordsAndChips(.notesFolded)
+        wordsAndChips(.folded)
+        wordsAndChips(.folded, title: IntradaFont.title)
       }
     }
 
@@ -307,7 +311,7 @@
       } else {
         PlayerRingSketch(
           size: size, elapsed: itemSecs, planned: active.currentPlannedDurationSecs.map(Int.init),
-          overLabel: over.map { "\($0) min over" })
+          overLabel: overPlace == .inRing ? over.map { "\($0) min over" } : nil)
       }
     }
 
@@ -347,8 +351,10 @@
     }
 
     private var pause: some View {
-      TransportButton(systemImage: "pause.fill", label: "Pause") {}
-        .disabled(active.record.awayOffer != nil)
+      let asking = active.record.awayOffer != nil
+      return TransportButton(systemImage: "pause.fill", label: "Pause") {}
+        .disabled(asking)
+        .opacity(asking ? IntradaOpacity.dimmed : 1)
     }
 
     private var moveOn: some View {
@@ -399,7 +405,7 @@
     }
   }
 
-  /// KeyRing and TimerRing as one, digits on the ring's middle at every size.
+  /// KeyRing and TimerRing as one.
   struct PlayerRingSketch: View {
     @HotReload private var hotReload
     let size: PlayerClockSize
@@ -409,6 +415,7 @@
     let planned: Int?
     var countLabel: String?
     var overLabel: String?
+    var rise = PlayerClockRise.between
 
     private static let line: CGFloat = 10
 
@@ -445,41 +452,52 @@
       .rotationEffect(.degrees(-90))
     }
 
+    private var shownDigits: CGFloat { elapsed >= 3600 ? size.hourDigits : size.digits }
+
+    private var digitHeight: CGFloat {
+      KeyRingLayout.digitHeight(font: IntradaFont.Hanken.semibold, size: size.digits)
+    }
+    private var lineHeight: CGFloat {
+      KeyRingLayout.digitHeight(font: IntradaFont.Hanken.regular, size: size.lineText)
+    }
     private var slot: CGFloat {
       KeyRingLayout.slotOffset(
-        timerDigits: KeyRingLayout.digitHeight(
-          font: IntradaFont.Hanken.semibold, size: size.digits),
-        lineDigits: KeyRingLayout.digitHeight(
-          font: IntradaFont.Hanken.regular, size: KeyRingLayout.lineSize),
-        gap: size.lineGap)
+        timerDigits: digitHeight, lineDigits: lineHeight, gap: size.lineGap)
+    }
+
+    /// Set by which lines show, never by the time, so it holds still as the digits change.
+    private var lift: CGFloat {
+      guard countLabel == nil, planned != nil else { return 0 }
+      let last = slot + (overLabel == nil ? 0 : size.lineStep)
+      return rise * (last + lineHeight / 2 - digitHeight / 2) / 2
     }
 
     private var centre: some View {
       ZStack {
         Text(SessionClock.clockDisplay(elapsed))
-          .font(IntradaFont.timer(size.digits))
+          .font(IntradaFont.timer(shownDigits))
           .monospacedDigit()
           .foregroundStyle(IntradaColor.ink)
           .lineLimit(1)
-          .minimumScaleFactor(0.6)
-          .digitsOnMiddle(IntradaFont.Hanken.semibold, size.digits)
-          .frame(width: size.ring - 2 * Self.line - IntradaSpacing.card)
+          .fixedSize()
+          .digitsOnMiddle(IntradaFont.Hanken.semibold, shownDigits)
         if let countLabel { small(countLabel).offset(y: -slot) }
         if let planned {
           small("of \(SessionClock.clockDisplay(planned))").offset(y: slot)
         }
-        if let overLabel { small(overLabel).offset(y: slot + 18) }
+        if let overLabel { small(overLabel).offset(y: slot + size.lineStep) }
       }
+      .offset(y: -lift)
       .dynamicTypeSize(.large)
     }
 
     private func small(_ text: String) -> some View {
       Text(text)
-        .font(IntradaFont.secondary)
+        .font(size.lineFont)
         .monospacedDigit()
         .foregroundStyle(IntradaColor.inkSecondary)
         .lineLimit(1)
-        .digitsOnMiddle(IntradaFont.Hanken.regular, KeyRingLayout.lineSize)
+        .digitsOnMiddle(IntradaFont.Hanken.regular, size.lineText)
     }
   }
 
@@ -568,24 +586,30 @@
     static func awayAnswered(_ layout: PlayerClockLayout) -> some View {
       PlayerClockSketch(layout: layout, active: .sketchAwayAnswered)
     }
-    static func fullest(_ layout: PlayerClockLayout) -> some View {
-      PlayerClockSketch(layout: layout, active: .sketchFullest)
+    static func overTime(_ layout: PlayerClockLayout, over: PlayerOverPlace) -> some View {
+      PlayerClockSketch(layout: layout, active: .previewActiveOver, overPlace: over)
+    }
+    static func noKeys(_ layout: PlayerClockLayout) -> some View {
+      PlayerClockSketch(layout: layout, active: .previewActive)
+    }
+    static func fullest(
+      _ layout: PlayerClockLayout, over: PlayerOverPlace = .underStrip
+    ) -> some View {
+      PlayerClockSketch(layout: layout, active: .sketchFullest, overPlace: over)
     }
   }
 
   #Preview("Notes fold, several keys") { PlayerClockSketch.severalKeys(.notesFold) }
   #Preview("Notes fold, time is up") { PlayerClockSketch.timeUp(.notesFold) }
   #Preview("Notes fold, aim and notes") { PlayerClockSketch.aimAndNotes(.notesFold) }
+  #Preview("Notes fold, no keys") { PlayerClockSketch.noKeys(.notesFold) }
   #Preview("Notes fold, fullest") { PlayerClockSketch.fullest(.notesFold) }
   #Preview("Notes fold, sheet") { PlayerNotesSketchSheet(active: .sketchFullest) }
 
   #Preview("One row, several keys") { PlayerClockSketch.severalKeys(.oneRowOfButtons) }
   #Preview("One row, time is up") { PlayerClockSketch.timeUp(.oneRowOfButtons) }
   #Preview("One row, aim and notes") { PlayerClockSketch.aimAndNotes(.oneRowOfButtons) }
+  #Preview("One row, no keys") { PlayerClockSketch.noKeys(.oneRowOfButtons) }
   #Preview("One row, fullest") { PlayerClockSketch.fullest(.oneRowOfButtons) }
 
-  #Preview("Words scroll, several keys") { PlayerClockSketch.severalKeys(.wordsScroll) }
-  #Preview("Words scroll, time is up") { PlayerClockSketch.timeUp(.wordsScroll) }
-  #Preview("Words scroll, aim and notes") { PlayerClockSketch.aimAndNotes(.wordsScroll) }
-  #Preview("Words scroll, fullest") { PlayerClockSketch.fullest(.wordsScroll) }
 #endif
