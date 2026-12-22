@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Read straight from the core so a refused value never shows (#1736).
 struct SessionLengthControl: View {
+  @HotReload private var hotReload
   let title: String
   let lengthMins: UInt16
   let limits: LimitsView

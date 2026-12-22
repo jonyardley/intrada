@@ -1,5 +1,7 @@
 # Intrada
 
+Owner: Jon. Last checked against the code on 16 Dec 2026.
+
 A **practice notebook** for musicians: build a session from your library, play
 it through with a timer and rep counting, and score how it went (**Plan**,
 **Practice**, **Track**).

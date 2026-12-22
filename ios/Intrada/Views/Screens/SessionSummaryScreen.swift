@@ -7,6 +7,7 @@ import SwiftUI
 /// session score (1–10), then Save (persists + returns to Idle) or Discard.
 /// Reached after the last item.
 struct SessionSummaryScreen: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.showsVariations) private var showsVariations

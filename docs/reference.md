@@ -1,5 +1,7 @@
 # Operational reference
 
+Owner: Jon. Last checked against the code on 16 Dec 2026.
+
 > The detail behind the rules in [`CLAUDE.md`](../CLAUDE.md), read on demand.
 > Why each rule exists is in [`decisions.md`](decisions.md) or beside the rule.
 
@@ -43,7 +45,8 @@ is set.
 `just testflight` mirrors `.github/workflows/release-testflight.yml`; setup is
 in [SETUP.md section 3](../SETUP.md#3-native-ios-to-testflight). A tagged run
 bakes in `SENTRY_DSN_NATIVE` and creates the Sentry release; a missing DSN
-secret fails it at the trigger (#1553). Symbols are not uploaded yet (#1610).
+secret fails it at its first step (#1553). It uploads the debug symbols too,
+when the Sentry auth token is set (#1610).
 
 ### Git hooks
 
@@ -54,10 +57,18 @@ are in the [README](../README.md#prerequisites).
 
 ### Demo data vs real on-device data
 
-A plain launch reads the on-device store. The six sample pieces are opt-in
+A plain launch reads the on-device store. The five sample items are opt-in
 through `--seed-sample-data`: the **Intrada (Seeded)** scheme, or `just ios-run`
 by default (`SEED=0` for real data). Seed mode (`Event::LoadSampleData`) skips
 store hydration, so never use it to test persistence.
+
+### Hot reload
+
+`just ios-hot` launches the seeded app from its own project (`ios/hot-reload.yml`);
+saving a view then redraws it in place in about two seconds. A new stored property, file,
+asset or changed function signature needs `just ios-hot` again, and a new view needs the
+`@HotReload private var hotReload` line to redraw. A save that does not show is explained in
+`ios/build/dd-hot/hot-reload.log`.
 
 ### CI tools
 
@@ -153,7 +164,7 @@ belong here: they follow the plain-language rule (`docs/style-guide.md`).
   every PR; locally it is for debugging a UI failure (#2114). Not the ceremony
   tier above.
 - **the lane**, the TestFlight release workflow
-  (`.github/workflows/release-testflight.yml`); runs on a tag only.
+  (`.github/workflows/release-testflight.yml`); runs on a tag, or by hand.
 - **the stamp**, the freshness fingerprint the iOS recipes write so an
   unchanged tree skips a stage; delete it to force every stage to run.
 - **hero**, the large block at the top of the Practice tab, which holds the

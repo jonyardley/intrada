@@ -1,3 +1,5 @@
+Owner: Jon. Last checked against the code on 16 Dec 2026.
+
 Intrada is a practice notebook for musicians, with an iPhone app. This is the written look of the app, beside the component catalogue in `design/components/` (T37 in [the design principles](design-principles.md)). A design option and its review read it; `Theme.swift` and the catalogue pages stay the source.
 
 ## Paper, ink and one highlighter
@@ -5,7 +7,7 @@ Intrada is a practice notebook for musicians, with an iPhone app. This is the wr
 - Set every screen on `paperTop`, an off-white paper.
 - Set text and anything you can press in `ink`. Interactive colour on paper is ink; there is no brand hue (`accent` is `ink`).
 - Set secondary lines and every label in `inkSecondary`.
-- The only bright colour is the musician's highlighter: one of eight pastels they choose (`marker-butter` to `marker-powder`), `marker` (butter) by default. Use it only as a fill with `ink` on it (11.3:1 on butter): the one primary button on a screen (MarkerButton), the swipe under page titles, the celebration glyph and the sounding beats in the metronome settings. Never set text or an outline in it; butter on paper is about 1.1:1.
+- The only bright colour is the musician's highlighter: one of eight pastels they choose (`marker-butter` to `marker-powder`), `marker` (butter) by default. Use it only as a fill with `ink` on it (12.3:1 on butter): the one primary button on a screen (MarkerButton), the swipe under page titles, the celebration glyph and the sounding beats in the metronome settings. Never set text or an outline in it; butter on paper is about 1.1:1.
 - Danger is `danger`, a brick red; success is `success`, an olive green. Both lean warm.
 - A piece is blue-grey (`pieceBadgeBg`), an exercise is sand (`exerciseBadgeBg`), with ink on both. Colour helps you spot the kind but is never the only signal.
 
@@ -25,7 +27,7 @@ Intrada is a practice notebook for musicians, with an iPhone app. This is the wr
 - A header's round button is drawn 44 points across, its tap area and its drawn size the same: the Library's add is a solid ink disc, the Practice profile button the highlighter disc with the instrument on it.
 - One rule sits under a page title, and none under the Library's filter row.
 - A Library row shows its ScoreRing only once the item has a mark; an item with none shows no ring.
-- The catalogue's own looks stay as they are. Choosing one of a few options is SegmentedPills: a white track with a hairline edge, the chosen pill filled in ink. Giving a mark is ScoreSelector, with its ink filled boxes.
+- The catalogue's own looks stay as they are. Choosing one of a few options is SegmentedPills: a white track with a hairline edge, the chosen pill filled in ink. Giving the session its overall mark is ScoreSelector, with its ink filled boxes.
 - A text field keeps its white FieldCard or FormField look, so it reads as something you can type into.
 - Split rows with a hairline divider (HairlineDivider); never box them.
 - A stepper reads aloud as one adjustable control.
@@ -69,12 +71,15 @@ Plain British English in sentence case. A button starts with a verb, in two or t
 | Surfaces | HairlineDivider | The 1 point line between rows |
 | Actions | MarkerButton | The one call to action on a screen, in the musician's highlighter |
 | Actions | SegmentedPills | Choosing one of two to five options in place |
-| Actions | ScoreSelector | Giving an item, a play or a session its mark |
-| Actions | ScoreStepper | Nudging a key's score from last time, with minus and plus |
+| Actions | ScoreSelector | Giving a whole session its mark on the summary |
+| Actions | ScoreStepper | Nudging a key's score from last time, or the session length, with minus and plus |
 | Actions | DragValue | Setting a tempo or other number by dragging it up or down |
 | Actions | WeekStrip | Picking a day of the week on the Practice home |
 | Actions | AddRowButton | The full-width row that adds something to a list |
 | Actions | SwitchRow | A setting turned on or off, inside a card |
+| Actions | BrowseActionButtons | The star, sort, tag filter and search buttons of a browse header |
+| Actions | OutlineButton | A small outlined offer under the content it changes |
+| Actions | MoveOnCard | A card under the player's pause button that moves on, naming where it goes |
 | Text and labels | SectionHeader | A section's title with an optional action |
 | Text and labels | SectionTitle | The secondary-ink label above a section |
 | Text and labels | FieldLabel | A field's label, in secondary ink |
@@ -90,6 +95,7 @@ Plain British English in sentence case. A button starts with a verb, in two or t
 | Progress | RecentSessions | An item's marks from its last few sessions, with the trend |
 | Progress | MasteryDial | The average mark across the library, as a ring |
 | Progress | ConsistencyBars | Minutes practised each week, as bars |
+| Progress | MinutesUsedMeter | Minutes used against the session length, in words and as a bar |
 | Lists | LibraryItemCard | A piece or exercise in a list, with its mark |
 | Lists | SessionCard | One past practice session, with its time, items and what was played |
 

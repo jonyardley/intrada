@@ -4,6 +4,7 @@ import SwiftUI
 /// Tinted icon-chip badge for an item's type — used where a type-coded list bar
 /// isn't present (e.g. the detail header). Piece = blue-grey, Exercise = sand.
 struct TypeBadge: View {
+  @HotReload private var hotReload
   let kind: ItemKind
 
   var body: some View {

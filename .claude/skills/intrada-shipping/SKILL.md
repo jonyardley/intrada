@@ -44,13 +44,19 @@ route changes. Models, review rounds, plan waits and the live check follow
    `docs/ios-testing.md` (iOS 27, `SIM_WORKTREE=live`) by line, since the
    checker skipped it twice when told only to read its agent file (#3203).
    Those screenshots are the ones the owner gives a word on at Ready.
-6. **CI**: stop once the draft is open; never wait on CI, in the background
-   or otherwise. On the owner's next message read the checks and the PR's
-   mergeability, and on a red check only the failed step's last lines.
-   Reproduce a red UI test with `just ios-test-ui-class`. Compare Codecov's
-   patch comment with the body's Coverage line; an unexpected gap gets a test
-   or a PR comment. Then go on to Ready once every check is green; checks
-   still running, or a fix just pushed, means say so and stop again.
+6. **CI**: in T3 Code, once the draft is open, the main session (never a
+   builder subagent, which no wake reaches) calls `watch_pull_request` and
+   ends the turn; T3 wakes it when checks, reviews or the merge state change.
+   On a wake read the checks, reviews and mergeability with
+   `pull_request_read`, and on a red check only the failed step's last lines
+   with `ci_logs`. Reproduce a red UI test with `just ios-test-ui-class`.
+   Compare Codecov's patch comment with the body's Coverage line; an
+   unexpected gap gets a test or a PR comment. Then go on to Ready once every
+   check is green; checks still running, or a fix just pushed, means end the
+   turn again. A merged or closed wake: `unwatch_pull_request` and stop; After
+   ready still runs on the owner's next message. Never poll or stream logs.
+   T3's tools may be deferred: load them with ToolSearch first. Without them,
+   stop at the open draft and read the same on the owner's next message.
 7. **Ready**: `just pr-ready <pr> <issue>` refuses until the route is done. A
    screen change also waits for the owner's yes on its pictures.
 8. **After ready**: stop; never wait on the merge. On the owner's next
@@ -115,8 +121,11 @@ happened, the build and the device; logs and measurements go last.
 
 ## Plan comment
 
-The plan Jon approves in Plannotator is the plan. Post it on the issue
-unchanged, before the first commit; there is no separate form. A term outside
+The plan Jon approves in Plannotator is the plan. Its layout, and how to post
+it on the issue, come from the global plannotate skill
+(`~/.claude/skills/plannotate/SKILL.md`); post it before the first commit. The
+repo is public, so the posted plan never spells out an exploitable gap, and a
+picked option's picture is linked. While writing it, a term outside
 the glossary (`docs/reference.md`) is said plainly or added; an internal name
 carries the document it resolves in on first use. **Tier** means the ceremony
 level the PR body's length cap and coverage line use; the test gates are "the

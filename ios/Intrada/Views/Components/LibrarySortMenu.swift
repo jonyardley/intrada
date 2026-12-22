@@ -59,6 +59,7 @@ extension LibrarySort {
 /// Native pull-down sort control (Files/Mail idiom). Tapping the active field
 /// flips direction; tapping another switches to it at its natural default.
 struct LibrarySortMenu: View {
+  @HotReload private var hotReload
   let current: LibrarySort
   let onChange: (LibrarySort) -> Void
 

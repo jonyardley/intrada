@@ -1,0 +1,39 @@
+# The hot reload project behind `just ios-hot` (#3245): project.yml plus
+# InjectionLite, kept apart so tests, TestFlight and `just ios-run` never see it.
+name: IntradaHot
+include: project.yml
+
+# InjectionLite asks for its dependencies "up to next major" and no
+# Package.resolved is committed, so all five are pinned here.
+packages:
+  InjectionLite:
+    url: https://github.com/johnno1962/InjectionLite
+    exactVersion: "3.0.4"
+  Popen:
+    url: https://github.com/johnno1962/Popen
+    exactVersion: "2.2.4"
+  DLKit:
+    url: https://github.com/johnno1962/DLKit
+    exactVersion: "3.6.1"
+  fishhook:
+    url: https://github.com/johnno1962/fishhook
+    exactVersion: "1.2.3"
+  SwiftRegex5:
+    url: https://github.com/johnno1962/SwiftRegex5
+    exactVersion: "6.3.0"
+
+targets:
+  Intrada:
+    settings:
+      configs:
+        # Both from the InjectionLite README: rebindable symbols, and compile
+        # commands in the build log for it to rerun.
+        Debug:
+          OTHER_LDFLAGS: ["$(inherited)", "-Xlinker", "-interposable"]
+          EMIT_FRONTEND_COMMAND_LINES: YES
+          # Off by default in Xcode 27; without it a view that gains or loses a
+          # child changes size and the reload crashes the app.
+          SWIFT_ENABLE_OPAQUE_TYPE_ERASURE: YES
+    dependencies:
+      - package: InjectionLite
+        product: InjectionLite

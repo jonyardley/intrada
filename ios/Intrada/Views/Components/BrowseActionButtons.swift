@@ -2,6 +2,7 @@ import SharedTypes
 import SwiftUI
 
 struct BrowseStarButton: View {
+  @HotReload private var hotReload
   let isOn: Bool
   let onToggle: () -> Void
 
@@ -24,6 +25,7 @@ struct BrowseStarButton: View {
 }
 
 struct BrowseActionButtons: View {
+  @HotReload private var hotReload
   let sort: LibrarySort
   let tagCount: Int
   let searchRevealed: Bool

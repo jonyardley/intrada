@@ -5,6 +5,7 @@ import SwiftUI
 /// A stepper ignores its children for one adjustable value, so the label is
 /// inert there, not unused. A lone button speaks its value and hint when given.
 struct TempoStepButton: View {
+  @HotReload private var hotReload
   let systemImage: String
   let label: String
   var isEnabled = true

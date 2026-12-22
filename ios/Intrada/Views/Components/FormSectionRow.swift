@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct FormSectionRow: View {
+  @HotReload private var hotReload
   enum Accessory {
     case opensSheet
     case collapsed

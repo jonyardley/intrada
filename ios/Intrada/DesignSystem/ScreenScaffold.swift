@@ -10,6 +10,7 @@ import SwiftUI
 /// stays for a screen whose leading action is not "back" (Build session's
 /// Cancel, which must intercept an unsaved plan rather than pop silently).
 struct ScreenScaffold<Content: View, Leading: View, Trailing: View>: View {
+  @HotReload private var hotReload
   let title: String
   var subtitle: String?
   var trailing: TrailingAction?

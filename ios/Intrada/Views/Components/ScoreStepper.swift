@@ -4,6 +4,7 @@ import SwiftUI
 /// it saying where a score came from or what unit a length is in. The caller
 /// owns the number, the range from the core's limits and the write.
 struct ScoreStepper: View {
+  @HotReload private var hotReload
   enum Origin {
     case lastTime, today, suggested, notScored
 

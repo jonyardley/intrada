@@ -2,6 +2,7 @@ import SharedTypes
 import SwiftUI
 
 struct PracticeScreen: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
   @Environment(\.marker) private var marker
   @Environment(\.heroGradient) private var heroGradient

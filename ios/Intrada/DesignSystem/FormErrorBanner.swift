@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct FormErrorBanner: View {
+  @HotReload private var hotReload
   let message: String
 
   var body: some View {

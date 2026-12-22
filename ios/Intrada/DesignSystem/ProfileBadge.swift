@@ -4,6 +4,7 @@ import SwiftUI
 /// The musician's instrument on their highlighter: the way into the profile
 /// from the Practice header, the profile hero and the edit card (#1692).
 struct ProfileBadge: View {
+  @HotReload private var hotReload
   let icon: InstrumentIcon
   var size: CGFloat = IntradaGlyph.tile
 

@@ -3,6 +3,7 @@ import SwiftUI
 /// A field's name, inside its card above the value (T35 in
 /// `docs/design-principles.md`).
 struct FieldLabel: View {
+  @HotReload private var hotReload
   let text: String
   var tint: Color = IntradaColor.inkSecondary
   init(_ text: String, tint: Color = IntradaColor.inkSecondary) {
@@ -20,6 +21,7 @@ struct FieldLabel: View {
 /// A labelled control on a form or sheet: one card, the label above whatever
 /// sets the value.
 struct FieldCard<Content: View>: View {
+  @HotReload private var hotReload
   let label: String
   let content: Content
   init(_ label: String, @ViewBuilder content: () -> Content) {

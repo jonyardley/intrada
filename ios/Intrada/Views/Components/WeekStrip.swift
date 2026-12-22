@@ -6,6 +6,7 @@ import SwiftUI
 /// open). Today is marked with a ring, the selected day with a fill, practised
 /// days carry a dot, and not-yet days dim.
 struct WeekStrip: View {
+  @HotReload private var hotReload
   let days: [PracticeDayView]
   @Binding var selected: String
 
@@ -32,6 +33,7 @@ struct WeekStripHeightKey: PreferenceKey {
 }
 
 private struct WeekDayCell: View {
+  @HotReload private var hotReload
   let day: PracticeDayView
   let isSelected: Bool
   let onTap: () -> Void
@@ -86,6 +88,7 @@ private struct WeekDayCell: View {
 #if DEBUG
   #Preview {
     struct Harness: View {
+      @HotReload private var hotReload
       @State private var selected = PracticeWeekView.previewWeek.days[5].date
       var body: some View {
         ZStack {

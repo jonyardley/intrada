@@ -4,6 +4,7 @@ import SwiftUI
 /// (default) reads as an empty slot inviting input; `.plain` is the borderless
 /// text footer. `hint` sits under the label, saying what the slot is for.
 struct AddRowButton: View {
+  @HotReload private var hotReload
   enum Style { case dashed, plain }
 
   let title: String

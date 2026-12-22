@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ScoreRing: View {
+  @HotReload private var hotReload
   let score: Int?
   var size: CGFloat = 46
   /// Hero variant: an "OF <top mark>" caption under the numeral (piece/exercise detail).

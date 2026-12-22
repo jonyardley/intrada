@@ -1,5 +1,7 @@
 # How the work runs
 
+Owner: Jon. Last checked against the code on 16 Dec 2026.
+
 How issues, epics, the board and releases are organised. What to build is in
 [`roadmap.md`](roadmap.md); what is in flight is `just status`.
 
@@ -70,7 +72,7 @@ story.
 ## The board
 
 The [project board](https://github.com/users/jonyardley/projects/2)'s columns
-are workflow states: Backlog, In Progress, In Review and Done. Labels filter.
+are workflow states: Backlog, In progress, In review and Done. Labels filter.
 **The milestone is the release**: everything meant for the next release carries
 its milestone. A `Priority` field (P0, P1, P2) ranks issues that share a
 horizon. `just status` lists open issues, bar epics, by horizon, then Priority,

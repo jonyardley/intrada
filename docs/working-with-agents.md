@@ -1,5 +1,7 @@
 # Working with Claude Code on intrada
 
+Owner: Jon. Last checked against the code on 16 Dec 2026.
+
 > How one unit of work runs here: claim, isolate, route, plan, build, review,
 > ship, measure. Glossary: [`reference.md`](reference.md). For a new repo, read
 > [Working with an agent: what good looks like](https://claude.ai/code/artifact/153ece12-8089-40c8-9f3d-5ce484503015).
@@ -75,7 +77,8 @@ change.
 
 The plan is made in Plannotator; when it waits for Jon is the global rule in
 `~/.claude/CLAUDE.md`. Once Jon approves it, post it
-to the issue unchanged as the plan comment, before the first commit; the story's
+to the issue as the plan comment, as the global plannotate skill says, before the
+first commit; the story's
 "When I ..., I see ..." checks are its Done looks like lines for app work. A plan
 comment older than a merge it waited on is rewritten against main before
 building: platforms, line numbers and blockers move (#2792). Before researching
@@ -101,16 +104,16 @@ and its streams and serialisation points per `intrada-parallel-streams`.
 
 | You are | Do |
 |---|---|
-| Holding an approved plan | One slice per `builder` spawn, briefed by worktree, file and line; the builder runs the gates and the review and fixes its findings; check its report against the gate counts, never by re-reading its files (#1846) |
+| Holding an approved plan | Build it slice by slice as `~/.claude/CLAUDE.md` "Agents and review" says; whoever builds runs the gates and the review and fixes its findings. A slice an agent built is checked against its report's gate counts, never by re-reading its files (#1846) |
 | Needing facts from many files | `Explore`, at the role table's level for searches; its findings are leads, not facts |
-| Looking at a file for the second time | grep, then a range; a screenshot is read once and described. The read guard denies a repeat whole-file read, by Read or `cat`, `sed`, `head` or `tail` (#1986), and one over 400 lines (#1844) |
-| Warned at 150k context | Finish the slice in hand; the rest goes to a builder |
+| Looking at a file for the second time | grep, then a range; a screenshot is read once and described. The read guard denies a Read with no range of a file over 400 lines (#1844) |
+| Warned at 150k context | Finish the slice in hand, `/compact`, then carry on with the next slice; a context warning never hands the rest to an agent (#3243) |
 | At 400k | `/compact` now, then finish the unit |
 
 Context length sets the bill (#1985, #1849).
 
-- **One agent per vertical slice.** Fan out only on independent pieces; the
-  lead integrates.
+- **One vertical slice at a time.** Fan out only on independent pieces, and
+  only as the global rules allow; the lead integrates.
 - **Name model and effort on every spawn**, from the role table; agent
   definitions carry no pins.
 - **Brief by file and line**, with acceptance criteria that can fail tomorrow,
@@ -205,7 +208,6 @@ lists each removed line in the PR with its new home, or says it is dropped.
 | `just check` says already green | The stamp matches HEAD; delete it |
 | Unformatted code reaching CI | The format hook loads at session start; `just fmt` and `just ios-fmt` |
 | PR hangs on a check that never reports | A renamed job left its old required context (#1542) |
-| Read denied as "already in context" after `/clear` | The guard reads the transcript (#1866); range-read |
 | Edit denied in the main checkout | The session is not in its worktree; start one there with `cd <worktree> && claude`; see `worktrees.md` |
 | `just worktree-done` refused | The PR is not merged, the tree has changes, or a commit is not in the merged PR; the message names which |
 | `gh pr merge` or a push to main refused | Merging is Jon's, on GitHub |

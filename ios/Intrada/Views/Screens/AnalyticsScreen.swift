@@ -2,6 +2,7 @@ import SharedTypes
 import SwiftUI
 
 struct AnalyticsScreen: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
   @Environment(\.openPractice) private var openPractice
   @Environment(\.showsVariations) private var showsVariations

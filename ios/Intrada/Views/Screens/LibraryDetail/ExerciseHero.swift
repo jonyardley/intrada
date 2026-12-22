@@ -2,6 +2,7 @@ import SharedTypes
 import SwiftUI
 
 struct ExerciseHero: View {
+  @HotReload private var hotReload
   let item: LibraryItemView
 
   var body: some View {

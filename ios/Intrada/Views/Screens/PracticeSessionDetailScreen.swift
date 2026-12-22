@@ -5,6 +5,7 @@ import SwiftUI
 /// and notes are written during the session, on the summary screen, and this
 /// is the record of what happened rather than a second place to edit it.
 struct PracticeSessionDetailScreen: View {
+  @HotReload private var hotReload
   let session: PracticeSessionView
 
   @Environment(Store.self) private var store

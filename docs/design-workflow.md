@@ -1,5 +1,7 @@
 # Design in the Intrada workflow
 
+Owner: Jon. Last checked against the code on 16 Dec 2026.
+
 Every new screen starts from a design brief, is drawn as two or three options
 in SwiftUI from the real components, picked by Jon, reviewed once by a fresh
 design reviewer, and built from the picked option. SwiftUI is the one design

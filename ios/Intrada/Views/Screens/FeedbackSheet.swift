@@ -4,6 +4,7 @@ import UIKit
 /// Send feedback during the beta (#598): a note, and from a shake the screen
 /// the tester was on, sent to Sentry with the build and recent steps.
 struct FeedbackSheet: View {
+  @HotReload private var hotReload
   @Environment(\.dismiss) private var dismiss
 
   let screenshot: Data?

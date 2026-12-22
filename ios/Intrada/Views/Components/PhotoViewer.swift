@@ -3,6 +3,7 @@ import SwiftUI
 /// The photo full screen, because a card-sized thumbnail of a page of music is
 /// not readable.
 struct PhotoViewer: View {
+  @HotReload private var hotReload
   let image: UIImage
 
   @Environment(\.dismiss) private var dismiss

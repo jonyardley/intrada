@@ -185,6 +185,9 @@
       "serverUrl": "https://mcp.context7.com/mcp"
     },
     {
+      "serverUrl": "http://127.0.0.1:*/mcp"
+    },
+    {
       "serverCommand": [
         "xcrun",
         "mcpbridge"

@@ -4,6 +4,7 @@ import SwiftUI
 /// One pill per mark the core accepts (#2042), filled up to the chosen one;
 /// tapping the chosen one clears it. The caller owns the score and the write.
 struct ScoreSelector: View {
+  @HotReload private var hotReload
   /// 0 means unscored — no pills filled.
   let score: Int
   let range: ClosedRange<Int>

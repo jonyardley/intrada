@@ -4,6 +4,7 @@ import SwiftUI
 /// A single library row. The type-coded left bar (`ItemKind.bar`) is the
 /// always-on type signal, so list rows carry no separate type badge.
 struct LibraryItemCard: View {
+  @HotReload private var hotReload
   let item: LibraryItemView
   // Trailing space reserved for an external accessory the card doesn't own
   // (e.g. an overlaid control) so a long title wraps clear of it.

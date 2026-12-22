@@ -2,6 +2,7 @@ import SharedTypes
 import SwiftUI
 
 struct ChordChartCard: View {
+  @HotReload private var hotReload
   let item: LibraryItemView
   let onEdit: () -> Void
 

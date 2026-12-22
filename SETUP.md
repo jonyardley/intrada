@@ -1,5 +1,7 @@
 # Intrada: Setup & Configuration
 
+Owner: Jon. Last checked against the code on 16 Dec 2026.
+
 The external accounts, secrets and configuration needed to develop and ship
 intrada's offline-first iPhone app. There is no server.
 
@@ -10,8 +12,9 @@ DSNs are public by Sentry's design, but the iOS app reads its DSN from
 ([environment variables](docs/reference.md#environment-variables)), so the
 project can change without a code change.
 
-Each event carries `environment` (development or production) and, when set at
-build time, `release = $GIT_SHA`. Tracing samples 10%.
+Each event carries `environment` (development in a Debug build, production in
+Release) and `release`, named `<bundle id>@<version>+<build number>` (#1553).
+Tracing samples every transaction in Debug and 20% in Release.
 
 ### Set the native iOS DSN locally
 
@@ -51,7 +54,7 @@ Set at: **GitHub repo → Settings → Secrets and variables → Actions**
 ## 3. Native iOS to TestFlight
 
 `.github/workflows/release-testflight.yml` runs on `workflow_dispatch` or a
-`v*` tag, never per PR (#784, #984). Signing uses fastlane **match**; an App
+`vX.Y.Z` tag, never per PR (#784, #984). Signing uses fastlane **match**; an App
 Store Connect API key handles auth and upload. The workflow and its `beta` lane
 in `fastlane/Fastfile`:
 
@@ -88,7 +91,7 @@ in `fastlane/Fastfile`:
    base64 -i AuthKey_<KEYID>.p8 | pbcopy        # → ASC_KEY_CONTENT_BASE64
    printf 'USER:GITHUB_PAT' | base64 | pbcopy   # → MATCH_GIT_BASIC_AUTHORIZATION (repo read access)
    ```
-8. **Run it**: run the TestFlight release workflow in Actions, or push a `v*`
+8. **Run it**: run the TestFlight release workflow in Actions, or push a `vX.Y.Z`
    tag. Then add yourself to an Internal Testing group in the app's TestFlight
    tab.
 
