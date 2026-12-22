@@ -8,7 +8,7 @@ struct PracticeSplitView: View {
   private let referenceDate: Date
   @State private var selectedId: String?
 
-  init(referenceDate: Date = Date()) {
+  init(referenceDate: Date = AppClock.now) {
     self.referenceDate = referenceDate
   }
 

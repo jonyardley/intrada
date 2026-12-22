@@ -653,6 +653,15 @@ ios-record fresh="no" secs="8":
 ios-logs:
     xcrun simctl spawn booted log stream --predicate 'subsystem == "com.intrada.native"'
 
+[doc("Jump the clock forward in an app launched with --clock-jump: just ios-clock-jump <UDID> <seconds>")]
+[group('iOS')]
+ios-clock-jump udid secs:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [[ "{{secs}}" =~ ^[1-9][0-9]{0,4}$ ]] && [ "{{secs}}" -le 86400 ] || { echo "✗ seconds must be 1 to 86400" >&2; exit 1; }
+    xcrun simctl spawn "{{udid}}" notifyutil -s com.intrada.native.clock-jump "{{secs}}" -p com.intrada.native.clock-jump
+    echo "✓ sent a {{secs}}s jump; an app launched without --clock-jump ignores it"
+
 [doc("Force a full regenerate of both Swift packages and refresh the change stamp")]
 [group('iOS')]
 ios-gen slices="all":

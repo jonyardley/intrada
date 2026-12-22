@@ -23,7 +23,7 @@ struct PracticeScreen: View {
   // Measured from a cell, not hard-coded (#1730).
   @State private var weekStripHeight: CGFloat = 64
 
-  init(referenceDate: Date = Date(), selection: Binding<String?>? = nil) {
+  init(referenceDate: Date = AppClock.now, selection: Binding<String?>? = nil) {
     self.referenceDate = referenceDate
     self.selection = selection
   }

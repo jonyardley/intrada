@@ -1,6 +1,7 @@
 import IntradaCoreFFI
 import SharedTypes
 import XCTest
+import notify
 
 @testable import Intrada
 
@@ -892,6 +893,60 @@ final class SessionBridgeTests: XCTestCase {
     let learnt = try XCTUnwrap(view.items.first { $0.id == fresh.id })
     XCTAssertEqual(learnt.usualMinutes, 8, "(err=\(view.error ?? "nil"))")
     XCTAssertTrue(learnt.usualMinutesFromHistory)
+  }
+
+  /// A clock jump (#3128) reaches the saved play, and only once the launch flag
+  /// has the app listening; one made over item complete leaves its figure alone.
+  func testRealBridgeAClockJumpLengthensTheSavedPlay() throws {
+    AppClock.listenForJumps(enabled: false)
+    try postClockJump(seconds: 240)
+    XCTAssertEqual(AppClock.now.timeIntervalSinceNow, 0, accuracy: 1, "no flag, no jump")
+    let listening = try XCTUnwrap(AppClock.listenForJumps(enabled: true))
+    defer { AppClock.stopListening(listening) }
+
+    let bridge = RowsBridge()
+    _ = try bridge.update(.startApp)
+    _ = try bridge.update(
+      .item(
+        .add(
+          CreateItem(
+            title: "Scales", kind: .exercise, composer: nil, key: nil,
+            tempo: nil, notes: nil, tags: [], photoId: nil, variationLabels: []))))
+    let itemId = try XCTUnwrap(try bridge.rendered().items.first?.id)
+    _ = try bridge.update(.session(.startBuilding))
+    _ = try bridge.update(.session(.addToSetlist(itemId: itemId)))
+    _ = try bridge.update(.session(.startSession(now: SessionClock.nowRFC3339())))
+
+    try postClockJump(seconds: 240)
+    _ = try bridge.update(
+      .session(.prepareReflection(now: SessionClock.nowRFC3339(), reading: .silent)))
+    let held = try XCTUnwrap(try bridge.rendered().activeSession?.reflection)
+    XCTAssertEqual(Double(held.elapsedSecs), 240, accuracy: 5)
+
+    try postClockJump(seconds: 240)
+    XCTAssertEqual(AppClock.now.timeIntervalSinceNow, 480, accuracy: 1)
+    XCTAssertEqual(try bridge.rendered().activeSession?.reflection, held)
+    let now = SessionClock.nowRFC3339()
+    _ = try bridge.update(
+      .session(.nextItem(now: now, nextItemStartedAt: now, reading: .silent)))
+    try acknowledgeSave(
+      bridge, try bridge.update(.session(.saveSession(now: SessionClock.nowRFC3339()))))
+
+    let played = try XCTUnwrap(try bridge.rendered().sessions.first?.entries.first?.plays.first)
+    XCTAssertEqual(played.seconds, held.elapsedSecs)
+  }
+
+  /// Returns once a listener on the main queue has had its turn.
+  private func postClockJump(seconds: UInt64) throws {
+    let delivered = expectation(description: "clock jump delivered")
+    var token = NOTIFY_TOKEN_INVALID
+    notify_register_dispatch(AppClock.jumpNotification, &token, .main) { _ in
+      DispatchQueue.main.async { delivered.fulfill() }
+    }
+    defer { notify_cancel(token) }
+    notify_set_state(token, seconds)
+    notify_post(AppClock.jumpNotification)
+    wait(for: [delivered], timeout: 5)
   }
 
   /// Real-bridge build→play→save lifecycle (#932): drives the actual bincode

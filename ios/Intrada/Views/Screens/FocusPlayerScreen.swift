@@ -145,13 +145,13 @@ struct FocusPlayerScreen: View {
       // Anchored to the session start, not `.now`: `.now` re-phases the tick on
       // every body evaluation, so the two timers drift out of step on a screen
       // whose brief is to sit still.
-      TimelineView(.periodic(from: start, by: 1)) { context in
-        band(active, at: context.date)
+      TimelineView(.periodic(from: AppClock.realTime(atApp: start), by: 1)) { context in
+        band(active, at: AppClock.appTime(atReal: context.date))
       }
     } else {
       // A snapshot or unparsable start holds still; counting from screen appearance
       // would read as fact. The core emits start and end together, so both parse.
-      band(active, at: referenceDate ?? .now)
+      band(active, at: referenceDate ?? AppClock.now)
     }
   }
 
@@ -360,8 +360,8 @@ struct FocusPlayerScreen: View {
     {
       timerBody(active, start: start, at: held)
     } else {
-      TimelineView(.periodic(from: start, by: 1)) { context in
-        timerBody(active, start: start, at: context.date)
+      TimelineView(.periodic(from: AppClock.realTime(atApp: start), by: 1)) { context in
+        timerBody(active, start: start, at: AppClock.appTime(atReal: context.date))
       }
     }
   }
@@ -435,11 +435,11 @@ struct FocusPlayerScreen: View {
     if let held = SessionClock.heldAt(stoppedAt: active.pausedAt, reference: referenceDate) {
       moveOnCard(active, at: held)
     } else if let start, !active.keyShares.isEmpty {
-      TimelineView(.periodic(from: start, by: 1)) { context in
-        moveOnCard(active, at: context.date)
+      TimelineView(.periodic(from: AppClock.realTime(atApp: start), by: 1)) { context in
+        moveOnCard(active, at: AppClock.appTime(atReal: context.date))
       }
     } else {
-      moveOnCard(active, at: .now)
+      moveOnCard(active, at: AppClock.now)
     }
   }
 
