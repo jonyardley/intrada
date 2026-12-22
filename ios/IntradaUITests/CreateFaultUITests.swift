@@ -94,9 +94,9 @@ final class CreateFaultUITests: XCTestCase {
     app.control("chordChart.save", spoken: "Save").tap()
 
     let banner = app.descendants(matching: .any).matching(
-      NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Error: ", "Hxyz"))
+      NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Error: ", "Bar 2"))
     XCTAssertTrue(
-      banner.firstMatch.waitForExistence(timeout: 5), "the shared banner names the bad chord")
+      banner.firstMatch.waitForExistence(timeout: 5), "the shared banner names the bad bar")
     XCTAssertTrue(app.element("chordChart.save").exists, "a refused chart leaves the sheet open")
   }
 }

@@ -42,6 +42,7 @@ private final class FeedbackHostingController: UIHostingController<FeedbackSheet
       },
       .custom { [weak self] in self?.keyboardShown == true ? nil : $0.maximumDetentValue },
     ]
+    sheetPresentationController?.prefersGrabberVisible = true
     let centre = NotificationCenter.default
     centre.addObserver(
       self, selector: #selector(keyboardWillShow),
