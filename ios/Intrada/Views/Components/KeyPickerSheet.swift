@@ -4,6 +4,7 @@ import SwiftUI
 /// The player's key picker (#2788). Picking the key already playing is the
 /// core's no-op, as for a variation.
 struct KeyPickerSheet: View {
+  @HotReload private var hotReload
   let itemTitle: String
   let choices: [KeyChoiceView]
   let current: Key?

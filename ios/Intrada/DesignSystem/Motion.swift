@@ -120,6 +120,7 @@ struct PressRebound: ButtonStyle {
 /// the MasteryDial count-up. Honour Reduce Motion at the call site by handing it
 /// the final value with no animation.
 struct CountingNumber: View, Animatable {
+  @HotReload private var hotReload
   var value: Double
   var format: (Double) -> String
 

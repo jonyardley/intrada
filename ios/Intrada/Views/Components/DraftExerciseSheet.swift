@@ -2,6 +2,7 @@ import SharedTypes
 import SwiftUI
 
 struct DraftExerciseSheet: View {
+  @HotReload private var hotReload
   @Environment(\.dismiss) private var dismiss
 
   @State private var title = ""

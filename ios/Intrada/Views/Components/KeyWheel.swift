@@ -5,6 +5,7 @@ import SwiftUI
 /// answers the spelling lit on a spoke, or nil; the caller owns what a tap
 /// means, so one wheel serves the single key and the set of keys (#2247).
 struct KeyWheel<Hub: View>: View {
+  @HotReload private var hotReload
   let chosen: (_ ring: Int, _ mode: Modality) -> String?
   let onTap: (_ ring: Int, _ mode: Modality) -> Void
   @ViewBuilder let hub: Hub

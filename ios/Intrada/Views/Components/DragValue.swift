@@ -6,6 +6,7 @@ import SwiftUI
 /// glyph saying it can be dragged (#1823). A tap either runs the caller's
 /// action or opens the number pad. The caller owns the value, the range and the write.
 struct DragValue<Readout: View>: View {
+  @HotReload private var hotReload
   enum Tap {
     /// The tap is the caller's, such as starting the metronome.
     case action(() -> Void)
@@ -263,6 +264,7 @@ extension DragStep {
 /// A tempo as a drag value: the core's readout set as the metronome sets it, in
 /// Hanken Grotesk with tabular digits, since "♩ =" is words, not a figure; typed on a tap.
 struct TempoDrag: View {
+  @HotReload private var hotReload
   @Binding var value: Int
   var unit: UInt8 = 4
   let step: Int

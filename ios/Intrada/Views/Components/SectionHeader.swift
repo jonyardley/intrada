@@ -3,6 +3,7 @@ import SwiftUI
 /// Names a section, sentence case, above its card (T35 in
 /// `docs/design-principles.md`).
 struct SectionTitle: View {
+  @HotReload private var hotReload
   let text: String
   // Override for a section title on a dark or coloured surface (the Practice
   // and Up next heroes); a trailing `.foregroundStyle` can't
@@ -22,6 +23,7 @@ struct SectionTitle: View {
 /// 95 min"). `caption` sits against the title instead, for a count that
 /// qualifies it rather than commenting on the section ("Used in · 3 pieces").
 struct SectionHeader: View {
+  @HotReload private var hotReload
   struct Action {
     let title: String
     var accessibilityLabel: String?

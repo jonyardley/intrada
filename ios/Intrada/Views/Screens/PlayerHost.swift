@@ -5,6 +5,7 @@ import SwiftUI
 /// session is in progress. Switches on the core's phase — Active → the Focus
 /// screen, Summary → review — and the core drives dismissal (Save/Discard → Idle).
 struct PlayerHost: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
 
   var body: some View {

@@ -552,7 +552,12 @@ ios: (_ios-sync "all")
 ios-run: _ios-sync
     #!/usr/bin/env bash
     set -euo pipefail
-    (cd ios && xcodegen generate --use-cache)
+    if [ "${HOT_RELOAD:-}" = "1" ]; then
+        # No --use-cache: a rerun is how a new file joins the app (#1456).
+        (cd ios && xcodegen generate --spec hot-reload.yml)
+    else
+        (cd ios && xcodegen generate --use-cache)
+    fi
     # SIM_WORKTREE=1 runs on this worktree's own test simulator, so two
     # sessions never replace each other's app on the shared one. =live runs on
     # its own iPhone 17 on iOS 27, the only kind Xcode's tap tools drive (#3166).
@@ -585,6 +590,11 @@ ios-run: _ios-sync
         trap _ios_run_idle EXIT
     fi
     bash scripts/ios-run-sim.sh
+
+[doc("Launch the app with hot reload: a saved view edit shows in about a second, with no rebuild")]
+[group('iOS')]
+ios-hot:
+    HOT_RELOAD=1 just ios-run
 
 [doc("Record a launch on this worktree's simulator and lay its frames on one contact sheet; any first argument, such as `fresh`, reinstalls first")]
 [group('iOS')]

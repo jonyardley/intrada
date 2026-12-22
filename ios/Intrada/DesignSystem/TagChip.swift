@@ -4,6 +4,7 @@ import SwiftUI
 /// (card fill + hairline) is for chips on bare paper, where they need their own
 /// definition. Pass `onRemove` for an editable chip with a ✕.
 struct TagChip: View {
+  @HotReload private var hotReload
   enum Style { case sunken, outlined }
 
   let text: String

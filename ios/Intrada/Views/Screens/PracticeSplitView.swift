@@ -2,6 +2,7 @@ import SharedTypes
 import SwiftUI
 
 struct PracticeSplitView: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
   @Environment(\.horizontalSizeClass) private var sizeClass
   private let referenceDate: Date

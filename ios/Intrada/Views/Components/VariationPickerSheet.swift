@@ -5,6 +5,7 @@ import SwiftUI
 /// open play; switching to the one already playing is the core's no-op, so a
 /// stray tap cannot clear the repetition dots.
 struct VariationPickerSheet: View {
+  @HotReload private var hotReload
   let itemTitle: String
   let currentVariations: [PickerVariationView]
   let currentVariationId: String?

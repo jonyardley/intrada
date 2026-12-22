@@ -3,6 +3,7 @@ import SwiftUI
 
 /// One card per variation or key, saying on how many items it is solid (#2250).
 struct PooledMarksSection: View {
+  @HotReload private var hotReload
   let title: String
   let rows: [PooledMarkView]
 

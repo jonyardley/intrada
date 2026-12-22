@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct TransportButton: View {
+  @HotReload private var hotReload
   let systemImage: String
   let label: String
   let action: () -> Void

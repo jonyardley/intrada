@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Detail for a library item: type badge, key/tempo, notes, tags, and delete.
 struct LibraryDetailScreen: View {
+  @HotReload private var hotReload
   let item: LibraryItemView
   /// False only for the iPad split view's own detail pane (#1724): selection
   /// there replaces the pane in place rather than pushing, so there is
@@ -371,6 +372,7 @@ struct LibraryDetailScreen: View {
 }
 
 private struct DetailRow: View {
+  @HotReload private var hotReload
   let label: String
   let value: String
 
@@ -428,6 +430,7 @@ private struct DetailRow: View {
   /// Snapshot seed: renders the detail screen with editingLinks already on,
   /// so the test can capture the edit-mode row layout without UI interaction.
   struct EditingLinkedExercisesWrapper: View {
+    @HotReload private var hotReload
     let item: LibraryItemView
     var body: some View {
       NavigationStack {

@@ -3,6 +3,7 @@ import SwiftUI
 
 /// One card per exercise, saying how many of its variations are solid (#1762).
 struct VariationCoverageSection: View {
+  @HotReload private var hotReload
   let caption: String
   let rows: [VariationCoverageView]
 

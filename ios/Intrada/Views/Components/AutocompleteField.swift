@@ -5,6 +5,7 @@ import SwiftUI
 /// same in-place reveal as `KeyPicker`, so the card grows rather than overlaying
 /// its neighbours). The shell supplies the pool; this view owns no domain logic.
 struct AutocompleteField: View {
+  @HotReload private var hotReload
   let label: String
   @Binding var text: String
   var placeholder: String = ""
@@ -72,6 +73,7 @@ struct AutocompleteField: View {
 #if DEBUG
   #Preview {
     struct Demo: View {
+      @HotReload private var hotReload
       @State private var empty = ""
       @State private var typing = "Bach"
       let pool = ["Bach", "Beethoven", "Brahms", "Chopin", "Debussy", "Ravel"]

@@ -5,6 +5,7 @@ import SwiftUI
 /// `showAllUpTo` lets a short list show in full and wraps onto more lines;
 /// without it the row stays a single line.
 struct TagPills: View {
+  @HotReload private var hotReload
   let tags: [String]
   var limit: Int = 3
   var showAllUpTo: Int?

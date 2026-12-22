@@ -6,6 +6,7 @@ import SwiftUI
 /// drives the transition (Done on the last item → Summary). Full-screen, no
 /// chrome — "the app disappears during practice".
 struct FocusPlayerScreen: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.screenWakeLock) private var wakeLock
@@ -617,6 +618,7 @@ struct FocusPlayerScreen: View {
 /// Calm circular timer ring — elapsed time centred, planned arc swept clockwise.
 /// Static (no pulse/glow): the player surface should sit still while practice runs.
 private struct TimerRing: View {
+  @HotReload private var hotReload
   let elapsed: Int
   let planned: Int?
   /// Smaller while the move-on offer needs the room, as in the design pass (#2315).

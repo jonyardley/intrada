@@ -5,6 +5,7 @@ import SwiftUI
 /// first, then every icon. The pick goes to the core as tapped; the core drops
 /// one that matches the instrument being saved, so the icon follows it (#2519).
 struct InstrumentIconPicker: View {
+  @HotReload private var hotReload
   let suggested: InstrumentIcon
   @Binding var choice: InstrumentIcon?
 
@@ -80,6 +81,7 @@ struct InstrumentIconPicker: View {
 #if DEBUG
   #Preview {
     struct Demo: View {
+      @HotReload private var hotReload
       @State private var choice: InstrumentIcon? = .harp
       var body: some View {
         InstrumentIconPicker(suggested: .cello, choice: $choice)

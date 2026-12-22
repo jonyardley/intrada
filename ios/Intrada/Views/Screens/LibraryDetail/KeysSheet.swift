@@ -4,6 +4,7 @@ import SwiftUI
 /// Chooses the keys an item is practised in on the circle of fifths (#2247),
 /// saved together on Done.
 struct KeysSheet: View {
+  @HotReload private var hotReload
   let item: LibraryItemView
 
   @Environment(Store.self) private var store

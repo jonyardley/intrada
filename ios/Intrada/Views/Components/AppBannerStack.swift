@@ -35,6 +35,7 @@ enum AppBanner: Equatable, Identifiable {
 /// App-level banners below the status bar, shared by the tab shell and the
 /// player cover so neither loses one the other shows (#2036).
 struct AppBannerStack: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
 
   var body: some View {

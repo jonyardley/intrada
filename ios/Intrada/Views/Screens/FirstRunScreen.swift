@@ -5,6 +5,7 @@ import SwiftUI
 /// the welcome, an optional profile, then a first piece. The core decides
 /// whether they show; which step is up is interaction state, held here.
 struct FirstRunScreen: View {
+  @HotReload private var hotReload
   enum Step {
     case welcome, profile, firstPiece
   }
@@ -146,6 +147,7 @@ struct FirstRunScreen: View {
 // ── Welcome ──
 
 private struct WelcomeStep: View {
+  @HotReload private var hotReload
   let intro: SplashFrame?
   /// Where the wordmark's top sits under the splash's icon.
   let splashWordTop: CGFloat
@@ -218,6 +220,7 @@ private struct WelcomeStep: View {
 }
 
 private struct PillarLine: View {
+  @HotReload private var hotReload
   let systemImage: String
   let name: String
   let line: String
@@ -246,6 +249,7 @@ private struct PillarLine: View {
 // ── Profile ──
 
 private struct ProfileStep: View {
+  @HotReload private var hotReload
   let onSaved: () -> Void
   let onSkip: () -> Void
 
@@ -313,6 +317,7 @@ private struct ProfileStep: View {
 // ── First piece ──
 
 private struct FirstPieceStep: View {
+  @HotReload private var hotReload
   let onFinish: (_ added: Bool) -> Void
 
   @Environment(Store.self) private var store
@@ -370,6 +375,7 @@ private struct FirstPieceStep: View {
 }
 
 private struct FirstPieceRow: View {
+  @HotReload private var hotReload
   let systemImage: String
   let title: String
   let line: String
@@ -410,6 +416,7 @@ private struct FirstPieceRow: View {
 }
 
 private struct SkipButton: View {
+  @HotReload private var hotReload
   let identifier: String
   var fillsWidth = true
   let action: () -> Void

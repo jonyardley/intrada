@@ -5,6 +5,7 @@ import SwiftUI
 /// One key's tempo and note, opened from its name; Done closes it only once the
 /// core keeps them (#3004). A change of key or variation goes at once (#2249).
 struct ReflectionKeySheet: View {
+  @HotReload private var hotReload
   let title: String
   let tempoRow: ReflectionTempoView?
   let limits: LimitsView
@@ -131,6 +132,7 @@ struct ReflectionKeySheet: View {
 /// A label or key name leading and a stepper trailing on one right edge, the
 /// row grammar both reflection sheets share (#3004).
 struct StepperRow<Leading: View, Stepper: View>: View {
+  @HotReload private var hotReload
   @ViewBuilder let leading: Leading
   @ViewBuilder let stepper: Stepper
 
@@ -145,6 +147,7 @@ struct StepperRow<Leading: View, Stepper: View>: View {
 /// What a stepper row sets, with an optional line under it, the same on both
 /// reflection sheets (#3004).
 struct StepperRowLabel: View {
+  @HotReload private var hotReload
   let title: String
   var detail: String?
 
@@ -168,6 +171,7 @@ struct StepperRowLabel: View {
 
 /// The white box a reflection note is typed into, under its section title.
 struct NoteBox<Content: View>: View {
+  @HotReload private var hotReload
   @ViewBuilder let content: Content
 
   var body: some View {

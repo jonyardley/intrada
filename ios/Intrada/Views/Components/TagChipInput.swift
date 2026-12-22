@@ -5,6 +5,7 @@ import SwiftUI
 /// existing tags inline (the same reveal as `AutocompleteField`). Case-insensitive
 /// duplicates are ignored. The shell supplies the pool; no domain logic here.
 struct TagChipInput: View {
+  @HotReload private var hotReload
   let label: String
   @Binding var tags: [String]
   var suggestions: [String]
@@ -83,6 +84,7 @@ struct TagChipInput: View {
 #if DEBUG
   #Preview {
     struct Demo: View {
+      @HotReload private var hotReload
       @State private var tags = ["classical", "recital"]
       let pool = ["classical", "recital", "jazz", "warm-up", "technique", "etude"]
       var body: some View {

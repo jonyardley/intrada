@@ -4,6 +4,7 @@ import SwiftUI
 /// Minutes used against the session length: the core's summary and state line,
 /// and a bar with the share past the length in `danger`.
 struct MinutesUsedMeter: View {
+  @HotReload private var hotReload
   let summary: String
   let stateLine: String
   let usedMins: Int
@@ -53,6 +54,7 @@ struct MinutesUsedMeter: View {
 }
 
 private struct MinutesUsedTrack: View {
+  @HotReload private var hotReload
   let usedMins: Int
   let lengthMins: Int
 
