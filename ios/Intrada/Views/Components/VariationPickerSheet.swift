@@ -16,22 +16,20 @@ struct VariationPickerSheet: View {
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
-    BottomSheet(title: "Switch variation", detents: [.medium, .large]) {
-      ScrollView {
-        VStack(alignment: .leading, spacing: 0) {
-          ForEach(Array(currentVariations.enumerated()), id: \.element.id) { index, variation in
-            if index > 0 {
-              HairlineDivider().padding(.horizontal, IntradaSpacing.card)
-            }
-            row(variation)
+    BottomSheet(title: "Switch variation", fitsContent: true) {
+      VStack(alignment: .leading, spacing: 0) {
+        ForEach(Array(currentVariations.enumerated()), id: \.element.id) { index, variation in
+          if index > 0 {
+            HairlineDivider().padding(.horizontal, IntradaSpacing.card)
           }
-          Text("Switching starts a fresh count of repetitions.")
-            .font(IntradaFont.secondary)
-            .foregroundStyle(IntradaColor.inkSecondary)
-            .padding(IntradaSpacing.card)
+          row(variation)
         }
-        .padding(.top, IntradaSpacing.controlGap)
+        Text("Switching starts a fresh count of repetitions.")
+          .font(IntradaFont.secondary)
+          .foregroundStyle(IntradaColor.inkSecondary)
+          .padding(IntradaSpacing.card)
       }
+      .padding(.top, IntradaSpacing.controlGap)
     }
   }
 

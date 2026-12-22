@@ -19,7 +19,6 @@ struct ReflectionKeySheet: View {
   @State private var tempo: TrackedTempo?
   @State private var note: String
   @State private var refusal: String?
-  @State private var contentHeight: CGFloat = 0
 
   init(
     title: String, tempoRow: ReflectionTempoView?, limits: LimitsView,
@@ -43,30 +42,14 @@ struct ReflectionKeySheet: View {
 
   var body: some View {
     BottomSheet(
-      title: title, detents: [fitted, .large], dismissesOnDone: false, onDone: done,
+      title: title, fitsContent: true, dismissesOnDone: false, onDone: done,
       leadingAction: { EmptyView() },
       content: {
-        ScrollView {
-          content
-            .padding(.horizontal, IntradaSpacing.section)
-            .padding(.vertical, IntradaSpacing.card)
-            .onGeometryChange(for: CGFloat.self) {
-              $0.size.height
-            } action: {
-              contentHeight = $0
-            }
-        }
+        content
+          .padding(.horizontal, IntradaSpacing.section)
+          .padding(.vertical, IntradaSpacing.card)
       })
   }
-
-  /// Opens as tall as its few fields, then drags up for the keyboard or a long note.
-  private var fitted: PresentationDetent {
-    .height(contentHeight > 0 ? contentHeight + Self.barHeight : Self.openingHeight)
-  }
-
-  /// The inline title bar and grabber above the content.
-  private static let barHeight: CGFloat = 64
-  private static let openingHeight: CGFloat = 320
 
   var content: some View {
     VStack(alignment: .leading, spacing: IntradaSpacing.section) {

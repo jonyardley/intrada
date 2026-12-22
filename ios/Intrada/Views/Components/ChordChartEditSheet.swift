@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Editor for a piece's chord chart. Sends the raw text to the core, which
 /// parses it; on a parse error the core surfaces the offending token and this
-/// sheet stays open showing it inline (never a silent dismiss, #846). The chart
+/// sheet stays open with it in the banner (never a silent dismiss, #846). The chart
 /// derives in the piece's key, so the key isn't edited here.
 struct ChordChartEditSheet: View {
   @HotReload private var hotReload
@@ -36,35 +36,31 @@ struct ChordChartEditSheet: View {
   }
 
   var body: some View {
-    NavigationStack {
-      ZStack {
-        PaperBackground()
+    BottomSheet(
+      title: "Chord chart",
+      detents: [.large],
+      confirmationLabel: "Save",
+      confirmationIdentifier: "chordChart.save",
+      confirmationDisabled: saveDisabled,
+      dismissesOnDone: false,
+      onDone: save,
+      leadingAction: { Button("Cancel") { dismiss() } },
+      content: {
+        if let parseError {
+          FormErrorBanner(message: parseError)
+            .padding(.horizontal, IntradaSpacing.card)
+            .padding(.top, IntradaSpacing.cardCompact)
+        }
         ScrollView {
           VStack(alignment: .leading, spacing: IntradaSpacing.card) {
             keyCaption
             editor
-            if let parseError {
-              errorCard(parseError)
-            }
             formatHint
           }
           .padding(IntradaSpacing.card)
         }
       }
-      .navigationTitle("Chord chart")
-      .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button("Cancel") { dismiss() }
-        }
-        ToolbarItem(placement: .confirmationAction) {
-          Button("Save") { save() }
-            .disabled(saveDisabled)
-            .accessibilityIdentifier("chordChart.save")
-        }
-      }
-    }
-    .presentationDetents([.large])
+    )
   }
 
   private var keyCaption: some View {
@@ -111,25 +107,6 @@ struct ChordChartEditSheet: View {
     )
   }
 
-  private func errorCard(_ message: String) -> some View {
-    HStack(alignment: .top, spacing: IntradaSpacing.controlGap) {
-      Image(systemName: "exclamationmark.circle.fill")
-        .foregroundStyle(IntradaColor.danger)
-        .accessibilityHidden(true)
-      Text(message)
-        .font(IntradaFont.secondary)
-        .foregroundStyle(IntradaColor.ink)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(IntradaSpacing.cardCompact)
-    .background(
-      IntradaColor.dangerWash, in: RoundedRectangle(cornerRadius: IntradaRadius.card)
-    )
-    .accessibilityElement(children: .combine)
-    .accessibilityLabel("Couldn't parse the chart. \(message)")
-  }
-
   private var formatHint: some View {
     VStack(alignment: .leading, spacing: IntradaSpacing.small) {
       SectionTitle("Format")
@@ -145,16 +122,12 @@ struct ChordChartEditSheet: View {
     .cardSurface()
   }
 
-  // A parse rejection or a bridge failure keeps the sheet open with the
-  // message inline.
+  // A parse rejection or a bridge failure keeps the sheet open with the banner.
   private func save() {
     switch destination {
     case .piece(let id):
-      if store.send(.item(.setChordChart(pieceId: id, rawChart: text)), onSuccess: .success) {
-        dismiss()
-      } else {
-        parseError = store.viewModel?.error ?? "Couldn't save the chart. Try again."
-      }
+      parseError = store.sendFromSheet(.item(.setChordChart(pieceId: id, rawChart: text)))
+      if parseError == nil { dismiss() }
     case .caller(let onSave):
       onSave(text)
       dismiss()
