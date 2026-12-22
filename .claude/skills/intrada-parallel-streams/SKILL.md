@@ -1,6 +1,6 @@
 ---
 name: intrada-parallel-streams
-description: Running more than one Claude Code session or subagent against this repo at once: at most one stream in the core crates, the decoupled file set a second stream may use, the serialisation points never edited in parallel, one agent per vertical slice, worktree mechanics, and the definition of done. Read before starting a second stream or fanning out.
+description: Running more than one Claude Code session or subagent against this repo at once: at most one stream in the Rust crates, the decoupled file set a second stream may use, the serialisation points never edited in parallel, one agent per vertical slice, worktree mechanics, and the definition of done. Read before starting a second stream or fanning out.
 ---
 
 ## Stream rules
@@ -8,13 +8,13 @@ description: Running more than one Claude Code session or subagent against this 
 `just claim` stops two streams building the same issue; these rules stop two
 streams colliding in the same files.
 
-- **At most one stream touches `crates/intrada-core` or `crates/intrada-ffi`**
-  (#1839). How many streams run is Jon's global default, never a number kept
-  here (#3254). Each shell-only stream names the screens
+- **At most one stream touches `crates/`** (#1839). How many streams run is the
+  global planner skill's limit, never a number kept here (#3254); outside a
+  planner, builds run one after another unless Jon asks. Each shell-only stream names the screens
   it owns before it starts. Editing runs concurrently, testing does not: test
   runs serialise on app launch whatever device they name (#1621;
   `docs/ios-testing.md`, "Running alongside another checkout (worktrees)").
-- A **stream touching neither the core crates nor `ios/`** keeps to the
+- A **stream touching neither `crates/` nor `ios/`** keeps to the
   decoupled set: `docs/`, `specs/`, `design/`, or CI and tooling (`justfile`,
   `.github/workflows/`).
 - **Core serialisation points**: `crates/intrada-core/src/app.rs`,

@@ -49,9 +49,12 @@ A T3 Code task folder is already a worktree, made under `~/.t3/worktrees`
 without the warm caches above. Run this once inside it, before the first build:
 
 ```bash
+cd "$(git rev-parse --show-toplevel)"
 main="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
 for dir in ios/generated ios/build/spm crates/intrada-ffi/generated; do
-  [ -e "$dir" ] || { mkdir -p "$(dirname "$dir")" && cp -cR "$main/$dir" "$dir"; }
+  [ -e "$dir" ] && continue
+  rm -rf "$dir.part" && mkdir -p "$(dirname "$dir")"
+  cp -cR "$main/$dir" "$dir.part" && mv "$dir.part" "$dir"
 done
 ```
 
