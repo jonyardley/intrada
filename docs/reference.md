@@ -81,22 +81,6 @@ actionlint follows the same pattern in the Security job. Nothing bumps the pins
 automatically; `just`, `cargo-nextest`, typos and cargo-shear also appear in
 `mise.toml`.
 
-## Knowledge graph (graphify)
-
-The graph lives in the main checkout at `graphify-out/` (gitignored); from a
-worktree, that is the parent of `git rev-parse --path-format=absolute
---git-common-dir`. Install with `uv tool install graphifyy` (two y's);
-`.graphifyignore` sets the scope.
-
-```bash
-graphify query "<question>"   # from the main checkout root
-graphify path A B             # trace how two concepts connect
-graphify . --update           # refresh after a doc-heavy merge
-```
-
-Git hooks refresh the code graph; run `--update` by hand after doc-heavy
-merges.
-
 ## Environment variables
 
 ### Native iOS (optional): Sentry
