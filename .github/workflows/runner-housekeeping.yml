@@ -93,6 +93,7 @@ jobs:
                 echo "warmed test simulator $udid in ${SECONDS}s"
               else
                 echo "::warning::Could not warm test simulator $udid."
+                xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
               fi
             ) &
           done
