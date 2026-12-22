@@ -97,8 +97,8 @@ xcrun simctl launch --terminate-running-process <UDID> com.intrada.native --seed
 just ios-clock-jump <UDID> 240
 ```
 
-In T3 Code, relaunch through the device tool with the same two flags instead of
-`simctl`. The player shows the jump at its next tick, within a second.
+In T3 Code, launch with the device tool's `open com.intrada.native --relaunch
+--launch-args --seed-sample-data --launch-args --clock-jump` instead. The player shows the jump at its next tick, within a second.
 
 - **Moves:** the player's timers, ring and strip, and the time on every session
   event, so the saved plays are longer too.
