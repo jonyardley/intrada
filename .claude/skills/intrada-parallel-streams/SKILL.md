@@ -1,6 +1,6 @@
 ---
 name: intrada-parallel-streams
-description: Running more than one Claude Code session or subagent against this repo at once: two streams by default and a third only when it is shell-only, the decoupled file set a second stream may use, the serialisation points never edited in parallel, one agent per vertical slice, worktree mechanics, and the definition of done. Read before starting a second stream or fanning out.
+description: Running more than one Claude Code session or subagent against this repo at once: at most one stream in the core crates, the decoupled file set a second stream may use, the serialisation points never edited in parallel, one agent per vertical slice, worktree mechanics, and the definition of done. Read before starting a second stream or fanning out.
 ---
 
 ## Stream rules
@@ -8,10 +8,9 @@ description: Running more than one Claude Code session or subagent against this 
 `just claim` stops two streams building the same issue; these rules stop two
 streams colliding in the same files.
 
-- **Two streams by default, at most one touching `crates/intrada-core` or
-  `crates/intrada-ffi`. A third only when it touches `ios/` and no crate, and
-  the session says so when it starts one** (#1839): more streams queue on the
-  simulator and drift to Tier 1 work. Each shell-only stream names the screens
+- **At most one stream touches `crates/intrada-core` or `crates/intrada-ffi`**
+  (#1839). How many streams run is Jon's global default, never a number kept
+  here (#3254). Each shell-only stream names the screens
   it owns before it starts. Editing runs concurrently, testing does not: test
   runs serialise on app launch whatever device they name (#1621;
   `docs/ios-testing.md`, "Running alongside another checkout (worktrees)").
@@ -29,11 +28,12 @@ streams colliding in the same files.
   `ios/Intrada/DesignSystem/Theme.swift`, `ios/project.yml`. About half of
   shell-only pairs collide here, so check these files before assuming two are
   independent.
-- **One worktree per session**: Orca's workspace is the session's, and a
-  builder lane gets Claude Code's isolated worktree, named by absolute
-  path in its brief. `just worktree-new <name>` (fresh `origin/main`, seeds
-  `ios/generated` and the Swift packages, #2191) is for a session started outside
-  Orca, then `cd <worktree> && claude`. After the PR merges, `just worktree-done`
+- **One worktree per session**: a T3 Code task folder is the session's, and so
+  is a planner's builder's. It starts cold, so copy the generated files and
+  Swift packages in first (`docs/worktrees.md`, "In T3 Code"). A builder lane
+  outside T3 gets Claude Code's isolated worktree, named by absolute path in its
+  brief. `just worktree-new <name>` (fresh `origin/main`, already warm, #2191)
+  is for a session started in a terminal, then `cd <worktree> && claude`. After the PR merges, `just worktree-done`
   removes it once, when the PR is merged, the tree is clean and nothing is
   unpushed (`docs/working-with-agents.md`).
 - **Once you have a worktree, edit only inside it.** A green run proves

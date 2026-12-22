@@ -43,6 +43,23 @@ change, and the folder takes about 0.9 GB of disk.
 PR, CI, review, local changes and whose move it is, ending with a count of
 those safe to remove. It reads GitHub once and removes nothing.
 
+### In T3 Code
+
+A T3 Code task folder is already a worktree, made under `~/.t3/worktrees`
+without the warm caches above. Run this once inside it, before the first build:
+
+```bash
+main="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+for dir in ios/generated ios/build/spm crates/intrada-ffi/generated; do
+  [ -e "$dir" ] || { mkdir -p "$(dirname "$dir")" && cp -cR "$main/$dir" "$dir"; }
+done
+```
+
+Copy nothing else: never `.env`, which holds the database token, or
+`.claude/settings.local.json`.
+
+### Finishing one
+
 Once its PR merges, the session removes its own worktree and simulator with
 `just worktree-done` from inside it, then ends. It refuses unless the PR is
 merged, the merged PR's last commit is this HEAD and the tree is clean; the
