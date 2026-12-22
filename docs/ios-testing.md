@@ -105,7 +105,11 @@ In T3 Code, launch with the device tool's `open com.intrada.native --relaunch
 - **Stays real:** animations, the click and its beat dots, photo ids, and the
   core's own clock, which stamps library edits and decides which day is today.
   Avoid a jump past midnight: that practice counts for tomorrow.
-- It only goes forward, and a relaunch puts it back. Without the flag, or in a
+- **Send one jump at a time, with the app on screen.** Sent close together, or
+  while the app is in the background, jumps can merge or land too late.
+- It only goes forward, and a relaunch puts it back to real time. End or
+  discard the practice first: one resumed after the relaunch still holds jumped
+  times, so its clock sits still or loses the jump. Without the flag, or in a
   Release build, a jump does nothing.
 
 ## Snapshot tests (the per-PR UI regression gate)

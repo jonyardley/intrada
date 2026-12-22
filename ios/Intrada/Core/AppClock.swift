@@ -26,8 +26,9 @@ enum AppClock {
 
     /// The seconds to jump arrive as the Darwin notification's state, sent by
     /// `just ios-clock-jump`.
-    static func listenForJumps(enabled: Bool = UITestFlags.clockJump) {
-      guard enabled else { return }
+    @discardableResult
+    static func listenForJumps(enabled: Bool = UITestFlags.clockJump) -> Int32? {
+      guard enabled else { return nil }
       var registration = NOTIFY_TOKEN_INVALID
       notify_register_dispatch(jumpNotification, &registration, .main) { token in
         var state: UInt64 = 0
@@ -36,6 +37,13 @@ enum AppClock {
         let seconds = TimeInterval(state)
         jumped.withLock { $0 += seconds }
       }
+      return registration
+    }
+
+    /// For tests, which share one process: ends the listening and the jumps.
+    static func stopListening(_ registration: Int32) {
+      notify_cancel(registration)
+      jumped.withLock { $0 = 0 }
     }
   #else
     private static let offset: TimeInterval = 0

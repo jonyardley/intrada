@@ -901,7 +901,8 @@ final class SessionBridgeTests: XCTestCase {
     AppClock.listenForJumps(enabled: false)
     try postClockJump(seconds: 240)
     XCTAssertEqual(AppClock.now.timeIntervalSinceNow, 0, accuracy: 1, "no flag, no jump")
-    AppClock.listenForJumps(enabled: true)
+    let listening = try XCTUnwrap(AppClock.listenForJumps(enabled: true))
+    defer { AppClock.stopListening(listening) }
 
     let bridge = RowsBridge()
     _ = try bridge.update(.startApp)
