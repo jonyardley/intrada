@@ -17,40 +17,59 @@ final class PlayerClockSketchSnapshotTests: SnapshotTestCase {
 
   func testRingPastAnHour() {
     assertFitted(
-      PlayerRingSketch(elapsed: 3852, planned: 4500, overLabel: nil)
-        .frame(maxWidth: .infinity)
-        .padding(IntradaSpacing.section)
-        .background(IntradaColor.paperTop))
+      VStack(spacing: IntradaSpacing.section) {
+        PlayerRingSketch(size: .large, elapsed: 3852, planned: 4500)
+        PlayerRingSketch(size: .medium, elapsed: 3852, planned: 4500)
+        PlayerRingSketch(size: .small, elapsed: 4332, planned: 3600, overLabel: "12 min over")
+      }
+      .frame(maxWidth: .infinity)
+      .padding(IntradaSpacing.section)
+      .background(IntradaColor.paperTop))
   }
 
-  /// iPhone SE, second and third generation: the shortest screen iOS 17 runs on.
-  private var smallest: Snapshotting<UIViewController, UIImage> {
-    let traits = UITraitCollection(displayScale: 2)
-    return .image(
-      on: ViewImageConfig(
-        safeArea: .zero,
-        size: CGSize(width: 375, height: 667), traits: traits),
-      perceptualPrecision: 0.98, traits: traits)
-  }
+  /// The test simulator puts its own 54 point status bar on every size, so these
+  /// two phones carry their real margins by hand.
+  private struct Phone {
+    let name: String
+    let size: CGSize
+    let top: CGFloat
+    let bottom: CGFloat
 
-  /// The test simulator's own status bar is 54 points; an iPhone SE's is 20.
-  private func onSmallest(_ view: some View) -> some View {
-    view
-      .padding(.top, 20)
-      .ignoresSafeArea()
-      .background(IntradaColor.paperTop.ignoresSafeArea())
+    /// Second and third generation: the shortest screen iOS 17 runs on.
+    static let se = Phone(
+      name: "iphone-se", size: CGSize(width: 375, height: 667), top: 20, bottom: 0)
+    static let mini = Phone(
+      name: "iphone-13-mini", size: CGSize(width: 375, height: 812), top: 50, bottom: 34)
   }
 
   private func pictures(_ layout: PlayerClockLayout, testName: String = #function) {
-    func picture(_ view: some View, _ name: String, _ size: Snapshotting<UIViewController, UIImage>)
-    {
-      assertSnapshot(of: host(view), as: size, named: name, testName: testName)
+    func usual(_ view: some View, _ state: String) {
+      assertSnapshot(
+        of: host(view), as: config, named: "\(state)-usual-iphone", testName: testName)
     }
-    picture(PlayerClockSketch.severalKeys(layout), "several-keys", config)
-    picture(PlayerClockSketch.timeUp(layout), "time-is-up", config)
-    picture(PlayerClockSketch.noKey(layout), "no-key", config)
-    picture(PlayerClockSketch.metronome(layout), "metronome", config)
-    picture(PlayerClockSketch.fullest(layout), "fullest", config)
-    picture(onSmallest(PlayerClockSketch.fullest(layout)), "fullest-smallest-iphone", smallest)
+    func on(_ phone: Phone, _ view: some View, _ state: String) {
+      let framed =
+        view
+        .padding(.top, phone.top)
+        .padding(.bottom, phone.bottom)
+        .ignoresSafeArea()
+        .background(IntradaColor.paperTop.ignoresSafeArea())
+      let traits = UITraitCollection(displayScale: 2)
+      assertSnapshot(
+        of: host(framed),
+        as: .image(
+          on: ViewImageConfig(safeArea: .zero, size: phone.size, traits: traits),
+          perceptualPrecision: 0.98, traits: traits),
+        named: "\(state)-\(phone.name)", testName: testName)
+    }
+    usual(PlayerClockSketch.severalKeys(layout), "several-keys")
+    usual(PlayerClockSketch.timeUp(layout), "time-is-up")
+    usual(PlayerClockSketch.fullest(layout), "fullest")
+    on(.mini, PlayerClockSketch.severalKeys(layout), "several-keys")
+    on(.mini, PlayerClockSketch.fullest(layout), "fullest")
+    on(.se, PlayerClockSketch.severalKeys(layout), "several-keys")
+    on(.se, PlayerClockSketch.aimAndNotes(layout), "aim-and-notes")
+    on(.se, PlayerClockSketch.fullest(layout), "fullest")
+    on(.se, PlayerClockSketch.awayAnswered(layout), "fullest-away-answered")
   }
 }

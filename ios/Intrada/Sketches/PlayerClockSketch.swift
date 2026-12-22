@@ -13,11 +13,54 @@
     case wordsScroll
   }
 
+  /// Three fixed sizes chosen by the height the phone offers, so the clock never
+  /// changes size between items. The small one is the size the app ships today.
+  enum PlayerClockSize {
+    case large, medium, small
+
+    init(height: CGFloat) {
+      self = height >= 740 ? .large : height >= 690 ? .medium : .small
+    }
+
+    var ring: CGFloat {
+      switch self {
+      case .large: 206
+      case .medium: 190
+      case .small: 174
+      }
+    }
+
+    var digits: CGFloat {
+      switch self {
+      case .large: 56
+      case .medium: 52
+      case .small: 48
+      }
+    }
+
+    /// From the digits to the lines above and below them.
+    var lineGap: CGFloat {
+      switch self {
+      case .large: KeyRingLayout.centreGap
+      case .medium: 19
+      case .small: 17
+      }
+    }
+
+    var controlGap: CGFloat { self == .small ? IntradaSpacing.cardCompact : IntradaSpacing.section }
+    var metronomeGap: CGFloat {
+      switch self {
+      case .large: IntradaSpacing.card
+      case .medium: IntradaSpacing.cardCompact
+      case .small: IntradaSpacing.controlGap
+      }
+    }
+  }
+
   struct PlayerClockSketch: View {
     @HotReload private var hotReload
     let layout: PlayerClockLayout
     let active: ActiveSessionView
-    var metronomeRunning = false
 
     @Environment(\.showsVariations) private var showsVariations
     @State private var readingNotes = false
@@ -28,7 +71,7 @@
       ZStack {
         IntradaColor.paperTop.ignoresSafeArea()
         GeometryReader { screen in
-          content(roomy: screen.size.height > 700)
+          content(PlayerClockSize(height: screen.size.height))
         }
         .padding(.horizontal, IntradaSpacing.card)
       }
@@ -36,18 +79,18 @@
     }
 
     /// The gaps follow the phone, never the item, so the clock stays put from item to item.
-    private func content(roomy: Bool) -> some View {
+    private func content(_ size: PlayerClockSize) -> some View {
       VStack(spacing: 0) {
         band
         if layout == .oneRowOfButtons {
           awayBanner.padding(.top, IntradaSpacing.controlGap)
         }
-        words(roomy: roomy)
+        words
           .padding(.vertical, IntradaSpacing.controlGap)
           .frame(maxHeight: .infinity)
-        ring
-        metronome.padding(.top, roomy ? IntradaSpacing.card : IntradaSpacing.cardCompact)
-        controls(gap: roomy ? IntradaSpacing.section : IntradaSpacing.card)
+        ring(size)
+        metronome.padding(.top, size.metronomeGap)
+        controls(gap: size.controlGap)
       }
     }
 
@@ -97,7 +140,7 @@
 
     private enum Detail { case all, notesFolded, folded }
 
-    @ViewBuilder private func words(roomy: Bool) -> some View {
+    @ViewBuilder private var words: some View {
       switch layout {
       case .notesFold:
         ViewThatFits(in: .vertical) {
@@ -117,11 +160,8 @@
         VStack(spacing: IntradaSpacing.controlGap) {
           ViewThatFits(in: .vertical) {
             heading(.all)
-            ScrollView {
-              heading(.all, title: roomy ? IntradaFont.pageTitle : IntradaFont.title)
-                .padding(.bottom, IntradaSpacing.section)
-            }
-            .mask(alignment: .bottom) { scrollFade }
+            ScrollView { heading(.all).padding(.bottom, IntradaSpacing.section) }
+              .mask(alignment: .bottom) { scrollFade }
           }
           wayChips
         }
@@ -257,16 +297,16 @@
         .map { Int(date.timeIntervalSince($0)) } ?? 0
     }
 
-    @ViewBuilder private var ring: some View {
+    @ViewBuilder private func ring(_ size: PlayerClockSize) -> some View {
       if let index = active.keyShares.firstIndex(where: \.current),
         let secs = KeyShareClock.currentSecs(active, at: date)
       {
         PlayerRingSketch(
-          fills: KeyShareClock.fills(active, at: date), current: index, elapsed: secs,
+          size: size, fills: KeyShareClock.fills(active, at: date), current: index, elapsed: secs,
           planned: Int(active.keyShares[index].shareSecs), countLabel: active.keyCountLabel)
       } else {
         PlayerRingSketch(
-          elapsed: itemSecs, planned: active.currentPlannedDurationSecs.map(Int.init),
+          size: size, elapsed: itemSecs, planned: active.currentPlannedDurationSecs.map(Int.init),
           overLabel: over.map { "\($0) min over" })
       }
     }
@@ -276,9 +316,8 @@
     private var metronome: some View {
       ClickControl(
         bpm: Int(active.clickSeedBpm), step: LimitsView.preview.clickStep,
-        band: LimitsView.preview.clickBand(unit: 4), isRunning: metronomeRunning,
+        band: LimitsView.preview.clickBand(unit: 4), isRunning: false,
         unavailable: false, atSeededTempo: true, marking: active.currentItemTempoMarking,
-        currentBeat: metronomeRunning ? { 1 } : nil,
         onToggle: {}, onStep: { _ in }, onDragChange: { _ in }
       )
       .environment(\.marker, IntradaColor.cardFill)
@@ -360,9 +399,10 @@
     }
   }
 
-  /// KeyRing and TimerRing as one, 206 points across the outside, digits on the ring's middle.
+  /// KeyRing and TimerRing as one, digits on the ring's middle at every size.
   struct PlayerRingSketch: View {
     @HotReload private var hotReload
+    let size: PlayerClockSize
     var fills: [Double] = []
     var current = 0
     let elapsed: Int
@@ -370,16 +410,14 @@
     var countLabel: String?
     var overLabel: String?
 
-    private static let outside: CGFloat = 206
     private static let line: CGFloat = 10
-    private static let digits: CGFloat = 56
 
     var body: some View {
       ZStack {
         arcs.padding(Self.line / 2)
         centre
       }
-      .frame(width: Self.outside, height: Self.outside)
+      .frame(width: size.ring, height: size.ring)
     }
 
     private var parts: [Double] {
@@ -393,7 +431,7 @@
       let count = Double(parts.count)
       let gap =
         parts.count == 1
-        ? 0 : (Self.line / 2 + KeyRing.capGap) / (.pi * (Self.outside - Self.line))
+        ? 0 : (Self.line / 2 + KeyRing.capGap) / (.pi * (size.ring - Self.line))
       let style = StrokeStyle(lineWidth: Self.line, lineCap: .round)
       return ForEach(Array(parts.enumerated()), id: \.offset) { index, used in
         let start = Double(index) / count + gap
@@ -410,26 +448,27 @@
     private var slot: CGFloat {
       KeyRingLayout.slotOffset(
         timerDigits: KeyRingLayout.digitHeight(
-          font: IntradaFont.Hanken.semibold, size: Self.digits),
+          font: IntradaFont.Hanken.semibold, size: size.digits),
         lineDigits: KeyRingLayout.digitHeight(
-          font: IntradaFont.Hanken.regular, size: KeyRingLayout.lineSize))
+          font: IntradaFont.Hanken.regular, size: KeyRingLayout.lineSize),
+        gap: size.lineGap)
     }
 
     private var centre: some View {
       ZStack {
         Text(SessionClock.clockDisplay(elapsed))
-          .font(IntradaFont.timer(Self.digits))
+          .font(IntradaFont.timer(size.digits))
           .monospacedDigit()
           .foregroundStyle(IntradaColor.ink)
           .lineLimit(1)
           .minimumScaleFactor(0.6)
-          .digitsOnMiddle(IntradaFont.Hanken.semibold, Self.digits)
-          .frame(width: Self.outside - 2 * Self.line - IntradaSpacing.card)
+          .digitsOnMiddle(IntradaFont.Hanken.semibold, size.digits)
+          .frame(width: size.ring - 2 * Self.line - IntradaSpacing.card)
         if let countLabel { small(countLabel).offset(y: -slot) }
         if let planned {
           small("of \(SessionClock.clockDisplay(planned))").offset(y: slot)
         }
-        if let overLabel { small(overLabel).offset(y: slot + 20) }
+        if let overLabel { small(overLabel).offset(y: slot + 18) }
       }
       .dynamicTypeSize(.large)
     }
@@ -493,11 +532,25 @@
         "Keep the left hand light. Land the third on the beat, breathe before the turn, "
         + "and leave the pedal out until the last four bars."
       active.currentKeyLabel = "B\u{266d} minor"
-      active.currentPlayLabel = "2nd inversion"
       active.record.awayOffer = previewActiveAway.record.awayOffer
       active.currentItemStartedAt = SessionClock.nowRFC3339(
         previewReferenceDate.addingTimeInterval(-740))
       active.endsAt = SessionClock.nowRFC3339(previewReferenceDate.addingTimeInterval(580))
+      return active
+    }
+  }
+
+  extension ActiveSessionView {
+    static var sketchAimAndNotes: ActiveSessionView {
+      var active = previewActiveKeyShares
+      active.currentItemIntention = sketchFullest.currentItemIntention
+      active.currentItemNotes = sketchFullest.currentItemNotes
+      return active
+    }
+
+    static var sketchAwayAnswered: ActiveSessionView {
+      var active = sketchFullest
+      active.record.awayOffer = nil
       return active
     }
   }
@@ -509,34 +562,30 @@
     static func timeUp(_ layout: PlayerClockLayout) -> some View {
       PlayerClockSketch(layout: layout, active: .previewActiveKeyShareUsed)
     }
-    static func noKey(_ layout: PlayerClockLayout) -> some View {
-      PlayerClockSketch(layout: layout, active: .previewActive)
+    static func aimAndNotes(_ layout: PlayerClockLayout) -> some View {
+      PlayerClockSketch(layout: layout, active: .sketchAimAndNotes)
     }
-    static func metronome(_ layout: PlayerClockLayout) -> some View {
-      PlayerClockSketch(layout: layout, active: .previewActiveKeyShares, metronomeRunning: true)
+    static func awayAnswered(_ layout: PlayerClockLayout) -> some View {
+      PlayerClockSketch(layout: layout, active: .sketchAwayAnswered)
     }
     static func fullest(_ layout: PlayerClockLayout) -> some View {
       PlayerClockSketch(layout: layout, active: .sketchFullest)
-        .environment(\.showsVariations, true)
     }
   }
 
   #Preview("Notes fold, several keys") { PlayerClockSketch.severalKeys(.notesFold) }
   #Preview("Notes fold, time is up") { PlayerClockSketch.timeUp(.notesFold) }
-  #Preview("Notes fold, no key") { PlayerClockSketch.noKey(.notesFold) }
-  #Preview("Notes fold, metronome") { PlayerClockSketch.metronome(.notesFold) }
+  #Preview("Notes fold, aim and notes") { PlayerClockSketch.aimAndNotes(.notesFold) }
   #Preview("Notes fold, fullest") { PlayerClockSketch.fullest(.notesFold) }
   #Preview("Notes fold, sheet") { PlayerNotesSketchSheet(active: .sketchFullest) }
 
   #Preview("One row, several keys") { PlayerClockSketch.severalKeys(.oneRowOfButtons) }
   #Preview("One row, time is up") { PlayerClockSketch.timeUp(.oneRowOfButtons) }
-  #Preview("One row, no key") { PlayerClockSketch.noKey(.oneRowOfButtons) }
-  #Preview("One row, metronome") { PlayerClockSketch.metronome(.oneRowOfButtons) }
+  #Preview("One row, aim and notes") { PlayerClockSketch.aimAndNotes(.oneRowOfButtons) }
   #Preview("One row, fullest") { PlayerClockSketch.fullest(.oneRowOfButtons) }
 
   #Preview("Words scroll, several keys") { PlayerClockSketch.severalKeys(.wordsScroll) }
   #Preview("Words scroll, time is up") { PlayerClockSketch.timeUp(.wordsScroll) }
-  #Preview("Words scroll, no key") { PlayerClockSketch.noKey(.wordsScroll) }
-  #Preview("Words scroll, metronome") { PlayerClockSketch.metronome(.wordsScroll) }
+  #Preview("Words scroll, aim and notes") { PlayerClockSketch.aimAndNotes(.wordsScroll) }
   #Preview("Words scroll, fullest") { PlayerClockSketch.fullest(.wordsScroll) }
 #endif
