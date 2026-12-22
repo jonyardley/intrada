@@ -1428,17 +1428,22 @@ mod tests {
 
     /// Linear work grows about fourfold from a quarter of the items to all of
     /// them and an O(n²) scan sixteenfold, so eightfold tells them apart without
-    /// trusting the wall clock of a busy machine (#2194). The sizes alternate so
-    /// both meet the same load and the same cores. Returns the full size's time.
+    /// trusting the wall clock of a busy machine (#2194). Four quarter runs are
+    /// timed as one, so a stall is as likely to hit either size, and a ratio over
+    /// the bound is measured again (#2207). Returns the full size's time.
     fn assert_grows_linearly(
         what: &str,
         mut quarter: impl FnMut(),
         mut full: impl FnMut(),
     ) -> std::time::Duration {
+        let mut four_quarters = || (0..4).for_each(|_| quarter());
         let (mut q, mut f) = (std::time::Duration::MAX, std::time::Duration::MAX);
-        for _ in 0..3 {
-            q = q.min(timed(&mut quarter));
+        for round in 1..=10 {
+            q = q.min(timed(&mut four_quarters) / 4);
             f = f.min(timed(&mut full));
+            if round >= 3 && f < q * 8 {
+                break;
+            }
         }
         assert!(
             f < q * 8,

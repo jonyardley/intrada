@@ -1,3 +1,9 @@
+# The speed test compares timings, so it runs with no other test beside it
+# (#2207). Every profile inherits this, CI's included.
+[[profile.default.overrides]]
+filter = 'package(intrada-core) and test(=app::tests::test_performance_10k_items)'
+threads-required = "num-test-threads"
+
 # CI profile — produces JUnit XML for GitHub test reporting.
 # Activate with: cargo nextest run --profile ci
 [profile.ci.junit]
