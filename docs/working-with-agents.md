@@ -48,8 +48,7 @@ do not load, read the rule file by hand. Plain git commands pass in a worktree,
 though Claude Code may refuse a compound one it cannot check, so split it
 (`scripts/subagent-start.sh`, #2976). `just worktree-done` refuses unless the PR
 is merged, the tree is clean and nothing is unpushed; `just worktree-rm <name>`
-skips those checks. The graphify graph lives only in the main checkout: query it
-there by path, never a full-repo read.
+skips those checks.
 
 Read `just worktrees` before touching a worktree you did not create: a clean
 tree at main is not evidence it is free. The lease and what the guard allows

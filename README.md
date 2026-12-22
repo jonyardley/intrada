@@ -41,9 +41,6 @@ the commands.
   `brew install xcode-build-server`, then `just lsp-setup`; see code
   intelligence in
   [`docs/working-with-agents.md`](docs/working-with-agents.md)
-- [graphify](https://github.com/Graphify-Labs/graphify)
-  (`uv tool install graphifyy`); see
-  [`docs/reference.md`](docs/reference.md#knowledge-graph-graphify)
 - [rtk](https://www.rtk-ai.app) (`brew install rtk`, then
   `rtk init -g --hook-only --auto-patch`), which shortens command output
 
