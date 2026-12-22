@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Self-test for scripts/ios-ui-shards.py (#2269): how the CI gate deals UI test
-# classes across its simulators, using the class durations from the one CI
-# result bundle measured on 2026-10-02, and what a run records for the next.
+# Self-test for scripts/ios-ui-shards.py (#2269, #3251): how the CI gate deals
+# single UI tests across its simulators, and what a run records for the next.
 # A stub `xcrun` serves the result bundle's JSON from a fixture file.
 set -euo pipefail
 
@@ -31,48 +30,53 @@ expect() {
   fi
 }
 
-# plan SHARDS SECONDS_FILE CLASS... -> shards joined by " | ", flags stripped
+# plan SHARDS SECONDS_FILE TEST... -> shards joined by " | ", flags stripped
 plan() {
   local shards="$1" seconds="$2"
   shift 2
-  printf '%s\n' "$@" | python3 "$script" plan "$shards" "$seconds" \
+  printf 'IntradaUITests/%s\n' "$@" | python3 "$script" plan "$shards" "$seconds" \
     | sed 's/-only-testing:IntradaUITests\///g' | paste -sd'|' - | sed 's/|/ | /g'
 }
 
 measured="$tmp/measured.tsv"
 printf 'IntradaUITests/%s\t%s\n' \
-  SessionBuilderUITests 96.8 SessionRecoveryUITests 88.2 ProfileUITests 55.0 \
-  PracticeSuggestionUITests 41.3 ClickBarUITests 41.1 VariationPickerUITests 33.6 \
-  CreateFaultUITests 31.2 LibraryAddExerciseUITests 28.0 VariationManagementUITests 25.4 \
-  LibraryDetailAddExerciseUITests 21.3 SessionHistoryUITests 19.1 \
-  NativeBackNavigationUITests 9.0 >"$measured"
-all=()
-while IFS=$'\t' read -r name _; do all+=("$name"); done <"$measured"
+  Recovery/testResume 60 Recovery/testDiscard 50 Recovery/testSheet 40 \
+  Profile/testSave 30 Profile/testIcon 20 >"$measured"
 
-expect "the two longest classes start on different simulators, the rest fill the gaps" \
-  "SessionBuilderUITests | SessionRecoveryUITests | ProfileUITests LibraryDetailAddExerciseUITests | PracticeSuggestionUITests VariationManagementUITests NativeBackNavigationUITests | ClickBarUITests LibraryAddExerciseUITests | VariationPickerUITests CreateFaultUITests SessionHistoryUITests" \
-  "$(plan 6 "$measured" "${all[@]}")"
+expect "a class is split: its longest tests start apart and the rest fill the gaps" \
+  "Recovery/testResume() | Recovery/testDiscard() Profile/testIcon() | Recovery/testSheet() Profile/testSave()" \
+  "$(plan 3 "$measured" 'Profile/testIcon()' 'Profile/testSave()' 'Recovery/testDiscard()' 'Recovery/testResume()' 'Recovery/testSheet()')"
 
-expect "a class with no measurement weighs the median, not the front of the queue" \
-  "SessionBuilderUITests | NewUITests ProfileUITests" \
-  "$(plan 2 "$measured" IntradaUITests/SessionBuilderUITests IntradaUITests/ProfileUITests IntradaUITests/NewUITests)"
+expect "a test with no measurement weighs the median, not the front of the queue" \
+  "Recovery/testResume() | New/testNew() Profile/testIcon()" \
+  "$(plan 2 "$measured" 'Recovery/testResume()' 'Profile/testIcon()' 'New/testNew()')"
 
-expect "with nothing measured, every class weighs the same and deals in name order" \
-  "AlphaUITests GammaUITests | BetaUITests" \
-  "$(plan 2 "$tmp/missing.tsv" IntradaUITests/GammaUITests IntradaUITests/AlphaUITests IntradaUITests/BetaUITests)"
+printf 'IntradaUITests/%s\t%s\n' Alpha 200 Beta 100 Beta/testTwo 10 >"$tmp/stale.tsv"
+expect "class totals from before are ignored, by name and in the median" \
+  "Alpha/testOne() Gamma/testThree() | Beta/testTwo()" \
+  "$(plan 2 "$tmp/stale.tsv" 'Beta/testTwo()' 'Alpha/testOne()' 'Gamma/testThree()')"
 
-expect "more simulators than classes leaves the spare ones empty" \
-  "AlphaUITests |  | " \
-  "$(plan 3 "$tmp/missing.tsv" IntradaUITests/AlphaUITests)"
+printf 'IntradaUITests/%s\t%s\n' 'Swift/scales()' 90 'scales()' 80 Alpha/testOne 10 >"$tmp/swift.tsv"
+expect "a Swift Testing name keeps its brackets and its measurement, in a suite or not" \
+  "Swift/scales() | scales() Alpha/testOne()" \
+  "$(plan 2 "$tmp/swift.tsv" 'Alpha/testOne()' 'scales()' 'Swift/scales()')"
 
-expect "a class listed twice runs once" \
-  "AlphaUITests | " \
-  "$(plan 2 "$tmp/missing.tsv" IntradaUITests/AlphaUITests IntradaUITests/AlphaUITests)"
+expect "with nothing measured, every test weighs the same and deals in name order" \
+  "A/testA() A/testC() | A/testB()" \
+  "$(plan 2 "$tmp/missing.tsv" 'A/testC()' 'A/testA()' 'A/testB()')"
 
-printf 'IntradaUITests/AlphaUITests\tnot a number\nIntradaUITests/BetaUITests\t50\n' >"$tmp/garbled.tsv"
+expect "more simulators than tests leaves the spare ones empty" \
+  "A/testA() |  | " \
+  "$(plan 3 "$tmp/missing.tsv" 'A/testA()')"
+
+expect "a test listed twice runs once" \
+  "A/testA() | " \
+  "$(plan 2 "$tmp/missing.tsv" 'A/testA()' 'A/testA()')"
+
+printf 'IntradaUITests/A/testA\tnot a number\nIntradaUITests/A/testB\t50\n' >"$tmp/garbled.tsv"
 expect "an unreadable duration counts as unmeasured" \
-  "AlphaUITests | BetaUITests" \
-  "$(plan 2 "$tmp/garbled.tsv" IntradaUITests/AlphaUITests IntradaUITests/BetaUITests)"
+  "A/testA() | A/testB()" \
+  "$(plan 2 "$tmp/garbled.tsv" 'A/testA()' 'A/testB()')"
 
 cat >"$tmp/list.json" <<'EOF'
 {"errors": [], "values": [{"disabledTests": [{"identifier": "IntradaUITests/OffUITests/testOff()"}],
@@ -80,8 +84,8 @@ cat >"$tmp/list.json" <<'EOF'
     {"identifier": "IntradaUITests/ProfileUITests/testDefaults()"},
     {"identifier": "IntradaUITests/ClickBarUITests/testBar()"}, {"identifier": "bare"}]}]}
 EOF
-expect "each class with an enabled test, once, in listing order; disabled and malformed ones dropped" \
-  "IntradaUITests/ProfileUITests IntradaUITests/ClickBarUITests" \
+expect "every enabled test, in listing order; disabled and malformed ones dropped" \
+  "IntradaUITests/ProfileUITests/testEdit() IntradaUITests/ProfileUITests/testDefaults() IntradaUITests/ClickBarUITests/testBar()" \
   "$(python3 "$script" classes "$tmp/list.json" | paste -sd' ' -)"
 expect "the count is every enabled test, for the run to account for" \
   "4" "$(python3 "$script" count "$tmp/list.json")"
@@ -91,18 +95,24 @@ cat >"$tmp/tests.json" <<EOF
 {"testNodes": [{"nodeType": "UI test bundle", "name": "IntradaUITests", "children": [
   {"nodeType": "Test Suite", "name": "AlphaUITests", "children": [
     {"nodeType": "Test Case", "nodeIdentifierURL": "$url/AlphaUITests/testOne", "durationInSeconds": 10.25},
-    {"nodeType": "Test Case", "nodeIdentifierURL": "$url/AlphaUITests/testTwo", "durationInSeconds": 5}]},
+    {"nodeType": "Test Case", "nodeIdentifierURL": "$url/AlphaUITests/testTwo", "durationInSeconds": 50}]},
+  {"nodeType": "Test Case", "nodeIdentifierURL": "$url/scales()", "durationInSeconds": 3},
   {"nodeType": "Test Suite", "name": "GammaUITests", "children": [
     {"nodeType": "Test Case", "nodeIdentifierURL": "$url/GammaUITests/testThree"}]}]}]}
 EOF
-printf 'IntradaUITests/AlphaUITests\t99.0\nIntradaUITests/BetaUITests\t7.0\n' >"$tmp/recorded.tsv"
-FIXTURE="$tmp/tests.json" python3 "$script" record bundle "$tmp/recorded.tsv"
-expect "a run replaces the classes it measured, keeps the rest, and skips a case with no duration" \
-  "IntradaUITests/AlphaUITests	15.2 IntradaUITests/BetaUITests	7.0" \
+printf 'IntradaUITests/%s\t%s\n' AlphaUITests/testTwo 99.0 BetaUITests/testFour 7.0 \
+  >"$tmp/recorded.tsv"
+printed="$(FIXTURE="$tmp/tests.json" python3 "$script" record bundle "$tmp/recorded.tsv")"
+expect "a run replaces the tests it measured, keeps the rest, and skips a case with no duration" \
+  "IntradaUITests/AlphaUITests/testOne	10.2 IntradaUITests/AlphaUITests/testTwo	50.0 IntradaUITests/BetaUITests/testFour	7.0 IntradaUITests/scales()	3.0" \
   "$(paste -sd' ' "$tmp/recorded.tsv")"
 
-FIXTURE="$tmp/tests.json" python3 "$script" record bundle "$tmp/fresh.tsv"
-expect "the first run writes the file" "IntradaUITests/AlphaUITests	15.2" "$(cat "$tmp/fresh.tsv")"
+expect "the log names each measured test's seconds, longest first" \
+  "    50.0s  IntradaUITests/AlphaUITests/testTwo|    10.2s  IntradaUITests/AlphaUITests/testOne|     3.0s  IntradaUITests/scales()" \
+  "$(paste -sd'|' - <<<"$printed")"
+
+FIXTURE="$tmp/tests.json" python3 "$script" record bundle "$tmp/fresh.tsv" >/dev/null
+expect "the first run writes the file" "3" "$(wc -l <"$tmp/fresh.tsv" | tr -d ' ')"
 
 echo "ios-ui-shards-test: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

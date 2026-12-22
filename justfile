@@ -981,7 +981,7 @@ _ios-build-for-testing:
 # `filters` is a space-separated list of xcodebuild `-only-testing:` /
 # `-skip-testing:` flags, or "" to run everything the built products contain;
 # `retry` is "1" to rerun up to three failed tests once (#1203, #2269), else "0";
-# `parallel` is "1" to deal test classes across six booted simulators and run
+# `parallel` is "1" to deal single tests across six booted simulators and run
 # them concurrently, else "0". Shared by `_ios-test-run` (local, everything in one call),
 # `ios-test-ui-class` and `ios-snapshots-record`, and CI's self-hosted gate,
 # which runs the unit and UI tiers as separate steps (#1207).
@@ -1074,7 +1074,7 @@ _ios-test-without-building filters retry parallel="0":
             -destination "id=$device" -derivedDataPath "$dd" -quiet \
             -collect-test-diagnostics never -resultBundlePath "$bundle" "$@"
     }
-    # Whole classes, longest first onto the least loaded device, by what each
+    # Single tests, longest first onto the least loaded device, by what each
     # took last time on this machine. The listing honours the caller's filters,
     # so a test target added later is dealt out rather than skipped (#1456).
     run_dealt() {

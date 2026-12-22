@@ -307,4 +307,4 @@ refuses every launch with `Busy`, so the recipes run `simctl bootstatus -b`
 first. Evidence: `xcrun simctl spawn <udid> log show --process SpringBoard`.
 
 **The UI step runs on six of the gate's own simulators** (#2269);
-`scripts/ios-ui-shards.py` deals whole classes across them by last run time.
+`scripts/ios-ui-shards.py` deals single tests across them by last run time.
