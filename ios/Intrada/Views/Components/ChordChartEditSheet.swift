@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Editor for a piece's chord chart. Sends the raw text to the core, which
 /// parses it; on a parse error the core surfaces the offending token and this
-/// sheet stays open showing it inline (never a silent dismiss, #846). The chart
+/// sheet stays open with it in the banner (never a silent dismiss, #846). The chart
 /// derives in the piece's key, so the key isn't edited here.
 struct ChordChartEditSheet: View {
   @HotReload private var hotReload
@@ -122,8 +122,7 @@ struct ChordChartEditSheet: View {
     .cardSurface()
   }
 
-  // A parse rejection or a bridge failure keeps the sheet open with the
-  // message inline.
+  // A parse rejection or a bridge failure keeps the sheet open with the banner.
   private func save() {
     switch destination {
     case .piece(let id):
