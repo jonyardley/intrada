@@ -5,6 +5,7 @@ import SwiftUI
 /// the core's, read from the library and the history, so the card never
 /// disagrees with them; it goes after the first marked session.
 struct StartHereCard: View {
+  @HotReload private var hotReload
   let progress: FirstRunView
   let onAdd: () -> Void
   let onStartSession: () -> Void

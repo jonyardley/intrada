@@ -4,6 +4,7 @@ import SwiftUI
 /// Shared accent-pill segmented control: a sliding `matchedGeometryEffect`
 /// capsule across `options`, so the pill language lives in one place (#807).
 struct SegmentedPills<Option: Hashable>: View {
+  @HotReload private var hotReload
   enum Layout: Equatable {
     /// Equal-width segments on a bordered card track.
     case fullWidthTrack
@@ -188,6 +189,7 @@ private struct SpareSharedRow: Layout {
 
 #if DEBUG
   private struct SegmentedPillsPreview: View {
+    @HotReload private var hotReload
     @State private var kind: ItemKind = .piece
     var body: some View {
       ZStack {

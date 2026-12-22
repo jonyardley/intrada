@@ -2,6 +2,7 @@ import SharedTypes
 import SwiftUI
 
 struct RelatedExercisesCard: View {
+  @HotReload private var hotReload
   let item: LibraryItemView
   @Binding var editing: Bool
   let onAdd: () -> Void
@@ -211,6 +212,7 @@ struct RelatedExercisesCard: View {
 }
 
 private struct LinkedExerciseTitle: View {
+  @HotReload private var hotReload
   let exercise: LinkedExerciseView
 
   var body: some View {
@@ -230,6 +232,7 @@ private struct LinkedExerciseTitle: View {
 
 /// Normal-mode row: exercise type bar + title + key/tempo meta + trailing score ring.
 private struct LinkedExerciseRow: View {
+  @HotReload private var hotReload
   let exercise: LinkedExerciseView
 
   @Environment(\.scoreRange) private var scoreRange
@@ -267,6 +270,7 @@ private struct LinkedExerciseRow: View {
 /// Edit-mode row: drag handle + title + meta + remove button. VoiceOver reorders
 /// with the handle's Move up and Move down actions, as on the variation rows.
 private struct LinkedExerciseEditRow: View {
+  @HotReload private var hotReload
   let exercise: LinkedExerciseView
   let showsDivider: Bool
   let drag: DragReorder<String>

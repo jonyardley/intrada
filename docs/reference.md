@@ -62,6 +62,14 @@ through `--seed-sample-data`: the **Intrada (Seeded)** scheme, or `just ios-run`
 by default (`SEED=0` for real data). Seed mode (`Event::LoadSampleData`) skips
 store hydration, so never use it to test persistence.
 
+### Hot reload
+
+`just ios-hot` launches the seeded app from its own project (`ios/hot-reload.yml`);
+saving a view then redraws it in place in about two seconds. A new stored property, file,
+asset or changed function signature needs `just ios-hot` again, and a new view needs the
+`@HotReload private var hotReload` line to redraw. A save that does not show is explained in
+`ios/build/dd-hot/hot-reload.log`.
+
 ### CI tools
 
 A CI job installs cargo tools through `.github/actions/install-tools`, never

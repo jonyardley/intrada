@@ -4,6 +4,7 @@ import SwiftUI
 /// The default style for an in-content delete (the system alert action stays
 /// system-styled).
 struct DeleteButton: View {
+  @HotReload private var hotReload
   let title: String
   let action: () -> Void
 

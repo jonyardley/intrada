@@ -2,6 +2,7 @@ import SharedTypes
 import SwiftUI
 
 struct DraftItemRow: View {
+  @HotReload private var hotReload
   let title: String
   let meta: String?
   /// True while this is the row a refused save named, with `faultedField` the

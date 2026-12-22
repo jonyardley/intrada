@@ -37,6 +37,7 @@ private struct TapTargetLayout: Layout {
 /// `control` builds the tappable view from the drawn one and must give it its own
 /// 44 point frame with `tapTarget()`; the drawn copy only reserves the layout space.
 struct TapTargetFrame<Drawn: View, Control: View>: View {
+  @HotReload private var hotReload
   var keepingLayout: Axis.Set = [.horizontal, .vertical]
   @ViewBuilder let drawn: () -> Drawn
   @ViewBuilder let control: (Drawn) -> Control
@@ -51,6 +52,7 @@ struct TapTargetFrame<Drawn: View, Control: View>: View {
 
 /// A `Button` whose 44 point tap area leaves the layout as drawn.
 struct TapButton<Label: View>: View {
+  @HotReload private var hotReload
   let action: () -> Void
   @ViewBuilder let label: () -> Label
 

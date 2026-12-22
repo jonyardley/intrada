@@ -3,6 +3,7 @@ import SwiftUI
 /// The iPad list beside its detail: each column keeps its own stack, so a push
 /// in the detail stays in the detail.
 struct ListDetailSplit<ListContent: View, Detail: View>: View {
+  @HotReload private var hotReload
   @ViewBuilder let list: () -> ListContent
   @ViewBuilder let detail: () -> Detail
 
@@ -20,6 +21,7 @@ struct ListDetailSplit<ListContent: View, Detail: View>: View {
 }
 
 struct SplitDetailPlaceholder: View {
+  @HotReload private var hotReload
   let message: String
 
   var body: some View {

@@ -5,6 +5,7 @@ import SwiftUI
 /// wheel in place (the iOS date-picker pattern). Binds the core's `Key`; the
 /// wheel, its tap rule and the wording come from the core (#2106).
 struct KeyPicker: View {
+  @HotReload private var hotReload
   let label: String
   @Binding var key: Key?
 
@@ -162,6 +163,7 @@ struct KeyPicker: View {
 #if DEBUG
   #Preview {
     struct Demo: View {
+      @HotReload private var hotReload
       @State private var emptyKey: Key? = nil
       @State private var minorKey: Key? = Key(letter: .a, accidental: .natural, mode: .minor)
       @State private var enhKey: Key? = Key(letter: .g, accidental: .flat, mode: .major)

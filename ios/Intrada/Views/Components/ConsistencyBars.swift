@@ -5,6 +5,7 @@ import SwiftUI
 /// week is accented; bars grow from the baseline (`barGrow`, staggered) on appear,
 /// settling to final height instantly under Reduce Motion.
 struct ConsistencyBars: View {
+  @HotReload private var hotReload
   let weeks: [ConsistencyWeekView]
   /// The tallest the busiest week's bar may draw, in points.
   private let maxBarHeight: CGFloat = 58

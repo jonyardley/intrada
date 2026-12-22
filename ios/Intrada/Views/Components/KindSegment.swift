@@ -2,6 +2,7 @@ import SharedTypes
 import SwiftUI
 
 struct KindSegment: View {
+  @HotReload private var hotReload
   @Binding var selection: ItemKind
 
   var body: some View {

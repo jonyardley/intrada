@@ -22,6 +22,8 @@ import json, os, sys
 state = os.environ["SIM_STATE"]
 with open(os.environ["XCRUN_LOG"], "a") as log:
     log.write(" ".join(sys.argv[2:]) + "\n")
+    if sys.argv[2] == "launch":
+        log.write("watching " + os.environ.get("SIMCTL_CHILD_INJECTION_DIRECTORIES", "nothing") + "\n")
 cmd, args = sys.argv[2], sys.argv[3:]
 
 def load(name):
@@ -122,10 +124,36 @@ SIM_UDID=gone-sim expect "a run with an unknown SIM_UDID fails" false run stale
 expect "an unknown SIM_UDID is named in the error" true grep -q "SIM_UDID gone-sim is not an installed simulator" "$tmp/stderr"
 expect "an unknown SIM_UDID launches nothing" false grep -q "^launch " "$XCRUN_LOG"
 
+# ── HOT_RELOAD=1 builds and launches the hot reload app, a plain run never does (#3245) ──
+
+mkdir -p "$tmp/tree/scripts/lib" "$tmp/tree/ios/build/dd-hot/Build/Products/Debug-iphonesimulator/Intrada.app" \
+  "$tmp/tree/ios/build/dd-hot/Logs/Build"
+cp "$root/scripts/lib/ios-compile-cache.sh" "$tmp/tree/scripts/lib/"
+touch "$tmp/tree/ios/build/dd-hot/Logs/Build/one.xcactivitylog"
+printf '#!/usr/bin/env bash\necho "$*"\n' >"$tmp/bin/xcodebuild"
+chmod +x "$tmp/bin/xcodebuild"
+export XCODEBUILD_LOG="$tmp/xcodebuild.log"
+one_device='{"'$rt'.iOS-18-2": [{"name": "iPhone 16", "udid": "sixteen-new"}]}'
+
+fresh hot "$one_device" "$runtimes"
+REUSE_BUILD="" HOT_RELOAD=1 expect "a hot reload run succeeds" true run hot
+expect "a hot reload run builds the hot project in its own folders" true \
+  grep -q -- "-project IntradaHot.xcodeproj .*-derivedDataPath build/dd-hot .*-clonedSourcePackagesDirPath build/spm-hot " "$XCODEBUILD_LOG"
+expect "a hot reload build leaves the compilation cache off" false grep -q "COMPILATION_CACHE" "$XCODEBUILD_LOG"
+expect "a hot reload run installs the hot app" true grep -q "^install .*build/dd-hot/" "$XCRUN_LOG"
+expect "a hot reload run watches this worktree's app sources only" true grep -Eq "^watching (/private)?$tmp/tree/ios/Intrada$" "$XCRUN_LOG"
+
+fresh plain "$one_device" "$runtimes"
+REUSE_BUILD="" expect "a plain run succeeds" true run plain
+expect "a plain run builds the normal project in the shared folders" true \
+  grep -q -- "-project Intrada.xcodeproj .*-derivedDataPath build/dd .*-clonedSourcePackagesDirPath build/spm .*COMPILATION_CACHE_ENABLE_CACHING=YES" "$XCODEBUILD_LOG"
+expect "a plain run never installs the hot app" false grep -q "dd-hot" "$XCRUN_LOG"
+expect "a plain run watches nothing" true grep -qx "watching nothing" "$XCRUN_LOG"
+
 # ── SIM_WORKTREE=1 in the ios-run recipe, run with stubbed tools ──
 
 mkdir -p "$tmp/rtree/scripts" "$tmp/rtree/ios" "$tmp/rbin"
-printf '#!/usr/bin/env bash\nexit 0\n' >"$tmp/rbin/xcodegen"
+printf '#!/usr/bin/env bash\necho "xcodegen $*"\n' >"$tmp/rbin/xcodegen"
 cat >"$tmp/rbin/just" <<'EOF'
 #!/usr/bin/env bash
 case "$1" in
@@ -158,6 +186,10 @@ rrun() { (cd "$tmp/rtree" && PATH="$tmp/rbin:$PATH" bash "$tmp/recipe.sh") >"$tm
 expect "the recipe body was extracted" true test -s "$tmp/recipe.sh"
 expect "the recipe runs without SIM_WORKTREE" true rrun
 expect "without SIM_WORKTREE no SIM_UDID is set" true grep -qx "SIM_UDID=unset" "$tmp/stdout"
+expect "a plain recipe run generates the normal project" true grep -qx "xcodegen generate --use-cache" "$tmp/stdout"
+HOT_RELOAD=1 rrun
+expect "a hot reload recipe run generates only the hot project" true \
+  test "$(grep '^xcodegen' "$tmp/stdout")" = "xcodegen generate --spec hot-reload.yml"
 SIM_WORKTREE=1 STUB_WT_UDID=existing-wt rrun
 expect "SIM_WORKTREE=1 uses the worktree's existing simulator" true grep -qx "SIM_UDID=existing-wt" "$tmp/stdout"
 SIM_WORKTREE=1 rrun

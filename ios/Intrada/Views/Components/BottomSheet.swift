@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Shared bottom-sheet chrome; Done runs `onDone` then dismisses.
 struct BottomSheet<Content: View, LeadingAction: View>: View {
+  @HotReload private var hotReload
   private let title: String
   private let detents: Set<PresentationDetent>
   private let confirmationLabel: String

@@ -5,6 +5,7 @@ import SwiftUI
 /// unchanged push-navigation stack on compact (iPhone). Selection drives the
 /// detail pane directly on iPad rather than pushing.
 struct LibrarySplitView: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
   @Environment(\.horizontalSizeClass) private var sizeClass
   @State private var selectedId: String?

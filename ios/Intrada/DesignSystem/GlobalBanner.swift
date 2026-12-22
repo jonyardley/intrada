@@ -3,6 +3,7 @@ import SwiftUI
 /// Full-width banner below the status bar for app-level conditions not tied to a
 /// sheet. Dismissible when `onDismiss` is set; otherwise a persistent state.
 struct GlobalBanner: View {
+  @HotReload private var hotReload
   /// `.danger` is a refusal or a failed write; `.notice` is a true outcome that
   /// is not a failure (#1325).
   enum Tone {

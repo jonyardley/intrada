@@ -3,6 +3,7 @@ import SwiftUI
 /// One row of a pick-one list, ticked when current: the variation picker and
 /// the key picker share it so the two cannot drift apart.
 struct PickerRow: View {
+  @HotReload private var hotReload
   let label: String
   let caption: String?
   let isCurrent: Bool

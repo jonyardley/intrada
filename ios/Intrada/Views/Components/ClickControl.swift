@@ -5,6 +5,7 @@ import SwiftUI
 /// The Focus Player's metronome: one start pill and a round settings button
 /// beside it (T43). Tempo is set by dragging the pill or by VoiceOver's swipe.
 struct ClickControl: View {
+  @HotReload private var hotReload
   let bpm: Int
   let metre: Metre
   let step: Int

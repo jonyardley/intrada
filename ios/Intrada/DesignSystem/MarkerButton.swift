@@ -2,6 +2,7 @@ import SwiftUI
 
 /// The full-width button in the musician's highlighter: the one call to action on a screen.
 struct MarkerButton: View {
+  @HotReload private var hotReload
   let title: String
   let action: () -> Void
 

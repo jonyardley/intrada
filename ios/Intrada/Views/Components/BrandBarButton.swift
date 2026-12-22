@@ -3,6 +3,7 @@ import SwiftUI
 /// The marker primary action bar (builder start, reflection save,
 /// practise-this). Generic label content so icons can lead or trail.
 struct BrandBarButton<Label: View>: View {
+  @HotReload private var hotReload
   private let action: () -> Void
   private let label: Label
   @Environment(\.marker) private var marker

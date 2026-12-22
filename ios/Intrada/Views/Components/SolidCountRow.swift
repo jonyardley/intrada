@@ -2,6 +2,7 @@ import SwiftUI
 
 /// A card naming one thing and how much of it is solid, with the bar beneath.
 struct SolidCountRow: View {
+  @HotReload private var hotReload
   let title: String
   let trailing: String
   let solid: Int

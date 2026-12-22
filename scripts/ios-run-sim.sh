@@ -10,7 +10,19 @@ set -euo pipefail
 cd "$(dirname "$0")/../ios"
 
 APP_ID="com.intrada.native"
+PROJECT="Intrada.xcodeproj"
 DD="build/dd"
+SPM="build/spm"
+XCODEBUILD_LOG="${XCODEBUILD_LOG:-/tmp/ios-build.log}"
+# HOT_RELOAD=1 (`just ios-hot`) builds the InjectionLite project in folders of
+# its own. The compilation cache is off because InjectionLite skips a compile
+# command that carries a cache reference (#3245).
+if [ "${HOT_RELOAD:-}" = "1" ]; then
+    PROJECT="IntradaHot.xcodeproj"
+    DD="build/dd-hot"
+    SPM="build/spm-hot"
+    export INTRADA_XCODE_CACHE=0
+fi
 SHOT="${1:-${SCREENSHOT:-/tmp/intrada-native.png}}"
 mkdir -p "$(dirname "$SHOT")"
 
@@ -77,13 +89,13 @@ if [ -z "${REUSE_BUILD:-}" ]; then
     # shellcheck source=lib/ios-compile-cache.sh
     source ../scripts/lib/ios-compile-cache.sh
     ios_compile_cache_args
-    xcodebuild -project Intrada.xcodeproj -scheme Intrada -sdk iphonesimulator \
+    xcodebuild -project "$PROJECT" -scheme Intrada -sdk iphonesimulator \
         -destination "id=$UDID" -derivedDataPath "$DD" -configuration Debug \
-        -clonedSourcePackagesDirPath build/spm \
+        -clonedSourcePackagesDirPath "$SPM" \
         build COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO \
-        ${IOS_COMPILE_CACHE_ARGS[@]+"${IOS_COMPILE_CACHE_ARGS[@]}"} >/tmp/ios-build.log 2>&1 || {
+        ${IOS_COMPILE_CACHE_ARGS[@]+"${IOS_COMPILE_CACHE_ARGS[@]}"} >"$XCODEBUILD_LOG" 2>&1 || {
         echo "✗ build failed:" >&2
-        grep -E "error:" /tmp/ios-build.log | tail -20 >&2
+        grep -E "error:" "$XCODEBUILD_LOG" | tail -20 >&2
         exit 1
     }
 fi
@@ -106,8 +118,23 @@ xcrun simctl install "$UDID" "$APP"
 # Override with SEED=0 to launch against the empty/real-data state.
 LAUNCH_ARGS=()
 [ "${SEED:-1}" = "1" ] && LAUNCH_ARGS+=(--seed-sample-data)
+# Watch this worktree's app sources only: a save elsewhere (another worktree, a
+# test, a package checkout) would queue ahead of a real edit (#3245). Naming
+# the build log up front stops InjectionLite adding ~/Library to look for it.
+LAUNCH_OPTS=()
+if [ "${HOT_RELOAD:-}" = "1" ]; then
+    HOT_LOG="$PWD/$DD/hot-reload.log"
+    : >"$HOT_LOG"
+    BUILD_LOG=$(find "$PWD/$DD/Logs/Build" -name '*.xcactivitylog' -print -quit)
+    LAUNCH_ARGS+=(-HotReloadingBuildLogsDir "$BUILD_LOG")
+    LAUNCH_OPTS+=(--terminate-running-process "--stdout=$HOT_LOG" "--stderr=$HOT_LOG")
+    export SIMCTL_CHILD_INJECTION_DIRECTORIES="$PWD/Intrada"
+    # Its command cache in /tmp outlives a rebuild, so read the build log instead.
+    export SIMCTL_CHILD_NO_CACHING=1
+fi
 # `${arr[@]+...}` guards the empty-array case under `set -u` on bash 3.2 (macOS).
-xcrun simctl launch "$UDID" "$APP_ID" "${LAUNCH_ARGS[@]+"${LAUNCH_ARGS[@]}"}" >/dev/null
+xcrun simctl launch ${LAUNCH_OPTS[@]+"${LAUNCH_OPTS[@]}"} "$UDID" "$APP_ID" "${LAUNCH_ARGS[@]+"${LAUNCH_ARGS[@]}"}" >/dev/null
 sleep 3
 xcrun simctl io "$UDID" screenshot "$SHOT" >/dev/null
 echo "✓ launched on $UDID — screenshot: $SHOT"
+[ -z "${HOT_LOG:-}" ] || echo "✓ hot reload is on; if a save does not show, read ios/${HOT_LOG#"$PWD/"}"

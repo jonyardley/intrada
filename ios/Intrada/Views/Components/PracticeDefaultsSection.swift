@@ -2,6 +2,7 @@ import SharedTypes
 import SwiftUI
 
 struct PracticeDefaultsSection: View {
+  @HotReload private var hotReload
   let defaults: PracticeDefaults
   let limits: LimitsView
   let onSave: (PracticeDefaults) -> Void

@@ -4,6 +4,7 @@ import SwiftUI
 /// The #962 crash-recovery prompt shown on the Practice tab when a
 /// session-in-progress blob survives a relaunch.
 struct RecoveryPromptCard: View {
+  @HotReload private var hotReload
   @Environment(\.calendar) private var calendar
   @Environment(\.locale) private var locale
 

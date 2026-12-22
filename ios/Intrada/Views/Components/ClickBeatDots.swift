@@ -3,6 +3,7 @@ import SwiftUI
 
 /// The bar as dots inside the start pill, filled where the click sounds (T3, T43).
 struct ClickBeatDots: View {
+  @HotReload private var hotReload
   enum Fit { case full, compact, grouped }
 
   let metre: Metre
@@ -66,6 +67,7 @@ struct ClickBeatDots: View {
 }
 
 private struct BeatDot: View {
+  @HotReload private var hotReload
   let sounding: Bool
   let current: Bool
   // Scales with Dynamic Type, capped so a long bar still fits the line (#1950).
