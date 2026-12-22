@@ -6,6 +6,7 @@ import SwiftUI
 /// sheet stays open showing it inline (never a silent dismiss, #846). The chart
 /// derives in the piece's key, so the key isn't edited here.
 struct ChordChartEditSheet: View {
+  @HotReload private var hotReload
   enum Destination {
     case piece(id: String)
     case caller((String) -> Void)

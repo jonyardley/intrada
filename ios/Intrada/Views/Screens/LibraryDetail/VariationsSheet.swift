@@ -5,6 +5,7 @@ import SwiftUI
 /// one (#2247). Ticks save together on Done; renaming a row acts on the whole
 /// library at once, so it saves straight away.
 struct VariationsSheet: View {
+  @HotReload private var hotReload
   let item: LibraryItemView
 
   @Environment(Store.self) private var store

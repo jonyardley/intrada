@@ -5,6 +5,7 @@ import SwiftUI
 /// history merged, one row each, always present — so an exercise that serves no
 /// piece says "On its own" rather than showing nothing.
 struct UsedInCard: View {
+  @HotReload private var hotReload
   let usage: [ExerciseUsageView]
   let locale: Locale
   let calendar: Calendar
@@ -81,6 +82,7 @@ struct UsedInCard: View {
 /// One row of `UsedInCard`. A live piece taps through; the "On its own" bucket
 /// and pieces removed since they were practised (#1093, 2a) are inert.
 struct UsedInRow: View {
+  @HotReload private var hotReload
   let usage: ExerciseUsageView
   let locale: Locale
   let calendar: Calendar

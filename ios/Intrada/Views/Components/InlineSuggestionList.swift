@@ -4,6 +4,7 @@ import SwiftUI
 /// a hairline-topped column of tappable suggestions over a sunken fill. The
 /// owner supplies the matches, leading glyph, pick action, and a11y hint.
 struct InlineSuggestionList: View {
+  @HotReload private var hotReload
   let matches: [String]
   let systemImage: String
   let accessibilityHint: (String) -> String

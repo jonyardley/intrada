@@ -2,6 +2,7 @@ import SwiftUI
 
 /// The core's offer to take time away off the item (#2306). Ignoring it keeps the time.
 struct AwayOfferBanner: View {
+  @HotReload private var hotReload
   let label: String
   let onLeaveOut: () -> Void
   let onKeep: () -> Void

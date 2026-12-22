@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Pull-down type filter — the dropdown sibling of `LibrarySortMenu`.
 struct LibraryFilterMenu: View {
+  @HotReload private var hotReload
   let current: LibraryFilter
   let onChange: (LibraryFilter) -> Void
 

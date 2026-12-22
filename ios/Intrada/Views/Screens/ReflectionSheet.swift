@@ -65,6 +65,7 @@ struct ReflectionPlay: Identifiable, Equatable {
 }
 
 struct ReflectionSheet: View {
+  @HotReload private var hotReload
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.showsVariations) private var showsVariations
 

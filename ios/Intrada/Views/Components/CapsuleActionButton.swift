@@ -3,6 +3,7 @@ import SwiftUI
 /// A small bordered action that sits inside a row beside its content, such as
 /// "Link" on a Used in row.
 struct CapsuleActionButton: View {
+  @HotReload private var hotReload
   let title: String
   let action: () -> Void
 

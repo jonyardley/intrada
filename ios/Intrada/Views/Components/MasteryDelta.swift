@@ -3,6 +3,7 @@ import SwiftUI
 
 /// A "was → now" mastery row on Progress; a fall is never painted as a win (#2551).
 struct MasteryDelta: View {
+  @HotReload private var hotReload
   let title: String
   var subtitle: String?
   let was: Int?
@@ -59,6 +60,7 @@ struct MasteryDelta: View {
 /// The celebration beat on the session summary: "Clair de Lune moved up
 /// 3 → 4". Lands after the headline with a `toastIn` reveal (honours Reduce Motion).
 struct MasteryDeltaToast: View {
+  @HotReload private var hotReload
   let title: String
   var subtitle: String?
   let was: Int

@@ -14,6 +14,7 @@ struct RecentSession: Identifiable {
 /// `ScoreRing` + date. Shown on the detail screens to make progress visible.
 /// Presentation only — the score history and its ordering come from the core.
 struct RecentSessions: View {
+  @HotReload private var hotReload
   /// Newest first, matching the core's `score_history` ordering.
   let sessions: [RecentSession]
   let trend: ScoreTrend?

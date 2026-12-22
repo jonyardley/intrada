@@ -2,6 +2,7 @@ import SharedTypes
 import SwiftUI
 
 struct ProfileNameFields: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
   @Binding var name: String
   @Binding var instrument: String
@@ -25,6 +26,7 @@ struct ProfileNameFields: View {
 }
 
 struct HighlighterSwatches: View {
+  @HotReload private var hotReload
   @Binding var colour: HighlighterColour
 
   var body: some View {

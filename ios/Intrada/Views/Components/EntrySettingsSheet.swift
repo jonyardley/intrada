@@ -5,6 +5,7 @@ import SwiftUI
 /// and a planned duration, opened by tapping a builder row. Every field pushes on
 /// change (no separate Save), matching the `SessionSummaryScreen` notes idiom.
 struct EntrySettingsSheet: View {
+  @HotReload private var hotReload
   let entry: SetlistEntryView
   let limits: LimitsView
   @Environment(Store.self) private var store

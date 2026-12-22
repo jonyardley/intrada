@@ -2,6 +2,7 @@ import SwiftUI
 
 /// The Progress hero.
 struct MasteryHeroCard: View {
+  @HotReload private var hotReload
   let mastery: Double
   let change: String?
   let climbing: String?

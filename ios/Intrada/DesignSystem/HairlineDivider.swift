@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct HairlineDivider: View {
+  @HotReload private var hotReload
   var axis: Axis = .horizontal
   var colour: Color = IntradaColor.hairline
 

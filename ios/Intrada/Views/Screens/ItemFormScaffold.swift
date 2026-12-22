@@ -6,6 +6,7 @@ import SwiftUI
 /// add/update event; the scaffold owns the "don't celebrate until the core
 /// confirms" handling so both screens behave identically.
 struct ItemFormScaffold<Sections: View>: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
   @Environment(\.dismiss) private var dismiss
   @Environment(\.accessibilityReduceMotion) private var reduceMotion

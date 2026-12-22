@@ -6,6 +6,7 @@ struct PlayWayChoices {
 }
 
 struct PlayWayEditor: View {
+  @HotReload private var hotReload
   let row: FinishRowView
   let choices: PlayWayChoices
   let onChange: (DraftWay) -> Void

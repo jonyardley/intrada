@@ -109,6 +109,7 @@ final class PageCameraModel {
 /// of however many shots it took without saying so (#1460). One press, then the
 /// photo to approve before it is stored.
 struct PageCameraScreen: View {
+  @HotReload private var hotReload
   let onFinish: (PhotoCapture) -> Void
 
   /// `@State`, never a plain property: the presenting screens re-evaluate their
@@ -202,6 +203,7 @@ struct PageCameraScreen: View {
 // ── The states, each renderable without a camera ──
 
 struct PageCameraShutter: View {
+  @HotReload private var hotReload
   let disabled: Bool
   let onPress: () -> Void
 
@@ -224,6 +226,7 @@ struct PageCameraShutter: View {
 /// The page as it will be stored, with the two ways out. Approving
 /// what was kept is the whole fix: the scanner discarded shots silently.
 struct CapturedPageConfirm: View {
+  @HotReload private var hotReload
   let page: UIImage
   let onKeep: () -> Void
   let onRetake: () -> Void
@@ -254,6 +257,7 @@ struct CapturedPageConfirm: View {
 }
 
 struct PageCameraBlocked: View {
+  @HotReload private var hotReload
   let access: PageCameraAccess
   let onOpenSettings: () -> Void
   @Environment(\.marker) private var marker
@@ -283,6 +287,7 @@ struct PageCameraBlocked: View {
 }
 
 struct PageCameraUnstartable: View {
+  @HotReload private var hotReload
   var body: some View {
     VStack(spacing: IntradaSpacing.cardCompact) {
       Text("Couldn't start the camera")
@@ -299,6 +304,7 @@ struct PageCameraUnstartable: View {
 }
 
 struct PageCameraFailure: View {
+  @HotReload private var hotReload
   let message: String
 
   var body: some View {

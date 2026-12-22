@@ -4,6 +4,7 @@ import SwiftUI
 /// The keys an item is practised in and the variations it uses (#2247), each
 /// chosen in its own sheet.
 struct VariationsSection: View {
+  @HotReload private var hotReload
   let item: LibraryItemView
   let onChooseKeys: () -> Void
   let onChooseVariations: () -> Void
@@ -74,6 +75,7 @@ struct VariationsSection: View {
 }
 
 private struct KeyRingItem: View {
+  @HotReload private var hotReload
   let key: ItemKeyView
   let columnWidth: CGFloat
 
@@ -100,6 +102,7 @@ private struct KeyRingItem: View {
 /// together, two octaves" can't survive (#1786), so a variation lays out like
 /// `VariationPickerSheet.row`: the full-width label above the caption.
 private struct VariationListRow: View {
+  @HotReload private var hotReload
   let variation: VariationView
 
   var body: some View {

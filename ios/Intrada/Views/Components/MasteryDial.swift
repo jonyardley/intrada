@@ -4,6 +4,7 @@ import SwiftUI
 /// together (ease-out over 1.5s); under Reduce Motion both snap to their final
 /// value. `value` is the mean of the library's per-item scores, out of the core's top mark.
 struct MasteryDial: View {
+  @HotReload private var hotReload
   let value: Double
   var size: CGFloat = 128
   private let ringWidth: CGFloat = 9

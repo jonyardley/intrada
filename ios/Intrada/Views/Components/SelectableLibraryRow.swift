@@ -5,6 +5,7 @@ import SwiftUI
 /// added. Shared by the two add sheets (#1103) so the added-state treatment
 /// can't drift between them.
 struct SelectableLibraryRow: View {
+  @HotReload private var hotReload
   let item: LibraryItemView
   let added: Bool
   let addHint: String

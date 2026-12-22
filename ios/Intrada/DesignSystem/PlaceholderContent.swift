@@ -9,6 +9,7 @@ struct PlaceholderAction {
 /// A centred "nothing here yet" body: tinted glyph, one line of muted copy, and
 /// a marker button for each way to fill the screen.
 struct PlaceholderContent: View {
+  @HotReload private var hotReload
   let systemImage: String
   let message: String
   var glyphTint: Color = IntradaColor.accent.opacity(IntradaOpacity.dimmed)

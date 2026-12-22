@@ -5,6 +5,7 @@ import SwiftUI
 /// reorder, removed and added; only a row typed here is editable (#2246).
 /// Nothing here is saved until the form is.
 struct VariationRowsSection: View {
+  @HotReload private var hotReload
   @Binding var rows: [VariationRow]
   var faulted = false
 

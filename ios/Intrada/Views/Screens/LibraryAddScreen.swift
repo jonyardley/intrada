@@ -5,6 +5,7 @@ import SwiftUI
 /// validates and (in local-first mode) persists locally with a client-minted
 /// ulid; the shell only collects field values.
 struct LibraryAddScreen: View {
+  @HotReload private var hotReload
   @Environment(Store.self) private var store
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var form: ItemFormModel

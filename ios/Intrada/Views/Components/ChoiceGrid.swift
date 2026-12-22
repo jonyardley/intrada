@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Boxed answers three to a row; tapping one that is on turns it off.
 struct ChoiceGrid<Option: Hashable>: View {
+  @HotReload private var hotReload
   let options: [Option]
   let isOn: (Option) -> Bool
   let label: (Option) -> String

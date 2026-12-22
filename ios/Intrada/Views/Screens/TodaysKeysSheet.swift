@@ -4,6 +4,7 @@ import SwiftUI
 /// Today's keys for one plan row (#3008). Each tick goes to the core at once;
 /// the sections stay fixed by what the core suggested, so a tick never moves a key.
 struct TodaysKeysSheet: View {
+  @HotReload private var hotReload
   let itemId: String
 
   @Environment(Store.self) private var store

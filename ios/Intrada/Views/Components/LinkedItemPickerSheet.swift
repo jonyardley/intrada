@@ -20,6 +20,7 @@ import SwiftUI
 /// A refusal keeps the sheet open with the core's message and the drafts it
 /// did not take, so an accepted draft is never created twice (#2224).
 struct LinkedItemPickerSheet: View {
+  @HotReload private var hotReload
   let kind: ItemKind
   let library: [LibraryItemView]
   let linkedIds: [String]

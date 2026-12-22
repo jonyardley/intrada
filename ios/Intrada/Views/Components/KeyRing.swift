@@ -85,6 +85,7 @@ private struct KeyRingArc: Shape {
 /// The player's timer ring for an item played in several keys: one round-ended
 /// arc per key, the time in the middle that of the key being played (#3102).
 struct KeyRing: View {
+  @HotReload private var hotReload
   let fills: [Double]
   let current: Int
   let keyName: String
