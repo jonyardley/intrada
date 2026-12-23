@@ -21,8 +21,6 @@ struct DragValue<Readout: View>: View {
   let accessibilityLabel: String
   let accessibilityValue: String
   let accessibilityIdentifier: String
-  /// The capsule's fill at rest; a drag always washes it in the accent.
-  var restingFill: Color = .clear
   /// A hairline round the capsule at rest; a drag hides it under the wash.
   var restingBorder: Color = .clear
   /// The up and down glyph; hidden where the value cannot be dragged.
@@ -50,7 +48,7 @@ struct DragValue<Readout: View>: View {
   init(
     value: Int, step: Int, range: ClosedRange<Int>, tap: Tap,
     accessibilityLabel: String, accessibilityValue: String, accessibilityIdentifier: String,
-    restingFill: Color = .clear, restingBorder: Color = .clear, showsGlyph: Bool = true,
+    restingBorder: Color = .clear, showsGlyph: Bool = true,
     commitInterval: Duration = .zero, initiallyDragging: Bool = false,
     onAdjust: ((Int) -> Void)? = nil,
     onChange: @escaping (Int) -> Void,
@@ -63,7 +61,6 @@ struct DragValue<Readout: View>: View {
     self.accessibilityLabel = accessibilityLabel
     self.accessibilityValue = accessibilityValue
     self.accessibilityIdentifier = accessibilityIdentifier
-    self.restingFill = restingFill
     self.restingBorder = restingBorder
     self.showsGlyph = showsGlyph
     self.commitInterval = commitInterval
@@ -119,7 +116,7 @@ struct DragValue<Readout: View>: View {
   }
 
   private var fill: Color {
-    isDragging ? IntradaColor.accent.opacity(IntradaOpacity.wash) : restingFill
+    isDragging ? IntradaColor.accent.opacity(IntradaOpacity.wash) : .clear
   }
 
   /// Always present when typing is allowed, so focus can land on it; seen and

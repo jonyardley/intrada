@@ -20,9 +20,11 @@ struct MoveOnCard: View {
             Text(name)
               .font(IntradaFont.cardTitle)
               .foregroundStyle(IntradaColor.ink)
+              .lineLimit(2)
           }
         }
         .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
         Spacer(minLength: 0)
         Image(systemName: "chevron.right")
           .font(IntradaFont.bodyMedium)

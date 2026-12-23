@@ -7,54 +7,43 @@ import SwiftUI
 struct SessionOrientationBand<Menu: View>: View {
   @HotReload private var hotReload
   let session: SessionReading?
-  let positionLabel: String
+  /// The item being played, counted from one.
+  let item: Int
   let types: [ItemKind]
-  let filled: Int
   var parts: [Double] = []
   @ViewBuilder let menu: () -> Menu
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      caption
+    VStack(spacing: IntradaSpacing.xSmall) {
       HStack(spacing: IntradaSpacing.controlGap) {
-        // Equal flexible sides keep the label centred whatever the clock's width.
-        clock
+        // Equal flexible sides keep the clock centred whatever the position's width.
+        position
           .frame(maxWidth: .infinity, alignment: .leading)
-        Text(positionLabel)
-          .font(IntradaFont.badge)
-          .foregroundStyle(IntradaColor.inkSecondary)
-          // Scales rather than truncating: "Item 3 of 5" losing its tail to an
-          // ellipsis costs the item number, which is the half that carries the fact.
-          .lineLimit(1)
-          .minimumScaleFactor(0.5)
+        clock
           .layoutPriority(1)
         menu()
-          .frame(maxWidth: .infinity, alignment: .trailing)
+          .frame(maxWidth: .infinity, minHeight: 44, alignment: .trailing)
       }
-      SegmentedProgress(types: types, filled: filled, parts: parts)
-        .padding(.top, IntradaSpacing.cardCompact)
+      .font(IntradaFont.segment)
+      .monospacedDigit()
+      .lineLimit(1)
+      SegmentedProgress(types: types, filled: item, parts: parts)
     }
   }
 
-  @ViewBuilder private var caption: some View {
-    if session != nil {
-      Text(SessionReading.caption)
-        .font(IntradaFont.badge)
-        .foregroundStyle(IntradaColor.inkSecondary)
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .accessibilityHidden(true)
-    }
+  // Both scale rather than truncate: an ellipsis would cost the numbers, the
+  // half that carries the fact.
+  private var position: some View {
+    (Text("Item \(item)").foregroundStyle(IntradaColor.ink)
+      + Text(" of \(types.count)").foregroundStyle(IntradaColor.inkSecondary))
+      .minimumScaleFactor(0.5)
   }
 
   @ViewBuilder private var clock: some View {
     if let session {
-      Text(session.display)
-        .font(IntradaFont.figure)
-        .monospacedDigit()
-        .lineLimit(1)
+      (Text("\(SessionReading.caption) ").foregroundStyle(IntradaColor.inkSecondary)
+        + Text(session.display).foregroundStyle(IntradaColor.ink))
         .minimumScaleFactor(0.7)
-        .foregroundStyle(IntradaColor.inkSecondary)
         .accessibilityLabel(session.spokenLabel)
         .accessibilityValue(session.spokenValue)
     }

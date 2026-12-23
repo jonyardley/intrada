@@ -43,7 +43,10 @@ struct FocusPlayerScreen: View {
     ZStack {
       RadialGradient.playerPaper.ignoresSafeArea()
       if let active {
-        content(active)
+        GeometryReader { screen in
+          content(active, size: PlayerClockSize(height: screen.size.height))
+        }
+        .padding(.horizontal, IntradaSpacing.card)
       }
     }
     // The core's draft decides whether item complete is up, so a resume reopens it (#2137).
@@ -119,79 +122,61 @@ struct FocusPlayerScreen: View {
     click.reseed(from: active, limits: limits)
   }
 
-  private func content(_ active: ActiveSessionView) -> some View {
+  /// The gaps follow the phone, never the item, so the clock stays put from item to item.
+  private func content(_ active: ActiveSessionView, size: PlayerClockSize) -> some View {
     VStack(spacing: 0) {
-      topChrome(active).fadeUp(0).zIndex(1)
-      awayOffer(active)
-      Spacer(minLength: IntradaSpacing.card)
-      centerInfo(active).fadeUp(1)
-      timer(active).fadeUp(2).padding(.top, IntradaSpacing.section)
-      clickRow(active).padding(.top, IntradaSpacing.controlGap)
-      Spacer(minLength: IntradaSpacing.card)
-      controls(active).fadeUp(3)
+      band(active).fadeUp(0).zIndex(1)
+      PlayerWords(text: PlayerItemText(active)) { wayChips(active) }
+        .padding(.vertical, IntradaSpacing.controlGap)
+        .frame(maxHeight: .infinity)
+        .fadeUp(1)
+      timer(active, size: size).fadeUp(2)
+      clickRow(active).padding(.top, size.metronomeGap)
+      controls(active, gap: size.controlGap).fadeUp(3)
     }
-    .padding(.horizontal, IntradaSpacing.card)
-    .padding(.top, IntradaSpacing.card)
   }
 
-  // ── Top: session clock + position label + progress + options menu ──
+  // ── One tick for every clock on the screen ──
 
-  @ViewBuilder private func topChrome(_ active: ActiveSessionView) -> some View {
-    let start = SessionClock.parseRFC3339(active.startedAt)
-    let paused = active.pausedAt.flatMap(SessionClock.parseRFC3339)
-    if let paused {
-      band(active, at: paused)
-    } else if let start, referenceDate == nil {
-      // Anchored to the session start, not `.now`: `.now` re-phases the tick on
-      // every body evaluation, so the two timers drift out of step on a screen
-      // whose brief is to sit still.
+  /// Holds at `stoppedAt` or a snapshot's instant, else ticks from `start`. Anchored
+  /// there, not to `.now`, which re-phases on every body evaluation and lets the
+  /// clocks drift out of step on a screen whose brief is to sit still.
+  @ViewBuilder private func ticking<Clock: View>(
+    from start: Date?, stoppedAt: String?, @ViewBuilder clock: @escaping (Date) -> Clock
+  ) -> some View {
+    if let held = SessionClock.heldAt(stoppedAt: stoppedAt, reference: referenceDate) {
+      clock(held)
+    } else if let start {
       TimelineView(.periodic(from: AppClock.realTime(atApp: start), by: 1)) { context in
-        band(active, at: AppClock.appTime(atReal: context.date))
+        clock(AppClock.appTime(atReal: context.date))
       }
     } else {
-      // A snapshot or unparsable start holds still; counting from screen appearance
-      // would read as fact. The core emits start and end together, so both parse.
-      band(active, at: referenceDate ?? AppClock.now)
+      clock(AppClock.now)
     }
   }
 
-  private func reading(_ active: ActiveSessionView, at date: Date) -> SessionReading? {
-    SessionClock.sessionReading(startedAt: active.startedAt, endsAt: active.endsAt, at: date)
+  /// The key's highlight and the card's change on the same tick.
+  private func tickingWithKey<Clock: View>(
+    _ active: ActiveSessionView, @ViewBuilder clock: @escaping (_ timeUp: Bool) -> Clock
+  ) -> some View {
+    let start = active.keyShares.isEmpty ? nil : active.keyStartedAt
+    return ticking(
+      from: start.flatMap(SessionClock.parseRFC3339), stoppedAt: active.pausedAt
+    ) { clock(KeyShareClock.currentUsed(active, at: $0)) }
   }
 
-  private func band(_ active: ActiveSessionView, at date: Date) -> some View {
-    VStack(spacing: 0) {
+  // ── Top: position, session time and the options menu, over the strip ──
+
+  private func band(_ active: ActiveSessionView) -> some View {
+    ticking(from: SessionClock.parseRFC3339(active.startedAt), stoppedAt: active.pausedAt) { date in
       SessionOrientationBand(
-        session: reading(active, at: date),
-        positionLabel: positionLabel(active),
+        session: SessionClock.sessionReading(
+          startedAt: active.startedAt, endsAt: active.endsAt, at: date),
+        item: min(Int(active.currentPosition) + 1, Int(active.totalItems)),
         types: active.entries.map(\.itemType),
-        filled: min(Int(active.currentPosition) + 1, Int(active.totalItems)),
         parts: KeyShareClock.fills(active, at: date),
         menu: { optionsMenu })
-      overLine(active, at: date)
     }
-  }
-
-  /// Held where the ring holds, at the sheet's stamp, so the two agree (#3011).
-  @ViewBuilder private func overLine(_ active: ActiveSessionView, at date: Date) -> some View {
-    let itemDate = active.reflection.flatMap { SessionClock.parseRFC3339($0.stoppedAt) } ?? date
-    if active.keyShares.count < 2,
-      let start = SessionClock.parseRFC3339(active.currentItemStartedAt),
-      let over = SessionClock.overMinutes(
-        elapsed: Int(itemDate.timeIntervalSince(start)), planned: active.currentPlannedDurationSecs,
-        endsAt: active.endsAt)
-    {
-      Text("\(over) min over")
-        .font(IntradaFont.secondary)
-        .foregroundStyle(IntradaColor.inkSecondary)
-        .frame(maxWidth: .infinity)
-        .padding(.top, IntradaSpacing.controlGap)
-        .accessibilityLabel("This item, \(over) \(over == 1 ? "minute" : "minutes") over")
-    }
-  }
-
-  private func positionLabel(_ active: ActiveSessionView) -> String {
-    "Item \(active.currentPosition + 1) of \(active.totalItems)"
   }
 
   private var optionsMenu: some View {
@@ -218,44 +203,12 @@ struct FocusPlayerScreen: View {
     } label: {
       Image(systemName: "ellipsis")
         .iconSize(.control)
-        .foregroundStyle(IntradaColor.inkSecondary)
-        .frame(width: 28, height: 28)
+        .foregroundStyle(IntradaColor.ink)
+        .frame(width: 44, height: 44, alignment: .trailing)
+        .contentShape(Rectangle())
     }
     .accessibilityLabel("Session options")
     .accessibilityIdentifier("player.options")
-  }
-
-  // ── Centre: item identity, the live timer ──
-
-  private func centerInfo(_ active: ActiveSessionView) -> some View {
-    VStack(spacing: IntradaSpacing.controlGap) {
-      TypeBadge(kind: active.currentItemType)
-      Text(active.currentItemTitle)
-        .font(IntradaFont.pageTitle)
-        .foregroundStyle(IntradaColor.ink)
-        .multilineTextAlignment(.center)
-      if let pieceTitle = active.currentRelatedPieceTitle {
-        Label("Related to \(pieceTitle)", systemImage: "arrow.turn.down.right")
-          .font(IntradaFont.secondary)
-          .foregroundStyle(IntradaColor.accent)
-      }
-      if let aim = active.currentItemIntention, !aim.isEmpty {
-        Text("Aim: \(aim)")
-          .font(IntradaFont.secondary)
-          .foregroundStyle(IntradaColor.inkSecondary)
-          .multilineTextAlignment(.center)
-      }
-      if let notes = active.currentItemNotes, !notes.isEmpty {
-        Text("Notes: \(notes)")
-          .font(IntradaFont.secondary)
-          .foregroundStyle(IntradaColor.inkSecondary)
-          .multilineTextAlignment(.center)
-          .lineLimit(3)
-          .truncationMode(.tail)
-      }
-      wayChips(active)
-    }
-    .padding(.horizontal, IntradaSpacing.card)
   }
 
   // ── The key and variation being practised right now (#1739 decision 6, #2788) ──
@@ -284,13 +237,13 @@ struct FocusPlayerScreen: View {
   @ViewBuilder private func keyChip(_ active: ActiveSessionView) -> some View {
     if let label = active.currentKeyLabel {
       if active.currentKeyChoices.count > 1 {
-        chip(KeyText.text(label, .segment), muted: false) { switchingKey = true }
-          .accessibilityLabel("Key")
-          .accessibilityIdentifier("player.key")
-          .accessibilityValue(active.keyCountLabel.map { "\(label), \($0)" } ?? label)
-          .accessibilityHint("Switches to another key")
+        tickingWithKey(active) { timeUp in
+          PlayerKeyControl(key: label, countLabel: active.keyCountLabel, highlighted: !timeUp) {
+            switchingKey = true
+          }
+        }
       } else if !active.currentKeyChoices.isEmpty {
-        KeyText.text(label, .segment)
+        KeyText.text("Key \(label)", .segment)
           .foregroundStyle(IntradaColor.inkSecondary)
           .accessibilityLabel("Key, \(label)")
       }
@@ -348,38 +301,31 @@ struct FocusPlayerScreen: View {
 
   // An anchor that will not parse draws no ring rather than counting from when
   // the screen appeared (#1942).
-  @ViewBuilder private func timer(_ active: ActiveSessionView) -> some View {
+  @ViewBuilder private func timer(_ active: ActiveSessionView, size: PlayerClockSize) -> some View {
     if let start = SessionClock.parseRFC3339(active.currentItemStartedAt) {
-      timerRing(active, start: start)
-    }
-  }
-
-  @ViewBuilder private func timerRing(_ active: ActiveSessionView, start: Date) -> some View {
-    if let held = SessionClock.heldAt(
-      stoppedAt: active.reflection?.stoppedAt ?? active.pausedAt, reference: referenceDate)
-    {
-      timerBody(active, start: start, at: held)
-    } else {
-      TimelineView(.periodic(from: AppClock.realTime(atApp: start), by: 1)) { context in
-        timerBody(active, start: start, at: AppClock.appTime(atReal: context.date))
+      ticking(from: start, stoppedAt: active.reflection?.stoppedAt ?? active.pausedAt) { date in
+        ring(active, size: size, elapsed: Int(date.timeIntervalSince(start)), at: date)
       }
     }
   }
 
-  @ViewBuilder private func timerBody(_ active: ActiveSessionView, start: Date, at date: Date)
-    -> some View
-  {
+  @ViewBuilder private func ring(
+    _ active: ActiveSessionView, size: PlayerClockSize, elapsed: Int, at date: Date
+  ) -> some View {
     if active.keyShares.count > 1, let index = active.keyShares.firstIndex(where: \.current),
       let secs = KeyShareClock.currentSecs(active, at: date)
     {
       KeyRing(
-        fills: KeyShareClock.fills(active, at: date), current: index,
+        size: size, fills: KeyShareClock.fills(active, at: date), current: index,
         keyName: active.keyShares[index].label, countLabel: active.keyCountLabel, elapsed: secs,
-        share: Int(active.keyShares[index].shareSecs))
+        planned: Int(active.keyShares[index].shareSecs))
     } else {
-      TimerRing(
-        elapsed: Int(date.timeIntervalSince(start)),
-        planned: active.currentPlannedDurationSecs.map(Int.init), size: 200)
+      KeyRing(
+        size: size, elapsed: elapsed, planned: active.currentPlannedDurationSecs.map(Int.init),
+        overMinutes: active.keyShares.count > 1
+          ? nil
+          : SessionClock.overMinutes(
+            elapsed: elapsed, planned: active.currentPlannedDurationSecs, endsAt: active.endsAt))
     }
   }
 
@@ -416,11 +362,21 @@ struct FocusPlayerScreen: View {
 
   // ── Bottom: pause, then the card that moves on (#3010) ──
 
-  private func controls(_ active: ActiveSessionView) -> some View {
-    VStack(spacing: IntradaSpacing.section) {
-      pauseButton(active)
-      moveOn(active)
+  private func controls(_ active: ActiveSessionView, gap: CGFloat) -> some View {
+    VStack(spacing: gap) {
+      // Pausing over the offer would bury it, so the offer stands in its place: only
+      // the last time away is offered (#1000).
+      Group {
+        if let offer = active.record.awayOffer, keptAway != offer.label {
+          awayOffer(offer)
+        } else {
+          pauseButton(active)
+        }
+      }
+      .frame(minHeight: 78)
+      tickingWithKey(active) { moveOnCard(active, timeUp: $0) }
     }
+    .padding(.top, gap)
     .padding(.bottom, IntradaSpacing.card)
   }
 
@@ -430,24 +386,10 @@ struct FocusPlayerScreen: View {
     return active.keyShares.indices.contains(index) ? active.keyShares[index] : nil
   }
 
-  @ViewBuilder private func moveOn(_ active: ActiveSessionView) -> some View {
-    let start = active.keyStartedAt.flatMap(SessionClock.parseRFC3339)
-    if let held = SessionClock.heldAt(stoppedAt: active.pausedAt, reference: referenceDate) {
-      moveOnCard(active, at: held)
-    } else if let start, !active.keyShares.isEmpty {
-      TimelineView(.periodic(from: AppClock.realTime(atApp: start), by: 1)) { context in
-        moveOnCard(active, at: AppClock.appTime(atReal: context.date))
-      }
-    } else {
-      moveOnCard(active, at: AppClock.now)
-    }
-  }
-
-  @ViewBuilder private func moveOnCard(_ active: ActiveSessionView, at date: Date) -> some View {
-    let used = KeyShareClock.currentUsed(active, at: date)
+  @ViewBuilder private func moveOnCard(_ active: ActiveSessionView, timeUp: Bool) -> some View {
     if let next = nextKeyShare(active) {
       MoveOnCard(
-        caption: used ? "Time for the next key" : "Next key", name: next.label, timeUp: used
+        caption: timeUp ? "Time for the next key" : "Next key", name: next.label, timeUp: timeUp
       ) {
         _ = switchPlay(active, key: next.key, variationIds: active.currentVariationIds)
       }
@@ -455,8 +397,8 @@ struct FocusPlayerScreen: View {
     } else {
       MoveOnCard(
         caption: active.nextItemTitle == nil
-          ? "Finish session" : used ? "Time for the next item" : "Next item",
-        name: active.nextItemTitle, timeUp: used
+          ? "Finish session" : timeUp ? "Time for the next item" : "Next item",
+        name: active.nextItemTitle, timeUp: timeUp
       ) {
         presentReflection(active)
       }
@@ -485,28 +427,20 @@ struct FocusPlayerScreen: View {
           recordTempoChange()
         }
       }
-      // Pausing over the offer would bury it: only the last time away is offered (#1000).
-      .disabled(!active.canPause || offerShowing(active))
+      .disabled(!active.canPause)
       .accessibilityIdentifier("player.pause")
     }
   }
 
   // ── Time away (#2306) ──
 
-  private func offerShowing(_ active: ActiveSessionView) -> Bool {
-    active.record.awayOffer.map { keptAway != $0.label } ?? false
-  }
-
-  @ViewBuilder private func awayOffer(_ active: ActiveSessionView) -> some View {
-    if let offer = active.record.awayOffer, offerShowing(active) {
-      AwayOfferBanner(
-        label: offer.label,
-        onLeaveOut: { store.send(.session(.leaveAwayOut)) },
-        onKeep: { withAnimation { keptAway = offer.label } }
-      )
-      .padding(.top, IntradaSpacing.controlGap)
-      .transition(.opacity)
-    }
+  private func awayOffer(_ offer: AwayOfferView) -> some View {
+    AwayOfferBanner(
+      label: offer.label,
+      onLeaveOut: { store.send(.session(.leaveAwayOut)) },
+      onKeep: { withAnimation { keptAway = offer.label } }
+    )
+    .transition(.opacity)
   }
 
   private func recordAway(_ phase: ScenePhase) {
@@ -612,62 +546,6 @@ struct FocusPlayerScreen: View {
     store.send(.clearError)
     Haptic.error.play()
     UIAccessibility.post(notification: .announcement, argument: "Error: \(message)")
-  }
-}
-
-/// Calm circular timer ring — elapsed time centred, planned arc swept clockwise.
-/// Static (no pulse/glow): the player surface should sit still while practice runs.
-private struct TimerRing: View {
-  @HotReload private var hotReload
-  let elapsed: Int
-  let planned: Int?
-  /// Smaller while the move-on offer needs the room, as in the design pass (#2315).
-  let size: CGFloat
-
-  private var fraction: Double {
-    guard let planned, planned > 0 else { return 0 }
-    return min(Double(elapsed) / Double(planned), 1)
-  }
-
-  var body: some View {
-    ZStack {
-      // The 200 box is the price of the resident counter (T19); the ring had
-      // the most slack. The time stays centred at full size.
-      ZStack {
-        Circle().stroke(IntradaColor.track, lineWidth: 10)
-        if planned != nil {
-          Circle()
-            .trim(from: 0, to: fraction)
-            .stroke(
-              IntradaColor.ink,
-              style: StrokeStyle(lineWidth: 10, lineCap: .round)
-            )
-            .rotationEffect(.degrees(-90))
-        }
-      }
-      .padding(18)
-      VStack(spacing: IntradaSpacing.xSmall) {
-        Text(SessionClock.clockDisplay(elapsed))
-          .font(IntradaFont.timer(size < 200 ? 40 : 48))
-          .monospacedDigit()
-          .foregroundStyle(IntradaColor.ink)
-        if let planned {
-          Text("of \(SessionClock.clockDisplay(planned))")
-            .font(IntradaFont.secondary)
-            .foregroundStyle(IntradaColor.inkSecondary)
-        }
-      }
-    }
-    .frame(width: size, height: size)
-    .accessibilityElement(children: .ignore)
-    // Named for the item rather than just "Elapsed": the orientation band now
-    // carries a session timer too, so an unqualified label reads as either (T19).
-    .accessibilityLabel("This item")
-    .accessibilityValue(
-      planned == nil
-        ? SessionClock.clockDisplay(elapsed)
-        : "\(SessionClock.clockDisplay(elapsed)) of \(SessionClock.clockDisplay(planned ?? 0))"
-    )
   }
 }
 

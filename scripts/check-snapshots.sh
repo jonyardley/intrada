@@ -39,7 +39,7 @@ is_large() {
       testFocusPlayerHoldsTheItemTimerWhileTheSheetIsOpen | testFocusPlayerPausedHoldsBothClocks | \
       testFocusPlayerSectionTimeUp | testFocusPlayerAwayOffer | \
       testFocusPlayerKeyShares | testFocusPlayerThirteenKeysDrawOneRing | testFocusPlayerKeyShareUsed | testFocusPlayerLastKeyShareUsed | \
-      testFocusPlayerShowsTheTimeOverUnderTheStrip | \
+      testFocusPlayerShowsTheTimeOverInTheRing | \
       testSessionSummaryCompleted | testSessionSummaryWithReflection | \
       testSessionSummaryWithVariations | testTokens) return 0 ;;
     *) return 1 ;;

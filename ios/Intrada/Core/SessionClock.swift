@@ -106,7 +106,7 @@ enum SessionReading: Equatable {
     }
   }
 
-  static let caption = "Session time"
+  static let caption = "Session"
 
   var spokenLabel: String {
     switch self {
