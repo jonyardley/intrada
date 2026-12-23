@@ -115,15 +115,28 @@ final class LibrarySnapshotTests: SnapshotTestCase {
         store: .previewLibraryMastery), as: config)
   }
 
+  /// Both strengths in all eight highlighters, on a card and on the page (#3201).
   func testTypeBadges() {
-    let badges = ZStack {
-      PaperBackground()
-      HStack(spacing: 12) {
-        TypeBadge(kind: .piece)
-        TypeBadge(kind: .exercise)
+    let colours: [HighlighterColour] = [
+      .butter, .coral, .mint, .sky, .lavender, .sage, .peach, .powder,
+    ]
+    let badges = HStack(spacing: IntradaSpacing.cardCompact) {
+      TypeBadge(kind: .piece)
+      TypeBadge(kind: .exercise)
+    }
+    let sheet = VStack(spacing: IntradaSpacing.controlGap) {
+      ForEach(colours, id: \.self) { colour in
+        HStack(spacing: IntradaSpacing.card) {
+          badges.padding(IntradaSpacing.cardCompact).cardSurface()
+          badges
+        }
+        .environment(\.marker, IntradaColor.marker(colour))
       }
     }
-    assertSnapshot(of: host(badges), as: config)
+    .padding(IntradaSpacing.card)
+    .frame(maxWidth: .infinity)
+    .background(IntradaColor.paperTop)
+    assertFitted(sheet)
   }
 
   func testTagFilterSheet() {
@@ -137,6 +150,17 @@ final class LibrarySnapshotTests: SnapshotTestCase {
   func testTagFilterSheetEmpty() {
     let sheet = TagFilterSheet(available: [], selected: [], onChange: { _ in })
     assertSnapshot(of: host(sheet), as: config)
+  }
+
+  /// Words too long to sit beside the badge drop under it (#3201).
+  func testLibraryItemCardLargestText() {
+    var item = LibraryItemView.previewPiece
+    item.tempoLine = "Allegro ma non troppo e molto espressivo · ♩ = 132"
+    let card = LibraryItemCard(item: item, showsMastery: true)
+      .padding(IntradaSpacing.card)
+      .background(IntradaColor.paperTop)
+      .dynamicTypeSize(.xxxLarge)
+    assertFitted(card)
   }
 
   func testLibraryItemCards() {

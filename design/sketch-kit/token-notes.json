@@ -59,6 +59,7 @@
     "spacing-card": "IntradaSpacing.card: a card's inset from its edge.",
     "spacing-section": "IntradaSpacing.section: the gap between sections.",
     "radius-card": "IntradaRadius.card: the one corner every rounded surface uses, from badge to hero card.",
+    "radius-swipe": "IntradaRadius.swipe: the highlighter swipe behind a small word, such as the type badge.",
     "shadow-card": "IntradaShadow.card: the faint lift under every card on paper, in the shadow colour.",
     "shadow-button": "IntradaShadow.button: the primary button's lift, in the buttonShadow colour.",
     "shadow-lifted": "IntradaShadow.lifted: a control while the musician drags it.",

@@ -1,8 +1,7 @@
 import SharedTypes
 import SwiftUI
 
-/// A single library row. The type-coded left bar (`ItemKind.bar`) is the
-/// always-on type signal, so list rows carry no separate type badge.
+/// A single library row, its type in words on the `TypeBadge`.
 struct LibraryItemCard: View {
   @HotReload private var hotReload
   let item: LibraryItemView
@@ -13,6 +12,8 @@ struct LibraryItemCard: View {
   var showsMastery: Bool = false
   // Library list only, not the picker sheets, which have their own "Add" (#1727).
   var showsMissingDetailsPrompt: Bool = false
+  // Off in a list of exercises only, where the heading already says it (#3201).
+  var showsType: Bool = true
 
   @Environment(\.showsVariations) private var showsVariations
 
@@ -27,14 +28,10 @@ struct LibraryItemCard: View {
             .font(IntradaFont.secondary)
             .foregroundStyle(IntradaColor.inkSecondary)
         }
-        if let meta = metaLine {
-          KeyText.text(meta, .secondary)
-            .foregroundStyle(IntradaColor.inkSecondary)
-        } else if item.subtitle.isEmpty && showsMissingDetailsPrompt {
-          // A prompt, not a collapsed ragged line (#1727).
-          Text(missingDetailsPrompt)
-            .font(IntradaFont.secondary)
-            .foregroundStyle(IntradaColor.inkSecondary)
+        if showsType {
+          TypeBadgeLine(kind: item.itemType, words: detailWords)
+        } else {
+          detailWords.foregroundStyle(IntradaColor.inkSecondary)
         }
         if item.includeInWarmUp || item.priority || hasLinkedExercises || item.keys.count > 1
           || variationCount > 1
@@ -77,16 +74,10 @@ struct LibraryItemCard: View {
         ScoreRing(score: Int(score), size: 32)
       }
     }
-    .padding(.vertical, IntradaSpacing.card)
-    .padding(.leading, 20)
-    .padding(.trailing, IntradaSpacing.card + trailingGutter)
+    .padding(IntradaSpacing.card)
+    .padding(.trailing, trailingGutter)
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(IntradaColor.cardFill)
-    // Bar as a leading overlay so it fills the content height without the
-    // greedy gradient driving the row taller.
-    .overlay(alignment: .leading) {
-      item.itemType.bar.frame(width: 4)
-    }
     .clipShape(RoundedRectangle(cornerRadius: IntradaRadius.card))
     .overlay(
       RoundedRectangle(cornerRadius: IntradaRadius.card)
@@ -117,6 +108,13 @@ struct LibraryItemCard: View {
   private var metaLine: String? {
     let parts = [item.keyDisplay, item.tempoLine].compactMap { $0 }.filter { !$0.isEmpty }
     return parts.isEmpty ? nil : parts.joined(separator: " · ")
+  }
+
+  private var detailWords: Text? {
+    if let metaLine { return KeyText.text(metaLine, .secondary) }
+    // A prompt, not a collapsed ragged line (#1727).
+    guard item.subtitle.isEmpty, showsMissingDetailsPrompt else { return nil }
+    return Text(missingDetailsPrompt).font(IntradaFont.secondary)
   }
 
   private var missingDetailsPrompt: String {

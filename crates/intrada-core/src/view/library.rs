@@ -1011,7 +1011,7 @@ mod tests {
 
         let first = &plan.rows[0];
         assert_eq!(first.item_id, "scales");
-        assert_eq!(first.reason, "Exercise · G major, scored 3, 2 weeks ago");
+        assert_eq!(first.reason, "G major, scored 3, 2 weeks ago");
         assert_eq!(derive_plan(&model, now), Some(plan));
     }
 

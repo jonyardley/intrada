@@ -48,7 +48,8 @@ struct AddRelatedExerciseSheet: View {
             SelectableLibraryRow(
               item: item, added: blockEntryByItem[item.id] != nil,
               addHint: "Adds it to this block",
-              removeHint: "Takes it back out of this block"
+              removeHint: "Takes it back out of this block",
+              showsType: false
             ) {
               toggle(item)
             }

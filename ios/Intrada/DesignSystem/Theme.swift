@@ -199,6 +199,8 @@ enum IntradaSpacing {
 /// The one corner every rounded surface in the app uses, from badge to hero card.
 enum IntradaRadius {
   static let card: CGFloat = 8
+  /// The highlighter swipe behind a small word, where `card` would round its ends off (#3201).
+  static let swipe: CGFloat = 2
 }
 
 /// Instrument icon sizes from the profile mock (#1690): the header button, a

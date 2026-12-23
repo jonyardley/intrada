@@ -1,39 +1,56 @@
 import SharedTypes
 import SwiftUI
 
-/// Tinted icon-chip badge for an item's type — used where a type-coded list bar
-/// isn't present (e.g. the detail header). Piece = blue-grey, Exercise = sand.
+/// "Piece" or "Exercise" on a swipe of the musician's highlighter: full for a
+/// piece, paler for an exercise (#3201).
 struct TypeBadge: View {
   @HotReload private var hotReload
   let kind: ItemKind
 
   var body: some View {
-    HStack(spacing: IntradaSpacing.segmentGap) {
-      Image(systemName: kind.iconName)
-        .imageScale(.small)
-      Text(kind.label)
-    }
-    .font(IntradaFont.badge)
-    .foregroundStyle(foreground)
-    .padding(.vertical, IntradaSpacing.segmentGap)
-    .padding(.horizontal, 10)
-    .background(background, in: Capsule())
-    .accessibilityElement(children: .combine)
-    .accessibilityLabel(kind.label)
+    Text(kind.label)
+      .font(IntradaFont.badge)
+      .foregroundStyle(IntradaColor.onMarker)
+      .lineLimit(1)
+      .fixedSize()
+      .padding(.horizontal, IntradaSpacing.xSmall)
+      .markerSwipe(strength: strength, size: .small)
   }
 
-  private var foreground: Color {
+  private var strength: MarkerSwipe.Strength {
     switch kind {
-    case .piece: IntradaColor.pieceBadgeFg
-    case .exercise: IntradaColor.exerciseBadgeFg
+    case .piece: .full
+    case .exercise: .pale
+    }
+  }
+}
+
+/// The badge with a row's words beside it, or under it when they do not fit on
+/// one line.
+struct TypeBadgeLine: View {
+  @HotReload private var hotReload
+  let kind: ItemKind
+  let words: Text?
+
+  var body: some View {
+    if let words {
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .firstTextBaseline, spacing: IntradaSpacing.small) {
+          TypeBadge(kind: kind)
+          styled(words).lineLimit(1)
+        }
+        VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
+          TypeBadge(kind: kind)
+          styled(words).fixedSize(horizontal: false, vertical: true)
+        }
+      }
+    } else {
+      TypeBadge(kind: kind)
     }
   }
 
-  private var background: Color {
-    switch kind {
-    case .piece: IntradaColor.pieceBadgeBg
-    case .exercise: IntradaColor.exerciseBadgeBg
-    }
+  private func styled(_ words: Text) -> some View {
+    words.foregroundStyle(IntradaColor.inkSecondary)
   }
 }
 
@@ -41,9 +58,9 @@ struct TypeBadge: View {
   #Preview {
     ZStack {
       PaperBackground()
-      HStack(spacing: IntradaSpacing.cardCompact) {
+      VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
         TypeBadge(kind: .piece)
-        TypeBadge(kind: .exercise)
+        TypeBadgeLine(kind: .exercise, words: Text("warm-up").font(IntradaFont.secondary))
       }
     }
   }
