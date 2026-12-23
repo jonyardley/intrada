@@ -122,11 +122,14 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
 
   /// Second and third generation: the shortest screen iOS 17 runs on. The test
   /// simulator adds its own status bar to any size, so the margin is set by hand.
-  private func onSmallPhone(_ active: ActiveSessionView, text: DynamicTypeSize = .large)
-    -> UIViewController
-  {
+  private func onSmallPhone(
+    _ active: ActiveSessionView, text: DynamicTypeSize = .large, banner: String? = nil
+  ) -> UIViewController {
     host(
       FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate)
+        .safeAreaInset(edge: .top, spacing: 0) {
+          if let banner { GlobalBanner(message: banner) }
+        }
         .padding(.top, 20)
         .ignoresSafeArea()
         .background(IntradaColor.paperTop.ignoresSafeArea())
@@ -159,6 +162,21 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
 
   func testFocusPlayerFullestAtLargestText() {
     assertSnapshot(of: onSmallPhone(fullest, text: .xxxLarge), as: smallPhone)
+  }
+
+  func testFocusPlayerKeepsTheCardOnScreenUnderABanner() {
+    assertSnapshot(
+      of: onSmallPhone(fullest, text: .xxxLarge, banner: AppBanner.storageMessage), as: smallPhone)
+  }
+
+  // The usual phone keeps its 206 point ring: a banner is not a shorter screen.
+  func testFocusPlayerKeepsTheRingSizeUnderABanner() {
+    let screen = FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate)
+      .safeAreaInset(edge: .top, spacing: 0) { GlobalBanner(message: AppBanner.storageMessage) }
+    assertSnapshot(
+      of: host(screen, store: .previewActive),
+      as: .image(
+        on: .iPhone13, perceptualPrecision: 0.98, traits: .init(displayScale: 1)))
   }
 
   func testFocusPlayerLongestTitle() {

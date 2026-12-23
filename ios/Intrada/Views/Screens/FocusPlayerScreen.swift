@@ -44,7 +44,11 @@ struct FocusPlayerScreen: View {
       RadialGradient.playerPaper.ignoresSafeArea()
       if let active {
         GeometryReader { screen in
-          content(active, size: PlayerClockSize(height: screen.size.height))
+          content(
+            active,
+            size: PlayerClockSize(
+              screenHeight: screen.size.height + screen.safeAreaInsets.top
+                + screen.safeAreaInsets.bottom))
         }
         .padding(.horizontal, IntradaSpacing.card)
       }
@@ -138,9 +142,8 @@ struct FocusPlayerScreen: View {
 
   // ── One tick for every clock on the screen ──
 
-  /// Holds at `stoppedAt` or a snapshot's instant, else ticks from `start`. Anchored
-  /// there, not to `.now`, which re-phases on every body evaluation and lets the
-  /// clocks drift out of step on a screen whose brief is to sit still.
+  /// Holds at `stoppedAt` or a snapshot's instant, else ticks from `start`, not
+  /// `.now`: that re-phases on every body evaluation, so the clocks would drift apart.
   @ViewBuilder private func ticking<Clock: View>(
     from start: Date?, stoppedAt: String?, @ViewBuilder clock: @escaping (Date) -> Clock
   ) -> some View {

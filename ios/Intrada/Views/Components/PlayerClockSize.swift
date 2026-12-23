@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// The player's ring and the gaps round it, chosen by the height the phone
-/// offers, so the clock never changes size between items (#3213).
+/// The player's ring and the gaps round it, chosen by the whole screen's height,
+/// so neither an item nor a banner changes the clock's size (#3213).
 enum PlayerClockSize {
   case large, medium, small
 
-  init(height: CGFloat) {
-    self = height >= 740 ? .large : height >= 690 ? .medium : .small
+  init(screenHeight: CGFloat) {
+    self = screenHeight >= 830 ? .large : screenHeight >= 750 ? .medium : .small
   }
 
   var ring: CGFloat {

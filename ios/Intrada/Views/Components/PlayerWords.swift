@@ -57,6 +57,8 @@ struct PlayerWords<Way: View>: View {
         folded(IntradaFont.title)
       }
       ForEach([4, 3, 2, 1], id: \.self) { folded(IntradaFont.title, titleLines: $0) }
+      // A banner over the largest text on the shortest phone leaves no step room.
+      ScrollView { folded(IntradaFont.title, titleLines: 1) }
     }
     .sheet(isPresented: $reading) { PlayerNotesSheet(text: text) }
   }
