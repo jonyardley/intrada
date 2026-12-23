@@ -19,9 +19,8 @@ extension XCUIApplication {
     return element
   }
 
-  /// The control once it holds still: a tap 40 ms after a button appeared was
-  /// lost (#3268). One that cannot be tapped yet gets a longer look, then passes:
-  /// below the fold it never can, and `tap()` scrolls to it.
+  /// A tap 40 ms after a button appeared was lost (#3268). A control below the
+  /// fold never reads as hittable, but `tap()` scrolls to it.
   @MainActor
   private func settledControl(
     _ identifier: String, or fallback: XCUIElement, file: StaticString, line: UInt
