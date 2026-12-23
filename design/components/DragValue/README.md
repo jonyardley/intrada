@@ -41,7 +41,7 @@ A number dragged up or down in steps, with a faint up and down glyph saying it c
 
 - **Drag value** (`DragValue`): use for any stepped number; the caller draws the readout.
 - **Tempo** (`TempoDrag`): use for a tempo the musician corrects; the core's readout in Hanken Grotesk with tabular digits, as the metronome sets it, typed on a tap.
-- **Start pill** (the metronome in the focus player): the drag value as the metronome's start and stop button. At rest it has a 1 point `divider` border and no fill. While the metronome sounds the musician's highlighter fills it. Stopped it reads an outline play disc, the time signature, a thin divider, then the marking and tempo ("4/4 | Andante, 66"); sounding it reads a stop disc, the beat dots, a divider, then the tempo. A settings button sits beside it. The pill is only as wide as its content and animates between widths, with no animation under Reduce Motion.
+- **Start pill** (the metronome in the focus player): the drag value as the metronome's start and stop button. Stopped or sounding, it has a 1 point `divider` border and no fill, so the highlighter stays on the key being played. Stopped it reads an outline play disc, the time signature, a thin divider, then the marking and tempo ("4/4 | Andante, 66"); sounding it reads a stop disc, the beat dots, a divider, then the tempo. A settings button sits beside it. The pill is only as wide as its content and animates between widths, with no animation under Reduce Motion.
 
 ## Behaviour
 
@@ -59,7 +59,7 @@ A number dragged up or down in steps, with a faint up and down glyph saying it c
 ## Content
 
 - The caller's readout, then `arrow.up.and.down` at caption size in `inkFaintIcon`, in a capsule padded by `IntradaSpacing.cardCompact`, at least 44 points tall.
-- At rest the capsule is clear, or the caller's fill (the musician's highlighter while the metronome sounds). Dragging, it is `accent` at `IntradaOpacity.wash` with the lifted shadow.
+- At rest the capsule is clear. Dragging, it is `accent` at `IntradaOpacity.wash` with the lifted shadow.
 - `TempoDrag` shows the core's readout, "♩ = 88" or "♪ = 168" by the bar's unit, in `ink` in Hanken Grotesk at 20 points (`IntradaFont.title`) with tabular digits, set as the metronome sets its readout: "♩ =" is words, so DM Mono would space it wide.
 - The picture shows a crotchet tempo, a quaver tempo and the top of the band.
 

@@ -100,7 +100,7 @@ struct ItemFormScaffold<Sections: View>: View {
 
               FormField(
                 label: "Notes", text: $form.notes, axis: .vertical,
-                faulted: form.faults(.notes)
+                faulted: form.faults(.notes), identifier: "itemForm.notes"
               )
               .cardSurface()
               .id(FormAnchor.field(.notes))

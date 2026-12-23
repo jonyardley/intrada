@@ -135,7 +135,7 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
   }
 
   private var smallPhone: Snapshotting<UIViewController, UIImage> {
-    let traits = UITraitCollection(displayScale: 2)
+    let traits = UITraitCollection(displayScale: 1)
     return .image(
       on: ViewImageConfig(
         safeArea: .zero, size: CGSize(width: 375, height: 667), traits: traits),

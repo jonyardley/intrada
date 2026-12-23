@@ -280,8 +280,10 @@ struct FocusPlayerScreen: View {
       }
       .padding(.horizontal, 14)
       .frame(minHeight: 44)
-      .background(IntradaColor.cardFill, in: Capsule())
-      .overlay(Capsule().stroke(IntradaColor.hairline, lineWidth: 1))
+      .background(IntradaColor.cardFill, in: Capsule(style: .circular))
+      .overlay {
+        Capsule(style: .circular).strokeBorder(IntradaColor.hairline, lineWidth: 1)
+      }
       .cardShadow()
     }
     .buttonStyle(PressRebound())

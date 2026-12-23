@@ -21,8 +21,12 @@ struct PlayerKeyControl: View {
       .foregroundStyle(IntradaColor.ink)
       .padding(.horizontal, IntradaSpacing.card)
       .frame(minHeight: 44)
-      .background(highlighted ? marker : IntradaColor.cardFill, in: Capsule())
-      .overlay(Capsule().stroke(highlighted ? .clear : IntradaColor.hairline, lineWidth: 1))
+      .background(highlighted ? marker : IntradaColor.cardFill, in: Capsule(style: .circular))
+      // Circular: a continuous capsule's stroke draws a straight tick at each end.
+      .overlay {
+        Capsule(style: .circular)
+          .strokeBorder(highlighted ? .clear : IntradaColor.hairline, lineWidth: 1)
+      }
     }
     .buttonStyle(PressRebound())
     .accessibilityLabel("Key")
@@ -32,10 +36,12 @@ struct PlayerKeyControl: View {
   }
 
   private func label(namesKey: Bool, shrinks: Bool) -> some View {
-    HStack(alignment: .firstTextBaseline, spacing: IntradaSpacing.controlGap) {
-      if namesKey { Text("Key").font(IntradaFont.segment) }
-      KeyText.text(key, .title)
-        .minimumScaleFactor(shrinks ? 0.6 : 1)
+    HStack(spacing: IntradaSpacing.controlGap) {
+      HStack(alignment: .firstTextBaseline, spacing: IntradaSpacing.controlGap) {
+        if namesKey { Text("Key").font(IntradaFont.segment) }
+        KeyText.text(key, .title)
+          .minimumScaleFactor(shrinks ? 0.6 : 1)
+      }
       Image(systemName: "chevron.down").iconSize(.caption)
     }
     .lineLimit(1)

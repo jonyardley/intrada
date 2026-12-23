@@ -24,7 +24,6 @@ struct MoveOnCard: View {
           }
         }
         .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
         Spacer(minLength: 0)
         Image(systemName: "chevron.right")
           .font(IntradaFont.bodyMedium)
@@ -39,6 +38,8 @@ struct MoveOnCard: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(PressRebound())
+    // Never squeezed when the player is full: the words above give way (#3213).
+    .fixedSize(horizontal: false, vertical: true)
     .accessibilityLabel(name.map { "\(caption), \($0)" } ?? caption)
   }
 }
