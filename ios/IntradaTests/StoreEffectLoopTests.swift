@@ -109,6 +109,21 @@ final class StoreEffectLoopTests: XCTestCase {
     XCTAssertNil(store.recoverableSession)
   }
 
+  func testARefusedStartKeepsTheWaitingSession() throws {
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: "sip-\(UUID().uuidString)"))
+    let store = Store(bridge: LiveBridge(), sortDefaults: defaults)
+    store.recoverableSession = ActiveSession(
+      id: "s-waiting", entries: [], currentIndex: 0,
+      currentItemStartedAt: "2026-07-14T10:00:00Z", sessionStartedAt: "2026-07-14T10:00:00Z",
+      reflection: nil, lengthMins: nil, finishOnTime: true)
+    store.send(.session(.startBuilding))
+
+    store.startReplacingRecoverableSession(.session(.startSession(now: "2026-07-14T11:00:00Z")))
+
+    XCTAssertNotNil(store.viewModel?.error, "the core refuses an empty session")
+    XCTAssertEqual(store.recoverableSession?.id, "s-waiting")
+  }
+
   func testAppEffectIsNotResolved() {
     // Why never resolve: testRealBridgeAppEffectIsNeverResolved (#882).
     let bridge = FakeBridge()

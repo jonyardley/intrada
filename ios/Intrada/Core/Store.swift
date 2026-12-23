@@ -209,7 +209,17 @@ final class Store {
 
   func resumeRecoverableSession() {
     guard let session = recoverableSession else { return }
+    // The core resumes only from idle, so a session being built goes first.
+    if viewModel?.buildingSetlist != nil { send(.session(.cancelBuilding)) }
     send(.session(.recoverSession(session: session, now: SessionClock.nowRFC3339())))
+    if viewModel?.activeSession != nil {
+      recoverableSession = nil
+    }
+  }
+
+  /// A start the core refuses leaves the waiting session to resume (#3273).
+  func startReplacingRecoverableSession(_ start: Event) {
+    send(start)
     if viewModel?.activeSession != nil {
       recoverableSession = nil
     }

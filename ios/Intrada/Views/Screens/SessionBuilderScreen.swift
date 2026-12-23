@@ -10,6 +10,7 @@ struct SessionBuilderScreen: View {
   @Environment(Store.self) private var store
   @Environment(\.dismiss) private var dismiss
   @State private var confirmingCancel = false
+  @State private var askingToReplace = false
   // `SharedTypes`' domain `Set` (setlists) shadows `Swift.Set` here.
   @State private var collapsedGroups: Swift.Set<String> = []
   @State private var addingItems = false
@@ -215,6 +216,7 @@ struct SessionBuilderScreen: View {
     } message: {
       Text("The items you've added will be cleared.")
     }
+    .asksBeforeReplacingWaitingSession(isPresented: $askingToReplace) { startEvent }
     // Emptying the list from Edit mode would strand "Editing" with no Done
     // button (it's gated on a non-empty list).
     .onChange(of: blocks.isEmpty) { _, empty in
@@ -560,9 +562,7 @@ struct SessionBuilderScreen: View {
           state: fit.state)
         if !fit.offers.isEmpty { fitOffers(fit) }
       }
-      BrandBarButton {
-        store.send(.session(.startSession(now: SessionClock.nowRFC3339())))
-      } label: {
+      BrandBarButton(action: startOrAsk) {
         Image(systemName: "play.fill")
         Text(setlist?.startTitle ?? "Start session")
       }
@@ -601,6 +601,16 @@ struct SessionBuilderScreen: View {
   }
 
   // ── Actions ──────────────────────────────────────────────────────────
+
+  private var startEvent: Event { .session(.startSession(now: SessionClock.nowRFC3339())) }
+
+  private func startOrAsk() {
+    if store.recoverableSession != nil {
+      askingToReplace = true
+    } else {
+      store.send(startEvent)
+    }
+  }
 
   private func removeUnit(_ block: SetlistBlockView) {
     if let groupId = block.groupId {
