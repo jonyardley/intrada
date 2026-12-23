@@ -242,21 +242,18 @@ final class ComponentSnapshotTests: SnapshotTestCase {
         HStack(spacing: IntradaSpacing.section) {
           KeyRing(
             fills: [0.35, 0, 0], current: 0, keyName: "C major", countLabel: "Key 1 of 3",
-            elapsed: 70,
-            share: 200)
-          KeyRing(
-            fills: [1, 0.58, 0, 0, 0], current: 1, keyName: "G major", countLabel: "Key 2 of 5",
-            elapsed: 70,
-            share: 120)
-        }
-        HStack(spacing: IntradaSpacing.section) {
-          KeyRing(
-            fills: [1, 1, 0], current: 1, keyName: "G major", countLabel: "Key 2 of 3",
-            elapsed: 330,
-            share: 200)
+            elapsed: 70, planned: 200)
           KeyRing(
             fills: [1, 1, 1, 1, 0.5, 0, 0, 0, 0, 0, 0, 0, 0], current: 4, keyName: "E major",
-            countLabel: "Key 5 of 13", elapsed: 30, share: 60)
+            countLabel: "Key 5 of 13", elapsed: 30, planned: 60)
+        }
+        HStack(spacing: IntradaSpacing.section) {
+          KeyRing(elapsed: 252, planned: 480)
+          KeyRing(elapsed: 252, planned: nil)
+        }
+        HStack(spacing: IntradaSpacing.section) {
+          KeyRing(size: .medium, elapsed: 740, planned: 480, overMinutes: 4)
+          KeyRing(size: .small, elapsed: 740, planned: 480, overMinutes: 4)
         }
       }
       .padding(IntradaSpacing.section)
@@ -264,18 +261,32 @@ final class ComponentSnapshotTests: SnapshotTestCase {
     assertFitted(rings, width: 520)
   }
 
+  // Past an hour on the smallest phone, where the time comes closest to the arcs.
   func testKeyRingLargeText() {
     let ring = ZStack {
       PaperBackground()
       KeyRing(
-        fills: [1, 1, 0], current: 1, keyName: "B\u{266d} harmonic minor",
+        size: .small, fills: [1, 1, 0], current: 1, keyName: "B\u{266d} harmonic minor",
         countLabel: "Key 10 of 12",
-        elapsed: 3_661, share: 3_600
+        elapsed: 3_661, planned: 3_600
       )
       .padding(IntradaSpacing.section)
     }
     .dynamicTypeSize(.xxxLarge)
     assertFitted(ring, width: 260)
+  }
+
+  func testPlayerKeyControl() {
+    let controls = ZStack {
+      PaperBackground()
+      VStack(spacing: IntradaSpacing.section) {
+        PlayerKeyControl(key: "C major", highlighted: true) {}
+        PlayerKeyControl(key: "B\u{266d} major", highlighted: true) {}.marker(.sky)
+        PlayerKeyControl(key: "C major", highlighted: false) {}
+      }
+      .padding(IntradaSpacing.section)
+    }
+    assertFitted(controls)
   }
 
   func testMoveOnCard() {

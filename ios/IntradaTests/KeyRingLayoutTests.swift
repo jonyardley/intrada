@@ -38,25 +38,11 @@ struct KeyRingLayoutTests {
     #expect(!KeyRingLayout.stripSplits(keyCount: 3, itemCount: 1, width: 21))
   }
 
-  @Test func theLineBelowSitsTheGapFromTheDigitsBottomEdge() {
-    let timer = KeyRingLayout.digitHeight(
-      font: IntradaFont.Hanken.semibold, size: KeyRingLayout.timerSize)
-    let line = KeyRingLayout.digitHeight(
-      font: IntradaFont.Hanken.regular, size: KeyRingLayout.lineSize)
-    let offset = KeyRingLayout.slotOffset(timerDigits: timer, lineDigits: line)
-    let lineTop = offset - line / 2
-    #expect(abs(lineTop - (timer / 2 + KeyRingLayout.centreGap)) < 0.001)
-  }
-
   @Test func aSlotAboveIsTheSameDistanceAsTheSlotBelow() {
     let offset = KeyRingLayout.slotOffset(timerDigits: 34, lineDigits: 10, gap: 12)
     #expect(offset == 34)
     let bottomAbove: CGFloat = -offset + 5
     #expect(bottomAbove == -29)
-  }
-
-  @Test func theGapIsTwentyOnePoints() {
-    #expect(KeyRingLayout.centreGap == 21)
   }
 
   @Test func aDigitsInkMiddleIsAboveItsBaselineByAboutHalfItsHeight() {
@@ -68,5 +54,12 @@ struct KeyRingLayoutTests {
   @Test func theDigitHeightIsRealFontMetrics() {
     let height = KeyRingLayout.digitHeight(font: IntradaFont.Hanken.semibold, size: 48)
     #expect(height > 30 && height < 40)
+  }
+
+  @MainActor @Test func theSpokenTimeSaysHowFarOverInFull() {
+    #expect(
+      KeyRing(elapsed: 740, planned: 480, overMinutes: 4).spokenValue
+        == "12:20 of 08:00, 4 minutes over")
+    #expect(KeyRing(elapsed: 252, planned: nil).spokenValue == "04:12")
   }
 }

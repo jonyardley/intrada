@@ -88,7 +88,7 @@ final class SessionClockTests: XCTestCase {
     let reading = SessionReading.remaining(1800)
     XCTAssertEqual(reading.display, "30:00")
     XCTAssertEqual(reading.spokenLabel, "Session time left")
-    XCTAssertEqual(SessionReading.caption, "Session time")
+    XCTAssertEqual(SessionReading.caption, "Session")
   }
 
   func testWithNoLengthTheClockCountsUpAsBefore() {

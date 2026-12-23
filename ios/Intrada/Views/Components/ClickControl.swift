@@ -28,7 +28,6 @@ struct ClickControl: View {
   let onSettings: () -> Void
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @Environment(\.marker) private var marker
   @ScaledMetric(relativeTo: .caption) private var dividerHeight: CGFloat = 16
   @ScaledMetric(relativeTo: .body) private var disc: CGFloat = 28
   private let initiallyDragging: Bool
@@ -91,8 +90,7 @@ struct ClickControl: View {
       value: bpm, step: step, range: band, tap: .action(onToggle),
       accessibilityLabel: isRunning ? "Stop the metronome" : "Start the metronome",
       accessibilityValue: spokenValue, accessibilityIdentifier: "click.toggle",
-      restingFill: isRunning ? marker : .clear,
-      restingBorder: isRunning ? .clear : IntradaColor.divider,
+      restingBorder: IntradaColor.divider,
       showsGlyph: !unavailable,
       commitInterval: Self.commitInterval, initiallyDragging: initiallyDragging,
       onAdjust: onStep, onChange: onDragChange

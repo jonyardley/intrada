@@ -28,8 +28,8 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
         store: Store(bridge: PreviewBridge(activeSession: active))), as: config)
   }
 
-  // Nine minutes into a five minute plan: only "4 min over" under the strip (#3011).
-  func testFocusPlayerShowsTheTimeOverUnderTheStrip() {
+  // Nine minutes into a five minute plan: "4 min over" in the ring, below the time (#3213).
+  func testFocusPlayerShowsTheTimeOverInTheRing() {
     assertSnapshot(
       of: host(
         FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate),
@@ -55,8 +55,8 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
       as: config)
   }
 
-  // C 4:12 into a 5:00 share: its part of the strip fills, the count sits under
-  // the chip and the card under pause names G (#3010).
+  // C 4:12 into a 5:00 share: its part of the strip fills, the count sits in
+  // the ring and the card under pause names G (#3010).
   func testFocusPlayerKeyShares() {
     assertSnapshot(
       of: host(
@@ -117,6 +117,125 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
         store: Store(bridge: PreviewBridge(activeSession: .previewActiveAway))),
       as: config)
   }
+
+  // ── The words fold and the clock stays (#3213) ──
+
+  /// Second and third generation: the shortest screen iOS 17 runs on. The test
+  /// simulator adds its own status bar to any size, so the margin is set by hand.
+  private func onSmallPhone(
+    _ active: ActiveSessionView, text: DynamicTypeSize = .large, banner: String? = nil
+  ) -> UIViewController {
+    host(
+      FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate)
+        .safeAreaInset(edge: .top, spacing: 0) {
+          if let banner { GlobalBanner(message: banner) }
+        }
+        .padding(.top, 20)
+        .ignoresSafeArea()
+        .background(IntradaColor.paperTop.ignoresSafeArea())
+        .dynamicTypeSize(text),
+      store: Store(bridge: PreviewBridge(activeSession: active)))
+  }
+
+  private var smallPhone: Snapshotting<UIViewController, UIImage> {
+    let traits = UITraitCollection(displayScale: 1)
+    return .image(
+      on: ViewImageConfig(
+        safeArea: .zero, size: CGSize(width: 375, height: 667), traits: traits),
+      perceptualPrecision: 0.98, traits: traits)
+  }
+
+  private var fullest: ActiveSessionView {
+    var active = ActiveSessionView.previewActiveKeyShares
+    active.currentItemTitle = "Enclosures through ii V i in descending thirds"
+    active.currentRelatedPieceTitle = "Autumn Leaves"
+    active.currentItemIntention = "Even swing, no accents on the enclosure"
+    active.currentItemNotes =
+      "Keep the left hand light. Leave the pedal out until the last four bars."
+    active.record.awayOffer = ActiveSessionView.previewActiveAway.record.awayOffer
+    return active
+  }
+
+  func testFocusPlayerFullestOnTheSmallestPhone() {
+    assertSnapshot(of: onSmallPhone(fullest), as: smallPhone)
+  }
+
+  func testFocusPlayerFullestAtLargestText() {
+    assertSnapshot(of: onSmallPhone(fullest, text: .xxxLarge), as: smallPhone)
+  }
+
+  func testFocusPlayerKeepsTheCardOnScreenUnderABanner() {
+    assertSnapshot(
+      of: onSmallPhone(fullest, text: .xxxLarge, banner: AppBanner.storageMessage), as: smallPhone)
+  }
+
+  // The usual phone keeps its 206 point ring: a banner is not a shorter screen.
+  func testFocusPlayerKeepsTheRingSizeUnderABanner() {
+    let screen = FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate)
+      .safeAreaInset(edge: .top, spacing: 0) { GlobalBanner(message: AppBanner.storageMessage) }
+    assertSnapshot(
+      of: host(screen, store: .previewActive),
+      as: .image(
+        on: .iPhone13, perceptualPrecision: 0.98, traits: .init(displayScale: 1)))
+  }
+
+  func testFocusPlayerLongestTitle() {
+    var active = ActiveSessionView.previewActiveKeyShares
+    active.currentItemTitle = String(
+      String(repeating: "Enclosures through ii V i in descending thirds ", count: 11).prefix(500))
+    assertSnapshot(of: onSmallPhone(active), as: smallPhone)
+  }
+
+  func testPlayerNotesSheet() {
+    assertSnapshot(of: host(PlayerNotesSheet(text: PlayerItemText(fullest))), as: config)
+  }
+
+  func testTheHighlightLeavesTheKeyForTheCardWhenItsTimeIsUp() throws {
+    XCTAssertEqual(try highlighted(.previewActiveKeyShares), .init(key: true, card: false))
+    XCTAssertEqual(try highlighted(.previewActiveKeyShareUsed), .init(key: false, card: true))
+  }
+
+  private struct Highlight: Equatable {
+    let key: Bool
+    let card: Bool
+  }
+
+  /// Whether the highlighter fills anything above the ring, and anything below pause.
+  private func highlighted(_ active: ActiveSessionView) throws -> Highlight {
+    let screen = host(
+      FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate),
+      store: Store(bridge: PreviewBridge(activeSession: active)))
+    var image = UIImage()
+    config.snapshot(screen).run { image = $0 }
+    let height = image.size.height
+    return Highlight(
+      key: try markerPixels(in: image, from: 0, to: height * 0.45) > 1_000,
+      card: try markerPixels(in: image, from: height * 0.8, to: height) > 1_000)
+  }
+
+  private func markerPixels(in image: UIImage, from top: CGFloat, to bottom: CGFloat) throws -> Int
+  {
+    let width = Int(image.size.width)
+    let height = Int(bottom - top)
+    var pixels = [UInt8](repeating: 0, count: width * height * 4)
+    let context = try XCTUnwrap(
+      CGContext(
+        data: &pixels, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+        space: XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB)),
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+    UIGraphicsPushContext(context)
+    context.translateBy(x: 0, y: CGFloat(height))
+    context.scaleBy(x: 1, y: -1)
+    image.draw(at: CGPoint(x: 0, y: -top))
+    UIGraphicsPopContext()
+    let marker = (UIColor(IntradaColor.marker).cgColor.components ?? []).prefix(3)
+      .map { Int(($0 * 255).rounded()) }
+    return stride(from: 0, to: pixels.count, by: 4).filter { at in
+      (0..<3).allSatisfy { abs(Int(pixels[at + $0]) - marker[$0]) <= 2 }
+    }.count
+  }
+
+  // ── The metronome ──
 
   private func clickPill(
     bpm: Int, metre: Metre = Metre(beats: 4, unit: 4, groups: nil),
@@ -249,9 +368,8 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
   // player's radial gradient (snapshot hygiene).
   private func orientationBand(_ session: SessionReading) -> some View {
     SessionOrientationBand(
-      session: session, positionLabel: "Item 3 of 5",
-      types: [.exercise, .exercise, .exercise, .piece, .exercise], filled: 3,
-      menu: { Image(systemName: "ellipsis").frame(width: 28, height: 28) }
+      session: session, item: 12, types: (1...14).map { $0 == 4 ? .piece : .exercise },
+      menu: { Image(systemName: "ellipsis").frame(width: 44, height: 44, alignment: .trailing) }
     )
     .frame(width: 342)
     .padding(IntradaSpacing.card)
@@ -277,8 +395,7 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
     assertSnapshot(of: orientationBand(.remaining(-135)), as: .image(precision: 0.99))
   }
 
-  // The largest allowed text on the pinned iPhone 13 width, with the widest
-  // caption: the clock keeps its size where it fits and the label stays centred and whole.
+  // The largest allowed text with the widest position: both numbers stay whole.
   func testOrientationBandAtLargestText() {
     assertSnapshot(
       of: orientationBand(.elapsed(3732)).dynamicTypeSize(.xxxLarge),

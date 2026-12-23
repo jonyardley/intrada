@@ -225,7 +225,8 @@ reverses T14. Metre and pattern stay one or two layers down. The pass counter
 it made resident went with #2791.
 
 - **Screen budget.** The session timer sits in the top band as orientation,
-  labelled apart from the item timer.
+  labelled apart from the item timer. The item's clock leads the screen and
+  keeps its size and place; the words above it fold to make room (#3213).
 - **A pattern never divides the tempo.** The grid keeps its rate; the pattern
   gates which beats sound.
 - **The row never implies every beat.** Pattern dots, filled and hollow, never
@@ -291,7 +292,8 @@ retired.
 
 - **Interactive colour on paper is ink.** The marker is a fill, with ink on it
   (11.3:1), on primary buttons, the hero's start button, the swipe under
-  page titles and the sounding beats in the metronome settings (T44). The hero and celebration toast are dark ink with the marker as
+  page titles, the sounding beats in the metronome settings (T44) and the key
+  being played (T39). The hero and celebration toast are dark ink with the marker as
   accent.
 - Type colours are duller than the marker, so a badge never reads as a button.
   A check or outline stays ink for both kinds, because a pastel border on white
@@ -342,8 +344,11 @@ fill with no seam.
   "· 3" and Edit at the trailing edge.
 - **A field label** (replaced by T35) is quieter than its value.
 - **A tag** is a pill, and the piece or exercise badge is the first pill in
-  the same row, tinted by type. The badge is a pill wherever it appears, the
-  player included: one shape means "what kind of thing this is".
+  the same row, tinted by type. The badge is a pill wherever it appears: one
+  shape means "what kind of thing this is".
+
+**Amended 2026-12-22 (#3213):** the player shows the type as a word under the
+title, "Exercise, for Autumn Leaves", so the clock and the key lead.
 
 ### T30: The banner has two tones, and grey means it worked
 
@@ -489,6 +494,10 @@ move on card (`MoveOnCard`) is boxed so it reads as something to tap, and once
 a key's share is up it takes the highlighter fill with ink on it. This adds
 the move on card to the places T24 lets the marker fill.
 
+**Amended 2026-12-22 (#3213):** the key being played (`PlayerKeyControl`) takes
+the highlighter fill until its time is up, then the move on card takes it, so
+one thing on the player is bright at a time.
+
 **Amended 2026-12-13 (#3212):** a stepper that sets something for the whole screen, such as the session length on Practice, sits on the paper on one line with its label.
 
 ### T40: A score left unchanged keeps last time's, taken as agreement
@@ -575,8 +584,8 @@ pill, and names an exception to T4.
   The slower and faster buttons are removed.
 - **T19's beat row folds into the pill.** Stopped, the pill reads an outline
   play disc, the time signature, a thin divider, then the marking and tempo.
-  Sounding, it reads a stop disc, the beat dots, a divider and the tempo, filled
-  with the musician's highlighter. The row keeps one height, so starting the
+  Sounding, it reads a stop disc, the beat dots, a divider and the tempo, with the
+  same outline and no fill (amended by #3213). The row keeps one height, so starting the
   click moves nothing below it (closes #1737). Past six beats the dots become
   one per group; a marking too long for the line ends in an ellipsis and the
   tempo number always shows.

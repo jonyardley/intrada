@@ -22,17 +22,17 @@ Says whether an item is a piece or an exercise, at a glance, with a glyph, a wor
 ## When to use
 
 - At the top of an item's own page, as the first pill in the row of tags.
-- On the player, above the title of what is playing.
 
 ## When not to use
 
 - In a list row: library cards carry the type as the kind bar down their edge, so a badge would say it twice.
+- On the player: the type is a plain word under the title (T29).
 - A musician's own tag: use `TagChip`.
 - Any control: the badge is never pressed. Its tints are kept duller than the highlighter so it never reads as a button (T24 in [the design principles](../../../docs/design-principles.md)).
 
 ## Variants
 
-Two, one per kind. There is no size or style option. It is a pill wherever it appears, the player included (T29).
+Two, one per kind. There is no size or style option. It is a pill wherever it appears (T29).
 
 ## Behaviour
 
