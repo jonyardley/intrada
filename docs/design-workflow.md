@@ -112,8 +112,8 @@ same PR, before any screen uses it, with its usage note in
    `tokens.css`; `just check` fails when they are stale.
 3. **Snapshots.** Even a small shift fails every snapshot that shows the
    colour: a slightly deeper `danger` failed 6 on iPhone (#2772). Run `just
-   ios-test`, re-record each failing class with `just ios-snapshots-record
-   <Class>`, then look at each new picture.
+   ios-test`, re-record the failing classes together with `just
+   ios-snapshots-record <Class>...`, then look at each new picture.
 4. **`just check`.**
 
 ## Explorations

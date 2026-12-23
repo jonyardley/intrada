@@ -146,7 +146,7 @@ for s in idle held reran released empty; do mkdir "$tmp/$s"; done
 
 echo "$old" >"$tmp/idle/marker"
 XCRUN_LOG="$tmp/idle/xcrun" IOS_SIM_LOCK_DIR="$tmp/idle/lock" IOS_SIM_LOCK_TIMEOUT=30 \
-  IOS_SIM_IDLE_SHUTDOWN_SECONDS=3 bash "$timer" "$udid" "$tmp/idle/marker" &
+  IOS_SIM_IDLE_SHUTDOWN_SECONDS=3 bash "$timer" "$udid $udid-2" "$tmp/idle/marker" &
 idle_timer=$!
 
 echo "$old" >"$tmp/held/marker"
@@ -193,8 +193,9 @@ rm -rf "$tmp/held/lock"
 for t in $idle_timer $held_timer $reran_timer $released_timer $empty_timer; do wait_for_exit "$t"; done
 
 expect "an idle sim with the lock free shuts down" true test -n "$(shutdown_time "$tmp/idle/xcrun")"
+expect "a run's extra sims shut down with it" true grep -q "simctl shutdown $udid-2" "$tmp/idle/xcrun"
 expect "the idle shutdown names itself as the lock holder while it shuts down" true \
-  grep -q "^idle shutdown of $udid in .* (pid [0-9]*)$" "$tmp/idle/xcrun.holder"
+  grep -q "^idle shutdown of $udid $udid-2 in .* (pid [0-9]*)$" "$tmp/idle/xcrun.holder"
 expect "the idle shutdown releases the lock it took" false test -d "$tmp/idle/lock"
 expect "an idle sim waits while another run holds the lock" true \
   test "$(shutdown_time "$tmp/held/xcrun")" -ge "$released_at"

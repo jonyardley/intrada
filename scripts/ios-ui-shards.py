@@ -11,6 +11,11 @@ those durations from a result bundle for the next run.
     ios-ui-shards.py record BUNDLE SECONDS_FILE
         Adds each test's duration in BUNDLE to SECONDS_FILE and prints them,
         longest first.
+    ios-ui-shards.py once BUNDLE...
+        Fails, naming them, when a test ran on more than one simulator.
+    ios-ui-shards.py matched BUNDLE FLAG...
+        Fails, naming them, when an `-only-testing:` flag matched no test: a run
+        of several names passes on the ones that did match.
 
 xcodebuild's own clones took 60 to 86s to run their first test and one of six
 never started, so the CI gate runs one xcodebuild per booted simulator instead
@@ -79,15 +84,15 @@ def tests_to_deal(listing):
     return list(dict.fromkeys(test for test in enabled(listing) if "/" in test))
 
 
-def durations(tests):
-    """Seconds per Target/Class/test, from `xcresulttool get test-results tests`."""
+def cases(tests):
+    """Seconds, or None, per Target/Class/test in a bundle's tests."""
     found = {}
 
     def walk(node):
         if node.get("nodeType") == "Test Case":
             parts = node.get("nodeIdentifierURL", "").split("/")
-            if len(parts) >= 6 and node.get("durationInSeconds") is not None:
-                found["/".join(parts[4:])] = node["durationInSeconds"]
+            if len(parts) >= 6:
+                found["/".join(parts[4:])] = node.get("durationInSeconds")
             return
         for child in node.get("children", []):
             walk(child)
@@ -97,8 +102,8 @@ def durations(tests):
     return found
 
 
-def record(bundle, path):
-    tests = json.loads(
+def read_bundle(bundle):
+    return json.loads(
         subprocess.run(
             ["xcrun", "xcresulttool", "get", "test-results", "tests", "--path", bundle],
             check=True,
@@ -106,7 +111,23 @@ def record(bundle, path):
             text=True,
         ).stdout
     )
-    measured = durations(tests)
+
+
+def ran_twice(bundles):
+    ran = [test for bundle in bundles for test in cases(read_bundle(bundle))]
+    return sorted({test for test in ran if ran.count(test) > 1})
+
+
+def unmatched(bundle, flags):
+    names = [f.partition(":")[2] for f in flags if f.startswith("-only-testing:")]
+    if not names:
+        return []
+    ran = [test.removesuffix("()") + "/" for test in cases(read_bundle(bundle))]
+    return [n for n in names if not any(t.startswith(n.removesuffix("()") + "/") for t in ran)]
+
+
+def record(bundle, path):
+    measured = {t: s for t, s in cases(read_bundle(bundle)).items() if s is not None}
     for name, taken in sorted(measured.items(), key=lambda item: (-item[1], item[0])):
         print(f"  {taken:6.1f}s  {name}")
     seconds = read_seconds(path)
@@ -114,6 +135,12 @@ def record(bundle, path):
     with open(path, "w") as f:
         for name in sorted(seconds):
             f.write(f"{name}\t{seconds[name]:.1f}\n")
+
+
+def complain(names, why):
+    for name in names:
+        print(f"✗ {name} {why}", file=sys.stderr)
+    return 1 if names else 0
 
 
 def main(argv):
@@ -134,6 +161,10 @@ def main(argv):
     if len(argv) == 4 and argv[1] == "record":
         record(argv[2], argv[3])
         return 0
+    if len(argv) >= 2 and argv[1] == "once":
+        return complain(ran_twice(argv[2:]), "ran on more than one simulator")
+    if len(argv) >= 3 and argv[1] == "matched":
+        return complain(unmatched(argv[2], argv[3:]), "matched no test")
     print(__doc__, file=sys.stderr)
     return 2
 

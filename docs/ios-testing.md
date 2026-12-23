@@ -12,13 +12,14 @@ The `just` recipes build, run, screenshot and test (`just --list`, iOS group),
 regenerating bindings when the core changed.
 
 - `just ios-test`: the fast tier, unit and snapshot; the check before pushing.
-- `just ios-test-class <Class>`: one unit or snapshot class, or a Swift Testing
-  suite by its type name, for checking a change in seconds; a name that
-  matches nothing fails.
-- `just ios-test-ui-class <Class>`: one UI class, what `/intrada-ship` runs for each
-  class the diff touches.
-- `just ios-test-full`: every XCUITest, about five minutes; not in `/intrada-ship`,
-  since CI runs them on every PR (#2114).
+- `just ios-test-class <Class>...`: one or more unit or snapshot classes, or
+  Swift Testing suites by type name, for checking a change in seconds; a name
+  that matches nothing fails.
+- `just ios-test-ui-class <Class>...`: one or more UI classes, shared across up
+  to three simulators. Name them all in one command (#3268); which ones to run,
+  and when, is in the `intrada-shipping` skill.
+- `just ios-test-full`: every XCUITest on three simulators, about four minutes;
+  not in `/intrada-ship`, since CI runs them on every PR (#2114).
 
 One simulator per session, for both routes below: two sessions on one simulator
 replace each other's app.
@@ -116,9 +117,10 @@ In T3 Code, launch with the device tool's `open com.intrada.native --relaunch
 
 References live in `ios/IntradaTests/__Snapshots__/**`, recorded on
 **iPhone 16 / iOS 26.5** to match CI (see `.claude/rules/ios-quality.md`).
-`just ios-snapshots-record <filter>` re-records, optimises and checks. Re-record
-after any intentional UI change; delete a test and you delete its PNG, since
-orphans fail CI. Optimise before committing or **Snapshot Hygiene** fails.
+`just ios-snapshots-record <filter>...` re-records, optimises and checks; name
+every class in one command. Re-record after any intentional UI change; delete a
+test and you delete its PNG, since orphans fail CI. Optimise before committing
+or **Snapshot Hygiene** fails.
 
 - **Find every reference by search before deleting any.** Grep every snapshot
   test file for each changed view, split views included: deleting classes by
@@ -138,6 +140,12 @@ before judging it confirms the screen shows the branch's change, rerunning
 `just ios-run` once if it shows main's, because sessions share the simulator.
 Use a UI test, not a snapshot, to prove an
 interaction works: a snapshot cannot catch a gesture that never fired.
+
+- **`waitForExistence` is ours here.** Apple's pauses about a second before its
+  first look; `WaitForElement.swift` replaces it in this target with one that
+  looks at once (#3268).
+- **Tap through `control`**, which waits for the button to hold still. A tap 40 ms after a button appeared was lost.
+- **Start from `openEmptyBuilder`** when a test needs an empty session.
 
 ## Host gotchas (these eat hours)
 

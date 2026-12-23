@@ -114,5 +114,21 @@ expect "the log names each measured test's seconds, longest first" \
 FIXTURE="$tmp/tests.json" python3 "$script" record bundle "$tmp/fresh.tsv" >/dev/null
 expect "the first run writes the file" "3" "$(wc -l <"$tmp/fresh.tsv" | tr -d ' ')"
 
+says() {
+  FIXTURE="$tmp/tests.json" python3 "$script" "$@" 2>&1 && echo ok
+}
+ui=-only-testing:IntradaUITests
+expect "every name that ran is matched: a class, a method, a Swift test" "ok" \
+  "$(says matched bundle "$ui/GammaUITests" "$ui/AlphaUITests/testOne" "$ui/scales()")"
+expect "a wrong name among good ones is refused by name" \
+  "✗ IntradaUITests/Alpha matched no test" \
+  "$(says matched bundle "$ui/AlphaUITests" "$ui/Alpha")"
+expect "a run with no names has nothing to match" "ok" \
+  "$(says matched bundle -skip-testing:IntradaTests)"
+expect "tests on one simulator each are accepted" "ok" "$(says once bundle)"
+expect "a test two simulators both ran is refused" \
+  "✗ IntradaUITests/AlphaUITests/testOne ran on more than one simulator" \
+  "$(says once bundle bundle | head -1)"
+
 echo "ios-ui-shards-test: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

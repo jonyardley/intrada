@@ -50,7 +50,7 @@ and the only UI quality gate on the free tier. Keep the suite lean:
 - **Snapshot load-bearing states, not the cross-product.** Prefer
   component-level (`sizeThatFits`) or structural snapshots where the assertion
   is not pixel-perfect.
-- **Re-record with `just ios-snapshots-record <filter>`**, never by hand: it
+- **Re-record with `just ios-snapshots-record <filter>...`**, never by hand: it
   records (recording is fail-then-pass by design), optimises and re-checks
   hygiene. Recorded another way? Run
   `just ios-snapshots-optimize` before committing, or CI's Snapshot Hygiene job

@@ -11,7 +11,7 @@
 #
 # A second caller WAITS rather than refusing outright, since the wait is
 # short relative to the cost of an aborted gate and a manual restart (#1622).
-# A full tier holds the lock for about five minutes since #1480, so the
+# A full tier holds the lock for about four minutes since #3268, so the
 # default timeout leaves room for two queued runs. `mkdir` is the lock
 # primitive (atomic on every filesystem this
 # runs on) rather than `flock`, which macOS does not ship.
