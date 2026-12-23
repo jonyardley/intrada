@@ -22,19 +22,19 @@ A short label in a small rounded pill: a tag on an item, or a word that marks a 
 ## When to use
 
 - A musician's own tags: on a library card, the piece header, a planned item in the builder.
-- A short fact about a row that is not a control: the plan tags on a builder row.
+- A short fact about a row that is not a control: the plan tags on a builder row, "12 keys" on a library card, "Already added" on a suggestion.
 - The tags field on the add and edit forms, where each chip removes itself when tapped.
 
 ## When not to use
 
-- Piece or exercise: use `TypeBadge`, which carries the type's colour and glyph (T3, T29 in [the design principles](../../../docs/design-principles.md)).
+- Piece or exercise: use `TypeBadge`, which carries the word on a swipe of the highlighter (T3, T29 in [the design principles](../../../docs/design-principles.md)).
 - Choosing one of a few options: use `SegmentedPills`.
 - A count or status word made by hand: use this component, not a copy. The iPhone copies move onto it in #2608.
 
 ## Variants
 
 - **Sunken** (the default): use for a chip inside a card.
-- **Outlined** (`style: .outlined`): use for a chip on bare paper, where it needs its own edge.
+- **Outlined** (`style: .outlined`): use for a chip on bare paper or a sunken row, such as "Group" on a builder block, where it needs its own edge.
 - **Removable** (`onRemove`): use where the musician edits the tags.
 
 A library card shows at most three chips and a sunken "+N" chip for the rest (`TagPills`). The session builder passes `showAllUpTo: 4`, so a row with four tags or fewer shows them all and a longer one caps at three, which keeps a card with every key picked short. The row wraps onto a second line when a long name needs it.

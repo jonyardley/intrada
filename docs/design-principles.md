@@ -13,8 +13,8 @@
 
 - **Paper, ink and one marker**: the highlighter is the only bright colour,
   interactive colour on paper is ink (T24, T27).
-- **Type is colour-coded**: blue-grey Piece, sand Exercise, never colour alone
-  (T3).
+- **Type is a word on the highlighter**: full strength for a piece, paler for
+  an exercise, always with the word (T3, T29).
 - **Warmth bias in semantics**: brick red danger, olive green success.
 - **Grotesk for words, mono for figures; five sizes, no capitals** (T35).
 - **Reuse before creating; extend, don't clone.** Hand-rolled copies of a
@@ -85,8 +85,8 @@ The default live-session screen stays bare. Config is reachable, not resident.
 ### T3: Decode-by-colour vs accessibility
 
 **DECIDED (revisit) 2026-05-31.** **Colour is always an accelerator, never the
-sole carrier of meaning.** Every type signal also carries a shape or text cue
-(dot, badge text, icon); `TypeBadge` meets this (T29).
+sole carrier of meaning.** Every type signal also carries a shape or text cue;
+`TypeBadge` is the word itself (T29).
 
 ### T4: Direct manipulation
 
@@ -102,7 +102,8 @@ Audit: #761.
 
 **DECIDED 2026-05-31.** Chrome earns its space on navigation and structural
 surfaces. On content surfaces every element serves recognition, hierarchy or
-navigation; the type bars stay because they encode type. Ornament only: cut it.
+navigation. The type bars went on 2026-12-23 (#3201): a word says the type
+better. Ornament only: cut it.
 
 ### T6 — Reversible-by-default vs today's confirm sheets
 
@@ -292,10 +293,11 @@ retired.
 
 - **Interactive colour on paper is ink.** The marker is a fill, with ink on it
   (11.3:1), on primary buttons, the hero's start button, the swipe under
-  page titles, the sounding beats in the metronome settings (T44) and the key
-  being played (T39). The hero and celebration toast are dark ink with the marker as
+  page titles, the small swipe behind the type badge's word (T29), the sounding
+  beats in the metronome settings (T44) and the key being played (T39). The hero and celebration toast are dark ink with the marker as
   accent.
-- Type colours are duller than the marker, so a badge never reads as a button.
+- The type badge never reads as a button, because it is a half height swipe
+  behind a word, with no outline, fill or icon (amended 2026-12-23, #3201).
   A check or outline stays ink for both kinds, because a pastel border on white
   misses the 3:1 WCAG sets for a control.
 - The player stays light for now; a dark focus screen is #1679, and choosing
@@ -336,19 +338,23 @@ pill. The round "+" that adds to a page and the Practice profile badge stay
 beside the large title as our own drawing. The bar is an opaque `paperTop`
 fill with no seam.
 
-### T29: Section, field and tag each have one look; the type badge is a tag
+### T29: Section, field and tag each have one look; the type badge is a word on a swipe
 
 **DECIDED 2026-09-15 (#1876); looks amended by T35.** Three label kinds:
 
 - **A section** (replaced by T35) is named inside its card, with a count as
   "· 3" and Edit at the trailing edge.
 - **A field label** (replaced by T35) is quieter than its value.
-- **A tag** is a pill, and the piece or exercise badge is the first pill in
-  the same row, tinted by type. The badge is a pill wherever it appears: one
-  shape means "what kind of thing this is".
+- **A tag** is a pill. The piece or exercise badge is a word on a swipe of the
+  highlighter, first in the row of tags.
 
 **Amended 2026-12-22 (#3213):** the player shows the type as a word under the
 title, "Exercise, for Autumn Leaves", so the clock and the key lead.
+
+**Amended 2026-12-23 (#3201), decided by the owner:** the badge was a tinted pill
+with an icon. It is now the word on the highlighter swipe, full for a piece and
+60% for an exercise, and it replaces the coloured stripe on every row that can
+be either. A list of exercises only carries no badge.
 
 ### T30: The banner has two tones, and grey means it worked
 
@@ -607,3 +613,14 @@ on butter). A silent beat stays a card fill with a hairline outline.
   fill with ink on it, never text or an outline.
 - The highlighter marks what is on, so the circles read as selected at a glance
   without the weight of ink. The stepper beside them is untouched.
+
+### T45: One tick for every choice in a list
+
+**DECIDED 2026-12-23 (#3201), by the owner.** A chosen row shows a filled ink
+circle with a tick; a row not chosen shows an empty circle, never a plus or
+nothing at all (`TickMark`).
+
+- The circle sits on the left in a plain list, and on the right of a row that
+  shows a piece or an exercise.
+- The tick on a highlighter swatch, the Start here progress ticks and the
+  system tick in the Library's filter menu are left as they are.

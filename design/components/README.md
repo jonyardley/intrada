@@ -48,6 +48,7 @@ not exist. Rows without a link are still to be written.
 | [FieldLabel](FieldLabel/README.md) | A field's label, in secondary ink | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testFieldLabel.1.png" width="120" alt="FieldLabel"> |
 | [SwitchRow](SwitchRow/README.md) | A setting turned on or off, inside a card | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testSwitchRow.1.png" width="120" alt="SwitchRow"> |
 | [TabBar](TabBar/README.md) | The four tabs along the bottom of the app | <img src="../../ios/IntradaTests/__Snapshots__/RootShellSnapshotTests/testRootShell.1.png" width="120" alt="TabBar"> |
+| [TickRow](TickRow/README.md) | A choice in a list, ticked or not | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testTickRow.1.png" width="120" alt="TickRow"> |
 | [ScoreSelector](ScoreSelector/README.md) | Giving a whole session its mark on the summary | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testScoreSelector.1.png" width="120" alt="ScoreSelector"> |
 | [ScoreStepper](ScoreStepper/README.md) | Nudging a key's score from last time, or the session length, with minus and plus | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testScoreStepper.1.png" width="120" alt="ScoreStepper"> |
 | [DragValue](DragValue/README.md) | Setting a tempo or other number by dragging it up or down | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testTempoDrag.1.png" width="120" alt="DragValue"> |
