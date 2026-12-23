@@ -98,6 +98,47 @@ final class SessionRecoveryUITests: XCTestCase {
       "the discarded session does not come back on the next launch")
   }
 
+  func testStartAsksBeforeReplacingAnInterruptedSession() {
+    let interruptedTitle = interruptOneItemSession()
+    let app = relaunchWithOneNewPiece()
+
+    app.control("practice.plan.change", spoken: "Change today's plan", timeout: 10).tap()
+    app.control("builder.start", spoken: "Start session", timeout: 10).tap()
+    let question = app.alerts["Start a new session?"]
+    XCTAssertTrue(question.waitForExistence(timeout: 5), "Start asks while a session waits")
+    question.buttons["Cancel"].tap()
+    XCTAssertTrue(question.waitForNonExistence(timeout: 5), "Cancel closes the question")
+    XCTAssertFalse(app.element("player.options").exists, "Cancel starts nothing")
+    XCTAssertTrue(app.element("builder.row").exists, "Cancel keeps the plan")
+
+    app.control("builder.start", spoken: "Start session").tap()
+    XCTAssertTrue(question.waitForExistence(timeout: 5), "the interrupted session still waits")
+    question.buttons["Resume last session"].tap()
+    XCTAssertEqual(playerTitle(app), interruptedTitle, "Resume opens the interrupted session")
+
+    app.abandonSession()
+    app.control("practice.plan.start", spoken: "Start session", timeout: 10)
+    XCTAssertFalse(app.element("builder.start").exists, "Resume leaves the builder behind")
+  }
+
+  func testStartNewSessionReplacesTheInterruptedOne() {
+    let interruptedTitle = interruptOneItemSession()
+    XCTAssertNotEqual(interruptedTitle, newPieceTitle)
+    let app = relaunchWithOneNewPiece()
+
+    app.control("practice.plan.change", spoken: "Change today's plan", timeout: 10).tap()
+    app.control("builder.start", spoken: "Start session", timeout: 10).tap()
+    let startNew = app.alerts["Start a new session?"].buttons["Start new session"]
+    XCTAssertTrue(startNew.waitForExistence(timeout: 5), "Start asks while a session waits")
+    startNew.tap()
+    XCTAssertEqual(playerTitle(app), newPieceTitle, "Start new session plays the new one")
+
+    app.terminate()
+    let again = relaunchAndResume()
+    XCTAssertEqual(playerTitle(again), newPieceTitle, "the next launch offers the new one")
+    again.abandonSession()
+  }
+
   /// The item-complete sheet's answers are in the saved copy, so a kill
   /// before Next brings the sheet back with them (#2137). Animations stay on:
   /// resume presents the player and the sheet in one pass.
@@ -155,11 +196,41 @@ final class SessionRecoveryUITests: XCTestCase {
     again.discardSummary()
   }
 
+  private let newPieceTitle = "Clair de Lune"
+
+  /// Seeded, since a seeded launch ignores whatever an earlier test left waiting.
+  private func interruptOneItemSession() -> String {
+    let app = XCUIApplication()
+    app.launchArguments = ["--seed-sample-data", "--disable-animations"]
+    app.launch()
+    app.startOneItemSession()
+    let title = playerTitle(app)
+    app.terminate()
+    return title
+  }
+
+  /// Animations stay on: the question closes as the player opens over it.
+  private func relaunchWithOneNewPiece() -> XCUIApplication {
+    let app = XCUIApplication()
+    app.launchArguments = ["--skip-welcome", "--empty-store"]
+    app.launch()
+    app.tabBars.buttons["Practice"].tap()
+    app.control("practice.startHere.next", spoken: "Add a piece or exercise", timeout: 10).tap()
+    addPiece(app)
+    return app
+  }
+
+  private func playerTitle(_ app: XCUIApplication) -> String {
+    let title = app.element("player.itemTitle")
+    XCTAssertTrue(title.waitForExistence(timeout: contendedTimeout), "the player's item")
+    return title.label
+  }
+
   private func addPiece(_ app: XCUIApplication) {
     let title = app.element("itemForm.title")
     XCTAssertTrue(title.waitForExistence(timeout: 5), "the add form")
     title.tap()
-    title.typeText("Clair de Lune")
+    title.typeText(newPieceTitle)
     app.control("itemForm.confirm", spoken: "Add").tap()
   }
 

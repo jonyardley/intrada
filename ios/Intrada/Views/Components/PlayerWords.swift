@@ -108,6 +108,7 @@ struct PlayerWords<Way: View>: View {
       .font(font)
       .foregroundStyle(IntradaColor.ink)
       .fixedSize(horizontal: false, vertical: true)
+      .accessibilityIdentifier("player.itemTitle")
   }
 
   @ViewBuilder private var aim: some View {
