@@ -1,7 +1,7 @@
 import SharedTypes
 import SwiftUI
 
-/// A single library row, its type in words on the `TypeBadge`.
+/// A single library row: the name, one grey line and the latest mark.
 struct LibraryItemCard: View {
   @HotReload private var hotReload
   let item: LibraryItemView
@@ -15,58 +15,19 @@ struct LibraryItemCard: View {
   // Off in a list of exercises only, where the heading already says it (#3201).
   var showsType: Bool = true
 
-  @Environment(\.showsVariations) private var showsVariations
+  @Environment(\.scoreRange) private var scoreRange
 
   var body: some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
-      HStack(spacing: IntradaSpacing.card) {
-        VStack(alignment: .leading, spacing: 3) {
-          Text(item.title)
-            .font(IntradaFont.cardTitle)
-            .foregroundStyle(IntradaColor.ink)
-          if !item.subtitle.isEmpty {
-            Text(item.subtitle)
-              .font(IntradaFont.secondary)
-              .foregroundStyle(IntradaColor.inkSecondary)
-          }
-          if showsType {
-            TypeBadgeLine(kind: item.itemType, words: detailWords)
-          } else {
-            detailWords.foregroundStyle(IntradaColor.inkSecondary)
-          }
-          if item.includeInWarmUp || item.priority || item.keys.count > 1
-            || variationCount > 1
-            || !item.tags.isEmpty
-          {
-            HStack(spacing: IntradaSpacing.small) {
-              if item.includeInWarmUp {
-                WarmUpGlyph()
-              }
-              if item.priority {
-                Image(systemName: "star.fill")
-                  .iconSize(.caption)
-                  .foregroundStyle(IntradaColor.accent)
-                  .accessibilityHidden(true)
-              }
-              if item.keys.count > 1 { TagChip("\(item.keys.count) keys") }
-              if variationCount > 1 { TagChip("\(variationCount) variations") }
-              if !item.tags.isEmpty {
-                TagPills(tags: item.tags)
-              }
-            }
-            .padding(.top, IntradaSpacing.segmentGap)
-          }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        if showsMastery, let score = item.practice?.latestScore {
-          ScoreRing(score: Int(score), size: 32)
-        }
+    HStack(spacing: IntradaSpacing.card) {
+      VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
+        title
+          .font(IntradaFont.cardTitle)
+          .foregroundStyle(IntradaColor.ink)
+        TypeLine(type: showsType ? item.itemType.label : nil, words: words)
       }
-      if let linkedExercisesLine {
-        HairlineDivider()
-        Text(linkedExercisesLine)
-          .font(IntradaFont.small)
-          .foregroundStyle(IntradaColor.inkSecondary)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      if let mark {
+        ScoreRing(score: mark, size: 32)
       }
     }
     .padding(IntradaSpacing.card)
@@ -79,48 +40,20 @@ struct LibraryItemCard: View {
         .stroke(IntradaColor.hairline, lineWidth: 1)
     )
     .accessibilityElement(children: .combine)
-    .accessibilityLabel(accessibilityLabel)
+    .accessibilityLabel(
+      item.spokenRow(words: words, mark: mark, topMark: scoreRange.upperBound))
   }
 
-  private var variationCount: Int { showsVariations ? item.variations.count : 0 }
-
-  private var linkedExercisesLine: String? {
-    let count = item.linkedExercises.count
-    guard item.itemType == .piece, count > 0 else { return nil }
-    return "\(count) linked \(count == 1 ? "exercise" : "exercises")"
+  // Inside the text, so the star follows the last word when a long name wraps.
+  private var title: Text {
+    guard item.priority else { return Text(item.title) }
+    let star = Text(Image(systemName: "star.fill")).font(IntradaFont.small)
+    return Text("\(item.title)\u{00A0}\(star)")
   }
 
-  private var metaLine: String? {
-    let parts = [item.keyDisplay, item.tempoLine].compactMap { $0 }.filter { !$0.isEmpty }
-    return parts.isEmpty ? nil : parts.joined(separator: " · ")
-  }
+  private var words: String? { item.rowWords(promptsForDetails: showsMissingDetailsPrompt) }
 
-  private var detailWords: Text? {
-    if let metaLine { return KeyText.text(metaLine, .secondary) }
-    // A prompt, not a collapsed ragged line (#1727).
-    guard item.subtitle.isEmpty, showsMissingDetailsPrompt else { return nil }
-    return Text(missingDetailsPrompt).font(IntradaFont.secondary)
-  }
-
-  private var missingDetailsPrompt: String {
-    item.itemType == .piece ? "Add composer, key and tempo" : "Add key and tempo"
-  }
-
-  private var accessibilityLabel: String {
-    var parts = [item.itemType.label, item.title]
-    if item.includeInWarmUp { parts.append("in the warm-up") }
-    if item.priority { parts.append("a priority") }
-    if let linkedExercisesLine { parts.append(linkedExercisesLine) }
-    if item.keys.count > 1 { parts.append("\(item.keys.count) keys") }
-    if variationCount > 1 { parts.append("\(variationCount) variations") }
-    if !item.subtitle.isEmpty { parts.append(item.subtitle) }
-    if let key = item.keyDisplay { parts.append(key) }
-    if let tempo = item.tempoLineSpoken { parts.append(tempo) }
-    if metaLine == nil, item.subtitle.isEmpty, showsMissingDetailsPrompt {
-      parts.append(missingDetailsPrompt)
-    }
-    return parts.joined(separator: ", ")
-  }
+  private var mark: Int? { showsMastery ? item.practice?.latestScore.map(Int.init) : nil }
 }
 
 #if DEBUG
@@ -130,7 +63,7 @@ struct LibraryItemCard: View {
       VStack(spacing: IntradaSpacing.card) {
         LibraryItemCard(item: .previewPiece)
         LibraryItemCard(item: .previewExercise)
-        LibraryItemCard(item: .previewExerciseWithTwelveVariations)
+        LibraryItemCard(item: .previewScales, showsMissingDetailsPrompt: true)
       }
       .padding(IntradaSpacing.card)
     }

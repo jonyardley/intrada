@@ -565,12 +565,8 @@ final class ComponentSnapshotTests: SnapshotTestCase {
   func testLibraryItemCard() {
     var priority = LibraryItemView.previewPiece
     priority.priority = true
-    priority.tags = ["recital", "memorised"]
-    var warmUp = LibraryItemView.previewPiece
-    warmUp.id = "warm-up"
-    warmUp.includeInWarmUp = true
-    warmUp.priority = true
-    warmUp.tags = ["warm-up"]
+    var marked = LibraryItemView.previewExercise
+    marked.practice = .fixture(latestScore: 3)
     var majorScales = LibraryItemView.previewExercise
     majorScales.id = "scales-twelve"
     majorScales.title = "Major scales"
@@ -586,11 +582,8 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       PaperBackground()
       VStack(spacing: IntradaSpacing.cardCompact) {
         LibraryItemCard(item: priority, showsMastery: true, showsMissingDetailsPrompt: true)
-        LibraryItemCard(item: warmUp, showsMastery: true, showsMissingDetailsPrompt: true)
+        LibraryItemCard(item: marked, showsMastery: true, showsMissingDetailsPrompt: true)
         LibraryItemCard(item: majorScales, showsMastery: true, showsMissingDetailsPrompt: true)
-        LibraryItemCard(
-          item: .previewExerciseWithTwelveVariations, showsMastery: true,
-          showsMissingDetailsPrompt: true)
         LibraryItemCard(item: .previewScales, showsMastery: true, showsMissingDetailsPrompt: true)
         SelectableLibraryRow(
           item: .previewExercise, added: true, addHint: "Adds it to the session",

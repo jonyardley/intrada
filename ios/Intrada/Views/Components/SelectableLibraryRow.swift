@@ -1,9 +1,8 @@
 import SharedTypes
 import SwiftUI
 
-/// A library row that toggles membership: a filled tick and accent stroke once
-/// added. Shared by the two add sheets (#1103) so the added-state treatment
-/// can't drift between them.
+/// A library row that toggles membership: a filled tick once added. Shared by
+/// the two add sheets (#1103) so the added state can't drift between them.
 struct SelectableLibraryRow: View {
   @HotReload private var hotReload
   let item: LibraryItemView
@@ -24,9 +23,6 @@ struct SelectableLibraryRow: View {
         TickMark(chosen: added)
           .padding(.trailing, IntradaSpacing.card)
       }
-      .overlay(
-        RoundedRectangle(cornerRadius: IntradaRadius.card)
-          .stroke(IntradaColor.accent, lineWidth: 2).opacity(added ? 1 : 0))
     }
     .buttonStyle(.plain)
     .accessibilityValue(added ? "Added" : "Not added")
