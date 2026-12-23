@@ -26,6 +26,9 @@ final class SmallControlTouchTargetUITests: XCTestCase {
     for _ in 0..<4 where !edit.isHittable { app.swipeUp() }
     app.assertTouchTargets(["libraryDetail.relatedEdit"])
     edit.tap()
+    let handle = app.element("libraryDetail.reorder")
+    XCTAssertTrue(handle.waitForExistence(timeout: 10), "the reorder handle")
+    for _ in 0..<4 where !handle.isHittable { app.swipeUp() }
     app.assertTouchTargets(["libraryDetail.reorder", "libraryDetail.removeRelated"])
     for id in ["libraryDetail.reorder", "libraryDetail.removeRelated"] {
       let rows = app.descendants(matching: .any).matching(identifier: id).allElementsBoundByIndex

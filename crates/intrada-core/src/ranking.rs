@@ -215,20 +215,24 @@ impl Ranked<'_> {
     }
 
     /// The rule that placed the item, mid-sentence: "a priority", "G major,
-    /// scored 3, 2 weeks ago", "going cold after 3 weeks".
+    /// scored 3, 2 weeks ago", "going cold after 3 weeks". A variation keeps its
+    /// score and date but goes unnamed, since variations are hidden (#3201).
     pub(crate) fn reason(&self) -> String {
         if self.item.priority {
             return "a priority".to_string();
         }
-        let Some(label) = self.neediest.label.filter(|_| !self.neediest.inherited) else {
-            return self.neediest.staleness.clause();
+        let target = &self.neediest;
+        let Some(label) = target.label.filter(|_| !target.inherited) else {
+            return target.staleness.clause();
         };
-        let Some(when) = self.neediest.staleness.days().map(ago) else {
-            return format!("{label}, not practised yet");
+        let record = match (target.staleness.days().map(ago), target.score) {
+            (None, _) => "not practised yet".to_string(),
+            (Some(when), Some(score)) => format!("scored {score}, {when}"),
+            (Some(when), None) => format!("practised {when}"),
         };
-        match self.neediest.score {
-            Some(score) => format!("{label}, scored {score}, {when}"),
-            None => format!("{label}, practised {when}"),
+        match target.key {
+            Some(_) => format!("{label}, {record}"),
+            None => record,
         }
     }
 }
@@ -455,7 +459,7 @@ mod tests {
         let ranked = rank_items(&items, &records, clock());
 
         assert_eq!(ranked[0].item.id, "piece");
-        assert_eq!(ranked[0].reason(), "Left hand, scored 4, 3 weeks ago");
+        assert_eq!(ranked[0].reason(), "scored 4, 3 weeks ago");
     }
 
     #[test]

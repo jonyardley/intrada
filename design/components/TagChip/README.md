@@ -21,23 +21,22 @@ A short label in a small rounded pill: a tag on an item, or a word that marks a 
 
 ## When to use
 
-- A musician's own tags: on a library card, the piece header, a planned item in the builder.
-- A short fact about a row that is not a control: the plan tags on a builder row.
+- A musician's own tags, in the header of an item's page.
+- A short fact about a row that is not a control: "Group" on a builder block, "Already added" on a suggestion.
 - The tags field on the add and edit forms, where each chip removes itself when tapped.
 
 ## When not to use
 
-- Piece or exercise: use `TypeBadge`, which carries the type's colour and glyph (T3, T29 in [the design principles](../../../docs/design-principles.md)).
+- Piece or exercise: use `TypeBadge` on an item's page and `TypeLine` on a list row (T3, T29, T46 in [the design principles](../../../docs/design-principles.md)).
+- Tags or keys on a list row: they stay on the item's own page, or become a count in the grey line (T46).
 - Choosing one of a few options: use `SegmentedPills`.
 - A count or status word made by hand: use this component, not a copy. The iPhone copies move onto it in #2608.
 
 ## Variants
 
 - **Sunken** (the default): use for a chip inside a card.
-- **Outlined** (`style: .outlined`): use for a chip on bare paper, where it needs its own edge.
+- **Outlined** (`style: .outlined`): use for a chip on bare paper or a sunken row, such as "Group" on a builder block, where it needs its own edge.
 - **Removable** (`onRemove`): use where the musician edits the tags.
-
-A library card shows at most three chips and a sunken "+N" chip for the rest (`TagPills`). The session builder passes `showAllUpTo: 4`, so a row with four tags or fewer shows them all and a longer one caps at three, which keeps a card with every key picked short. The row wraps onto a second line when a long name needs it.
 
 ## Behaviour
 
@@ -53,7 +52,7 @@ A removable chip has no pressed look; tapping it removes the tag at once. Its to
 
 ## Accessibility
 
-- A plain chip is read as its text. On iPhone, `TagPills` groups a card's chips and reads "Tags: " and the full list, including any hidden behind "+N".
+- A plain chip is read as its text.
 - A removable chip is one button labelled with the tag, with the hint "Double tap to remove".
 - The label is 13 points and scales with Dynamic Type.
 

@@ -39,8 +39,8 @@ pub struct SetlistBlockView {
     pub related: Vec<SetlistEntryView>,
     /// Items in the session outside this block, which it cannot take (#2075).
     pub taken_elsewhere: Vec<String>,
-    /// The row's second line (#2467): "Piece · 10 min" for a standalone item,
-    /// "2 related, then piece · 10 min", "Piece only" or "10 min" for a block.
+    /// A block's second line (#2467): "2 related, then piece · 10 min", "Piece
+    /// only" or "10 min"; empty for a standalone item, whose type says it.
     pub caption: String,
     /// A collapsed block's line: the planned total, `None` when nothing is.
     pub planned_display: Option<String>,

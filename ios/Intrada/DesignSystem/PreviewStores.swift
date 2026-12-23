@@ -270,11 +270,11 @@
               SetlistBlockView(
                 groupId: nil, pieceTitle: nil, relatedCount: 0, durationDisplay: "",
                 entries: [.previewPiece], piece: nil, related: [], takenElsewhere: [],
-                caption: "Piece", plannedDisplay: nil, relatedLabel: "piece only"),
+                caption: "", plannedDisplay: nil, relatedLabel: "piece only"),
               SetlistBlockView(
                 groupId: nil, pieceTitle: nil, relatedCount: 0, durationDisplay: "",
                 entries: [.previewExercise], piece: nil, related: [], takenElsewhere: [],
-                caption: "Exercise", plannedDisplay: nil, relatedLabel: "piece only"),
+                caption: "", plannedDisplay: nil, relatedLabel: "piece only"),
             ],
             totalDurationDisplay: nil, totalDurationSummary: nil, lengthMins: 30,
             entryVariations: [], entryKeys: [],
@@ -354,7 +354,7 @@
               SetlistBlockView(
                 groupId: nil, pieceTitle: nil, relatedCount: 0, durationDisplay: "",
                 entries: [.previewStandaloneExercise], piece: nil, related: [], takenElsewhere: [],
-                caption: "Exercise", plannedDisplay: nil, relatedLabel: "piece only"),
+                caption: "", plannedDisplay: nil, relatedLabel: "piece only"),
             ],
             totalDurationDisplay: "12m 0s", totalDurationSummary: "12 min", lengthMins: 30,
             entryVariations: [],
@@ -374,7 +374,12 @@
       ]
       return Store(
         bridge: PreviewBridge(
-          items: [.previewPiece, .previewExercise, .previewMinimal],
+          items: [
+            .previewPiece, .previewExercise, .previewMinimal,
+            .fixture(
+              id: "ex-thirds", itemType: .exercise, title: "Scales in thirds",
+              keyLabel: "D\u{266D} major"),
+          ],
           activeQuery: ListQuery(
             text: nil, itemType: .exercise, key: nil, tags: [], priorityOnly: false),
           buildingSetlist: BuildingSetlistView(
@@ -390,7 +395,7 @@
               SetlistBlockView(
                 groupId: nil, pieceTitle: nil, relatedCount: 0, durationDisplay: "",
                 entries: [.previewStandaloneExercise], piece: nil, related: [], takenElsewhere: [],
-                caption: "Exercise", plannedDisplay: nil, relatedLabel: "piece only"),
+                caption: "", plannedDisplay: nil, relatedLabel: "piece only"),
             ],
             totalDurationDisplay: "12m 0s", totalDurationSummary: "12 min", lengthMins: nil,
             entryVariations: [], entryKeys: [],
@@ -436,11 +441,11 @@
           buildingSetlist: BuildingSetlistView(
             entries: entries,
             itemCount: 3,
-            blocks: zip(entries, ["Piece", "Piece", "Exercise"]).map {
+            blocks: entries.map {
               SetlistBlockView(
                 groupId: nil, pieceTitle: nil, relatedCount: 0,
                 durationDisplay: $0.plannedDurationDisplay ?? "", entries: [$0], piece: nil,
-                related: [], takenElsewhere: [], caption: $1,
+                related: [], takenElsewhere: [], caption: "",
                 plannedDisplay: $0.plannedDurationDisplay, relatedLabel: "piece only")
             },
             totalDurationDisplay: "22m 0s", totalDurationSummary: "22 min", lengthMins: lengthMins,

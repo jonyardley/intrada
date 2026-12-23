@@ -257,12 +257,12 @@
   extension PlanRowView {
     static var previewScales: PlanRowView {
       PlanRowView(
-        itemId: "plan-scales", title: "Major scales", reason: "Exercise · warm-up", minutes: 3,
+        itemId: "plan-scales", title: "Major scales", reason: "warm-up", minutes: 3,
         kind: .exercise, keys: [], keysReason: "")
     }
     static var previewScalesWithKeys: PlanRowView {
       PlanRowView(
-        itemId: "plan-scales-keys", title: "Scales", reason: "Exercise · weakest keys first",
+        itemId: "plan-scales-keys", title: "Scales", reason: "weakest keys first",
         minutes: 9, kind: .exercise,
         keys: [
           .preview(.c, label: "C major", score: 7, lastPlayed: "yesterday"),
@@ -280,18 +280,18 @@
     }
     static var previewBach: PlanRowView {
       PlanRowView(
-        itemId: "plan-bach", title: "Bach Prelude in C", reason: "Piece · a priority",
+        itemId: "plan-bach", title: "Bach Prelude in C", reason: "a priority",
         minutes: 10, kind: .piece, keys: [], keysReason: "")
     }
     static var previewEnclosures: PlanRowView {
       PlanRowView(
         itemId: "plan-enclosures", title: "ii V i enclosures",
-        reason: "Exercise · going cold after 3 weeks", minutes: 7, kind: .exercise, keys: [],
+        reason: "going cold after 3 weeks", minutes: 7, kind: .exercise, keys: [],
         keysReason: "")
     }
     static var previewClair: PlanRowView {
       PlanRowView(
-        itemId: "plan-clair", title: "Clair de lune", reason: "Piece · cold for 5 weeks",
+        itemId: "plan-clair", title: "Clair de lune", reason: "cold for 5 weeks",
         minutes: 10, kind: .piece, keys: [], keysReason: "")
     }
   }

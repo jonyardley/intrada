@@ -11,7 +11,7 @@ use crate::domain::item::ItemKind;
 use crate::domain::key::Key;
 use crate::domain::practice_defaults::PracticeDefaults;
 use crate::model::LibraryItemView;
-use crate::ranking::{self, PracticeRecords, Ranked};
+use crate::ranking::{self, PracticeRecords};
 
 /// About one key for every this many minutes of a row (#3008).
 const MINUTES_PER_KEY: u32 = 3;
@@ -21,7 +21,7 @@ const MINUTES_PER_KEY: u32 = 3;
 pub struct PlanRowView {
     pub item_id: String,
     pub title: String,
-    /// "Piece · a priority"; the warm-up row says its kind and "warm-up".
+    /// "a priority", or "warm-up" on the warm-up row; `kind` carries the type.
     pub reason: String,
     pub minutes: u32,
     pub kind: ItemKind,
@@ -115,12 +115,7 @@ pub(crate) fn fill(
         .iter()
         .find(|r| warm_up_on && r.item.include_in_warm_up && r.item.usual_minutes <= length);
     let mut total = chosen.map_or(0, |r| r.item.usual_minutes);
-    let warm_up = chosen.map(|r| {
-        plan_row(
-            r.item,
-            format!("{} · warm-up", kind_word(&r.item.item_type)),
-        )
-    });
+    let warm_up = chosen.map(|r| plan_row(r.item, "warm-up".to_string()));
     let mut rows = Vec::new();
 
     for candidate in &ranked {
@@ -134,13 +129,13 @@ pub(crate) fn fill(
         }
         if total + item.usual_minutes <= length {
             total += item.usual_minutes;
-            rows.push(plan_row(item, reason(candidate)));
+            rows.push(plan_row(item, candidate.reason()));
         }
     }
 
     if warm_up.is_none() && rows.is_empty() {
         total += neediest.item.usual_minutes;
-        rows.push(plan_row(neediest.item, reason(neediest)));
+        rows.push(plan_row(neediest.item, neediest.reason()));
     }
 
     Some(PlanView {
@@ -227,21 +222,6 @@ fn number_word(n: u32) -> String {
     n.checked_sub(2)
         .and_then(|i| WORDS.get(i as usize))
         .map_or_else(|| n.to_string(), |w| (*w).to_string())
-}
-
-fn reason(ranked: &Ranked) -> String {
-    format!(
-        "{} · {}",
-        kind_word(&ranked.item.item_type),
-        ranked.reason()
-    )
-}
-
-fn kind_word(kind: &ItemKind) -> &'static str {
-    match kind {
-        ItemKind::Piece => "Piece",
-        ItemKind::Exercise => "Exercise",
-    }
 }
 
 // ── Tests ────────────────────────────────────────────────────────────
@@ -536,13 +516,7 @@ mod tests {
         let plan = filled(&items, 20);
         let reasons: Vec<&str> = plan.rows.iter().map(|r| r.reason.as_str()).collect();
 
-        assert_eq!(
-            reasons,
-            [
-                "Exercise · not practised yet",
-                "Piece · practised 3 days ago"
-            ]
-        );
+        assert_eq!(reasons, ["not practised yet", "practised 3 days ago"]);
     }
 
     #[test]
@@ -580,11 +554,7 @@ mod tests {
 
         assert_eq!(
             reasons,
-            [
-                "Exercise · warm-up",
-                "Piece · a priority",
-                "Exercise · going cold after 2 weeks"
-            ]
+            ["warm-up", "a priority", "going cold after 2 weeks"]
         );
     }
 

@@ -279,21 +279,16 @@ struct PracticeScreen: View {
     let ticked = row.keys.filter(\.ticked).map(\.label)
     return VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
       HStack(spacing: IntradaSpacing.cardCompact) {
-        row.kind.bar.frame(width: Self.barWidth, height: 34).clipShape(Capsule())
         VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
           Text(row.title)
             .font(IntradaFont.cardTitle)
             .foregroundStyle(IntradaColor.ink)
             .fixedSize(horizontal: false, vertical: true)
-          Text(row.reason)
-            .font(IntradaFont.secondary)
-            .foregroundStyle(IntradaColor.inkSecondary)
+          TypeLine(type: row.kind.label, words: row.reason)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(
-          [row.title, row.reason.replacingOccurrences(of: " · ", with: ", ")]
-            .joined(separator: ", "))
+        .accessibilityLabel(row.spokenSummary)
         Text("\(row.minutes) min")
           .font(IntradaFont.secondary)
           .monospacedDigit()
@@ -302,25 +297,31 @@ struct PracticeScreen: View {
       }
       if !ticked.isEmpty {
         keysButton(row, ticked: ticked)
-          .padding(.leading, Self.barWidth + IntradaSpacing.cardCompact)
       }
     }
-    .padding(IntradaSpacing.cardCompact)
+    .padding(.vertical, IntradaSpacing.cardCompact)
+    .padding(.horizontal, IntradaSpacing.card)
   }
-
-  private static let barWidth: CGFloat = 4
 
   private func keysButton(_ row: PlanRowView, ticked: [String]) -> some View {
     Button {
       keysItemId = row.itemId
     } label: {
-      FlowLayout(spacing: IntradaSpacing.xSmall) {
-        ForEach(ticked, id: \.self) { TagChip($0) }
+      HStack(alignment: .firstTextBaseline, spacing: IntradaSpacing.small) {
+        KeyText.text(ticked.joined(separator: ", "), .secondary)
+          .foregroundStyle(IntradaColor.ink)
+          .multilineTextAlignment(.leading)
+        Image(systemName: "chevron.down")
+          .iconSize(.caption, weight: .semibold)
+          .foregroundStyle(IntradaColor.inkFaintIcon)
       }
+      .padding(.vertical, IntradaSpacing.cardCompact)
       .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
+    // The 44 point target reaches over the row's own space, not adding to it.
+    .padding(.vertical, -IntradaSpacing.cardCompact)
     .accessibilityLabel("Today's keys for \(row.title): \(ticked.joined(separator: ", "))")
     .accessibilityHint("Changes today's keys for \(row.title)")
     .accessibilityIdentifier("practice.plan.keys")

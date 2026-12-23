@@ -76,7 +76,7 @@ final class PracticeSnapshotTests: SnapshotTestCase {
     assertSnapshot(
       of: host(
         PracticeScreen(referenceDate: PracticeSessionView.previewReferenceDate),
-        store: .previewPractice),
+        store: .previewPractice(plan: .previewWithKeys)),
       as: .image(
         on: .iPhone13, perceptualPrecision: 0.98,
         traits: UITraitCollection { traits in

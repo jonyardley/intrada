@@ -95,19 +95,6 @@ final class LibrarySnapshotTests: SnapshotTestCase {
         store: .previewLibrary), as: config)
   }
 
-  /// The warm-up glyph marks the switch only; a typed "warm-up" tag stays a plain tag (#3118).
-  func testLibraryScreenWarmUp() {
-    var marked = LibraryItemView.previewPiece
-    marked.includeInWarmUp = true
-    var typedOnly = LibraryItemView.previewExercise
-    typedOnly.tags = ["warm-up"]
-    let store = Store(bridge: PreviewBridge(items: [marked, typedOnly]))
-    assertSnapshot(
-      of: host(
-        NavigationStack { LibraryScreen().navigationBarHiddenAtRoot() }, store: store),
-      as: config)
-  }
-
   func testLibraryScreenMastery() {
     assertSnapshot(
       of: host(
@@ -115,15 +102,28 @@ final class LibrarySnapshotTests: SnapshotTestCase {
         store: .previewLibraryMastery), as: config)
   }
 
+  /// Both strengths in all eight highlighters, on a card and on the page (#3201).
   func testTypeBadges() {
-    let badges = ZStack {
-      PaperBackground()
-      HStack(spacing: 12) {
-        TypeBadge(kind: .piece)
-        TypeBadge(kind: .exercise)
+    let colours: [HighlighterColour] = [
+      .butter, .coral, .mint, .sky, .lavender, .sage, .peach, .powder,
+    ]
+    let badges = HStack(spacing: IntradaSpacing.cardCompact) {
+      TypeBadge(kind: .piece)
+      TypeBadge(kind: .exercise)
+    }
+    let sheet = VStack(spacing: IntradaSpacing.controlGap) {
+      ForEach(colours, id: \.self) { colour in
+        HStack(spacing: IntradaSpacing.card) {
+          badges.padding(IntradaSpacing.cardCompact).cardSurface()
+          badges
+        }
+        .environment(\.marker, IntradaColor.marker(colour))
       }
     }
-    assertSnapshot(of: host(badges), as: config)
+    .padding(IntradaSpacing.card)
+    .frame(maxWidth: .infinity)
+    .background(IntradaColor.paperTop)
+    assertFitted(sheet)
   }
 
   func testTagFilterSheet() {
@@ -139,25 +139,18 @@ final class LibrarySnapshotTests: SnapshotTestCase {
     assertSnapshot(of: host(sheet), as: config)
   }
 
-  func testLibraryItemCards() {
-    var manyTags = LibraryItemView.previewDetail
-    manyTags.tags = ["jazz", "improv", "bebop", "ii-V-I", "comping"]
-    // Starred: pins the accent star to the left of the tags + the trailing meter.
-    var starred = LibraryItemView.previewDetail
-    starred.priority = true
-    let cards = ZStack {
-      PaperBackground()
-      VStack(spacing: 14) {
-        LibraryItemCard(item: .previewPiece)
-        LibraryItemCard(item: .previewDetail)
-        LibraryItemCard(item: manyTags)  // 5 tags → +2 overflow pill
-        LibraryItemCard(item: starred, showsMastery: true)
-        LibraryItemCard(item: .previewExerciseWithTwelveVariations)
-        LibraryItemCard(item: .previewExerciseWithNamedVariations)
-        LibraryItemCard(item: .previewMinimal, showsMastery: true, showsMissingDetailsPrompt: true)
-      }
-      .padding(16)
-    }
-    assertSnapshot(of: host(cards), as: tallFormConfig)
+  /// A long name and composer wrap and the card grows, the star after the last
+  /// word and the ring clear of both (#3201).
+  func testLibraryItemCardLargestText() {
+    var item = LibraryItemView.previewPiece
+    item.title = "Nocturne in E flat major, Op. 9 No. 2"
+    item.subtitle = "Frédéric François Chopin"
+    item.priority = true
+    item.practice = .fixture(latestScore: 4)
+    let card = LibraryItemCard(item: item, showsMastery: true)
+      .padding(IntradaSpacing.card)
+      .background(IntradaColor.paperTop)
+      .dynamicTypeSize(.xxxLarge)
+    assertFitted(card)
   }
 }

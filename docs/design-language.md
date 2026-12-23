@@ -7,9 +7,10 @@ Intrada is a practice notebook for musicians, with an iPhone app. This is the wr
 - Set every screen on `paperTop`, an off-white paper.
 - Set text and anything you can press in `ink`. Interactive colour on paper is ink; there is no brand hue (`accent` is `ink`).
 - Set secondary lines and every label in `inkSecondary`.
-- The only bright colour is the musician's highlighter: one of eight pastels they choose (`marker-butter` to `marker-powder`), `marker` (butter) by default. Use it only as a fill with `ink` on it (12.3:1 on butter): the one primary button on a screen (MarkerButton), the swipe under page titles, the key being played (PlayerKeyControl) until its time is up and then the card that moves on (MoveOnCard), the celebration glyph and the sounding beats in the metronome settings. Never set text or an outline in it; butter on paper is about 1.1:1.
+- The only bright colour is the musician's highlighter: one of eight pastels they choose (`marker-butter` to `marker-powder`), `marker` (butter) by default. Use it only as a fill with `ink` on it (12.3:1 on butter): the one primary button on a screen (MarkerButton), the swipe under page titles, the smaller swipe behind the type badge's word on an item's page (TypeBadge), the key being played (PlayerKeyControl) until its time is up and then the card that moves on (MoveOnCard), the celebration glyph and the sounding beats in the metronome settings. Never set text or an outline in it; butter on paper is about 1.1:1.
 - Danger is `danger`, a brick red; success is `success`, an olive green. Both lean warm.
-- A piece is blue-grey (`pieceBadgeBg`), an exercise is sand (`exerciseBadgeBg`), with ink on both. Colour helps you spot the kind but is never the only signal.
+- On an item's page a piece takes the full highlighter and an exercise a paler one, always behind the word "Piece" or "Exercise" in ink. The strength helps you spot the kind but is never the only signal.
+- A list row says the type as the first word of the grey line under the name, with no highlighter: a name, one grey line and one fact on the right (T46).
 
 ## Cards
 
@@ -81,11 +82,12 @@ Plain British English in sentence case. A button starts with a verb, in two or t
 | Actions | OutlineButton | A small outlined offer under the content it changes |
 | Actions | PlayerKeyControl | The key being played, which opens the key picker |
 | Actions | MoveOnCard | A card under the player's pause button that moves on, naming where it goes |
+| Actions | TickRow | A choice in a list, ticked or not |
 | Text and labels | SectionHeader | A section's title with an optional action |
 | Text and labels | SectionTitle | The secondary-ink label above a section |
 | Text and labels | FieldLabel | A field's label, in secondary ink |
 | Text and labels | TagChip | A tag on an item, removable when editing |
-| Text and labels | TypeBadge | Piece or exercise, at a glance |
+| Text and labels | TypeBadge | Piece or exercise, on its own page |
 | Feedback | GlobalBanner | An error or notice for the whole app |
 | Feedback | FormErrorBanner | Why a form could not be saved |
 | Feedback | MasteryDeltaToast | The celebration banner for the biggest rise in a mark |

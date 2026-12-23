@@ -1,7 +1,7 @@
 # Look changes, accepted or declined (8 Dec 2026)
 
-1. Highlighter once per screen: yes (a)
-2. Word tag instead of side stripe, "2 linked exercises" in words: yes (a)
+1. Highlighter once per screen: yes (a). Changed by the owner on 2026-12-23 (#3201): the Practice profile button keeps the highlighter
+2. Word tag instead of side stripe, "2 linked exercises" in words: yes (a). On 2026-12-23 the owner picked a highlighter swipe for the tag on an item's page, then plain words on rows, with no linked exercises line (#3201)
 3. Fewer boxes: yes, with changes: keep the rule under each page title; the Library add button is the same size as the Practice profile button, consistent across views. Stepper on one line, Library second rule and shaded strip go.
 4. One spacing rhythm, label to card 8, sections 32: yes (a)
 5. Numbers: drop DM Mono entirely, every figure in Hanken (issue #3125, open, no milestone); replaces A rule 5

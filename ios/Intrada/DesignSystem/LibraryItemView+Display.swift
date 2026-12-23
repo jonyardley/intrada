@@ -123,6 +123,25 @@ extension ExerciseUsageView {
 extension LibraryItemView {
   var keyDisplay: String? { keyLabel }
 
+  /// What a list row says after the type: the composer, else a count of keys,
+  /// else a prompt rather than a bare line (#1727).
+  func rowWords(promptsForDetails: Bool, namesOneKey: Bool = false) -> String? {
+    if !subtitle.isEmpty { return subtitle }
+    if keys.count > 1 { return "\(keys.count) keys" }
+    let key = keyDisplay ?? keys.first?.label
+    if namesOneKey, let key { return key }
+    guard promptsForDetails, key == nil, tempoLine == nil else { return nil }
+    return itemType == .piece ? "Add composer, key and tempo" : "Add key and tempo"
+  }
+
+  func spokenRow(words: String?, mark: Int?, topMark: Int) -> String {
+    [
+      itemType.label, title, priority ? "a priority" : nil, words,
+      mark.map { "confidence \($0) of \(topMark)" },
+    ]
+    .compactMap { $0 }.joined(separator: ", ")
+  }
+
   var usualTimeLine: String {
     let minutes = "\(usualMinutes) \(usualMinutes == 1 ? "minute" : "minutes")"
     return usualMinutesFromHistory ? "Usually \(minutes)" : "\(minutes) to begin with"

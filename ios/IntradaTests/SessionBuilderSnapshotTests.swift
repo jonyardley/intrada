@@ -74,7 +74,7 @@ final class SessionBuilderSnapshotTests: SnapshotTestCase {
             SetlistBlockView(
               groupId: nil, pieceTitle: nil, relatedCount: 0, durationDisplay: "",
               entries: [standalone], piece: nil, related: [], takenElsewhere: [],
-              caption: "Exercise", plannedDisplay: nil, relatedLabel: "piece only"),
+              caption: "", plannedDisplay: nil, relatedLabel: "piece only"),
           ],
           totalDurationDisplay: nil, totalDurationSummary: nil, lengthMins: nil,
           entryVariations: [], entryKeys: [],
@@ -87,14 +87,10 @@ final class SessionBuilderSnapshotTests: SnapshotTestCase {
     assertSnapshot(of: host(AddToSessionSheet(), store: .previewBuilding), as: config)
   }
 
-  func testAddToSessionSheetLargestStandardSizeLongKeyAndTempo() {
+  func testAddToSessionSheetLargestStandardSizeLongNameAndComposer() {
     var item = LibraryItemView.previewPiece
-    item.key = Key(letter: .c, accidental: .sharp, mode: .minor)
-    item.keyLabel = "C\u{266F} minor"
-    item.tempoMarking = "Allegro ma non troppo e molto espressivo"
-    item.tempoBpm = 132
-    item.tempoLine = "Allegro ma non troppo e molto espressivo · ♩ = 132"
-    item.tempoLineSpoken = "Allegro ma non troppo e molto espressivo, 132 beats per minute"
+    item.title = "Nocturne in E flat major, Op. 9 No. 2"
+    item.subtitle = "Frédéric François Chopin"
     let store = Store(
       bridge: PreviewBridge(
         items: [item, .previewExercise],
@@ -152,15 +148,6 @@ final class SessionBuilderSnapshotTests: SnapshotTestCase {
   func testSessionBuilderPlanned() {
     assertSnapshot(
       of: host(NavigationStack { SessionBuilderScreen() }, store: .previewBuildingPlanned()),
-      as: config)
-  }
-
-  func testSessionBuilderWrappedKeyPills() {
-    var wrapped = SetlistEntryView.previewPlannedPiece
-    wrapped.planTags = ["C major", "G major", "D major", "A major", "E major", "B major"]
-    assertSnapshot(
-      of: host(
-        NavigationStack { SessionBuilderScreen() }, store: .previewBuildingPlanned(wrapped)),
       as: config)
   }
 

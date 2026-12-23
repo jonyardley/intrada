@@ -33,10 +33,6 @@
   --shadow: rgba(42, 39, 37, 0.05);
   --buttonShadow: rgba(42, 39, 37, 0.06);
   --sheetScrim: rgba(0, 0, 0, 0.2);
-  --pieceBadgeBg: #cbd6e0;
-  --pieceBadgeFg: var(--ink);
-  --exerciseBadgeBg: #dcd3c0;
-  --exerciseBadgeFg: var(--ink);
   --success: #4c6b3f;
   --masteryFill: var(--ink);
   --track: #ede8dc;
@@ -65,6 +61,7 @@
   --spacing-card: 16px;
   --spacing-section: 24px;
   --radius-card: 8px;
+  --radius-swipe: 2px;
   --shadow-card: 0 1px 1px rgba(42, 39, 37, 0.05);
   --shadow-button: 0 1px 1px rgba(42, 39, 37, 0.06);
   --shadow-lifted: 0 3px 6px rgba(42, 39, 37, 0.05);

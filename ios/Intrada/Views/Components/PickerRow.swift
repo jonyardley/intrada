@@ -14,6 +14,7 @@ struct PickerRow: View {
   var body: some View {
     Button(action: action) {
       HStack(spacing: IntradaSpacing.cardCompact) {
+        TickMark(chosen: isCurrent)
         VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
           KeyText.text(label, .bodyMedium)
             .foregroundStyle(IntradaColor.ink)
@@ -25,11 +26,6 @@ struct PickerRow: View {
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        if isCurrent {
-          Image(systemName: "checkmark")
-            .font(IntradaFont.segment.weight(.semibold))
-            .foregroundStyle(IntradaColor.accent)
-        }
       }
       .padding(.horizontal, IntradaSpacing.card)
       .frame(minHeight: 56)

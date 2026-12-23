@@ -36,7 +36,7 @@ A setting the musician turns on or off, with its name beside the switch, inside 
 ## Content
 
 - The name is a `FieldLabel`: `IntradaFont.label` in `inkSecondary`. The switch is tinted `accent` when on.
-- An optional glyph before the name, an SF Symbol in `accent` at `inline` size, for a setting that has a mark elsewhere: the warm-up switch carries the glyph its Library card shows.
+- An optional glyph before the name, an SF Symbol in `accent` at `inline` size, such as the hand on the warm-up switch.
 - A name in sentence case, one line. A question mark is fine where the setting reads as one, "Include in warm-up?".
 - The row sits inside a card the caller draws, with `IntradaSpacing.card` padding when it stands alone.
 

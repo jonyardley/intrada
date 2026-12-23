@@ -40,7 +40,8 @@ struct SectionHeader: View {
   var action: Action?
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline) {
+    // The caption brings its own dot, so the gap is one word space (rule 5, tone of voice).
+    HStack(alignment: .firstTextBaseline, spacing: IntradaSpacing.xSmall) {
       SectionTitle(title)
       if let caption { captionView("· \(caption)") }
       if let trailing {

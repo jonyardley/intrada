@@ -565,12 +565,8 @@ final class ComponentSnapshotTests: SnapshotTestCase {
   func testLibraryItemCard() {
     var priority = LibraryItemView.previewPiece
     priority.priority = true
-    priority.tags = ["recital", "memorised"]
-    var warmUp = LibraryItemView.previewPiece
-    warmUp.id = "warm-up"
-    warmUp.includeInWarmUp = true
-    warmUp.priority = true
-    warmUp.tags = ["warm-up"]
+    var marked = LibraryItemView.previewExercise
+    marked.practice = .fixture(latestScore: 3)
     var majorScales = LibraryItemView.previewExercise
     majorScales.id = "scales-twelve"
     majorScales.title = "Major scales"
@@ -586,11 +582,8 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       PaperBackground()
       VStack(spacing: IntradaSpacing.cardCompact) {
         LibraryItemCard(item: priority, showsMastery: true, showsMissingDetailsPrompt: true)
-        LibraryItemCard(item: warmUp, showsMastery: true, showsMissingDetailsPrompt: true)
+        LibraryItemCard(item: marked, showsMastery: true, showsMissingDetailsPrompt: true)
         LibraryItemCard(item: majorScales, showsMastery: true, showsMissingDetailsPrompt: true)
-        LibraryItemCard(
-          item: .previewExerciseWithTwelveVariations, showsMastery: true,
-          showsMissingDetailsPrompt: true)
         LibraryItemCard(item: .previewScales, showsMastery: true, showsMissingDetailsPrompt: true)
         SelectableLibraryRow(
           item: .previewExercise, added: true, addHint: "Adds it to the session",
@@ -601,6 +594,21 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       }
       .padding(IntradaSpacing.card)
     }
+    assertFitted(rows)
+  }
+
+  /// The one tick, chosen and not, with a caption under the label (#3201).
+  func testTickRow() {
+    let rows = VStack(spacing: 0) {
+      TickRow(label: "jazz", chosen: true, identifier: "tick.chosen", toggle: {})
+      HairlineDivider().padding(.leading, IntradaSpacing.card)
+      TickRow(
+        label: "G major", caption: "Scored 3, 2 weeks ago", chosen: false,
+        identifier: "tick.empty", toggle: {})
+    }
+    .cardSurface()
+    .padding(IntradaSpacing.card)
+    .background(IntradaColor.paperTop)
     assertFitted(rows)
   }
 
