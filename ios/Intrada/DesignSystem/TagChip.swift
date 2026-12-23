@@ -59,7 +59,8 @@ struct TagChip: View {
       style == .outlined ? 10 : (removable ? 9 : IntradaSpacing.controlGap)
     )
     .background(
-      style == .sunken ? IntradaColor.surfaceSunken : IntradaColor.cardFill, in: Capsule(style: .circular)
+      style == .sunken ? IntradaColor.surfaceSunken : IntradaColor.cardFill,
+      in: Capsule(style: .circular)
     )
     .overlay {
       if style == .outlined {
