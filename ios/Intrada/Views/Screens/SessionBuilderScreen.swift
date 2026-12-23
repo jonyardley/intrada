@@ -421,8 +421,6 @@ struct SessionBuilderScreen: View {
             if collapsed {
               Text(block.relatedLabel).font(IntradaFont.secondary)
                 .foregroundStyle(IntradaColor.inkSecondary)
-            } else {
-              TagChip("Group", style: .outlined)
             }
           }
           let caption = [

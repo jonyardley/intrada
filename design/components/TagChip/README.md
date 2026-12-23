@@ -22,7 +22,7 @@ A short label in a small rounded pill: a tag on an item, or a word that marks a 
 ## When to use
 
 - A musician's own tags, in the header of an item's page.
-- A short fact about a row that is not a control: "Group" on a builder block, "Already added" on a suggestion.
+- A short fact about a row that is not a control: "Already added" on a suggestion.
 - The tags field on the add and edit forms, where each chip removes itself when tapped.
 
 ## When not to use
@@ -35,7 +35,7 @@ A short label in a small rounded pill: a tag on an item, or a word that marks a 
 ## Variants
 
 - **Sunken** (the default): use for a chip inside a card.
-- **Outlined** (`style: .outlined`): use for a chip on bare paper or a sunken row, such as "Group" on a builder block, where it needs its own edge.
+- **Outlined** (`style: .outlined`): use for a chip on bare paper, such as a tag on an item's page, where it needs its own edge.
 - **Removable** (`onRemove`): use where the musician edits the tags.
 
 ## Behaviour
