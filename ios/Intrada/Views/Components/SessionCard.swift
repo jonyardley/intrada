@@ -1,8 +1,7 @@
 import SharedTypes
 import SwiftUI
 
-/// A past-practice row on the Practice home. Sessions span item types, so
-/// there's no type-coded left bar (unlike the single-type library rows).
+/// A past-practice row on the Practice home.
 struct SessionCard: View {
   @HotReload private var hotReload
   let session: PracticeSessionView

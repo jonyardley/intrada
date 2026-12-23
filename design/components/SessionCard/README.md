@@ -40,7 +40,7 @@ None. The lines below appear only when the core gives them content.
 
 ## Content
 
-- The card is `cardFill` with a one point `hairline` edge and the `IntradaRadius.card` corner, padded `IntradaSpacing.card` (16) on every side. Sessions mix item types, so there is no type bar on the left.
+- The card is `cardFill` with a one point `hairline` edge and the `IntradaRadius.card` corner, padded `IntradaSpacing.card` (16) on every side.
 - The day line in `cardTitle`, `ink`: "Today", "Yesterday", otherwise the short date, such as "Sat 30 May". The day heading above the list is "Today" or "Yesterday", otherwise the full date, such as "Saturday 30 May".
 - The total time and the item count, joined by a middle dot, in `secondary`, `inkSecondary`.
 - When the session has one, what was played in `body`, `ink`. It wraps rather than clipping: the core keeps it short, but a long one still shows in full.
