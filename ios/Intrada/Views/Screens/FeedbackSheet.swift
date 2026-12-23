@@ -8,12 +8,14 @@ struct FeedbackSheet: View {
   @Environment(\.dismiss) private var dismiss
 
   let screenshot: Data?
+  let onFittedHeight: (CGFloat) -> Void
   @State private var note = ""
   @State private var includeScreenshot = true
   @FocusState private var noteFocused: Bool
 
-  init(screenshot: Data? = nil) {
+  init(screenshot: Data? = nil, onFittedHeight: @escaping (CGFloat) -> Void = { _ in }) {
     self.screenshot = screenshot
+    self.onFittedHeight = onFittedHeight
   }
 
   private var report: FeedbackReport? {
@@ -21,40 +23,36 @@ struct FeedbackSheet: View {
   }
 
   var body: some View {
-    NavigationStack {
-      ZStack {
-        PaperBackground()
-        ScrollView {
-          VStack(alignment: .leading, spacing: IntradaSpacing.card) {
-            FieldCard("Note") {
-              TextField("Bug or idea", text: $note, axis: .vertical)
-                .lineLimit(4...8)
-                .font(IntradaFont.body)
-                .foregroundStyle(IntradaColor.ink)
-                .focused($noteFocused)
-                .accessibilityIdentifier("feedback.note")
-            }
-            if let image = screenshot.flatMap(UIImage.init(data:)) {
-              screenshotCard(image)
-            }
+    BottomSheet(
+      title: "Feedback",
+      fitsContent: true,
+      confirmationLabel: "Send",
+      confirmationIdentifier: "feedback.send",
+      confirmationDisabled: report == nil,
+      dismissesOnDone: false,
+      onFittedHeight: onFittedHeight,
+      onDone: send,
+      leadingAction: {
+        Button("Cancel") { dismiss() }
+          .accessibilityIdentifier("feedback.cancel")
+      },
+      content: {
+        VStack(alignment: .leading, spacing: IntradaSpacing.card) {
+          FieldCard("Note") {
+            TextField("Bug or idea", text: $note, axis: .vertical)
+              .lineLimit(4...8)
+              .font(IntradaFont.body)
+              .foregroundStyle(IntradaColor.ink)
+              .focused($noteFocused)
+              .accessibilityIdentifier("feedback.note")
           }
-          .padding(IntradaSpacing.card)
+          if let image = screenshot.flatMap(UIImage.init(data:)) {
+            screenshotCard(image)
+          }
         }
+        .padding(IntradaSpacing.card)
       }
-      .navigationTitle("Feedback")
-      .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button("Cancel") { dismiss() }
-            .accessibilityIdentifier("feedback.cancel")
-        }
-        ToolbarItem(placement: .confirmationAction) {
-          Button("Send", action: send)
-            .disabled(report == nil)
-            .accessibilityIdentifier("feedback.send")
-        }
-      }
-    }
+    )
     .interactiveDismissDisabled(!note.isEmpty)
     .onAppear { noteFocused = true }
     // Hosted outside RootView, so the app's text cap misses it (#1411).

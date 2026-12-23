@@ -29,42 +29,37 @@ struct ProfileEditSheet: View {
   private var profile: ProfileView? { store.viewModel?.profile }
 
   var body: some View {
-    NavigationStack {
-      ZStack {
-        PaperBackground()
-        VStack(spacing: 0) {
-          if let formError {
-            FormErrorBanner(message: formError)
-              .padding(.horizontal, IntradaSpacing.card)
-              .padding(.top, IntradaSpacing.cardCompact)
-              .transition(.move(edge: .top).combined(with: .opacity))
+    BottomSheet(
+      title: "Profile",
+      detents: [.large],
+      confirmationLabel: "Save",
+      confirmationIdentifier: "profileEdit.save",
+      dismissesOnDone: false,
+      onDone: save,
+      leadingAction: {
+        Button("Cancel") { dismiss() }
+          .accessibilityIdentifier("profileEdit.cancel")
+      },
+      content: {
+        if let formError {
+          FormErrorBanner(message: formError)
+            .padding(.horizontal, IntradaSpacing.card)
+            .padding(.top, IntradaSpacing.cardCompact)
+            .transition(.move(edge: .top).combined(with: .opacity))
+        }
+        ScrollView {
+          VStack(alignment: .leading, spacing: IntradaSpacing.card) {
+            iconCard
+            ProfileNameFields(name: $name, instrument: $instrument, faultedField: faultedField)
+            HighlighterSwatches(colour: $colour)
           }
-          ScrollView {
-            VStack(alignment: .leading, spacing: IntradaSpacing.card) {
-              iconCard
-              ProfileNameFields(name: $name, instrument: $instrument, faultedField: faultedField)
-              HighlighterSwatches(colour: $colour)
-            }
-            .padding(IntradaSpacing.card)
-          }
+          .padding(IntradaSpacing.card)
         }
       }
-      .navigationTitle("Profile")
-      .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button("Cancel") { dismiss() }
-            .accessibilityIdentifier("profileEdit.cancel")
-        }
-        ToolbarItem(placement: .confirmationAction) {
-          Button("Save", action: save)
-            .accessibilityIdentifier("profileEdit.save")
-        }
-      }
-      .sheet(isPresented: $choosingIcon) {
-        InstrumentIconPicker(
-          suggested: profile?.suggestedIcon ?? .other, choice: $iconChoice)
-      }
+    )
+    .sheet(isPresented: $choosingIcon) {
+      InstrumentIconPicker(
+        suggested: profile?.suggestedIcon ?? .other, choice: $iconChoice)
     }
     // The sheet wears the swatch under the finger; the rest of the app
     // follows once the core has accepted the save.

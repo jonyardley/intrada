@@ -69,4 +69,34 @@ final class CreateFaultUITests: XCTestCase {
       app.row("library.row", spokenContaining: "Kettle of fish").waitForExistence(timeout: 3),
       "nothing was written, so the library is as it was")
   }
+
+  /// On a saved piece the chart goes to the core on Save (#846), so the refusal
+  /// lands on the chart sheet itself.
+  func testARefusedChordChartKeepsTheSheetOpenWithTheBanner() {
+    let app = XCUIApplication()
+    app.launchArguments = ["--seed-sample-data", "--disable-animations"]
+    app.launch()
+
+    app.tabBars.buttons["Library"].tap()
+    let piece = app.row("library.row", spokenContaining: "Clair de Lune")
+    XCTAssertTrue(piece.waitForExistence(timeout: 10), "Clair library row")
+    piece.tap()
+
+    let add = app.buttons.matching(NSPredicate(format: "label == %@", "Add a chord chart"))
+    XCTAssertTrue(add.firstMatch.waitForExistence(timeout: 10), "the chord chart card")
+    let tappable = hittable(add, scrolling: app)
+    XCTAssertNotNil(tappable, "the card's Add takes a tap")
+    tappable?.tap()
+
+    let editor = app.control("chordChart.text", spoken: "Chord chart text")
+    editor.tap()
+    editor.typeText("| Cm7 | Hxyz |")
+    app.control("chordChart.save", spoken: "Save").tap()
+
+    let banner = app.descendants(matching: .any).matching(
+      NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Error: ", "Bar 2"))
+    XCTAssertTrue(
+      banner.firstMatch.waitForExistence(timeout: 5), "the shared banner names the bad bar")
+    XCTAssertTrue(app.element("chordChart.save").exists, "a refused chart leaves the sheet open")
+  }
 }

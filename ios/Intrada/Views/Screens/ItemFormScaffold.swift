@@ -36,103 +36,98 @@ struct ItemFormScaffold<Sections: View>: View {
   }
 
   var body: some View {
-    NavigationStack {
-      ZStack {
-        PaperBackground()
-        VStack(spacing: 0) {
-          if let formError = form.formError {
-            FormErrorBanner(message: formError)
-              .padding(.horizontal, IntradaSpacing.card)
-              .padding(.top, IntradaSpacing.cardCompact)
-              .transition(.move(edge: .top).combined(with: .opacity))
-          }
-          ScrollViewReader { proxy in
-            ScrollView {
-              VStack(spacing: IntradaSpacing.card) {
-                KindSegment(selection: $form.kind)
+    BottomSheet(
+      title: title,
+      detents: [.large],
+      confirmationLabel: confirmLabel,
+      confirmationIdentifier: "itemForm.confirm",
+      confirmationDisabled: !form.canSave,
+      dismissesOnDone: false,
+      onDone: confirm,
+      leadingAction: {
+        Button("Cancel") { dismiss() }
+          .accessibilityIdentifier("itemForm.cancel")
+      },
+      content: {
+        if let formError = form.formError {
+          FormErrorBanner(message: formError)
+            .padding(.horizontal, IntradaSpacing.card)
+            .padding(.top, IntradaSpacing.cardCompact)
+            .transition(.move(edge: .top).combined(with: .opacity))
+        }
+        ScrollViewReader { proxy in
+          ScrollView {
+            VStack(spacing: IntradaSpacing.card) {
+              KindSegment(selection: $form.kind)
 
-                VStack(spacing: 0) {
-                  FormField(
-                    label: "Title", text: $form.title, placeholder: "Required",
-                    faulted: form.faults(.title),
-                    identifier: "itemForm.title"
-                  )
-                  .id(FormAnchor.field(.title))
-                  HairlineDivider()
-                  AutocompleteField(
-                    label: "Composer", text: $form.composer, suggestions: composerSuggestions,
-                    faulted: form.faults(.composer),
-                    identifier: "itemForm.composer"
-                  )
-                  .id(FormAnchor.field(.composer))
-                  HairlineDivider()
-                  KeyPicker(label: "Key", key: $form.key)
-                }
-                .cardSurface()
-
-                if showsVariations && form.kind == .exercise {
-                  VariationRowsSection(rows: $form.variations, faulted: form.faults(.variations))
-                    .cardSurface()
-                    .id(FormAnchor.field(.variations))
-                }
-
-                VStack(spacing: 0) {
-                  FormField(
-                    label: "Tempo marking", text: $form.marking, placeholder: "e.g. Allegro",
-                    faulted: form.faults(.tempo))
-                  HairlineDivider()
-                  FormField(
-                    label: "Beats per minute", text: $form.bpm, keyboard: .numberPad,
-                    faulted: form.faults(.tempo),
-                    identifier: "itemForm.bpm")
-                }
-                .cardSurface()
-                .id(FormAnchor.field(.tempo))
-
+              VStack(spacing: 0) {
                 FormField(
-                  label: "Notes", text: $form.notes, axis: .vertical,
-                  faulted: form.faults(.notes)
+                  label: "Title", text: $form.title, placeholder: "Required",
+                  faulted: form.faults(.title),
+                  identifier: "itemForm.title"
                 )
-                .cardSurface()
-                .id(FormAnchor.field(.notes))
-
-                VStack(spacing: 0) {
-                  TagChipInput(
-                    label: "Tags", tags: $form.tags, suggestions: tagSuggestions,
-                    faulted: form.faults(.tags))
-                }
-                .cardSurface()
-                .id(FormAnchor.field(.tags))
-
-                sections()
+                .id(FormAnchor.field(.title))
+                HairlineDivider()
+                AutocompleteField(
+                  label: "Composer", text: $form.composer, suggestions: composerSuggestions,
+                  faulted: form.faults(.composer),
+                  identifier: "itemForm.composer"
+                )
+                .id(FormAnchor.field(.composer))
+                HairlineDivider()
+                KeyPicker(label: "Key", key: $form.key)
               }
-              .padding(IntradaSpacing.card)
+              .cardSurface()
+
+              if showsVariations && form.kind == .exercise {
+                VariationRowsSection(rows: $form.variations, faulted: form.faults(.variations))
+                  .cardSurface()
+                  .id(FormAnchor.field(.variations))
+              }
+
+              VStack(spacing: 0) {
+                FormField(
+                  label: "Tempo marking", text: $form.marking, placeholder: "e.g. Allegro",
+                  faulted: form.faults(.tempo))
+                HairlineDivider()
+                FormField(
+                  label: "Beats per minute", text: $form.bpm, keyboard: .numberPad,
+                  faulted: form.faults(.tempo),
+                  identifier: "itemForm.bpm")
+              }
+              .cardSurface()
+              .id(FormAnchor.field(.tempo))
+
+              FormField(
+                label: "Notes", text: $form.notes, axis: .vertical,
+                faulted: form.faults(.notes)
+              )
+              .cardSurface()
+              .id(FormAnchor.field(.notes))
+
+              VStack(spacing: 0) {
+                TagChipInput(
+                  label: "Tags", tags: $form.tags, suggestions: tagSuggestions,
+                  faulted: form.faults(.tags))
+              }
+              .cardSurface()
+              .id(FormAnchor.field(.tags))
+
+              sections()
             }
-            // On the count, not the target: a second refusal on the same
-            // field is the same value, and nothing would fire.
-            .onChange(of: form.faultSeq) { _, _ in
-              guard let anchor = FormAnchor(form.errorTarget) else { return }
-              withAnimation(reduceMotion ? nil : IntradaMotion.standard) {
-                proxy.scrollTo(anchor, anchor: .center)
-              }
+            .padding(IntradaSpacing.card)
+          }
+          // On the count, not the target: a second refusal on the same
+          // field is the same value, and nothing would fire.
+          .onChange(of: form.faultSeq) { _, _ in
+            guard let anchor = FormAnchor(form.errorTarget) else { return }
+            withAnimation(reduceMotion ? nil : IntradaMotion.standard) {
+              proxy.scrollTo(anchor, anchor: .center)
             }
           }
         }
       }
-      .navigationTitle(title)
-      .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button("Cancel") { dismiss() }
-            .accessibilityIdentifier("itemForm.cancel")
-        }
-        ToolbarItem(placement: .confirmationAction) {
-          Button(confirmLabel, action: confirm)
-            .disabled(!form.canSave)
-            .accessibilityIdentifier("itemForm.confirm")
-        }
-      }
-    }
+    )
   }
 
   // Don't celebrate or dismiss until the core confirms: a validation reject

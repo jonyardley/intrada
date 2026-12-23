@@ -62,10 +62,7 @@ buildServer.json
 # Per-file compiler flags written by `xcode-build-server parse` in
 # `just lsp-setup`: 100KB+ of absolute machine paths, same reasoning as above.
 .compile
-# graphify knowledge-graph output: machine-local, never committed (a re-recorded
-# multi-MB graph.json compounds in history like snapshot PNGs). The canonical
-# graph lives in the main checkout; scope is controlled by the committed
-# .graphifyignore. See docs/reference.md "Knowledge graph (graphify)".
+# Output of the removed graphify tool (#3264), ignored for checkouts that still hold it.
 graphify-out/
 # Per-developer mise overlay (e.g. RUSTC_WRAPPER=sccache): see SETUP.md section 4.
 # Never committed: mise.toml itself must stay identical for everyone.

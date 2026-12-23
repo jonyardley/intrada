@@ -37,7 +37,6 @@ One. There is no tone, size or action option.
 
 - No motion of its own; a caller may fade it in.
 - The banner should announce its message to VoiceOver as a polite live region, so no form swallows its error; that is #2655.
-- One iPhone sheet, the chord chart editor, draws its own error box; #3200 moves it onto this banner.
 
 ## Content
 
