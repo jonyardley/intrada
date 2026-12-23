@@ -172,9 +172,9 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
     assertSnapshot(of: host(PlayerNotesSheet(text: PlayerItemText(fullest))), as: config)
   }
 
-  func testTheHighlightLeavesTheKeyForTheCardWhenItsTimeIsUp() {
-    XCTAssertEqual(highlighted(.previewActiveKeyShares), .init(key: true, card: false))
-    XCTAssertEqual(highlighted(.previewActiveKeyShareUsed), .init(key: false, card: true))
+  func testTheHighlightLeavesTheKeyForTheCardWhenItsTimeIsUp() throws {
+    XCTAssertEqual(try highlighted(.previewActiveKeyShares), .init(key: true, card: false))
+    XCTAssertEqual(try highlighted(.previewActiveKeyShareUsed), .init(key: false, card: true))
   }
 
   private struct Highlight: Equatable {
@@ -183,7 +183,7 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
   }
 
   /// Whether the highlighter fills anything above the ring, and anything below pause.
-  private func highlighted(_ active: ActiveSessionView) -> Highlight {
+  private func highlighted(_ active: ActiveSessionView) throws -> Highlight {
     let screen = host(
       FocusPlayerScreen(referenceDate: ActiveSessionView.previewReferenceDate),
       store: Store(bridge: PreviewBridge(activeSession: active)))
@@ -191,18 +191,20 @@ final class FocusPlayerSnapshotTests: SnapshotTestCase {
     config.snapshot(screen).run { image = $0 }
     let height = image.size.height
     return Highlight(
-      key: markerPixels(in: image, from: 0, to: height * 0.45) > 1_000,
-      card: markerPixels(in: image, from: height * 0.8, to: height) > 1_000)
+      key: try markerPixels(in: image, from: 0, to: height * 0.45) > 1_000,
+      card: try markerPixels(in: image, from: height * 0.8, to: height) > 1_000)
   }
 
-  private func markerPixels(in image: UIImage, from top: CGFloat, to bottom: CGFloat) -> Int {
+  private func markerPixels(in image: UIImage, from top: CGFloat, to bottom: CGFloat) throws -> Int
+  {
     let width = Int(image.size.width)
     let height = Int(bottom - top)
     var pixels = [UInt8](repeating: 0, count: width * height * 4)
-    let context = CGContext(
-      data: &pixels, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
-      space: CGColorSpace(name: CGColorSpace.sRGB)!,
-      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    let context = try XCTUnwrap(
+      CGContext(
+        data: &pixels, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+        space: XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB)),
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
     UIGraphicsPushContext(context)
     context.translateBy(x: 0, y: CGFloat(height))
     context.scaleBy(x: 1, y: -1)

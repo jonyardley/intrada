@@ -26,12 +26,16 @@ final class PlayerWordsUITests: XCTestCase {
     if !notes.isHittable { app.swipeUp() }
     notes.tap()
     notes.typeText(String(repeating: "Keep the left hand light. ", count: 14) + "The end.")
-    app.element("itemForm.confirm").tap()
+    app.control("itemForm.confirm", spoken: "Add").tap()
+    XCTAssertTrue(
+      app.element("itemForm.confirm").waitForNonExistence(timeout: 5), "the piece is saved")
 
     app.tabBars.buttons["Practice"].tap()
     app.openEmptyBuilder()
     app.control("builder.addItems", spoken: "Add piece or exercise").tap()
     let aria = app.row("libraryPicker.row", spokenContaining: "Aria")
+    // Practised items lead the picker, so a new piece is built only once scrolled to.
+    for _ in 0..<4 where !aria.isHittable { app.swipeUp() }
     XCTAssertTrue(aria.waitForExistence(timeout: 5), "the new piece in the picker")
     aria.tap()
     app.control("sheet.done", spoken: "Done").tap()

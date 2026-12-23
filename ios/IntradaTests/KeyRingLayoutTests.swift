@@ -56,7 +56,7 @@ struct KeyRingLayoutTests {
     #expect(height > 30 && height < 40)
   }
 
-  @Test func theSpokenTimeSaysHowFarOverInFull() {
+  @MainActor @Test func theSpokenTimeSaysHowFarOverInFull() {
     #expect(
       KeyRing(elapsed: 740, planned: 480, overMinutes: 4).spokenValue
         == "12:20 of 08:00, 4 minutes over")
