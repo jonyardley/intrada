@@ -281,12 +281,7 @@ struct SessionSummaryScreen: View {
     .font(IntradaFont.body)
     .foregroundStyle(IntradaColor.ink)
     .padding(IntradaSpacing.cardCompact)
-    .background(IntradaColor.cardFill)
-    .clipShape(RoundedRectangle(cornerRadius: IntradaRadius.card))
-    .overlay(
-      RoundedRectangle(cornerRadius: IntradaRadius.card)
-        .stroke(IntradaColor.hairline, lineWidth: 1)
-    )
+    .cardSurface()
     .onChange(of: note) { _, value in
       // Push real edits only, and only while still in Summary: avoids an
       // identical round-trip on the seeded value and a "not in summary" core

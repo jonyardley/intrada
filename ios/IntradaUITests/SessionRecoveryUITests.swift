@@ -54,8 +54,12 @@ final class SessionRecoveryUITests: XCTestCase {
     relaunch.launch()
     relaunch.tabBars.buttons["Practice"].tap()
 
-    relaunch.control("practice.discard", spoken: "Discard the interrupted session", timeout: 10)
-      .tap()
+    let discard = relaunch.control(
+      "practice.discard", spoken: "Discard the interrupted session", timeout: 10)
+    XCTAssertFalse(
+      relaunch.element("practice.plan.start").exists,
+      "Start stays hidden while an interrupted session waits")
+    discard.tap()
     XCTAssertTrue(
       relaunch.alerts["Discard this session?"].waitForExistence(timeout: 5),
       "Discard asks before clearing the saved session")
@@ -73,6 +77,7 @@ final class SessionRecoveryUITests: XCTestCase {
       relaunch.descendants(matching: .any).matching(identifier: "practice.resume").firstMatch
         .waitForExistence(timeout: 2),
       "the recovery card goes once discarded")
+    relaunch.control("practice.plan.start", spoken: "Start session", timeout: 5)
 
     relaunch.terminate()
     let again = XCUIApplication()

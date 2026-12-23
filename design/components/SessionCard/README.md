@@ -26,7 +26,7 @@ One past practice session as a row: when it was, how long, how many items and wh
 ## When not to use
 
 - A piece's or exercise's own history on its page: use `RecentSessions`, which shows the mark for each session.
-- A day with no practice: the Practice home shows an empty day card instead.
+- A day with no practice: the Practice home shows a plain empty day card instead.
 
 ## Variants
 

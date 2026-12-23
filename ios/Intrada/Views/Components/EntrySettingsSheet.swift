@@ -182,19 +182,11 @@ struct EntrySettingsSheet: View {
   // The row's non-gesture removal path (T4): dropping it from today's session
   // leaves the piece↔exercise relation untouched.
   private var removeButton: some View {
-    Button(role: .destructive) {
+    DeleteButton(title: "Remove from this session") {
       if store.send(.session(.removeFromSetlist(entryId: entry.id)), onSuccess: .impact) {
         dismiss()
       }
-    } label: {
-      Text("Remove from this session")
-        .font(IntradaFont.bodyMedium)
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, IntradaSpacing.cardCompact)
     }
-    .buttonStyle(.plain)
-    .foregroundStyle(IntradaColor.danger)
-    .cardSurface(cornerRadius: IntradaRadius.card)
     .accessibilityIdentifier("entrySettings.remove")
   }
 }

@@ -54,7 +54,7 @@ A full-width "Add" row that invites the musician to put something into a list or
 ## Do and don't
 
 - **Do** use one add row at the end of a list, not one per section.
-- **Don't** draw a dashed outline by hand: I24 in #3202 checks whether the app still draws more than one dash pattern.
+- **Don't** draw a dashed outline by hand, or on anything that is not a slot to fill: an empty day on Practice is a plain card (#3202).
 
 ## Usage
 

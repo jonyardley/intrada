@@ -17,11 +17,7 @@ struct MasteryHeroCard: View {
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(gutter)
-    .background(IntradaColor.cardFill)
-    .clipShape(RoundedRectangle(cornerRadius: IntradaRadius.card))
-    .overlay(
-      RoundedRectangle(cornerRadius: IntradaRadius.card)
-        .stroke(IntradaColor.hairline, lineWidth: 1))
+    .cardSurface()
   }
 
   private var summary: some View {

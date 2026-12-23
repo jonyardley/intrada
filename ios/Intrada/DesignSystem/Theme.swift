@@ -9,7 +9,7 @@ enum IntradaColor {
   static let cardFill = Color(hex: 0xFFFFFF)
   static let surfaceSunken = Color(hex: 0xF3EFE8)
   static let hairline = Color(hex: 0xECE6DA)
-  /// A dividing line, and an empty outline: the mark selector, the click's silent beats, an empty day.
+  /// A dividing line, and an empty outline: the mark selector and the click's silent beats.
   static let divider = Color(hex: 0xDDD7CA)
 
   static let ink = Color(hex: 0x2A2725)
@@ -190,11 +190,13 @@ enum IntradaSpacing {
   static let section: CGFloat = 24
 }
 
-/// The one corner every rounded surface in the app uses; the small swipe has its own.
+/// The one corner every rounded surface in the app uses; the small swipe and the chart bar have their own.
 enum IntradaRadius {
   static let card: CGFloat = 8
   /// The highlighter swipe behind a small word, where `card` would round its ends off (#3201).
   static let swipe: CGFloat = 2
+  /// A bar in a chart, too narrow for `card` (#3202).
+  static let bar: CGFloat = 3
 }
 
 /// Instrument icon sizes from the profile mock (#1690): the header button, a
@@ -272,7 +274,6 @@ struct IntradaShadow {
   static let card = IntradaShadow(color: IntradaColor.shadow, radius: 1, y: 1)
   static let button = IntradaShadow(color: IntradaColor.buttonShadow, radius: 1, y: 1)
   static let lifted = IntradaShadow(color: IntradaColor.shadow, radius: 6, y: 3)
-  static let glow = IntradaShadow(color: IntradaColor.accent.opacity(0.4), radius: 6, y: 4)
   static let transport = IntradaShadow(color: IntradaColor.ink.opacity(0.18), radius: 14, y: 6)
   static let heroButton = IntradaShadow(color: .black.opacity(0.25), radius: 16, y: 8)
   /// The Practice hero card, the only card that floats this far off the paper.

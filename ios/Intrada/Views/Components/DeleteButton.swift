@@ -15,11 +15,7 @@ struct DeleteButton: View {
         .foregroundStyle(IntradaColor.danger)
         .frame(maxWidth: .infinity)
         .padding(.vertical, IntradaSpacing.cardCompact)
-        .background(IntradaColor.cardFill)
-        .clipShape(RoundedRectangle(cornerRadius: IntradaRadius.card))
-        .overlay(
-          RoundedRectangle(cornerRadius: IntradaRadius.card)
-            .stroke(IntradaColor.hairline, lineWidth: 1))
+        .cardSurface()
     }
     .buttonStyle(.plain)
   }

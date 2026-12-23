@@ -47,7 +47,7 @@ A removable chip has no pressed look; tapping it removes the tag at once. Its to
 - The fill is `surfaceSunken` (#F3EFE8) inside a card, `cardFill` on paper. The outlined chip adds a one point `hairline` (#ECE6DA) edge.
 - The label is `IntradaFont.smallMedium`, 13 point medium, in `inkSecondary`, on one line. A long tag truncates with an ellipsis; a chip never wraps.
 - The cross is the close glyph at `IntradaIconSize.badge` (9 points) in `inkFaintIcon`, 5 points after the label.
-- The shape is a capsule. Padding is 3 by 8, 4 by 9 when removable, 5 by 10 when outlined. The 4, 5 and 8 are spacing tokens; the 3, 9 and 10 are still literals.
+- The shape is a circular capsule, and the outline is drawn inside it with `strokeBorder`: a continuous capsule leaves a short stray line at each end (#3202). Padding is 3 by 8, 4 by 9 when removable, 5 by 10 when outlined. The 4, 5 and 8 are spacing tokens; the 3, 9 and 10 are still literals.
 - One or two words, as the musician typed them, so no case is forced.
 
 ## Accessibility
