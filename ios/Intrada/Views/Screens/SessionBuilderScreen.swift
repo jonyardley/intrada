@@ -414,20 +414,11 @@ struct SessionBuilderScreen: View {
       if !isEditing { gripGlyph }
       HStack(spacing: IntradaSpacing.cardCompact) {
         VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
-          HStack(spacing: IntradaSpacing.small) {
-            Text(block.pieceTitle ?? "Related exercises")
-              .font(IntradaFont.cardTitle).foregroundStyle(IntradaColor.ink)
-              .fixedSize(horizontal: false, vertical: true)
-            if collapsed {
-              Text(block.relatedLabel).font(IntradaFont.secondary)
-                .foregroundStyle(IntradaColor.inkSecondary)
-            } else {
-              TagChip("Group", style: .outlined)
-            }
-          }
-          let caption = [
-            collapsed ? block.plannedDisplay : block.caption, block.piece?.keysLine,
-          ].compactMap { $0 }
+          Text(block.pieceTitle ?? "Related exercises")
+            .font(IntradaFont.cardTitle).foregroundStyle(IntradaColor.ink)
+            .fixedSize(horizontal: false, vertical: true)
+          let summary = collapsed ? [block.relatedLabel, block.plannedDisplay] : [block.caption]
+          let caption = (summary + [block.piece?.keysLine]).compactMap { $0 }
           if !caption.isEmpty {
             KeyText.text(caption.joined(separator: " · "), .small)
               .foregroundStyle(IntradaColor.inkSecondary)
