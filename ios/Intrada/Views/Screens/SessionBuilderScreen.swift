@@ -429,7 +429,7 @@ struct SessionBuilderScreen: View {
               Text(block.relatedLabel).font(IntradaFont.secondary)
                 .foregroundStyle(IntradaColor.inkSecondary)
             } else {
-              TagChip("Group")
+              TagChip("Group", style: .outlined)
             }
           }
           if let subtitle = collapsed ? block.plannedDisplay : block.caption {
