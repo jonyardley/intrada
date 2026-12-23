@@ -53,12 +53,6 @@ enum IntradaColor {
   /// The dimmed ground behind a floating sheet.
   static let sheetScrim = Color.black.opacity(0.2)
 
-  /// Duller than `marker` so a badge never reads as a button (T3).
-  static let pieceBadgeBg = Color(hex: 0xCBD6E0)
-  static let pieceBadgeFg = ink
-  static let exerciseBadgeBg = Color(hex: 0xDCD3C0)
-  static let exerciseBadgeFg = ink
-
   // ── Engaging-refresh tokens ──
   /// Mastery gains, trending-up. Reserved from `danger` (destructive).
   static let success = Color(hex: 0x4C6B3F)
@@ -196,7 +190,7 @@ enum IntradaSpacing {
   static let section: CGFloat = 24
 }
 
-/// The one corner every rounded surface in the app uses, from badge to hero card.
+/// The one corner every rounded surface in the app uses; the small swipe has its own.
 enum IntradaRadius {
   static let card: CGFloat = 8
   /// The highlighter swipe behind a small word, where `card` would round its ends off (#3201).

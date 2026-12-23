@@ -7,8 +7,7 @@ import SwiftUI
 /// membership and "Done" hands the final set back — the caller links the added
 /// and unlinks the removed. (Reorder stays in the detail card's Edit mode.)
 ///
-/// One component, both directions (#1363): `kind` carries the copy and the
-/// type colour.
+/// One component, both directions (#1363): `kind` carries the copy.
 ///
 /// The filter bar (star / sort / tag / search) holds *shell-local* state rather
 /// than the core's shared Library `ListQuery`, so filtering here never disturbs
@@ -268,9 +267,6 @@ struct LinkedItemPickerSheet: View {
 
   private func itemRow(_ item: LibraryItemView, isOn: Bool) -> some View {
     HStack(spacing: IntradaSpacing.cardCompact) {
-      kind.bar
-        .frame(width: 4, height: 30)
-        .clipShape(Capsule())
       VStack(alignment: .leading, spacing: 3) {
         Text(item.title)
           .font(IntradaFont.cardTitle)
@@ -281,27 +277,12 @@ struct LinkedItemPickerSheet: View {
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-      membershipControl(isOn: isOn)
+      TickMark(chosen: isOn)
     }
     .padding(.vertical, IntradaSpacing.cardCompact)
     .padding(.horizontal, IntradaSpacing.card)
     .frame(maxWidth: .infinity, alignment: .leading)
     .contentShape(Rectangle())
-  }
-
-  private func membershipControl(isOn: Bool) -> some View {
-    ZStack {
-      Circle()
-        .fill(isOn ? AnyShapeStyle(kind.accent) : AnyShapeStyle(Color.clear))
-        .overlay(
-          Circle()
-            .strokeBorder(kind.accent, lineWidth: 2)
-            .opacity(isOn ? 0 : 1))
-      Image(systemName: isOn ? "checkmark" : "plus")
-        .iconSize(.inline, weight: .semibold)
-        .foregroundStyle(isOn ? kind.onAccent : kind.accent)
-    }
-    .frame(width: 28, height: 28)
   }
 
   // ── Helpers ──

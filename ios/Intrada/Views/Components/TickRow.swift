@@ -16,9 +16,7 @@ struct TickRow: View {
       Haptic.selection.play()
     } label: {
       HStack(spacing: IntradaSpacing.cardCompact) {
-        Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
-          .iconSize(.control)
-          .foregroundStyle(chosen ? IntradaColor.ink : IntradaColor.inkFaintIcon)
+        TickMark(chosen: chosen)
         VStack(alignment: .leading, spacing: 3) {
           KeyText.text(label, .body)
             .foregroundStyle(IntradaColor.ink)

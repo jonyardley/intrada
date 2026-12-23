@@ -60,7 +60,7 @@ struct ScaffoldPreviewSheet: View {
     HStack(spacing: IntradaSpacing.small) {
       Image(systemName: "key")
         .font(IntradaFont.secondary)
-        .foregroundStyle(IntradaColor.exerciseBadgeFg)
+        .foregroundStyle(IntradaColor.ink)
         .accessibilityHidden(true)
       Text("Worked out from these changes, in \(preview.key)")
         .font(IntradaFont.secondary)
@@ -100,7 +100,7 @@ struct ScaffoldPreviewSheet: View {
     HStack(alignment: .top, spacing: IntradaSpacing.small) {
       Image(systemName: "arrow.turn.down.right")
         .font(IntradaFont.small)
-        .foregroundStyle(IntradaColor.exerciseBadgeFg)
+        .foregroundStyle(IntradaColor.ink)
         .accessibilityHidden(true)
       Text("Fallback flags a change mapped to its arpeggio, not a scale.")
         .font(IntradaFont.small)
@@ -118,19 +118,16 @@ private struct SpecRow: View {
 
   var body: some View {
     HStack(spacing: IntradaSpacing.card) {
-      ItemKind.exercise.bar
-        .frame(width: 4, height: 34)
-        .clipShape(Capsule())
       VStack(alignment: .leading, spacing: 3) {
         HStack(spacing: IntradaSpacing.controlGap) {
           Text(spec.title)
             .font(IntradaFont.cardTitle)
             .foregroundStyle(IntradaColor.ink)
           if spec.alreadyLinked {
-            FlagBadge(text: "Already added", tint: IntradaColor.inkSecondary)
+            TagChip("Already added")
           }
           if spec.fallback {
-            FlagBadge(text: "Fallback", tint: IntradaColor.exerciseBadgeFg)
+            TagChip("Fallback")
           }
         }
         Text(spec.rationale)
@@ -140,32 +137,15 @@ private struct SpecRow: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       if selectable {
-        membershipControl(isOn: isOn)
+        TickMark(chosen: isOn)
       }
     }
-    .padding(.vertical, IntradaSpacing.card)
-    .padding(.leading, 20)
-    .padding(.trailing, IntradaSpacing.card)
+    .padding(IntradaSpacing.card)
     .background(IntradaColor.cardFill)
     .contentShape(Rectangle())
     .opacity(selectable ? 1 : IntradaOpacity.soft)
     .accessibilityElement(children: .combine)
     .accessibilityLabel(accessibilityLabel)
-  }
-
-  private func membershipControl(isOn: Bool) -> some View {
-    ZStack {
-      Circle()
-        .fill(isOn ? AnyShapeStyle(IntradaColor.accent) : AnyShapeStyle(Color.clear))
-        .overlay(
-          Circle()
-            .strokeBorder(IntradaColor.accent, lineWidth: 2)
-            .opacity(isOn ? 0 : 1))
-      Image(systemName: isOn ? "checkmark" : "plus")
-        .iconSize(.inline, weight: .semibold)
-        .foregroundStyle(isOn ? IntradaColor.onAccent : IntradaColor.accent)
-    }
-    .frame(width: 28, height: 28)
   }
 
   private var accessibilityLabel: String {
@@ -177,22 +157,6 @@ private struct SpecRow: View {
     }
     if spec.fallback { parts.append("uses an arpeggio fallback") }
     return parts.joined(separator: ", ")
-  }
-}
-
-private struct FlagBadge: View {
-  @HotReload private var hotReload
-  let text: String
-  let tint: Color
-
-  var body: some View {
-    Text(text)
-      .font(IntradaFont.smallMedium)
-      .foregroundStyle(tint)
-      .padding(.horizontal, IntradaSpacing.small)
-      .padding(.vertical, IntradaSpacing.xxSmall)
-      .background(IntradaColor.surfaceSunken, in: Capsule())
-      .accessibilityHidden(true)
   }
 }
 

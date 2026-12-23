@@ -18,60 +18,55 @@ struct LibraryItemCard: View {
   @Environment(\.showsVariations) private var showsVariations
 
   var body: some View {
-    HStack(spacing: IntradaSpacing.card) {
-      VStack(alignment: .leading, spacing: 3) {
-        Text(item.title)
-          .font(IntradaFont.cardTitle)
-          .foregroundStyle(IntradaColor.ink)
-        if !item.subtitle.isEmpty {
-          Text(item.subtitle)
-            .font(IntradaFont.secondary)
-            .foregroundStyle(IntradaColor.inkSecondary)
-        }
-        if showsType {
-          TypeBadgeLine(kind: item.itemType, words: detailWords)
-        } else {
-          detailWords.foregroundStyle(IntradaColor.inkSecondary)
-        }
-        if item.includeInWarmUp || item.priority || hasLinkedExercises || item.keys.count > 1
-          || variationCount > 1
-          || !item.tags.isEmpty
-        {
-          HStack(spacing: IntradaSpacing.small) {
-            if item.includeInWarmUp {
-              WarmUpGlyph()
-            }
-            if item.priority {
-              Image(systemName: "star.fill")
-                .iconSize(.caption)
-                .foregroundStyle(IntradaColor.accent)
-                .accessibilityHidden(true)
-            }
-            if hasLinkedExercises {
-              countChip("\(item.linkedExercises.count)") {
-                Image(systemName: "dumbbell.fill").iconSize(.badge)
-              }
-            }
-            if item.keys.count > 1 {
-              countChip("\(item.keys.count) keys") {
-                Text(verbatim: "♯").font(IntradaFont.secondary)
-              }
-            }
-            if variationCount > 1 {
-              countChip("\(variationCount) variations") {
-                Image(systemName: "stairs").iconSize(.badge)
-              }
-            }
-            if !item.tags.isEmpty {
-              TagPills(tags: item.tags)
-            }
+    VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
+      HStack(spacing: IntradaSpacing.card) {
+        VStack(alignment: .leading, spacing: 3) {
+          Text(item.title)
+            .font(IntradaFont.cardTitle)
+            .foregroundStyle(IntradaColor.ink)
+          if !item.subtitle.isEmpty {
+            Text(item.subtitle)
+              .font(IntradaFont.secondary)
+              .foregroundStyle(IntradaColor.inkSecondary)
           }
-          .padding(.top, IntradaSpacing.segmentGap)
+          if showsType {
+            TypeBadgeLine(kind: item.itemType, words: detailWords)
+          } else {
+            detailWords.foregroundStyle(IntradaColor.inkSecondary)
+          }
+          if item.includeInWarmUp || item.priority || item.keys.count > 1
+            || variationCount > 1
+            || !item.tags.isEmpty
+          {
+            HStack(spacing: IntradaSpacing.small) {
+              if item.includeInWarmUp {
+                WarmUpGlyph()
+              }
+              if item.priority {
+                Image(systemName: "star.fill")
+                  .iconSize(.caption)
+                  .foregroundStyle(IntradaColor.accent)
+                  .accessibilityHidden(true)
+              }
+              if item.keys.count > 1 { TagChip("\(item.keys.count) keys") }
+              if variationCount > 1 { TagChip("\(variationCount) variations") }
+              if !item.tags.isEmpty {
+                TagPills(tags: item.tags)
+              }
+            }
+            .padding(.top, IntradaSpacing.segmentGap)
+          }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        if showsMastery, let score = item.practice?.latestScore {
+          ScoreRing(score: Int(score), size: 32)
         }
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      if showsMastery, let score = item.practice?.latestScore {
-        ScoreRing(score: Int(score), size: 32)
+      if let linkedExercisesLine {
+        HairlineDivider()
+        Text(linkedExercisesLine)
+          .font(IntradaFont.small)
+          .foregroundStyle(IntradaColor.inkSecondary)
       }
     }
     .padding(IntradaSpacing.card)
@@ -89,20 +84,10 @@ struct LibraryItemCard: View {
 
   private var variationCount: Int { showsVariations ? item.variations.count : 0 }
 
-  private var hasLinkedExercises: Bool {
-    item.itemType == .piece && !item.linkedExercises.isEmpty
-  }
-
-  private func countChip(_ text: String, @ViewBuilder leading: () -> some View) -> some View {
-    HStack(spacing: 3) {
-      leading()
-      Text(text).font(IntradaFont.secondary)
-    }
-    .foregroundStyle(IntradaColor.exerciseBadgeFg)
-    .padding(.horizontal, 7)
-    .padding(.vertical, 3)
-    .background(IntradaColor.exerciseBadgeBg, in: Capsule())
-    .accessibilityHidden(true)
+  private var linkedExercisesLine: String? {
+    let count = item.linkedExercises.count
+    guard item.itemType == .piece, count > 0 else { return nil }
+    return "\(count) linked \(count == 1 ? "exercise" : "exercises")"
   }
 
   private var metaLine: String? {
@@ -125,10 +110,7 @@ struct LibraryItemCard: View {
     var parts = [item.itemType.label, item.title]
     if item.includeInWarmUp { parts.append("in the warm-up") }
     if item.priority { parts.append("a priority") }
-    if hasLinkedExercises {
-      let n = item.linkedExercises.count
-      parts.append("\(n) connected exercise\(n == 1 ? "" : "s")")
-    }
+    if let linkedExercisesLine { parts.append(linkedExercisesLine) }
     if item.keys.count > 1 { parts.append("\(item.keys.count) keys") }
     if variationCount > 1 { parts.append("\(variationCount) variations") }
     if !item.subtitle.isEmpty { parts.append(item.subtitle) }

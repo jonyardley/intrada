@@ -74,7 +74,7 @@ final class SessionBuilderSnapshotTests: SnapshotTestCase {
             SetlistBlockView(
               groupId: nil, pieceTitle: nil, relatedCount: 0, durationDisplay: "",
               entries: [standalone], piece: nil, related: [], takenElsewhere: [],
-              caption: "Exercise", plannedDisplay: nil, relatedLabel: "piece only"),
+              caption: "", plannedDisplay: nil, relatedLabel: "piece only"),
           ],
           totalDurationDisplay: nil, totalDurationSummary: nil, lengthMins: nil,
           entryVariations: [], entryKeys: [],

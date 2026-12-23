@@ -382,8 +382,7 @@ struct SessionBuilderScreen: View {
               Text(entry.itemTitle).font(IntradaFont.cardTitle)
                 .foregroundStyle(IntradaColor.ink)
                 .lineLimit(1)
-              KeyText.text(block.caption, .small).foregroundStyle(IntradaColor.inkSecondary)
-                .lineLimit(1)
+              TypeBadge(kind: entry.itemType)
             }
             Spacer(minLength: 0)
             if !isEditing { opensCard(entry) }
@@ -405,7 +404,6 @@ struct SessionBuilderScreen: View {
     .padding(.vertical, IntradaSpacing.cardCompact)
     .padding(.trailing, IntradaSpacing.cardCompact)
     .padding(.leading, IntradaSpacing.card)
-    .overlay(alignment: .leading) { entry.itemType.bar.frame(width: 4) }
     .contentShape(Rectangle())
     .onTapGesture {
       guard !isEditing else { return }
@@ -431,7 +429,7 @@ struct SessionBuilderScreen: View {
               Text(block.relatedLabel).font(IntradaFont.secondary)
                 .foregroundStyle(IntradaColor.inkSecondary)
             } else {
-              groupPill
+              TagChip("Group")
             }
           }
           if let subtitle = collapsed ? block.plannedDisplay : block.caption {
@@ -459,7 +457,6 @@ struct SessionBuilderScreen: View {
     .padding(.vertical, IntradaSpacing.cardCompact)
     .padding(.trailing, IntradaSpacing.cardCompact)
     .padding(.leading, IntradaSpacing.card)
-    .overlay(alignment: .leading) { ItemKind.piece.bar.frame(width: 4) }
     .contentShape(Rectangle())
     .onTapGesture {
       withAnimation(IntradaMotion.snappy) {
@@ -511,7 +508,6 @@ struct SessionBuilderScreen: View {
       }
       .padding(.horizontal, IntradaSpacing.card)
       .padding(.vertical, IntradaSpacing.controlGap)
-      .overlay(alignment: .leading) { ItemKind.exercise.bar.frame(width: 3) }
       .contentShape(Rectangle())
       .onTapGesture {
         guard !isEditing else { return }
@@ -563,15 +559,6 @@ struct SessionBuilderScreen: View {
   /// The header sets its own label, which drops the tags it holds.
   private func spokenPlan(_ entry: SetlistEntryView) -> String {
     entry.planTags.map { ", \($0)" }.joined()
-  }
-
-  private var groupPill: some View {
-    Text("Group")
-      .font(IntradaFont.badge)
-      .foregroundStyle(IntradaColor.pieceBadgeFg)
-      .padding(.horizontal, IntradaSpacing.small).padding(.vertical, IntradaSpacing.xxSmall)
-      .background(
-        IntradaColor.pieceBadgeBg, in: RoundedRectangle(cornerRadius: IntradaRadius.card))
   }
 
   private func blockMenu(_ block: SetlistBlockView, groupId: String) -> some View {

@@ -527,13 +527,7 @@ pub fn build_blocks(entries: &[SetlistEntryView]) -> Vec<SetlistBlockView> {
 
 fn block_caption(block: &SetlistBlockView) -> String {
     let lead = match (&block.group_id, block.related_count) {
-        (None, _) => {
-            return match block.entries.first().map(|e| &e.item_type) {
-                Some(ItemKind::Exercise) => "Exercise",
-                _ => "Piece",
-            }
-            .to_string();
-        }
+        (None, _) => return String::new(),
         (Some(_), 0) => None,
         (Some(_), n) => Some(format!("{n} related, then piece")),
     };
@@ -1095,21 +1089,21 @@ mod tests {
             (
                 "a standalone piece with time",
                 vec![planned("p", Piece, None, Some(600))],
-                "Piece",
+                "",
                 Some("10 min"),
                 "piece only",
             ),
             (
                 "a standalone exercise with nothing planned",
                 vec![planned("x", Exercise, None, None)],
-                "Exercise",
+                "",
                 None,
                 "piece only",
             ),
             (
                 "a standalone piece planned in seconds",
                 vec![planned("p", Piece, None, Some(90))],
-                "Piece",
+                "",
                 Some("1m 30s"),
                 "piece only",
             ),

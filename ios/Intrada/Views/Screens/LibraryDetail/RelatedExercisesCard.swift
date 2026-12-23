@@ -120,7 +120,7 @@ struct RelatedExercisesCard: View {
           HStack(spacing: IntradaSpacing.cardCompact) {
             Image(systemName: "sparkles")
               .font(IntradaFont.bodyMedium)
-              .foregroundStyle(IntradaColor.exerciseBadgeFg)
+              .foregroundStyle(IntradaColor.ink)
               .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
               Text(suggestionHeadline(preview))
@@ -133,7 +133,7 @@ struct RelatedExercisesCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right")
               .font(IntradaFont.secondary)
-              .foregroundStyle(IntradaColor.exerciseBadgeFg)
+              .foregroundStyle(IntradaColor.ink)
               .accessibilityHidden(true)
           }
           .padding(IntradaSpacing.cardCompact)
@@ -230,7 +230,7 @@ private struct LinkedExerciseTitle: View {
   }
 }
 
-/// Normal-mode row: exercise type bar + title + key/tempo meta + trailing score ring.
+/// Normal-mode row: title + key/tempo meta + trailing score ring.
 private struct LinkedExerciseRow: View {
   @HotReload private var hotReload
   let exercise: LinkedExerciseView
@@ -244,13 +244,8 @@ private struct LinkedExerciseRow: View {
       // the section caption tells the reader which. Unrated until practised here.
       ScoreRing(score: exercise.pieceContextScore.map(Int.init), size: 44)
     }
-    .padding(.vertical, IntradaSpacing.card)
-    .padding(.leading, 20)
-    .padding(.trailing, IntradaSpacing.card)
+    .padding(IntradaSpacing.card)
     .background(IntradaColor.cardFill)
-    .overlay(alignment: .leading) {
-      ItemKind.exercise.bar.frame(width: 4)
-    }
     .accessibilityElement(children: .combine)
     .accessibilityLabel(accessibilityLabel)
   }

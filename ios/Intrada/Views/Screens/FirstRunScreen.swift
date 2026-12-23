@@ -350,7 +350,7 @@ private struct FirstPieceStep: View {
             ) { adding = .piece }
             HairlineDivider()
             FirstPieceRow(
-              systemImage: "repeat", title: "Add an exercise",
+              systemImage: ItemKind.exercise.iconName, title: "Add an exercise",
               line: "A scale, a study, anything you repeat",
               identifier: "firstRun.addExercise"
             ) { adding = .exercise }

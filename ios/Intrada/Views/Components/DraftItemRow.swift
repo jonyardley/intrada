@@ -39,15 +39,11 @@ struct DraftItemRow: View {
       .accessibilityLabel("Remove \(title)")
     }
     .padding(.vertical, IntradaSpacing.controlGap)
-    .padding(.leading, 20)
+    .padding(.leading, IntradaSpacing.card)
     .padding(.trailing, IntradaSpacing.controlGap)
     .faultWash(faulted, over: IntradaColor.cardFill)
     .overlay(alignment: .leading) {
-      if faulted {
-        IntradaColor.danger.frame(width: 4)
-      } else {
-        ItemKind.exercise.bar.frame(width: 4)
-      }
+      if faulted { IntradaColor.danger.frame(width: 4) }
     }
   }
 }

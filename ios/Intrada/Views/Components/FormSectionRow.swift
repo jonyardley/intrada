@@ -17,9 +17,7 @@ struct FormSectionRow: View {
   var body: some View {
     Button(action: action) {
       HStack(alignment: .firstTextBaseline, spacing: IntradaSpacing.cardCompact) {
-        Text(title)
-          .font(IntradaFont.cardTitle)
-          .foregroundStyle(IntradaColor.ink)
+        SectionTitle(title)
           .fixedSize(horizontal: false, vertical: true)
           .frame(maxWidth: .infinity, alignment: .leading)
         trailing

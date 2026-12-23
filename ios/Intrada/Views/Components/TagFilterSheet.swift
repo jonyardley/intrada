@@ -29,27 +29,9 @@ struct TagFilterSheet: View {
             VStack(spacing: 0) {
               ForEach(available, id: \.self) { tag in
                 let isOn = isSelected(tag)
-                Button {
-                  toggle(tag, isOn: isOn)
-                } label: {
-                  HStack(spacing: IntradaSpacing.cardCompact) {
-                    Text(tag)
-                      .font(IntradaFont.body)
-                      .foregroundStyle(IntradaColor.ink)
-                    Spacer(minLength: 0)
-                    if isOn {
-                      Image(systemName: "checkmark")
-                        .font(IntradaFont.bodyMedium)
-                        .foregroundStyle(IntradaColor.accent)
-                    }
-                  }
-                  .padding(.vertical, IntradaSpacing.card)
-                  .padding(.horizontal, IntradaSpacing.card)
-                  .frame(maxWidth: .infinity, alignment: .leading)
-                  .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+                TickRow(
+                  label: tag, chosen: isOn, identifier: "tagFilter.row",
+                  toggle: { toggle(tag, isOn: isOn) })
 
                 if tag != available.last {
                   HairlineDivider().padding(.leading, IntradaSpacing.card)
@@ -71,7 +53,6 @@ struct TagFilterSheet: View {
     var next = selected.filter { $0.localizedCaseInsensitiveCompare(tag) != .orderedSame }
     if !isOn { next.append(tag) }
     onChange(next)
-    Haptic.selection.play()
   }
 }
 

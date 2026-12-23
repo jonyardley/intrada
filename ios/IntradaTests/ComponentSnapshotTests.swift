@@ -604,6 +604,21 @@ final class ComponentSnapshotTests: SnapshotTestCase {
     assertFitted(rows)
   }
 
+  /// The one tick, chosen and not, with a caption under the label (#3201).
+  func testTickRow() {
+    let rows = VStack(spacing: 0) {
+      TickRow(label: "jazz", chosen: true, identifier: "tick.chosen", toggle: {})
+      HairlineDivider().padding(.leading, IntradaSpacing.card)
+      TickRow(
+        label: "G major", caption: "Scored 3, 2 weeks ago", chosen: false,
+        identifier: "tick.empty", toggle: {})
+    }
+    .cardSurface()
+    .padding(IntradaSpacing.card)
+    .background(IntradaColor.paperTop)
+    assertFitted(rows)
+  }
+
   func testMasteryDeltaToast() {
     let toasts = ZStack {
       PaperBackground()

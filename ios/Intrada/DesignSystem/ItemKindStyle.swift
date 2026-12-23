@@ -1,21 +1,11 @@
 import SharedTypes
 import SwiftUI
 
-/// The type-language pairing — colour + glyph + label per `ItemKind` — defined
-/// once here so every type-coded surface (card bars, badges, chips) stays in
-/// sync. Piece = blue-grey + note; Exercise = sand + dumbbell.
+/// The glyph and words for each `ItemKind`, defined once here so every surface
+/// that names the type stays in sync.
 extension ItemKind {
   /// Ink for both kinds: a pastel border on white misses 3:1 (WCAG 1.4.11).
   var accent: Color { IntradaColor.accent }
-
-  var onAccent: Color { IntradaColor.onAccent }
-
-  var bar: Color {
-    switch self {
-    case .piece: IntradaColor.pieceBadgeBg
-    case .exercise: IntradaColor.exerciseBadgeBg
-    }
-  }
 
   var iconName: String {
     switch self {
