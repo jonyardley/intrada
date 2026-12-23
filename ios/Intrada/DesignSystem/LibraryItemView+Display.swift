@@ -128,8 +128,9 @@ extension LibraryItemView {
   func rowWords(promptsForDetails: Bool, namesOneKey: Bool = false) -> String? {
     if !subtitle.isEmpty { return subtitle }
     if keys.count > 1 { return "\(keys.count) keys" }
-    if namesOneKey, let keyDisplay { return keyDisplay }
-    guard promptsForDetails, keyDisplay == nil, tempoLine == nil else { return nil }
+    let key = keyDisplay ?? keys.first?.label
+    if namesOneKey, let key { return key }
+    guard promptsForDetails, key == nil, tempoLine == nil else { return nil }
     return itemType == .piece ? "Add composer, key and tempo" : "Add key and tempo"
   }
 

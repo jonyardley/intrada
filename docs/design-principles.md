@@ -632,6 +632,7 @@ nothing at all (`TickMark`).
 **DECIDED 2026-12-23 (#3201), by the owner.** Rows in Library, Practice, Build
 session and Add to session had up to five lines, and were hard to scan.
 
+- **The name** carries a star when the item is a priority.
 - **The grey line** starts with the type, then the one thing that screen needs:
   the composer, why the plan chose it, or how many keys (`TypeLine`).
 - **The fact on the right** is the mark, the minutes or the tick.

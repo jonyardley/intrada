@@ -34,6 +34,9 @@ struct LibraryRowWordsTests {
         key: $0, label: KeyHelper.display($0) ?? "", latestScore: nil, caption: "Not played")
     }
     #expect(item.rowWords(promptsForDetails: true) == "2 keys")
+    item.keys.removeLast()
+    #expect(item.rowWords(promptsForDetails: true) == nil)
+    #expect(item.rowWords(promptsForDetails: false, namesOneKey: true) == "C major")
     item.keys = []
     item.keyLabel = "C major"
     #expect(item.rowWords(promptsForDetails: true) == nil)
