@@ -49,18 +49,25 @@ final class SessionRecoveryUITests: XCTestCase {
     app.control("player.options", spoken: "Session options", timeout: 10)
     app.terminate()
 
+    // An empty library, so the plan never comes from what an earlier test left (#3202).
     let relaunch = XCUIApplication()
-    relaunch.launchArguments = ["--disable-animations", "--skip-welcome"]
+    relaunch.launchArguments = ["--disable-animations", "--skip-welcome", "--empty-store"]
     relaunch.launch()
     relaunch.tabBars.buttons["Practice"].tap()
 
-    let discard = relaunch.control(
-      "practice.discard", spoken: "Discard the interrupted session", timeout: 10)
-    relaunch.control("practice.plan.change", spoken: "Change today's plan")
+    relaunch.control("practice.resume", spoken: "Resume the interrupted session", timeout: 10)
+    let addStep = relaunch.control("practice.startHere.next", spoken: "Add a piece or exercise")
+    XCTAssertFalse(
+      relaunch.element("practice.start").exists,
+      "the first session's play button stays hidden while an interrupted session waits")
+    addStep.tap()
+    addPiece(relaunch)
+    relaunch.control("practice.plan.change", spoken: "Change today's plan", timeout: 10)
     XCTAssertFalse(
       relaunch.element("practice.plan.start").exists,
       "Start stays hidden while an interrupted session waits")
-    discard.tap()
+
+    relaunch.control("practice.discard", spoken: "Discard the interrupted session").tap()
     XCTAssertTrue(
       relaunch.alerts["Discard this session?"].waitForExistence(timeout: 5),
       "Discard asks before clearing the saved session")
@@ -146,6 +153,14 @@ final class SessionRecoveryUITests: XCTestCase {
 
     again.control("reflection.skip", spoken: "Skip").tap()
     again.discardSummary()
+  }
+
+  private func addPiece(_ app: XCUIApplication) {
+    let title = app.element("itemForm.title")
+    XCTAssertTrue(title.waitForExistence(timeout: 5), "the add form")
+    title.tap()
+    title.typeText("Clair de Lune")
+    app.control("itemForm.confirm", spoken: "Add").tap()
   }
 
   /// Relaunch without seeding, since a seeded launch skips recovery on purpose.
