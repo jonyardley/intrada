@@ -19,6 +19,7 @@ struct PracticeScreen: View {
   private var selection: Binding<String?>?
   @State private var showingProfile = false
   @State private var addingItem = false
+  @State private var askingToReplace = false
   @State private var keysItemId: String?
   // Measured from a cell, not hard-coded (#1730).
   @State private var weekStripHeight: CGFloat = 64
@@ -87,7 +88,7 @@ struct PracticeScreen: View {
               progress: firstRun,
               onAdd: { addingItem = true },
               onStartSession: { plan == nil ? store.send(.session(.startBuilding)) : editPlan() },
-              onPlay: { plan == nil ? store.send(.session(.startBuilding)) : startPlan() }
+              onPlay: { plan == nil ? store.send(.session(.startBuilding)) : startPlanOrAsk() }
             )
             .fadeUp(0)
           }
@@ -126,6 +127,7 @@ struct PracticeScreen: View {
     .navigationDestination(isPresented: $showingProfile) {
       ProfileScreen()
     }
+    .asksBeforeReplacingWaitingSession(isPresented: $askingToReplace) { startPlanEvent }
     .sheet(isPresented: $addingItem) {
       LibraryAddScreen().environment(store)
     }
@@ -339,15 +341,21 @@ struct PracticeScreen: View {
       onSuccess: .impact, when: { $0.buildingSetlist != nil })
   }
 
-  private func startPlan() {
-    store.send(
-      .session(.startPlannedSession(now: SessionClock.nowRFC3339())),
-      onSuccess: .impact, when: { $0.activeSession != nil })
+  private var startPlanEvent: Event {
+    .session(.startPlannedSession(now: SessionClock.nowRFC3339()))
+  }
+
+  private func startPlanOrAsk() {
+    if sessionIsWaiting {
+      askingToReplace = true
+    } else {
+      store.send(startPlanEvent, onSuccess: .impact, when: { $0.activeSession != nil })
+    }
   }
 
   @ViewBuilder private var startBar: some View {
     if let plan, !sessionIsWaiting {
-      BrandBarButton(action: startPlan) {
+      BrandBarButton(action: startPlanOrAsk) {
         Image(systemName: "play.fill")
         Text(plan.startTitle)
       }

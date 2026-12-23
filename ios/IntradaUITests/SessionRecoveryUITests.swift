@@ -196,7 +196,7 @@ final class SessionRecoveryUITests: XCTestCase {
     again.discardSummary()
   }
 
-  private let newPieceTitle = "Clair de Lune"
+  private let newPieceTitle = "Newly Added Piece"
 
   /// Seeded, since a seeded launch ignores whatever an earlier test left waiting.
   private func interruptOneItemSession() -> String {
