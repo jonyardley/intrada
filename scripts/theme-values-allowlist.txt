@@ -38,5 +38,4 @@ ios/Intrada/Views/Screens/FocusPlayerScreen.swift	.padding(.horizontal, 14)	1	#2
 ios/Intrada/Views/Screens/FocusPlayerScreen.swift	spacing: 7	1	#2706
 ios/Intrada/Views/Screens/LibraryDetail/RelatedExercisesCard.swift	spacing: 3	2	#2706
 ios/Intrada/Views/Screens/PracticeSessionDetailScreen.swift	spacing: 3	1	#2706
-ios/Intrada/Views/Screens/SessionBuilderScreen.swift	spacing: 1	1	#2706
 ios/Intrada/Views/Screens/SessionSummaryScreen.swift	spacing: 10	1	#2706
