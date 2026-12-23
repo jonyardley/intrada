@@ -11,12 +11,7 @@ route changes. Models, review rounds, plan waits and the live check follow
 `~/.claude/CLAUDE.md`; here only what is intrada's own.
 
 1. **Gates**, run by the builder: `just pre-review`, plus `just ios-test`
-   when `ios/` changed, plus `just ios-test-ui-class <Class>` for each UI test
-   class the diff adds or edits, and for each class that drives a form the
-   diff reshapes (#2993), and for each UI test class that calls a test helper
-   the diff changes, found by grepping the helper's name under
-   `ios/IntradaUITests` (#3146); CI runs the full UI tier (#2114). Stop at the
-   first failure.
+   when `ios/` changed. Stop at the first failure. UI tests wait for Review.
 2. **Review** before the push, because one left until after gets skipped
    (#1550), run by the builder, which fixes its own findings.
    `just review-route` decides: `reviewer` on code or tests, launched from
@@ -24,10 +19,17 @@ route changes. Models, review rounds, plan waits and the live check follow
    worktree's absolute path and the issue; `/code-review` inline on agent
    instructions; none on documentation only. When the route names bridge
    changes, the reviewer reads those first. A fix touching `ios/` reruns
-   `just ios-test` and the UI class it touched (#1884). A new or reshaped
+   `just ios-test` and the UI classes it touches (#1884). A new or reshaped
    bridge type ships with a `LiveBridge` test (#846, #1953);
    `scripts/check-bridge-tests.sh` checks one names it (#2101), and the
    reviewer reads the assertion.
+   **While the review reads the same commit**, run the UI tests closest to the
+   change in one command, `just ios-test-ui-class <Class> <Class>` (#3268): at
+   most four classes, first those the diff adds or edits, then those that drive
+   a form it reshapes (#2993) or call a test helper it changes, found by
+   grepping the helper's name under `ios/IntradaUITests` (#3146). None for a
+   change only a snapshot can see. CI runs every class (#2114). Both must pass
+   before the push.
 3. **Out-of-scope findings** are fixed here, or listed under "Not fixed" in
    the review comment with one line of why. Only one with horizon now or next
    becomes an issue, through `just issue-open` and `just epic-add EPIC N`, run

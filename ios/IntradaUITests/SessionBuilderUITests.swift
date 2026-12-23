@@ -20,7 +20,7 @@ final class SessionBuilderUITests: XCTestCase {
     let app = launchSeeded()
 
     app.tabBars.buttons["Practice"].tap()
-    app.openEmptyBuilder()
+    app.emptyTodaysPlan()
 
     app.control("builder.addItems", spoken: "Add piece or exercise").tap()
 

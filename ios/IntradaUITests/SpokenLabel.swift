@@ -13,13 +13,43 @@ extension XCUIApplication {
     XCTAssertTrue(
       any.waitForExistence(timeout: timeout), "\(identifier) is on screen", file: file,
       line: line)
-    // A toolbar item reports a wrapper around its button under the same
-    // identifier; the tap goes to the button.
-    let matches = buttons.matching(identifier: identifier).allElementsBoundByIndex
-    let element = matches.first(where: \.isHittable) ?? matches.first ?? any
+    let element = settledControl(identifier, or: any, file: file, line: line)
     XCTAssertEqual(
       element.label, label, "what VoiceOver reads for \(identifier)", file: file, line: line)
     return element
+  }
+
+  /// A tap 40 ms after a button appeared was lost (#3268). A control below the
+  /// fold never reads as hittable, but `tap()` scrolls to it.
+  @MainActor
+  private func settledControl(
+    _ identifier: String, or fallback: XCUIElement, file: StaticString, line: UInt
+  ) -> XCUIElement {
+    var element = tappable(identifier) ?? fallback
+    var lastFrame = CGRect.null
+    var stillLooks = 0
+    let settled = waitUntil(timeout: 5) {
+      guard element.exists else {
+        element = tappable(identifier) ?? fallback
+        return false
+      }
+      let frame = element.frame
+      stillLooks = frame == lastFrame ? stillLooks + 1 : 0
+      lastFrame = frame
+      if element.isHittable { return stillLooks >= 1 }
+      element = tappable(identifier) ?? fallback
+      return stillLooks >= 4
+    }
+    XCTAssertTrue(settled, "\(identifier) holds still", file: file, line: line)
+    return element
+  }
+
+  /// A toolbar item reports a wrapper around its button under the same
+  /// identifier; the tap goes to the button.
+  @MainActor
+  private func tappable(_ identifier: String) -> XCUIElement? {
+    let matches = buttons.matching(identifier: identifier).allElementsBoundByIndex
+    return matches.first(where: \.isHittable) ?? matches.first
   }
 
   func row(_ identifier: String, spokenContaining text: String) -> XCUIElement {

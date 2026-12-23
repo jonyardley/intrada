@@ -5,11 +5,20 @@ import XCTest
 let contendedTimeout: TimeInterval = 30
 
 extension XCUIApplication {
-  /// A seeded library always fills a plan (#3007), and Change opens the
-  /// builder holding it, so the rows come out one by one, each through its
-  /// card, for a blank builder.
+  /// Not through Practice: a seeded library always fills a plan there (#3007).
   @MainActor
   func openEmptyBuilder(file: StaticString = #filePath, line: UInt = #line) {
+    tabBars.buttons["Routines"].tap()
+    control("routines.empty.build", spoken: "Build a session", timeout: 10, file: file, line: line)
+      .tap()
+    XCTAssertTrue(
+      element("builder.addItems").waitForExistence(timeout: 10), "the builder", file: file,
+      line: line)
+    XCTAssertFalse(element("builder.row").exists, "an empty builder", file: file, line: line)
+  }
+
+  @MainActor
+  func emptyTodaysPlan(file: StaticString = #filePath, line: UInt = #line) {
     control(
       "practice.plan.change", spoken: "Change today's plan", timeout: 10, file: file, line: line
     ).tap()

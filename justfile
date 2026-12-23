@@ -713,7 +713,7 @@ ios-snapshots-optimize:
     find ios/IntradaTests/__Snapshots__ -name '*.png' -exec oxipng -o max --quiet {} +
     @echo "✓ snapshots optimized — review the git diff and commit"
 
-# Re-record snapshot references for the tests matching `filter`, then optimise
+# Re-record snapshot references for the tests matching `filters`, then optimise
 # and re-check in one pass.
 #
 # Recording is delete-then-run-twice by nature: swift-snapshot-testing writes a
@@ -721,27 +721,33 @@ ios-snapshots-optimize:
 # new image. Doing that by hand over the whole suite is the slow part of any UI
 # change — five rounds of it is most of what made #1256 Phase B feel long.
 #
-# `filter` is `Class` or `Class/testMethod`, exact names with no target prefix;
-# anything else fails in seconds rather than after the build (#2988):
+# Each filter is `Class` or `Class/testMethod`, exact names with no target prefix;
+# anything else fails in seconds rather than after the build (#2988). Several in
+# one command share the build and both runs (#3268):
 #   just ios-snapshots-record SessionSummarySnapshotTests/testReflectionSheet
-#   just ios-snapshots-record SessionSummarySnapshotTests   # the whole class
-[doc("Re-record the snapshot references matching a test filter, then optimise and check")]
+#   just ios-snapshots-record SessionSummarySnapshotTests LibrarySnapshotTests
+[doc("Re-record the snapshot references matching one or more test filters, then optimise and check")]
 [group('iOS')]
-ios-snapshots-record filter: _ios-sync
+ios-snapshots-record +filters: _ios-sync
     #!/usr/bin/env bash
     set -euo pipefail
-    bash scripts/ios-snapshot-filter.sh "{{filter}}"
+    for filter in {{filters}}; do bash scripts/ios-snapshot-filter.sh "$filter"; done
     snaps=ios/IntradaTests/__Snapshots__
     # A method filter names one reference; a class filter names all of its own.
     # Newline-delimited rather than an array: macOS ships bash 3.2, no mapfile.
-    method="$(basename "{{filter}}")"
     matching() {
-        if [ "$method" != "{{filter}}" ]; then
-            find "$snaps" -name "$method.*.png"
-        else
-            find "$snaps/$method" -name '*.png' 2>/dev/null || true
-        fi
+        local filter method
+        for filter in {{filters}}; do
+            method="$(basename "$filter")"
+            if [ "$method" != "$filter" ]; then
+                find "$snaps" -name "$method.*.png"
+            else
+                find "$snaps/$method" -name '*.png' 2>/dev/null || true
+            fi
+        done | sort -u
     }
+    only=""
+    for filter in {{filters}}; do only="$only -only-testing:IntradaTests/$filter"; done
     refs="$(matching)"
     [ -z "$refs" ] || printf '%s\n' "$refs" | tr '\n' '\0' | xargs -0 rm -v
     source scripts/ios-sim-lock.sh
@@ -753,8 +759,8 @@ ios-snapshots-record filter: _ios-sync
     just _ios-build-for-testing
     # First run writes the references and fails by design; the second is the
     # one whose result means anything.
-    just _ios-test-without-building "-only-testing:IntradaTests/{{filter}}" 0 || true
-    just _ios-test-without-building "-only-testing:IntradaTests/{{filter}}" 0
+    just _ios-test-without-building "$only" 0 || true
+    just _ios-test-without-building "$only" 0
     # Re-find rather than reusing `$refs`: a first record has nothing to delete,
     # so optimising that list would skip the reference it just wrote and leave
     # `ios-snapshots-check` failing on an un-optimised PNG.
@@ -791,50 +797,50 @@ ios-fmt-check:
 [group('iOS')]
 ios-test: _ios-sync (_ios-test-run "fast")
 
-# Full tier: IntradaTests + IntradaUITests, one test at a time. CI runs the UI
-# tests on every PR, so `/intrada-ship` does not run this (#2114).
+# Full tier: IntradaTests, then IntradaUITests on three simulators. CI runs the UI
+# tests on every PR, so `/intrada-ship` does not run this (#2114). As in CI, a
+# unit or snapshot failure stops it before the UI tests.
 [doc("Run the full iOS tier with XCUITests, for debugging a UI failure")]
 [group('iOS')]
 ios-test-full: _ios-sync (_ios-test-run "full")
 
-# Rebuild and run one IntradaUITests class, for verifying a review fix without
-# repeating the full UI tier (#1884); pair with `ios-test` (the fast tier).
-# Takes the same machine-wide lock as `_ios-test-run` (#1622): this is a UI
-# test entry point too, and can run concurrently with another worktree's
-# full-tier run.
-[doc("Rebuild and run one XCUITest class")]
+# Rebuild and run the named IntradaUITests classes, in one command so they share
+# the build and up to three simulators (#3268); pair with `ios-test` (the fast tier).
+[doc("Rebuild and run one or more XCUITest classes, shared across up to three simulators")]
 [group('iOS')]
-ios-test-ui-class class: _ios-sync
+ios-test-ui-class +classes: _ios-sync
     #!/usr/bin/env bash
     set -euo pipefail
-    source scripts/ios-sim-lock.sh
-    ios_sim_lock_acquire_for_run
-    _ios_test_ui_class_cleanup() {
-        ios_sim_lock_release_with_idle_shutdown "$(just _ios-test-sim-udid 2>/dev/null || true)"
-    }
-    trap _ios_test_ui_class_cleanup EXIT
-    just _ios-test-guard
-    just _ios-build-for-testing
-    just _ios-test-without-building "-only-testing:IntradaUITests/{{class}}" 0
+    set -- {{classes}}
+    for class in "$@"; do bash scripts/ios-snapshot-filter.sh "$class" ios/IntradaUITests; done
+    sims=0
+    [ "$#" -le 1 ] || sims=$(($# < 3 ? $# : 3))
+    just _ios-test-only IntradaUITests "$*" "$sims"
 
-# Rebuild and run one IntradaTests class or Swift Testing suite, for checking a
-# Swift change against the tests it touches in seconds rather than the whole
-# fast tier (#2739); `ios-test` stays the check before pushing. A name that
-# matches nothing fails: the counts check refuses a run with zero passed.
-[doc("Rebuild and run one unit or snapshot test class or suite")]
+# Rebuild and run the named IntradaTests classes or Swift Testing suites, for
+# checking a Swift change against the tests it touches in seconds rather than
+# the whole fast tier (#2739); `ios-test` stays the check before pushing.
+[doc("Rebuild and run one or more unit or snapshot test classes or suites")]
 [group('iOS')]
-ios-test-class class: _ios-sync
+ios-test-class +classes: _ios-sync (_ios-test-only "IntradaTests" classes "0")
+
+# Takes the same machine-wide lock as `_ios-test-run` (#1622): this is a test
+# entry point too, and can run concurrently with another worktree's run.
+[private]
+_ios-test-only target names parallel:
     #!/usr/bin/env bash
     set -euo pipefail
     source scripts/ios-sim-lock.sh
     ios_sim_lock_acquire_for_run
-    _ios_test_class_cleanup() {
-        ios_sim_lock_release_with_idle_shutdown "$(just _ios-test-sim-udid 2>/dev/null || true)"
+    _ios_test_only_cleanup() {
+        ios_sim_lock_release_with_idle_shutdown "$(just _ios-test-sim-udids 2>/dev/null || true)"
     }
-    trap _ios_test_class_cleanup EXIT
+    trap _ios_test_only_cleanup EXIT
     just _ios-test-guard
     just _ios-build-for-testing
-    just _ios-test-without-building "-only-testing:IntradaTests/{{class}}" 0
+    only=""
+    for name in {{names}}; do only="$only -only-testing:{{target}}/$name"; done
+    just _ios-test-without-building "$only" 0 "{{parallel}}"
 
 # Compile-only Release build (no signing, no tests) — catches `#if DEBUG`-only
 # code referenced from a file that itself compiles in Release, which passes
@@ -880,7 +886,7 @@ _ios-test-run tier:
     ios_sim_lock_acquire_for_run
     _ios_test_run_cleanup() {
         local status=$?
-        ios_sim_lock_release_with_idle_shutdown "$(just _ios-test-sim-udid 2>/dev/null || true)"
+        ios_sim_lock_release_with_idle_shutdown "$(just _ios-test-sim-udids 2>/dev/null || true)"
         cmux_gate_finish "$status"
     }
     trap _ios_test_run_cleanup EXIT
@@ -891,18 +897,13 @@ _ios-test-run tier:
     if [ "{{tier}}" = "fast" ]; then
         just _ios-test-without-building -only-testing:IntradaTests 0
     else
-        # The retry reruns failures in a new process: the flake it recovers
-        # from kills the runner process (#1203). Fast tier (unit/snapshot,
-        # deterministic) stays strict. Full tier runs both targets in one
-        # `xcodebuild` call locally, so retry applies to both; CI's fanned-out
-        # jobs (#1207) call `_ios-test-without-building` once per slice (unit,
-        # then UI) and scope retry to the UI slice only.
-        # Sequential, on the settled source device: a just-booted clone loses
-        # SpringBoard's install-placeholder race and refuses the runner as
-        # Busy, and the `bootstatus` wait cannot reach a clone because
-        # xcodebuild shuts the source device down before cloning (#1480).
-        # Costs the UI tier 339s against 86s parallel (2026-09-07).
-        just _ios-test-without-building "" 1 0
+        # Two calls, as CI makes. The retry reruns failures in a new process:
+        # the flake it recovers from kills the runner process (#1203). Unit and
+        # snapshot tests are deterministic and stay strict.
+        # Three simulators of our own, not xcodebuild's clones, which refused
+        # the runner as Busy (#1480): 40 tests in 219s (2026-12-23, #3268).
+        just _ios-test-without-building -only-testing:IntradaTests 0
+        just _ios-test-without-building -skip-testing:IntradaTests 1 3
     fi
     # Same exact-tree guard as `check` above (#1204).
     if [ -z "$(git status --porcelain)" ] && [ "$(git rev-parse HEAD)" = "$sha" ]; then
@@ -974,17 +975,17 @@ _ios-build-for-testing:
     # Written last, so it only exists for a build that actually succeeded (#1530).
     just _ios-inputs-fingerprint > build/dd/Build/Products/ios-inputs.sha256
 
-# Run already-built tests against THIS worktree's sim (and its five extra
-# devices when parallel), without rebuilding.
+# Run already-built tests against THIS worktree's sim (and its extra devices when
+# parallel), without rebuilding.
 # Driven by the `.xctestrun` the build wrote rather than `-project`/`-scheme`:
 # it already names the bundles and their platform.
 # `filters` is a space-separated list of xcodebuild `-only-testing:` /
 # `-skip-testing:` flags, or "" to run everything the built products contain;
 # `retry` is "1" to rerun up to three failed tests once (#1203, #2269), else "0";
-# `parallel` is "1" to deal single tests across six booted simulators and run
-# them concurrently, else "0". Shared by `_ios-test-run` (local, everything in one call),
-# `ios-test-ui-class` and `ios-snapshots-record`, and CI's self-hosted gate,
-# which runs the unit and UI tiers as separate steps (#1207).
+# `parallel` is "0" for this worktree's one simulator, "1" for CI's six, or how
+# many to deal single tests across and run at once. Shared by `_ios-test-run`,
+# `_ios-test-only` and `ios-snapshots-record`, and CI's self-hosted gate, which
+# runs the unit and UI tiers as separate steps (#1207).
 [private]
 _ios-test-without-building filters retry parallel="0":
     #!/usr/bin/env bash
@@ -1036,16 +1037,15 @@ _ios-test-without-building filters retry parallel="0":
         done
     fi
     [ "$unit_only" = "1" ] || flags=(-parallel-testing-enabled NO ${flags[@]+"${flags[@]}"})
-    # Parallel is opt-in per caller, defaulting off: a second simulator's test
-    # runner hits "Application failed preflight checks (Busy)" under memory
-    # pressure, which reds the gate for no test reason. Six measured on the
-    # self-hosted M4 (#1824), so the CI gate opts in at six; the local full
-    # tier stays sequential since #1480. Six devices of our own rather than
-    # xcodebuild's clones: its clones ran their first test 60 to 86s into the
-    # step and one of six never started (#2269).
+    # Parallel is opt-in per caller. Six measured on the self-hosted M4 (#1824);
+    # three on a Mac that is also building (#3268). Devices of our own rather
+    # than xcodebuild's clones: its clones ran their first test 60 to 86s into
+    # the step and one of six never started (#2269).
     udids=("$udid")
-    if [ "{{parallel}}" = "1" ]; then
-        for i in 2 3 4 5 6; do
+    sims="{{parallel}}"
+    [ "$sims" != "1" ] || sims=6
+    if [ "$sims" -gt 1 ]; then
+        for i in $(seq 2 "$sims"); do
             u="$(just _ios-test-sim-udid "$name-$i")"
             [ -n "$u" ] || u=$(bash ../scripts/ios-sim-device.sh "$name-$i")
             udids+=("$u")
@@ -1078,7 +1078,7 @@ _ios-test-without-building filters retry parallel="0":
     # took last time on this machine. The listing honours the caller's filters,
     # so a test target added later is dealt out rather than skipped (#1456).
     run_dealt() {
-        local list=build/ui-test-list.json status=0 i part parts=() pids=() dealt=() made=()
+        local list=build/ui-test-list.json status=0 i arg part parts=() pids=() dealt=() made=() shared=()
         # A cancelled run sends INT or TERM, which a background job ignores, so without this the xcodebuilds outlive the step (#3180).
         descend() { local c; for c in $(pgrep -P "$1" 2>/dev/null || true); do echo "$c"; descend "$c"; done; }
         stop_dealt() {
@@ -1110,6 +1110,11 @@ _ios-test-without-building filters retry parallel="0":
         while IFS= read -r line; do dealt+=("$line"); done < <(
             python3 ../scripts/ios-ui-shards.py classes "$list" \
                 | python3 ../scripts/ios-ui-shards.py plan "${#udids[@]}" "$seconds")
+        # xcodebuild runs the union of its `-only-testing:` flags, so passing the
+        # caller's on would have every simulator run the whole list (#3268).
+        for arg in "$@"; do
+            case "$arg" in -only-testing:*) ;; *) shared+=("$arg") ;; esac
+        done
         for i in "${!udids[@]}"; do
             [ -n "${dealt[$i]:-}" ] || continue
             part="${latest%.xcresult}-$((i + 1)).xcresult"
@@ -1118,7 +1123,7 @@ _ios-test-without-building filters retry parallel="0":
                 start=$(date +%s)
                 code=0
                 # shellcheck disable=SC2086
-                xcodebuild_on "${udids[$i]}" "build/dd-$((i + 1))" "$part" "$@" ${dealt[$i]} || code=$?
+                xcodebuild_on "${udids[$i]}" "build/dd-$((i + 1))" "$part" ${shared[@]+"${shared[@]}"} ${dealt[$i]} || code=$?
                 echo "  simulator $((i + 1)): $(($(date +%s) - start))s, exit $code, ${dealt[$i]//-only-testing:/}"
                 exit "$code"
             ) &
@@ -1131,6 +1136,7 @@ _ios-test-without-building filters retry parallel="0":
         for part in "${parts[@]}"; do
             if [ -d "$part" ]; then made+=("$part"); else echo "✗ no result bundle from ios/$part" >&2; fi
         done
+        python3 ../scripts/ios-ui-shards.py once ${made[@]+"${made[@]}"} || unaccounted=1
         if [ "${#made[@]}" -eq 1 ]; then
             mv "${made[0]}" "$latest"
         elif [ "${#made[@]}" -gt 1 ]; then
@@ -1168,22 +1174,29 @@ _ios-test-without-building filters retry parallel="0":
         # a filter that matched nothing would go green. A dealt run must account
         # for every listed test, or one device running nothing hides behind the
         # other five.
-        local total=0
+        local total=0 code=0
         [ "$spread" != "1" ] || total="$listed"
-        if ! xcrun xcresulttool get test-results summary --path "$latest" \
-            | python3 -c 'import json,sys; s=json.load(sys.stdin); e=int(sys.argv[1]); t=int(sys.argv[2]); ran=s["passedTests"]+s["failedTests"]+s["skippedTests"]; print("{} passed, {} failed, {} skipped".format(s["passedTests"], s["failedTests"], s["skippedTests"])); t and ran != t and print("✗ {} tests listed, {} reported".format(t, ran), file=sys.stderr); sys.exit(1 if s["passedTests"] == 0 or (e and (s["passedTests"] != e or s["failedTests"])) or (t and ran != t) else 0)' "$expect" "$total"; then
-            [ "$status" -ne 0 ] || status=1
-        fi
+        xcrun xcresulttool get test-results summary --path "$latest" \
+            | python3 -c 'import json,sys; s=json.load(sys.stdin); e=int(sys.argv[1]); t=int(sys.argv[2]); ran=s["passedTests"]+s["failedTests"]+s["skippedTests"]; print("{} passed, {} failed, {} skipped".format(s["passedTests"], s["failedTests"], s["skippedTests"])); t and ran != t and print("✗ {} tests listed, {} reported".format(t, ran), file=sys.stderr); sys.exit(1 if s["passedTests"] == 0 or (e and (s["passedTests"] != e or s["failedTests"])) else 3 if t and ran != t else 0)' "$expect" "$total" || code=$?
+        [ "$code" -ne 3 ] || unaccounted=1
+        [ "$code" -eq 0 ] || [ "$status" -ne 0 ] || status=1
         return "$status"
     }
+    # A rerun only answers for the tests that failed, so a test that never ran,
+    # or ran twice, fails the run whatever the rerun says (#3268).
+    unaccounted=0
     status=0
-    run_tests 0 "{{parallel}}" "${flags[@]}" || status=$?
-    [ "{{parallel}}" != "1" ] || [ -z "$latest" ] \
+    spread=0
+    [ "$sims" -le 1 ] || spread=1
+    run_tests 0 "$spread" ${flags[@]+"${flags[@]}"} || status=$?
+    [ "$unaccounted" -eq 0 ] || status=1
+    [ -z "$latest" ] || python3 ../scripts/ios-ui-shards.py matched "$latest" ${flags[@]+"${flags[@]}"} || status=1
+    [ "$spread" != "1" ] || [ -z "$latest" ] \
         || python3 ../scripts/ios-ui-shards.py record "$latest" "$seconds" || true
     [ "$status" -ne 0 ] && [ -n "$latest" ] || exit "$status"
     # A run with no rerun still names each failed test with its message: for a
     # crashed one, xcodebuild's own "Failing tests:" list is blank (#2997).
-    if [ "{{retry}}" != "1" ]; then
+    if [ "{{retry}}" != "1" ] || [ "$unaccounted" -ne 0 ]; then
         python3 ../scripts/ios-failed-tests.py --no-rerun "$latest" >/dev/null || true
         exit "$status"
     fi
@@ -1245,6 +1258,14 @@ _ios-test-sim-name:
 [private]
 _ios-test-sim-udid device="":
     @xcrun simctl list devices --json | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next((x['udid'] for v in d.values() for x in v if x['name']==sys.argv[1]), ''))" "{{ if device == "" { `just _ios-test-sim-name` } else { device } }}"
+
+# UDIDs of THIS worktree's test sims, the extra ones included, on one line.
+[private]
+_ios-test-sim-udids:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    name="$(just _ios-test-sim-name)"
+    for device in "$name" "$name-2" "$name-3"; do just _ios-test-sim-udid "$device"; done | xargs
 
 # Delete THIS worktree's snapshot sim (created by `ios-test`). Only ever removes
 # the device named for the current worktree — never another worktree's or the
