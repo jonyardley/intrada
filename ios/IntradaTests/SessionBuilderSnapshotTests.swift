@@ -57,7 +57,8 @@ final class SessionBuilderSnapshotTests: SnapshotTestCase {
       Self.tagged(.previewGroupedScales, Self.allKeyNames),
       Self.tagged(.previewGroupedArpeggios, ["C", "G", "D"]),
     ]
-    let piece = Self.tagged(.previewGroupedPiece, ["D\u{266D}", "A\u{266D}"])
+    var piece = Self.tagged(.previewGroupedPiece, ["D\u{266D}", "A\u{266D}"])
+    piece.itemTitle = "Nocturne in E\u{266D}, Op. 9 No. 2"
     let standalone = Self.tagged(.previewStandaloneExercise, Self.allKeyNames)
     let block = related + [piece]
     let store = Store(
@@ -67,7 +68,7 @@ final class SessionBuilderSnapshotTests: SnapshotTestCase {
           entries: block + [standalone], itemCount: 4,
           blocks: [
             SetlistBlockView(
-              groupId: "g1", pieceTitle: "Clair de Lune", relatedCount: 2,
+              groupId: "g1", pieceTitle: piece.itemTitle, relatedCount: 2,
               durationDisplay: "12 min", entries: block, piece: piece, related: related,
               takenElsewhere: [], caption: "2 related, then piece \u{B7} 12 min",
               plannedDisplay: "12 min", relatedLabel: "+2 related"),
