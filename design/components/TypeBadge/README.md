@@ -4,7 +4,7 @@ status: stable
 ios_symbol: TypeBadge
 ios_file: ios/Intrada/Views/Components/TypeBadge.swift
 ios_snapshots: LibrarySnapshotTests/testTypeBadges.1.png
-decisions: T3, T24, T29, T35
+decisions: T3, T24, T29, T35, T46
 ---
 
 # TypeBadge
@@ -22,11 +22,10 @@ Says whether an item is a piece or an exercise, in a word on a swipe of the musi
 ## When to use
 
 - At the top of an item's own page, first in the row of tags.
-- On a list row that can be either: a Library card, a Practice plan row, an item on its own in the session builder.
 
 ## When not to use
 
-- In a list that holds only exercises, such as Related exercises: the heading already says it.
+- On a list row: the type is the first word of the grey line under the name (`TypeLine`, T46).
 - On the player: the type is a plain word under the title (T29).
 - A musician's own tag: use `TagChip`.
 - Any control: the badge is never pressed. It is a half height swipe behind a word, with no outline, fill or icon, so it never reads as a button (T24 in [the design principles](../../../docs/design-principles.md)).
@@ -35,7 +34,6 @@ Says whether an item is a piece or an exercise, in a word on a swipe of the musi
 
 - **Piece:** the full highlighter.
 - **Exercise:** the same highlighter at `IntradaOpacity.soft` (60%).
-- **With words beside it** (`TypeBadgeLine`): use on a list row. The words sit beside the badge, and move under it when they do not fit on one line.
 
 ## Behaviour
 
@@ -60,9 +58,8 @@ None. The badge shows a fact and does nothing when tapped, with no motion and no
 
 ```swift
 TypeBadge(kind: item.itemType)
-TypeBadgeLine(kind: row.kind, words: Text(row.reason).font(IntradaFont.secondary))
 ```
 
 ## Related
 
-`TagChip`, for tags and facts. `LibraryItemCard`, which carries the badge. `ScreenScaffold`, whose title has the same swipe.
+`TagChip`, for tags and facts. `LibraryItemCard`, which says the type in plain words. `ScreenScaffold`, whose title has the same swipe.

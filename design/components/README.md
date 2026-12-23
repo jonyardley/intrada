@@ -31,7 +31,7 @@ not exist. Rows without a link are still to be written.
 | [SegmentedPills](SegmentedPills/README.md) | Choosing one of two to five options in place | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testSegmentedPills.1.png" width="120" alt="SegmentedPills"> |
 | [MarkerButton](MarkerButton/README.md) | The one call to action on a screen, in the musician's highlighter | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testPrimaryButtons.1.png" width="120" alt="MarkerButton"> |
 | [TagChip](TagChip/README.md) | A tag on an item, removable when editing | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testTagChip.1.png" width="120" alt="TagChip"> |
-| [TypeBadge](TypeBadge/README.md) | Piece or exercise, at a glance | <img src="../../ios/IntradaTests/__Snapshots__/LibrarySnapshotTests/testTypeBadges.1.png" width="120" alt="TypeBadge"> |
+| [TypeBadge](TypeBadge/README.md) | Piece or exercise, on its own page | <img src="../../ios/IntradaTests/__Snapshots__/LibrarySnapshotTests/testTypeBadges.1.png" width="120" alt="TypeBadge"> |
 | [ScoreRing](ScoreRing/README.md) | A score from 1 to 10, or none yet | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testScoreRing.1.png" width="120" alt="ScoreRing"> |
 | [BottomSheet](BottomSheet/README.md) | A short task over the current screen | <img src="../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testBottomSheet.1.png" width="120" alt="BottomSheet"> |
 | [GlobalBanner](GlobalBanner/README.md) | An error or notice for the whole app | <img src="../../ios/IntradaTests/__Snapshots__/RootShellSnapshotTests/testGlobalBanner.1.png" width="120" alt="GlobalBanner"> |

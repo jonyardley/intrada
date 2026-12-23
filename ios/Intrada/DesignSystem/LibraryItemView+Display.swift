@@ -125,9 +125,10 @@ extension LibraryItemView {
 
   /// What a list row says after the type: the composer, else a count of keys,
   /// else a prompt rather than a bare line (#1727).
-  func rowWords(promptsForDetails: Bool) -> String? {
+  func rowWords(promptsForDetails: Bool, namesOneKey: Bool = false) -> String? {
     if !subtitle.isEmpty { return subtitle }
     if keys.count > 1 { return "\(keys.count) keys" }
+    if namesOneKey, let keyDisplay { return keyDisplay }
     guard promptsForDetails, keyDisplay == nil, tempoLine == nil else { return nil }
     return itemType == .piece ? "Add composer, key and tempo" : "Add key and tempo"
   }

@@ -87,7 +87,7 @@ pub struct SetlistEntryView {
     /// decision 9): per-variation history reads `plays` and never this.
     pub score_summary: Option<u8>,
     pub planned_key: Option<crate::domain::key::Key>,
-    /// The builder's tags under the row: the ticked keys. Variations are
+    /// The ticked keys, for the builder row's grey line. Variations are
     /// hidden on screens for this release (#3105). Empty outside the builder.
     pub plan_tags: Vec<String>,
 }

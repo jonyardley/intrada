@@ -10,8 +10,7 @@ struct TypeLine: View {
   var body: some View {
     let parts = [type, words].compactMap { $0 }
     if !parts.isEmpty {
-      Text(parts.joined(separator: " · "))
-        .font(IntradaFont.secondary)
+      KeyText.text(parts.joined(separator: " · "), .secondary)
         .foregroundStyle(IntradaColor.inkSecondary)
     }
   }

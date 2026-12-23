@@ -374,7 +374,12 @@
       ]
       return Store(
         bridge: PreviewBridge(
-          items: [.previewPiece, .previewExercise, .previewMinimal],
+          items: [
+            .previewPiece, .previewExercise, .previewMinimal,
+            .fixture(
+              id: "ex-thirds", itemType: .exercise, title: "Scales in thirds",
+              keyLabel: "D\u{266D} major"),
+          ],
           activeQuery: ListQuery(
             text: nil, itemType: .exercise, key: nil, tags: [], priorityOnly: false),
           buildingSetlist: BuildingSetlistView(

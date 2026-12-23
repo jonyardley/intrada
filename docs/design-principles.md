@@ -86,7 +86,7 @@ The default live-session screen stays bare. Config is reachable, not resident.
 
 **DECIDED (revisit) 2026-05-31.** **Colour is always an accelerator, never the
 sole carrier of meaning.** Every type signal also carries a shape or text cue;
-`TypeBadge` is the word itself (T29).
+the type is always the word itself, on a badge (T29) or a row (T46).
 
 ### T4: Direct manipulation
 
@@ -293,8 +293,9 @@ retired.
 
 - **Interactive colour on paper is ink.** The marker is a fill, with ink on it
   (11.3:1), on primary buttons, the hero's start button, the swipe under
-  page titles, the small swipe behind the type badge's word (T29), the sounding
-  beats in the metronome settings (T44) and the key being played (T39).
+  page titles, the small swipe behind the type badge's word on an item's page
+  (T29), the sounding beats in the metronome settings (T44) and the key being
+  played (T39).
   The hero and celebration toast are dark ink with the marker as accent.
 - The type badge never reads as a button, because it is a half height swipe
   behind a word, with no outline, fill or icon (amended 2026-12-23, #3201).
@@ -353,8 +354,8 @@ title, "Exercise, for Autumn Leaves", so the clock and the key lead.
 
 **Amended 2026-12-23 (#3201), decided by the owner:** the badge was a tinted pill
 with an icon. It is now the word on the highlighter swipe, full for a piece and
-60% for an exercise, and it replaces the coloured stripe on every row that can
-be either. A list of exercises only carries no badge.
+60% for an exercise. It sits on the item's own page only; the coloured stripe on
+rows is gone, and a row says the type in its grey line (T46).
 
 ### T30: The banner has two tones, and grey means it worked
 
@@ -622,5 +623,19 @@ nothing at all (`TickMark`).
 
 - The circle sits on the left in a plain list, and on the right of a row that
   shows a piece or an exercise.
+- The tick is the only sign of a choice: the row gains no outline.
 - The tick on a highlighter swatch, the Start here progress ticks and the
   system tick in the Library's filter menu are left as they are.
+
+### T46: A list row is a name, one grey line and one fact
+
+**DECIDED 2026-12-23 (#3201), by the owner.** Rows in Library, Practice, Build
+session and Add to session had up to five lines, and were hard to scan.
+
+- **The grey line** starts with the type, then the one thing that screen needs:
+  the composer, why the plan chose it, or how many keys (`TypeLine`).
+- **The fact on the right** is the mark, the minutes or the tick.
+- **Everything else** is a tap away on the item's page: key, tempo, tags, linked
+  exercises, the warm-up. The highlighter stays off rows.
+- **Practice adds one line**, today's keys, because tapping it changes them.
+- **Given up:** seeing key and tempo while scrolling the Library.

@@ -10,7 +10,7 @@ The drawing and pictures behind the twelve look changes accepted on 8 December 2
 ## The twelve changes
 
 1. Highlighter once per screen: the Practice profile button in ink (changed on 23 December 2026, the owner keeps it in the highlighter), the key on the Player in the highlighter.
-2. A word tag (Piece, Exercise) instead of the side stripe, drawn since 23 December 2026 as a swipe of the highlighter, and "2 linked exercises" in words.
+2. A word tag (Piece, Exercise) instead of the side stripe, changed on 23 December 2026: a swipe of the highlighter on the item's own page, and plain words on a row. "2 linked exercises" is on the item's page only.
 3. Fewer boxes: the stepper on one line, the Library's second rule and shaded strip gone, the rule under each page title kept, and the Library add button 44 points like the Practice profile button.
 4. One spacing rhythm: 8 points from label to card, 32 between sections.
 5. Drop DM Mono; every figure in Hanken Grotesk.

@@ -377,18 +377,12 @@ struct SessionBuilderScreen: View {
       if !isEditing { gripGlyph }
       HStack(spacing: IntradaSpacing.cardCompact) {
         VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
-          HStack(spacing: IntradaSpacing.controlGap) {
-            VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
-              Text(entry.itemTitle).font(IntradaFont.cardTitle)
-                .foregroundStyle(IntradaColor.ink)
-                .lineLimit(1)
-              TypeBadge(kind: entry.itemType)
-            }
-            Spacer(minLength: 0)
-            if !isEditing { opensCard(entry) }
-          }
-          planLine(entry)
+          Text(entry.itemTitle).font(IntradaFont.cardTitle)
+            .foregroundStyle(IntradaColor.ink)
+          TypeLine(type: entry.itemType.label, words: entry.keysLine)
         }
+        Spacer(minLength: 0)
+        if !isEditing { opensCard(entry) }
       }
       .accessibilityElement(children: .combine)
       .accessibilityAddTraits(isEditing ? [] : .isButton)
@@ -423,7 +417,6 @@ struct SessionBuilderScreen: View {
           HStack(spacing: IntradaSpacing.small) {
             Text(block.pieceTitle ?? "Related exercises")
               .font(IntradaFont.cardTitle).foregroundStyle(IntradaColor.ink)
-              .lineLimit(1)
               .fixedSize(horizontal: false, vertical: true)
             if collapsed {
               Text(block.relatedLabel).font(IntradaFont.secondary)
@@ -432,11 +425,13 @@ struct SessionBuilderScreen: View {
               TagChip("Group", style: .outlined)
             }
           }
-          if let subtitle = collapsed ? block.plannedDisplay : block.caption {
-            KeyText.text(subtitle, .small).foregroundStyle(IntradaColor.inkSecondary)
-              .lineLimit(1)
+          let caption = [
+            collapsed ? block.plannedDisplay : block.caption, block.piece?.keysLine,
+          ].compactMap { $0 }
+          if !caption.isEmpty {
+            KeyText.text(caption.joined(separator: " · "), .small)
+              .foregroundStyle(IntradaColor.inkSecondary)
           }
-          if let piece = block.piece { planLine(piece) }
         }
         Spacer(minLength: IntradaSpacing.controlGap)
       }
@@ -444,7 +439,7 @@ struct SessionBuilderScreen: View {
       .accessibilityAddTraits(.isButton)
       .accessibilityLabel(
         "\(block.pieceTitle ?? "Related exercises"), \(block.relatedLabel)"
-          + (block.piece.map(spokenPlan) ?? "")
+          + (block.piece?.keysLine.map { ", \($0)" } ?? "")
       )
       .accessibilityHint(collapsed ? "Expands the block" : "Collapses the block")
       .accessibilityAction(named: "Move up") { moveUnit(block, by: -1) }
@@ -476,20 +471,12 @@ struct SessionBuilderScreen: View {
         if !isEditing { gripGlyph.frame(width: 24, height: 24) }
         HStack(spacing: IntradaSpacing.cardCompact) {
           VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
-            HStack(spacing: IntradaSpacing.controlGap) {
-              VStack(alignment: .leading, spacing: 1) {
-                Text(entry.itemTitle).font(IntradaFont.bodyMedium)
-                  .foregroundStyle(IntradaColor.ink)
-                  .lineLimit(1)
-                Text("Related").font(IntradaFont.small)
-                  .foregroundStyle(IntradaColor.inkSecondary)
-                  .lineLimit(1)
-              }
-              Spacer(minLength: 0)
-              if !isEditing { opensCard(entry) }
-            }
-            planLine(entry)
+            Text(entry.itemTitle).font(IntradaFont.bodyMedium)
+              .foregroundStyle(IntradaColor.ink)
+            TypeLine(type: "Related", words: entry.keysLine)
           }
+          Spacer(minLength: 0)
+          if !isEditing { opensCard(entry) }
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isEditing ? [] : .isButton)
@@ -544,21 +531,6 @@ struct SessionBuilderScreen: View {
         .foregroundStyle(IntradaColor.inkFaintIcon)
         .accessibilityHidden(true)
     }
-  }
-
-  // ── Plan (#2249, #2303, #2315) ──────────────────────────────────────
-
-  @ViewBuilder private func planLine(_ entry: SetlistEntryView) -> some View {
-    let tags = entry.planTags
-    if !tags.isEmpty {
-      TagPills(tags: tags, showAllUpTo: 4)
-        .padding(.top, IntradaSpacing.xSmall)
-    }
-  }
-
-  /// The header sets its own label, which drops the tags it holds.
-  private func spokenPlan(_ entry: SetlistEntryView) -> String {
-    entry.planTags.map { ", \($0)" }.joined()
   }
 
   private func blockMenu(_ block: SetlistBlockView, groupId: String) -> some View {

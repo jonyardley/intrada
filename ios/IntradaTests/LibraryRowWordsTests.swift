@@ -16,6 +16,15 @@ struct LibraryRowWordsTests {
         == "Exercise, Scales")
   }
 
+  @Test func aBuilderRowNamesOneKeyAndCountsSeveral() {
+    var entry = SetlistEntryView.previewPlannedPiece
+    #expect(entry.keysLine == nil)
+    entry.planTags = ["C major"]
+    #expect(entry.keysLine == "C major")
+    entry.planTags = ["C major", "G major", "D major"]
+    #expect(entry.keysLine == "3 keys")
+  }
+
   @Test func withNoComposerCountsKeysThenPromptsForDetails() {
     var item = LibraryItemView.previewScales
     #expect(item.rowWords(promptsForDetails: true) == "Add key and tempo")
@@ -28,5 +37,6 @@ struct LibraryRowWordsTests {
     item.keys = []
     item.keyLabel = "C major"
     #expect(item.rowWords(promptsForDetails: true) == nil)
+    #expect(item.rowWords(promptsForDetails: false, namesOneKey: true) == "C major")
   }
 }

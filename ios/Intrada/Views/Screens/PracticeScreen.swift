@@ -284,7 +284,7 @@ struct PracticeScreen: View {
             .font(IntradaFont.cardTitle)
             .foregroundStyle(IntradaColor.ink)
             .fixedSize(horizontal: false, vertical: true)
-          TypeBadgeLine(kind: row.kind, words: Text(row.reason).font(IntradaFont.secondary))
+          TypeLine(type: row.kind.label, words: row.reason)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
@@ -307,13 +307,21 @@ struct PracticeScreen: View {
     Button {
       keysItemId = row.itemId
     } label: {
-      FlowLayout(spacing: IntradaSpacing.xSmall) {
-        ForEach(ticked, id: \.self) { TagChip($0) }
+      HStack(alignment: .firstTextBaseline, spacing: IntradaSpacing.small) {
+        KeyText.text(ticked.joined(separator: ", "), .secondary)
+          .foregroundStyle(IntradaColor.ink)
+          .multilineTextAlignment(.leading)
+        Image(systemName: "chevron.down")
+          .iconSize(.caption, weight: .semibold)
+          .foregroundStyle(IntradaColor.inkFaintIcon)
       }
+      .padding(.vertical, IntradaSpacing.cardCompact)
       .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
+    // The 44 point target reaches over the row's own space, not adding to it.
+    .padding(.vertical, -IntradaSpacing.cardCompact)
     .accessibilityLabel("Today's keys for \(row.title): \(ticked.joined(separator: ", "))")
     .accessibilityHint("Changes today's keys for \(row.title)")
     .accessibilityIdentifier("practice.plan.keys")

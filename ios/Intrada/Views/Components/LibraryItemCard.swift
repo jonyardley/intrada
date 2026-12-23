@@ -51,7 +51,9 @@ struct LibraryItemCard: View {
     return Text("\(item.title)\u{00A0}\(star)")
   }
 
-  private var words: String? { item.rowWords(promptsForDetails: showsMissingDetailsPrompt) }
+  private var words: String? {
+    item.rowWords(promptsForDetails: showsMissingDetailsPrompt, namesOneKey: !showsType)
+  }
 
   private var mark: Int? { showsMastery ? item.practice?.latestScore.map(Int.init) : nil }
 }
