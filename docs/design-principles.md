@@ -294,8 +294,8 @@ retired.
 - **Interactive colour on paper is ink.** The marker is a fill, with ink on it
   (11.3:1), on primary buttons, the hero's start button, the swipe under
   page titles, the small swipe behind the type badge's word (T29), the sounding
-  beats in the metronome settings (T44) and the key being played (T39). The hero and celebration toast are dark ink with the marker as
-  accent.
+  beats in the metronome settings (T44) and the key being played (T39).
+  The hero and celebration toast are dark ink with the marker as accent.
 - The type badge never reads as a button, because it is a half height swipe
   behind a word, with no outline, fill or icon (amended 2026-12-23, #3201).
   A check or outline stays ink for both kinds, because a pastel border on white
