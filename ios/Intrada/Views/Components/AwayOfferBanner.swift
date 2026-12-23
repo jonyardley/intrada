@@ -21,11 +21,7 @@ struct AwayOfferBanner: View {
         .padding(.leading, Self.pauseHalfWidth)
     }
     .padding(.vertical, IntradaSpacing.controlGap)
-    .background(IntradaColor.cardFill, in: RoundedRectangle(cornerRadius: IntradaRadius.card))
-    .overlay(
-      RoundedRectangle(cornerRadius: IntradaRadius.card)
-        .stroke(IntradaColor.hairline, lineWidth: 1)
-    )
+    .cardSurface()
     .cardShadow()
     .fixedSize(horizontal: false, vertical: true)
   }

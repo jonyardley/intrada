@@ -13,7 +13,7 @@ struct BrowseStarButton: View {
         .foregroundStyle(isOn ? IntradaColor.accent : IntradaColor.inkFaintIcon)
         .padding(.vertical, IntradaSpacing.small)
         .padding(.horizontal, 10)
-        .overlay(Capsule().stroke(IntradaColor.divider, lineWidth: 1))
+        .overlay(Capsule(style: .circular).strokeBorder(IntradaColor.divider, lineWidth: 1))
         .tapTarget()
     }
     .buttonStyle(.plain)

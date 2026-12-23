@@ -28,29 +28,30 @@ struct RecoveryPromptCard: View {
         .foregroundStyle(IntradaColor.inkSecondary)
 
       HStack(spacing: IntradaSpacing.controlGap) {
-        Button(action: onResume) {
-          Label("Resume", systemImage: "play.fill")
-            .font(IntradaFont.bodyMedium)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, IntradaSpacing.cardCompact)
+        BrandBarButton(action: onResume) {
+          Image(systemName: "play.fill")
+          Text("Resume")
         }
-        .buttonStyle(.borderedProminent)
-        .tint(IntradaColor.accent)
         .accessibilityLabel("Resume the interrupted session")
         .accessibilityIdentifier("practice.resume")
 
-        Button("Discard") { confirmingDiscard = true }
-          .font(IntradaFont.bodyMedium)
-          .foregroundStyle(IntradaColor.inkSecondary)
-          .padding(.horizontal, IntradaSpacing.cardCompact)
-          .accessibilityLabel("Discard the interrupted session")
-          .accessibilityIdentifier("practice.discard")
+        Button {
+          confirmingDiscard = true
+        } label: {
+          Text("Discard")
+            .font(IntradaFont.bodyMedium)
+            .foregroundStyle(IntradaColor.inkSecondary)
+            .padding(.horizontal, IntradaSpacing.cardCompact)
+            .tapTarget()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Discard the interrupted session")
+        .accessibilityIdentifier("practice.discard")
       }
     }
     .padding(IntradaSpacing.card)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(IntradaColor.cardFill)
-    .clipShape(RoundedRectangle(cornerRadius: IntradaRadius.card))
+    .cardSurface()
     .accessibilityElement(children: .contain)
     .alert("Discard this session?", isPresented: $confirmingDiscard) {
       Button("Discard", role: .destructive) {

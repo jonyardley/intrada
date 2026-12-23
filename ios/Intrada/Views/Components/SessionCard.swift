@@ -31,12 +31,7 @@ struct SessionCard: View {
     .padding(.vertical, IntradaSpacing.card)
     .padding(.horizontal, IntradaSpacing.card)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(IntradaColor.cardFill)
-    .clipShape(RoundedRectangle(cornerRadius: IntradaRadius.card))
-    .overlay(
-      RoundedRectangle(cornerRadius: IntradaRadius.card)
-        .stroke(IntradaColor.hairline, lineWidth: 1)
-    )
+    .cardSurface()
     .accessibilityElement(children: .combine)
     .accessibilityLabel(accessibilityLabel)
   }

@@ -49,13 +49,25 @@ final class SessionRecoveryUITests: XCTestCase {
     app.control("player.options", spoken: "Session options", timeout: 10)
     app.terminate()
 
+    // An empty library, so the plan never comes from what an earlier test left (#3202).
     let relaunch = XCUIApplication()
-    relaunch.launchArguments = ["--disable-animations", "--skip-welcome"]
+    relaunch.launchArguments = ["--disable-animations", "--skip-welcome", "--empty-store"]
     relaunch.launch()
     relaunch.tabBars.buttons["Practice"].tap()
 
-    relaunch.control("practice.discard", spoken: "Discard the interrupted session", timeout: 10)
-      .tap()
+    relaunch.control("practice.resume", spoken: "Resume the interrupted session", timeout: 10)
+    let addStep = relaunch.control("practice.startHere.next", spoken: "Add a piece or exercise")
+    XCTAssertFalse(
+      relaunch.element("practice.start").exists,
+      "the first session's play button stays hidden while an interrupted session waits")
+    addStep.tap()
+    addPiece(relaunch)
+    relaunch.control("practice.plan.change", spoken: "Change today's plan", timeout: 10)
+    XCTAssertFalse(
+      relaunch.element("practice.plan.start").exists,
+      "Start stays hidden while an interrupted session waits")
+
+    relaunch.control("practice.discard", spoken: "Discard the interrupted session").tap()
     XCTAssertTrue(
       relaunch.alerts["Discard this session?"].waitForExistence(timeout: 5),
       "Discard asks before clearing the saved session")
@@ -73,6 +85,7 @@ final class SessionRecoveryUITests: XCTestCase {
       relaunch.descendants(matching: .any).matching(identifier: "practice.resume").firstMatch
         .waitForExistence(timeout: 2),
       "the recovery card goes once discarded")
+    relaunch.control("practice.plan.start", spoken: "Start session", timeout: 5)
 
     relaunch.terminate()
     let again = XCUIApplication()
@@ -140,6 +153,14 @@ final class SessionRecoveryUITests: XCTestCase {
 
     again.control("reflection.skip", spoken: "Skip").tap()
     again.discardSummary()
+  }
+
+  private func addPiece(_ app: XCUIApplication) {
+    let title = app.element("itemForm.title")
+    XCTAssertTrue(title.waitForExistence(timeout: 5), "the add form")
+    title.tap()
+    title.typeText("Clair de Lune")
+    app.control("itemForm.confirm", spoken: "Add").tap()
   }
 
   /// Relaunch without seeding, since a seeded launch skips recovery on purpose.

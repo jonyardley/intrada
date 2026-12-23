@@ -46,12 +46,7 @@ struct MasteryDelta: View {
     .padding(.vertical, 11)
     .padding(.horizontal, 14)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(IntradaColor.cardFill)
-    .clipShape(RoundedRectangle(cornerRadius: IntradaRadius.card))
-    .overlay(
-      RoundedRectangle(cornerRadius: IntradaRadius.card)
-        .stroke(IntradaColor.hairline, lineWidth: 1)
-    )
+    .cardSurface()
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(spoken)
   }

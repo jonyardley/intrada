@@ -21,11 +21,10 @@ struct ConsistencyBars: View {
       ForEach(Array(weeks.enumerated()), id: \.offset) { index, week in
         VStack(spacing: IntradaSpacing.small) {
           Spacer(minLength: 0)
-          RoundedRectangle(cornerRadius: IntradaRadius.card)
+          RoundedRectangle(cornerRadius: IntradaRadius.bar)
             .fill(week.isCurrent ? IntradaColor.ink : IntradaColor.track)
             .frame(maxWidth: .infinity)
             .frame(height: barHeight(for: week))
-            .dropShadow(week.isCurrent ? .glow : .none)
             .scaleEffect(y: scale, anchor: .bottom)
             .animation(animation(index: index), value: grown)
           Text(week.label)

@@ -150,6 +150,8 @@ struct PracticeScreen: View {
 
   private var lastPractised: LastPractisedView? { store.viewModel?.lastPractised }
   private var plan: PlanView? { store.viewModel?.suggestedPlan }
+  /// While a session waits, Resume is the one highlighted button (#3202).
+  private var sessionIsWaiting: Bool { store.recoverableSession != nil }
 
   // An empty library has no plan; the plain hero still opens the builder.
   @ViewBuilder private var heroSection: some View {
@@ -160,7 +162,7 @@ struct PracticeScreen: View {
         planSection(plan)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-    } else {
+    } else if !sessionIsWaiting {
       hero
     }
   }
@@ -344,7 +346,7 @@ struct PracticeScreen: View {
   }
 
   @ViewBuilder private var startBar: some View {
-    if let plan {
+    if let plan, !sessionIsWaiting {
       BrandBarButton(action: startPlan) {
         Image(systemName: "play.fill")
         Text(plan.startTitle)
@@ -518,14 +520,7 @@ struct PracticeScreen: View {
     }
     .frame(maxWidth: .infinity)
     .padding(IntradaSpacing.card)
-    .background(IntradaColor.cardFill)
-    .clipShape(RoundedRectangle(cornerRadius: IntradaRadius.card))
-    .overlay(
-      RoundedRectangle(cornerRadius: IntradaRadius.card)
-        .strokeBorder(
-          IntradaColor.divider,
-          style: StrokeStyle(lineWidth: 1, dash: [5]))
-    )
+    .cardSurface()
   }
 
   private var dayLabel: String { effectiveSelection?.heading ?? "" }
