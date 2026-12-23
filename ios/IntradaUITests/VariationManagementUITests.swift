@@ -91,6 +91,7 @@ final class VariationManagementUITests: XCTestCase {
 
     XCTAssertTrue(
       app.staticTexts["Hands apart"].waitForExistence(timeout: 5), "the new name on the item")
-    XCTAssertFalse(app.staticTexts["Hands separately"].exists, "the old name is gone")
+    XCTAssertTrue(
+      app.staticTexts["Hands separately"].waitForNonExistence(timeout: 5), "the old name is gone")
   }
 }

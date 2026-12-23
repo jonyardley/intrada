@@ -48,7 +48,8 @@ final class ItemCompleteUITests: XCTestCase {
 
     XCTAssertTrue(
       app.element("player.advance").waitForExistence(timeout: 10), "the player is back")
-    XCTAssertFalse(app.element("reflection.note").exists, "item complete is gone")
+    XCTAssertTrue(
+      app.element("reflection.note").waitForNonExistence(timeout: 5), "item complete is gone")
 
     let timer = app.descendants(matching: .any).matching(
       NSPredicate(format: "label == %@", "This item")

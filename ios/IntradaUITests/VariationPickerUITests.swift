@@ -81,8 +81,8 @@ final class VariationPickerUITests: XCTestCase {
 
     XCTAssertTrue(
       app.buttons["player.advance"].waitForExistence(timeout: 10), "the player is up")
-    XCTAssertFalse(app.buttons["player.variation"].exists, "no variation chip")
     playLongEnoughToMark()
+    XCTAssertFalse(app.buttons["player.variation"].exists, "no variation chip")
 
     app.control("player.advance", spoken: "Finish session").tap()
 

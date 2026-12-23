@@ -798,7 +798,8 @@ ios-fmt-check:
 ios-test: _ios-sync (_ios-test-run "fast")
 
 # Full tier: IntradaTests, then IntradaUITests on three simulators. CI runs the UI
-# tests on every PR, so `/intrada-ship` does not run this (#2114).
+# tests on every PR, so `/intrada-ship` does not run this (#2114). As in CI, a
+# unit or snapshot failure stops it before the UI tests.
 [doc("Run the full iOS tier with XCUITests, for debugging a UI failure")]
 [group('iOS')]
 ios-test-full: _ios-sync (_ios-test-run "full")
@@ -1122,7 +1123,7 @@ _ios-test-without-building filters retry parallel="0":
                 start=$(date +%s)
                 code=0
                 # shellcheck disable=SC2086
-                xcodebuild_on "${udids[$i]}" "build/dd-$((i + 1))" "$part" "${shared[@]}" ${dealt[$i]} || code=$?
+                xcodebuild_on "${udids[$i]}" "build/dd-$((i + 1))" "$part" ${shared[@]+"${shared[@]}"} ${dealt[$i]} || code=$?
                 echo "  simulator $((i + 1)): $(($(date +%s) - start))s, exit $code, ${dealt[$i]//-only-testing:/}"
                 exit "$code"
             ) &
@@ -1135,7 +1136,7 @@ _ios-test-without-building filters retry parallel="0":
         for part in "${parts[@]}"; do
             if [ -d "$part" ]; then made+=("$part"); else echo "✗ no result bundle from ios/$part" >&2; fi
         done
-        python3 ../scripts/ios-ui-shards.py once ${made[@]+"${made[@]}"} || status=1
+        python3 ../scripts/ios-ui-shards.py once ${made[@]+"${made[@]}"} || unaccounted=1
         if [ "${#made[@]}" -eq 1 ]; then
             mv "${made[0]}" "$latest"
         elif [ "${#made[@]}" -gt 1 ]; then
@@ -1173,25 +1174,29 @@ _ios-test-without-building filters retry parallel="0":
         # a filter that matched nothing would go green. A dealt run must account
         # for every listed test, or one device running nothing hides behind the
         # other five.
-        local total=0
+        local total=0 code=0
         [ "$spread" != "1" ] || total="$listed"
-        if ! xcrun xcresulttool get test-results summary --path "$latest" \
-            | python3 -c 'import json,sys; s=json.load(sys.stdin); e=int(sys.argv[1]); t=int(sys.argv[2]); ran=s["passedTests"]+s["failedTests"]+s["skippedTests"]; print("{} passed, {} failed, {} skipped".format(s["passedTests"], s["failedTests"], s["skippedTests"])); t and ran != t and print("✗ {} tests listed, {} reported".format(t, ran), file=sys.stderr); sys.exit(1 if s["passedTests"] == 0 or (e and (s["passedTests"] != e or s["failedTests"])) or (t and ran != t) else 0)' "$expect" "$total"; then
-            [ "$status" -ne 0 ] || status=1
-        fi
+        xcrun xcresulttool get test-results summary --path "$latest" \
+            | python3 -c 'import json,sys; s=json.load(sys.stdin); e=int(sys.argv[1]); t=int(sys.argv[2]); ran=s["passedTests"]+s["failedTests"]+s["skippedTests"]; print("{} passed, {} failed, {} skipped".format(s["passedTests"], s["failedTests"], s["skippedTests"])); t and ran != t and print("✗ {} tests listed, {} reported".format(t, ran), file=sys.stderr); sys.exit(1 if s["passedTests"] == 0 or (e and (s["passedTests"] != e or s["failedTests"])) else 3 if t and ran != t else 0)' "$expect" "$total" || code=$?
+        [ "$code" -ne 3 ] || unaccounted=1
+        [ "$code" -eq 0 ] || [ "$status" -ne 0 ] || status=1
         return "$status"
     }
+    # A rerun only answers for the tests that failed, so a test that never ran,
+    # or ran twice, fails the run whatever the rerun says (#3268).
+    unaccounted=0
     status=0
     spread=0
     [ "$sims" -le 1 ] || spread=1
     run_tests 0 "$spread" ${flags[@]+"${flags[@]}"} || status=$?
+    [ "$unaccounted" -eq 0 ] || status=1
     [ -z "$latest" ] || python3 ../scripts/ios-ui-shards.py matched "$latest" ${flags[@]+"${flags[@]}"} || status=1
     [ "$spread" != "1" ] || [ -z "$latest" ] \
         || python3 ../scripts/ios-ui-shards.py record "$latest" "$seconds" || true
     [ "$status" -ne 0 ] && [ -n "$latest" ] || exit "$status"
     # A run with no rerun still names each failed test with its message: for a
     # crashed one, xcodebuild's own "Failing tests:" list is blank (#2997).
-    if [ "{{retry}}" != "1" ]; then
+    if [ "{{retry}}" != "1" ] || [ "$unaccounted" -ne 0 ]; then
         python3 ../scripts/ios-failed-tests.py --no-rerun "$latest" >/dev/null || true
         exit "$status"
     fi

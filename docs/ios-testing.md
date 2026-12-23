@@ -144,7 +144,7 @@ interaction works: a snapshot cannot catch a gesture that never fired.
 - **`waitForExistence` is ours here.** Apple's pauses about a second before its
   first look; `WaitForElement.swift` replaces it in this target with one that
   looks at once (#3268).
-- **Tap through `control`**, which waits for the button to hold still. A tap 40 ms after a button appeared was lost.
+- **Tap through `control`**, which waits for the button to hold still. A tap 40 ms after a button appeared was lost (#3268).
 - **Start from `openEmptyBuilder`** when a test needs an empty session.
 
 ## Host gotchas (these eat hours)
