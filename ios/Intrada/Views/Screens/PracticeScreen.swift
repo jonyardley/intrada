@@ -150,7 +150,7 @@ struct PracticeScreen: View {
 
   private var lastPractised: LastPractisedView? { store.viewModel?.lastPractised }
   private var plan: PlanView? { store.viewModel?.suggestedPlan }
-  /// Resume is then the screen's one highlighted button (#3202).
+  /// While a session waits, Resume is the one highlighted button (#3202).
   private var sessionIsWaiting: Bool { store.recoverableSession != nil }
 
   // An empty library has no plan; the plain hero still opens the builder.

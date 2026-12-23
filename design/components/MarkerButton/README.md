@@ -22,7 +22,7 @@ The one call to action on a screen, filled with the musician's chosen highlighte
 ## When to use
 
 - The action the screen exists for: start the session, save the reflection, continue in the first run.
-- At most one per screen or sheet. While an interrupted session waits on Practice, Resume is the one, and the Start session bar stays hidden until the musician resumes or discards (#3202).
+- At most one per screen or sheet. While an interrupted session waits on Practice, Resume is the one, and the Start session bar, or the first session's play button, stays hidden until the musician resumes or discards (#3202).
 
 ## When not to use
 

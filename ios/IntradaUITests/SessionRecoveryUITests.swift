@@ -56,6 +56,7 @@ final class SessionRecoveryUITests: XCTestCase {
 
     let discard = relaunch.control(
       "practice.discard", spoken: "Discard the interrupted session", timeout: 10)
+    relaunch.control("practice.plan.change", spoken: "Change today's plan")
     XCTAssertFalse(
       relaunch.element("practice.plan.start").exists,
       "Start stays hidden while an interrupted session waits")
