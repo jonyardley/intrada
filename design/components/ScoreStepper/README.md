@@ -49,9 +49,9 @@ Nudges a number up or down from where it starts, with minus and plus in thin rin
 ## Content
 
 - The score in DM Mono at 20 points (`IntradaFont.figureLarge`), between the two rings, with one word centred under it in `IntradaFont.small`. The value column is at least 72 points wide, growing with text size, so the rings line up down a screen; with `xSmall` side padding the stepper is 160 wide at default size and each word fits on one line.
-- The word: "last time" for last time's score, "suggested" for a key never scored, "today" once the musician changes it, "not scored" for a key with no score on Session complete.
+- The word: "last time" for last time's score, "suggested" for a key never scored, "today" once the musician changes it, "not set" for a key with no score on Session complete.
 - Used on Item complete and Session complete to score each key.
-- "last time", "suggested" and "not scored" draw the number and the word in `inkSecondary`; "today" draws both in `ink`, the word in `smallMedium`. The word tells them apart as well as the colour (T39).
+- "last time", "suggested" and "not set" draw the number and the word in `inkSecondary`; "today" draws both in `ink`, the word in `smallMedium`. The word tells them apart as well as the colour (T39).
 - A unit caption, such as "minutes", draws the number in `ink` and the word in `inkSecondary` at `IntradaFont.small`.
 - Each ring is the shared stepper button: an ink glyph in a 32 point circle stroked one point in `divider`, on no box or fill.
 - The stepper keeps its own width, so at large text sizes the key's name beside it wraps instead of the word spilling under the rings.
@@ -60,7 +60,7 @@ Nudges a number up or down from where it starts, with minus and plus in thin rin
 
 ## Accessibility
 
-- VoiceOver reads it as one adjustable control: the label, then the score and its word, "Score for D major, 5, last time". Swiping up or down moves the number by the step and stops at the range ends. The caller can pass its own spoken value, as "20 minutes" for the session length.
+- VoiceOver reads it as one adjustable control: the label, then the score and its word, "Confidence for D major, 5, last time". Swiping up or down moves the number by the step and stops at the range ends. The caller can pass its own spoken value, as "20 minutes" for the session length.
 - VoiceOver adjusts rather than types, so the number pad is never announced.
 - Each ring has a 44 point tap area.
 - The number and the word scale with Dynamic Type.
@@ -68,7 +68,7 @@ Nudges a number up or down from where it starts, with minus and plus in thin rin
 ## Do and don't
 
 - **Do** pass the core's range and starting score.
-- **Do** give each stepper a label naming the key: "Score for D major".
+- **Do** give each stepper a label naming the key: "Confidence for D major".
 - **Don't** hard-code 1 to 10, or work out the starting score in Swift.
 
 ## Usage
@@ -76,7 +76,7 @@ Nudges a number up or down from where it starts, with minus and plus in thin rin
 ```swift
 ScoreStepper(
   score: row.score, origin: .lastTime, range: limits.scoreRange,
-  accessibilityLabel: "Score for \(row.keyName)"
+  accessibilityLabel: "Confidence for \(row.keyName)"
 ) { next in
   setMark(next, for: row.id)
 }

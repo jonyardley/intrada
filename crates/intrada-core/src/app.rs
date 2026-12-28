@@ -576,7 +576,7 @@ mod tests {
             .entries
             .iter()
             .all(|e| item_ids.contains(e.plan.item_id.as_str()))));
-        // Both completion states are represented so the card can show each.
+        // Both completion states are represented in the sample.
         assert!(model
             .sessions
             .iter()

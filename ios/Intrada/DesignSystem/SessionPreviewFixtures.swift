@@ -262,7 +262,7 @@
     }
     static var previewScalesWithKeys: PlanRowView {
       PlanRowView(
-        itemId: "plan-scales-keys", title: "Scales", reason: "weakest keys first",
+        itemId: "plan-scales-keys", title: "Scales", reason: "G major, 2 weeks ago",
         minutes: 9, kind: .exercise,
         keys: [
           .preview(.c, label: "C major", score: 7, lastPlayed: "yesterday"),

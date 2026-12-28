@@ -42,9 +42,7 @@ struct PracticeSessionDetailScreen: View {
   }
 
   private var subtitle: String {
-    var parts = [session.totalDurationSummary, session.itemCountDisplay]
-    if session.completionStatus == .endedEarly { parts.append("ended early") }
-    return parts.joined(separator: " · ")
+    "\(session.totalDurationSummary) · \(session.itemCountDisplay)"
   }
 
   // ── Session score ──

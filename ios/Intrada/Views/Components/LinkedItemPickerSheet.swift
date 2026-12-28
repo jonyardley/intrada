@@ -322,7 +322,7 @@ private struct PickerCopy {
   var sheetTitle: String { kind == .piece ? "Link a piece" : "Add exercises" }
 
   var noneAtAll: String {
-    kind == .piece ? "No pieces in your library yet." : "No exercises in your library yet."
+    kind == .piece ? "No pieces in the library yet." : "No exercises in the library yet."
   }
 
   var noneSelected: String {

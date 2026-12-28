@@ -165,7 +165,7 @@ piece, why, its items with their reasons, and one `Start · N min`. "Build my
 own instead" sits under it as the secondary (amended by T22 and T32).
 
 - **One primary action.** Never a second card that also starts a session.
-- **Last practised keeps its line in the header subtitle** (T25).
+- **The header does not say when you last practised** (#1725, T25).
 - **Suggest, never gate.** With no suggestion the hero is the plain one. Every
   reason string is the core's.
 
@@ -307,9 +307,9 @@ retired.
 ### T25: The Practice greeting leads the subtitle
 
 **DECIDED 2026-09-11 (#1690).** The subtitle under the Practice title reads
-"Morning, Jon · Last practised Tuesday": last practised stays in the header
-(T15). Morning is 04:00 to 11:59, afternoon 12:00 to 17:59, evening 18:00 to
-03:59; the core owns the rule and the string (V6).
+"Morning, Jon", and adds "No sessions yet" before the first session. It does
+not say when you last practised (#1725). Morning is 04:00 to 11:59, afternoon
+12:00 to 17:59, evening 18:00 to 03:59; the core owns the rule and the string (V6).
 
 The way into the profile is the musician's own instrument icon on their
 highlighter, top right of Practice: 36pt in the same 44pt target as the
@@ -563,7 +563,8 @@ and returns, and the item's score where it has none, so only keys and variations
 played lift an item above its own record. Any play that is not a stray tap
 counts as played, scored or not.
 Each row says the rule that placed it, in plain words: "a priority", "G major,
-scored 3, 2 weeks ago", "going cold after 3 weeks", "not practised yet". A
+2 weeks ago", "going cold after 3 weeks", "not practised yet". Variations are
+hidden (#3201), so an item one of them placed gives its own last date (#3204). A
 planned session plays the warm-up first, then by need, as `plan::fill` lays
 it out; a variety rule would go in `plan::fill`.
 

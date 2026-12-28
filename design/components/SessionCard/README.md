@@ -44,13 +44,13 @@ None. The lines below appear only when the core gives them content.
 - The day line in `cardTitle`, `ink`: "Today", "Yesterday", otherwise the short date, such as "Sat 30 May". The day heading above the list is "Today" or "Yesterday", otherwise the full date, such as "Saturday 30 May".
 - The total time and the item count, joined by a middle dot, in `secondary`, `inkSecondary`.
 - When the session has one, what was played in `body`, `ink`. It wraps rather than clipping: the core keeps it short, but a long one still shows in full.
-- A session that ended early adds "Ended early" in `small`, `inkSecondary`.
-- The core writes every line except "Ended early"; the shell joins the time and count.
+- A session stopped part way looks like any other (tone of voice V1); its own page marks each item not reached "Not played".
+- The core writes every line; the shell joins the time and count.
 - The card is drawn by hand rather than through `cardSurface()`; it moves with the card refinement pass, #2638.
 
 ## Accessibility
 
-- One element, read as the day, the time, the item count, then what was played and "ended early" when present.
+- One element, read as the day, the time, the item count, then what was played when present.
 - It reads as a button with the hint "Opens the session". Delete session is a custom action for VoiceOver.
 - Text wraps and scales with Dynamic Type; the card grows with it.
 

@@ -29,10 +29,10 @@ final class TodaysKeysSnapshotTests: SnapshotTestCase {
         store: .previewPractice(plan: .previewWithKeys)), as: tall)
   }
 
-  func testCaptionReadsScoreThenWhen() {
+  func testCaptionReadsConfidenceThenWhen() {
     let scored = PlanKeyView.preview(.g, label: "G major", score: 3, lastPlayed: "2 weeks ago")
     let unplayed = PlanKeyView.preview(.f, .sharp, label: "F\u{266F} major")
-    XCTAssertEqual(TodaysKeysSheet.caption(scored), "Scored 3, 2 weeks ago")
+    XCTAssertEqual(TodaysKeysSheet.caption(scored), "Confidence 3, 2 weeks ago")
     XCTAssertEqual(TodaysKeysSheet.caption(unplayed), "Not practised yet")
   }
 }

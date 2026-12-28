@@ -84,7 +84,7 @@ struct TodaysKeysSheet: View {
     guard let score = key.score else {
       return key.lastPlayed.prefix(1).uppercased() + key.lastPlayed.dropFirst()
     }
-    return "Scored \(score), \(key.lastPlayed)"
+    return "Confidence \(score), \(key.lastPlayed)"
   }
 
   private func toggle(_ tapped: PlanKeyView, in row: PlanRowView) {

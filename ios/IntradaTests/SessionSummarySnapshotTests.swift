@@ -40,9 +40,9 @@ final class SessionSummarySnapshotTests: SnapshotTestCase {
     let selectors = ZStack {
       PaperBackground()
       VStack(spacing: 20) {
-        ScoreSelector(score: 0, range: 1...10, accessibilityLabel: "Score") { _ in }
-        ScoreSelector(score: 4, range: 1...10, accessibilityLabel: "Score") { _ in }
-        ScoreSelector(score: 10, range: 1...10, accessibilityLabel: "Score") { _ in }
+        ScoreSelector(score: 0, range: 1...10, accessibilityLabel: "Confidence") { _ in }
+        ScoreSelector(score: 4, range: 1...10, accessibilityLabel: "Confidence") { _ in }
+        ScoreSelector(score: 10, range: 1...10, accessibilityLabel: "Confidence") { _ in }
       }
       .padding(16)
     }
