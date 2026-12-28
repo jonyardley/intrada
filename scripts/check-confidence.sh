@@ -28,8 +28,8 @@ $string = qr/"""(?:\\(??{$parens})|\\.|(?!""").)*+"""|"(?:\\(??{$parens})|\\.|[^
 $parens = qr/\((?:(??{$string})|(??{$parens})|[^()"])*+\)/s;
 my $unseen = qr{
     //[^\n]* | /\*.*?\*/ | r?(\#+)".*?"\g{-1} | \x27(?:\\.|[^\x27\\])\x27
-  | \#\[serde\b[^\]]*\] | \bfield:\s*"\w+"
-  | (?: \#Preview | \baccessibilityIdentifier | \.expect | \b(?:fatalError|precondition|assertionFailure)
+  | \#\[serde\b[^\]]*\] | \b(?:field|identifier):\s*"[a-z_]+" | \w\["\w+"\] | \bcase\s+\w+\s*=\s*"\w+"
+  | (?: \#Preview | \baccessibilityIdentifier | \.expect | \blogger\.\w+ | \b(?:fatalError|precondition|assertionFailure)
       | \b(?:panic|unreachable|(?:debug_)?assert(?:_eq|_ne)?)! | \bassert ) \s* $parens
 }xs;
 
@@ -39,6 +39,7 @@ sub says_score {
     my $text = $2 // next;
     my $inner = "";
     $text =~ s/\\($parens)/$inner .= "$1\n"; ""/ge;
+    $text =~ s/\\[nrt]/ /g;
     $text =~ s/\{\w*(?::[^{}]*)?\}//g;
     return 1 if $text =~ /\bscore[sd]?\b/i && $text !~ /^"\w+(?:[._]\w+)+"$/;
     return 1 if says_score($inner);

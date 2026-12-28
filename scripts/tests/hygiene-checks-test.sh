@@ -502,6 +502,9 @@ cat >"$confidence/swift/Code.swift" <<'EOF'
 Text("Confidence \(score), \(score(for: "G major"))")
 .accessibilityIdentifier("the score")
 TickRow(identifier: "reflection.score")
+TickRow(identifier: "score", value: row["score"])
+case score = "score"
+logger.error("score decode failed")
 #Preview("Score stepper") {
 EOF
 cat >"$confidence/core/code.rs" <<'EOF'
@@ -527,6 +530,7 @@ confidence_refuses "a caption saying scored" swift/Bad.swift 'return "Scored \(n
 confidence_refuses "a spoken label" swift/Bad.swift 'row(label: "Score for \(title(play))")'
 confidence_refuses "a word on its own" swift/Bad.swift 'case .today: "scored"'
 confidence_refuses "a word inside an interpolation" swift/Bad.swift 'Text("G major\(done ? ", scored" : "")")'
+confidence_refuses "a word straight after a line break" swift/Bad.swift 'Text("Done\nscored 3")'
 confidence_refuses "a core sentence" core/bad.rs 'const E: &str = "Your notes and scores are here";'
 confidence_refuses "a core sentence after a test module" core/bad.rs $'#[cfg(test)]\nmod tests {\n}\nconst E: &str = "scored 3";'
 

@@ -235,9 +235,10 @@ date-bearing reference; left open.
 **Decided 2026-09-11 (Jon, #1690).** Rule 9 says a subtitle is one line of
 facts. The Practice header is the exception: it is a greeting, `Morning, Jon`,
 with `No sessions yet` after it until the first session. It does not say when
-the musician last practised (#1725). One of `Morning`, `Afternoon` or `Evening` by the time of day (the bands are in
-design-principles T25), then the name the musician typed. Never `Good
-morning`, never an exclamation mark, never anything about practice itself.
+the musician last practised (#1725). One of `Morning`, `Afternoon` or `Evening`
+by the time of day (the bands are in design-principles T25), then the name the
+musician typed. Never `Good morning`, never an exclamation mark, never anything
+about practice itself.
 
 With no name set there is no greeting, and the subtitle reads
 `No sessions yet`, or is left out. Only Practice greets; every
