@@ -215,8 +215,8 @@ impl Ranked<'_> {
     }
 
     /// The rule that placed the item, mid-sentence: "a priority", "G major,
-    /// scored 3, 2 weeks ago", "going cold after 3 weeks". A variation keeps its
-    /// score and date but goes unnamed, since variations are hidden (#3201).
+    /// 2 weeks ago", "going cold after 3 weeks". A variation keeps its date but
+    /// goes unnamed, since variations are hidden (#3201).
     pub(crate) fn reason(&self) -> String {
         if self.item.priority {
             return "a priority".to_string();
@@ -225,14 +225,12 @@ impl Ranked<'_> {
         let Some(label) = target.label.filter(|_| !target.inherited) else {
             return target.staleness.clause();
         };
-        let record = match (target.staleness.days().map(ago), target.score) {
-            (None, _) => "not practised yet".to_string(),
-            (Some(when), Some(score)) => format!("scored {score}, {when}"),
-            (Some(when), None) => format!("practised {when}"),
-        };
-        match target.key {
-            Some(_) => format!("{label}, {record}"),
-            None => record,
+        let when = target.staleness.days().map(ago);
+        match (target.key, when) {
+            (Some(_), Some(when)) => format!("{label}, {when}"),
+            (Some(_), None) => format!("{label}, not practised yet"),
+            (None, Some(when)) => format!("practised {when}"),
+            (None, None) => "not practised yet".to_string(),
         }
     }
 }
@@ -349,7 +347,7 @@ mod tests {
         let ranked = rank_items(&items, &records, clock());
 
         assert_eq!(ranked[0].item.id, "scales");
-        assert_eq!(ranked[0].reason(), "G major, scored 3, 2 weeks ago");
+        assert_eq!(ranked[0].reason(), "G major, 2 weeks ago");
         assert_eq!(ranked[1].reason(), "practised 7 days ago");
     }
 
@@ -407,7 +405,7 @@ mod tests {
 
         assert_eq!(ranked[0].item.id, "cold");
         assert_eq!(ranked[1].item.id, "exercise");
-        assert_eq!(ranked[1].reason(), "C major, scored 9, yesterday");
+        assert_eq!(ranked[1].reason(), "C major, yesterday");
     }
 
     #[test]
@@ -459,7 +457,7 @@ mod tests {
         let ranked = rank_items(&items, &records, clock());
 
         assert_eq!(ranked[0].item.id, "piece");
-        assert_eq!(ranked[0].reason(), "scored 4, 3 weeks ago");
+        assert_eq!(ranked[0].reason(), "practised 3 weeks ago");
     }
 
     #[test]
@@ -471,7 +469,7 @@ mod tests {
 
         assert_eq!(
             rank_items(&items, &records, clock())[0].reason(),
-            "D minor, practised 3 days ago"
+            "D minor, 3 days ago"
         );
     }
 

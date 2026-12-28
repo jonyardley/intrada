@@ -258,7 +258,7 @@ pub(super) fn discard_session(model: &mut Model) -> Command<Effect, Event> {
 }
 
 pub(crate) const SAVE_FAILED: &str =
-    "Couldn't save this practice. Your notes and scores are still here: tap Save session again.";
+    "Couldn't save this practice. Your notes and confidence are still here: tap Save session again.";
 
 /// The store has the row, so the model says so: push it, and close the
 /// summary if it is still the one being saved (#974).

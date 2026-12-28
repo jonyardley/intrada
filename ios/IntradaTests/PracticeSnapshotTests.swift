@@ -23,7 +23,7 @@ final class PracticeSnapshotTests: SnapshotTestCase {
         store: .previewPractice), as: config)
   }
 
-  // A day still to come reads "Yet to come", not a rest day (#2144).
+  // A day still to come reads "Yet to come" over "Nothing logged yet" (#2144).
   func testPracticeScreenDayStillToCome() {
     let week = PracticeWeekView.previewMidWeek
     assertSnapshot(
@@ -122,7 +122,7 @@ final class PracticeSnapshotTests: SnapshotTestCase {
   }
 
   func testPracticeScreenQuietDay() {
-    // Open on Monday, a day with no practice, to lock the per-day empty state.
+    // Open on Monday, a day with no practice, so a past empty day says "No practice logged" (#3204).
     assertSnapshot(
       of: host(
         PracticeScreen(

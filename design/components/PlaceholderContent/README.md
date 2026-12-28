@@ -27,7 +27,7 @@ Fills an empty screen or list with what belongs there and the one thing to do ne
 
 - A screen with nothing in it yet.
 - A list or picker with no matches, such as a filtered or searched library.
-- A picker with nothing in it yet: "No tags yet.", "No pieces in your library yet."
+- A picker with nothing in it yet: "No tags yet.", "No pieces in the library yet."
 - The empty detail column of the iPad split, before anything is chosen.
 
 ## When not to use

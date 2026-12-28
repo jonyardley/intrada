@@ -13,7 +13,7 @@ struct ScoreStepper: View {
       case .lastTime: "last time"
       case .today: "today"
       case .suggested: "suggested"
-      case .notScored: "not scored"
+      case .notScored: "not set"
       }
     }
   }
@@ -272,13 +272,13 @@ struct ScoreStepper: View {
   #Preview("Score stepper") {
     VStack(spacing: IntradaSpacing.section) {
       ScoreStepper(
-        score: 5, origin: .lastTime, range: 1...10, accessibilityLabel: "Score for D major"
+        score: 5, origin: .lastTime, range: 1...10, accessibilityLabel: "Confidence for D major"
       ) { _ in }
       ScoreStepper(
-        score: 6, origin: .today, range: 1...10, accessibilityLabel: "Score for D major"
+        score: 6, origin: .today, range: 1...10, accessibilityLabel: "Confidence for D major"
       ) { _ in }
       ScoreStepper(
-        score: 10, origin: .suggested, range: 1...10, accessibilityLabel: "Score for D major"
+        score: 10, origin: .suggested, range: 1...10, accessibilityLabel: "Confidence for D major"
       ) { _ in }
       ScoreStepper(
         score: 20, caption: .unit("minutes"), range: 5...120, step: 5,

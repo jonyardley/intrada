@@ -87,7 +87,8 @@ final class VariationPickerUITests: XCTestCase {
     app.control("player.advance", spoken: "Finish session").tap()
 
     XCTAssertTrue(
-      app.mark("reflection.mark", "Score for Major Scales, C major").waitForExistence(timeout: 10),
+      app.mark("reflection.mark", "Confidence for Major Scales, C major").waitForExistence(
+        timeout: 10),
       "the one play is titled by its key")
     XCTAssertFalse(app.staticTexts["No variation"].exists, "no variation title")
   }
@@ -103,10 +104,10 @@ final class VariationPickerUITests: XCTestCase {
 
     app.control("player.advance", spoken: "Finish session").tap()
 
-    let markPlain = app.mark("reflection.mark", "Score for C major")
+    let markPlain = app.mark("reflection.mark", "Confidence for C major")
     XCTAssertTrue(
       markPlain.waitForExistence(timeout: 10), "the plain stretch has its own mark")
-    let markHands = app.mark("reflection.mark", "Score for C major \u{00B7} Hands separately")
+    let markHands = app.mark("reflection.mark", "Confidence for C major \u{00B7} Hands separately")
     XCTAssertTrue(markHands.exists, "and so does the stretch hands separately")
 
     // One raised and one lowered from the same start, so one write cannot

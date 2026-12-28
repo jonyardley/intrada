@@ -488,6 +488,55 @@ expect 2 "a root that is not there" env HAPTICS_ROOT="$work/nowhere" bash "$repo
 
 expect 0 "the screens this repo actually ships" bash "$repo_root/scripts/check-haptics.sh"
 
+# ── The confidence check ────────────────────────────────────────────────────
+
+confidence="$work/confidence"
+mkdir -p "$confidence/swift" "$confidence/core"
+confidence_check() {
+  CONFIDENCE_SWIFT_ROOT="$confidence/swift" CONFIDENCE_CORE_ROOT="$confidence/core" \
+    bash "$repo_root/scripts/check-confidence.sh"
+}
+
+cat >"$confidence/swift/Code.swift" <<'EOF'
+// Says "Score for G major" in a comment
+Text("Confidence \(score), \(score(for: "G major"))")
+.accessibilityIdentifier("the score")
+TickRow(identifier: "reflection.score")
+#Preview("Score stepper") {
+EOF
+cat >"$confidence/core/code.rs" <<'EOF'
+#[serde(rename = "score")]
+const ROW: &str = r#"{"score":7}"#;
+fn check(score: u8) -> Error {
+    assert!(score < 11, "the score is {score}");
+    Error { field: "score".to_string(), message: format!("Confidence is {score}") }
+}
+#[cfg(test)]
+mod tests {
+    const NAME: &str = "an unscored score";
+}
+EOF
+expect 0 "code that names a score where nobody reads it" confidence_check
+
+confidence_refuses() {
+  printf '%s\n' "$3" >"$confidence/$2"
+  expect 1 "$1" confidence_check
+  rm "$confidence/$2"
+}
+confidence_refuses "a caption saying scored" swift/Bad.swift 'return "Scored \(number), \(key.lastPlayed)"'
+confidence_refuses "a spoken label" swift/Bad.swift 'row(label: "Score for \(title(play))")'
+confidence_refuses "a word on its own" swift/Bad.swift 'case .today: "scored"'
+confidence_refuses "a word inside an interpolation" swift/Bad.swift 'Text("G major\(done ? ", scored" : "")")'
+confidence_refuses "a core sentence" core/bad.rs 'const E: &str = "Your notes and scores are here";'
+confidence_refuses "a core sentence after a test module" core/bad.rs $'#[cfg(test)]\nmod tests {\n}\nconst E: &str = "scored 3";'
+
+printf 'Text("Photograph the score")  // printed music\n' >"$confidence/swift/Camera.swift"
+expect 0 "a printed score, marked as one" confidence_check
+
+expect 2 "a root that is not there" env CONFIDENCE_SWIFT_ROOT="$work/nowhere" bash "$repo_root/scripts/check-confidence.sh"
+
+expect 0 "the words this repo actually ships" bash "$repo_root/scripts/check-confidence.sh"
+
 # ── The bridge-test check ───────────────────────────────────────────────────
 
 bridge="$work/bridge"

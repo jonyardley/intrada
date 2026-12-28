@@ -6,7 +6,7 @@ import Testing
 struct StepperControlTests {
   private func stepper(_ score: Int, range: ClosedRange<Int> = 1...10) -> ScoreStepper {
     ScoreStepper(
-      score: score, origin: .lastTime, range: range, accessibilityLabel: "Score for D major"
+      score: score, origin: .lastTime, range: range, accessibilityLabel: "Confidence for D major"
     ) { _ in }
   }
 
@@ -34,7 +34,7 @@ struct StepperControlTests {
   ])
   func spokenValueSaysWhereTheScoreCameFrom(origin: ScoreStepper.Origin, spoken: String) {
     let stepper = ScoreStepper(
-      score: 5, origin: origin, range: 1...10, accessibilityLabel: "Score for D major"
+      score: 5, origin: origin, range: 1...10, accessibilityLabel: "Confidence for D major"
     ) { _ in }
     #expect(stepper.spokenValue == spoken)
   }

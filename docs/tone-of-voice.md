@@ -199,6 +199,9 @@ rebuke by contrast, which is why both go together.
 The test is whether the possessive points at content the user authored. If it
 points at a screen, cut it.
 
+The first run has two exceptions, `Your profile` and `Your first piece`
+(#3204): they head the two steps where the musician makes those things.
+
 ### V3 — `priorities`, never `starred`
 
 **Decided 2026-08-14 (Jon, #1359).** `priorities` wins because it names what
@@ -230,14 +233,14 @@ date-bearing reference; left open.
 ### V6: The Practice greeting is the one sentence in a subtitle
 
 **Decided 2026-09-11 (Jon, #1690).** Rule 9 says a subtitle is one line of
-facts. The Practice header is the exception: it opens with a greeting and the
-fact that was there stays after it, `Morning, Jon · Last practised Tuesday`.
-One of `Morning`, `Afternoon` or `Evening` by the time of day (the bands are in
+facts. The Practice header is the exception: it is a greeting, `Morning, Jon`,
+with `No sessions yet` after it until the first session. It does not say when
+the musician last practised (#1725). One of `Morning`, `Afternoon` or `Evening` by the time of day (the bands are in
 design-principles T25), then the name the musician typed. Never `Good
 morning`, never an exclamation mark, never anything about practice itself.
 
 With no name set there is no greeting, and the subtitle reads
-`Last practised Tuesday`, or `No sessions yet`. Only Practice greets; every
+`No sessions yet`, or is left out. Only Practice greets; every
 other header stays facts.
 
 ### V7: `metronome`, never `click`

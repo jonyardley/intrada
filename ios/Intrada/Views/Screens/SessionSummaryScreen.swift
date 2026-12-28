@@ -66,16 +66,11 @@ struct SessionSummaryScreen: View {
       Text(summary.totalDurationDisplay)
         .font(IntradaFont.pageTitle)
         .foregroundStyle(IntradaColor.ink)
-      Text(headlineSubtitle(summary))
+      Text("\(summary.completedCount) of \(summary.entries.count)")
         .font(IntradaFont.secondary)
         .foregroundStyle(IntradaColor.inkSecondary)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-  }
-
-  private func headlineSubtitle(_ summary: SummaryView) -> String {
-    let base = "\(summary.completedCount) of \(summary.entries.count)"
-    return summary.completionStatus == .endedEarly ? "\(base) · ended early" : base
   }
 
   // ── Recap ──

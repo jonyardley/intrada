@@ -324,7 +324,7 @@ struct ReflectionSheet: View {
       StepperRow {
         StepperRowLabel("Confidence")
       } stepper: {
-        scoreStepper(play, row, label: "Score for \(singlePlayTitle(play))")
+        scoreStepper(play, row, label: "Confidence for \(singlePlayTitle(play))")
       }
       .padding(.bottom, IntradaSpacing.controlGap)
       HairlineDivider()
@@ -368,7 +368,7 @@ struct ReflectionSheet: View {
         .accessibilityIdentifier("reflection.key")
       } stepper: {
         if let row = tempoRow(for: play.id) {
-          scoreStepper(play, row, label: "Score for \(rowTitle(play))")
+          scoreStepper(play, row, label: "Confidence for \(rowTitle(play))")
         }
       }
     } else {

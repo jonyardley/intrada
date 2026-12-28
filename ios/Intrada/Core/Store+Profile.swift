@@ -12,7 +12,7 @@ extension Store {
   func saveProfile(_ profile: Profile) -> ProfileSaveRefusal? {
     let accepted = sendAccepted(.profile(.save(profile)))
     guard
-      let message = viewModel?.error ?? (accepted ? nil : "Couldn't save your profile. Try again.")
+      let message = viewModel?.error ?? (accepted ? nil : "Couldn't save the profile. Try again.")
     else {
       Haptic.success.play()
       return nil

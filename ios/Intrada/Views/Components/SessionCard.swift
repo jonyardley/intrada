@@ -21,12 +21,6 @@ struct SessionCard: View {
           .foregroundStyle(IntradaColor.ink)
           .padding(.top, IntradaSpacing.xxSmall)
       }
-      if session.completionStatus == .endedEarly {
-        Text("Ended early")
-          .font(IntradaFont.small)
-          .foregroundStyle(IntradaColor.inkSecondary)
-          .padding(.top, IntradaSpacing.xxSmall)
-      }
     }
     .padding(.vertical, IntradaSpacing.card)
     .padding(.horizontal, IntradaSpacing.card)
@@ -43,7 +37,6 @@ struct SessionCard: View {
   private var accessibilityLabel: String {
     var parts = [session.dayLabel, session.totalDurationSummary, session.itemCountDisplay]
     if !session.playedSummary.isEmpty { parts.append(session.playedSummary) }
-    if session.completionStatus == .endedEarly { parts.append("ended early") }
     return parts.joined(separator: ", ")
   }
 }

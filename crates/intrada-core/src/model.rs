@@ -284,7 +284,7 @@ mod tests {
         // A failed save must reach the banner even while a stale load failure
         // is still showing, or the user gets no feedback at all (#346).
         let mut model = Model::default();
-        model.surface_error("Couldn't load your library.");
+        model.surface_error("Couldn't load the library.");
         model.surface_error("Couldn't save that piece.");
         assert_eq!(
             model.last_error.as_deref(),
@@ -297,12 +297,12 @@ mod tests {
         // The reproduction in #346: dismiss, then several different failures
         // against a still-broken store, none of which re-pops the banner.
         let mut model = Model::default();
-        model.surface_error("Couldn't load your library.");
+        model.surface_error("Couldn't load the library.");
         model.dismiss_error();
 
         for msg in [
             "Couldn't access local storage.",
-            "Couldn't load your library.",
+            "Couldn't load the library.",
             "Couldn't save that piece.",
         ] {
             model.surface_error(msg);

@@ -468,7 +468,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
         ForEach(Array(states.enumerated()), id: \.offset) { _, state in
           ScoreStepper(
             score: state.0, origin: state.1, range: LimitsView.preview.scoreRange,
-            accessibilityLabel: "Score for D major"
+            accessibilityLabel: "Confidence for D major"
           ) { _ in }
         }
       }
@@ -487,7 +487,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
         ForEach(Array(states.enumerated()), id: \.offset) { _, state in
           ScoreStepper(
             score: state.0, origin: state.1, range: LimitsView.preview.scoreRange,
-            accessibilityLabel: "Score for D major"
+            accessibilityLabel: "Confidence for D major"
           ) { _ in }
         }
       }
@@ -603,7 +603,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       TickRow(label: "jazz", chosen: true, identifier: "tick.chosen", toggle: {})
       HairlineDivider().padding(.leading, IntradaSpacing.card)
       TickRow(
-        label: "G major", caption: "Scored 3, 2 weeks ago", chosen: false,
+        label: "G major", caption: "Confidence 3, 2 weeks ago", chosen: false,
         identifier: "tick.empty", toggle: {})
     }
     .cardSurface()

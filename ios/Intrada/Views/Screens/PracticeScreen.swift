@@ -467,15 +467,19 @@ struct PracticeScreen: View {
     }
   }
 
-  private var dayCountLabel: String {
+  private var dayCountLabel: String? {
     if !daySessions.isEmpty {
       let count = daySessions.count
       return "\(count) session\(count == 1 ? "" : "s")"
     }
-    return isFutureSelection ? "Yet to come" : "Rest day"
+    return isFutureSelection ? "Yet to come" : nil
   }
 
   private var isFutureSelection: Bool { effectiveSelection?.isFuture ?? false }
+
+  private var dayCanStillFill: Bool {
+    isFutureSelection || (effectiveSelection?.isToday ?? false)
+  }
 
   @ViewBuilder private var dayContent: some View {
     if daySessions.isEmpty {
@@ -513,10 +517,10 @@ struct PracticeScreen: View {
 
   private var emptyDayCard: some View {
     VStack(spacing: IntradaSpacing.cardCompact) {
-      Image(systemName: isFutureSelection ? "sunrise" : "moon")
+      Image(systemName: dayCanStillFill ? "sunrise" : "moon")
         .iconSize(.large)
         .foregroundStyle(IntradaColor.inkSecondary)
-      Text(isFutureSelection ? "Nothing logged yet" : "No practice logged")
+      Text(dayCanStillFill ? "Nothing logged yet" : "No practice logged")
         .font(IntradaFont.bodyMedium)
         .foregroundStyle(IntradaColor.inkSecondary)
         .multilineTextAlignment(.center)

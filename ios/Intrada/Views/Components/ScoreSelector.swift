@@ -77,9 +77,9 @@ extension LimitsView {
 #if DEBUG
   #Preview("Score selector") {
     VStack(alignment: .leading, spacing: IntradaSpacing.section) {
-      ScoreSelector(score: 0, range: 1...10, accessibilityLabel: "Score") { _ in }
-      ScoreSelector(score: 4, range: 1...10, accessibilityLabel: "Score") { _ in }
-      ScoreSelector(score: 10, range: 1...10, accessibilityLabel: "Score") { _ in }
+      ScoreSelector(score: 0, range: 1...10, accessibilityLabel: "Confidence") { _ in }
+      ScoreSelector(score: 4, range: 1...10, accessibilityLabel: "Confidence") { _ in }
+      ScoreSelector(score: 10, range: 1...10, accessibilityLabel: "Confidence") { _ in }
     }
     .padding()
     .background(IntradaColor.paperTop)
