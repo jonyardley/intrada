@@ -180,6 +180,8 @@ pub(crate) fn rank_keys(
 pub(crate) struct Ranked<'a> {
     pub(crate) item: &'a LibraryItemView,
     neediest: RankedTarget<'a>,
+    /// The item's own record, whichever target placed it.
+    own: Staleness,
 }
 
 /// The whole library, most in need first, by the order in T42.
@@ -192,7 +194,13 @@ pub(crate) fn rank_items<'a>(
         .iter()
         .filter_map(|item| {
             let neediest = rank_targets(item, records, clock).into_iter().next()?;
-            Some(Ranked { item, neediest })
+            let practice = item.practice.as_ref();
+            let own = assess(practice, practice.and_then(|p| p.latest_score), clock);
+            Some(Ranked {
+                item,
+                neediest,
+                own,
+            })
         })
         .collect();
     ranked.sort_by_cached_key(|r| {
@@ -215,22 +223,20 @@ impl Ranked<'_> {
     }
 
     /// The rule that placed the item, mid-sentence: "a priority", "G major,
-    /// 2 weeks ago", "going cold after 3 weeks". A variation keeps its date but
-    /// goes unnamed, since variations are hidden (#3201).
+    /// 2 weeks ago", "going cold after 3 weeks". Variations are hidden
+    /// (#3201), so an item one of them placed gives its own record (#3204).
     pub(crate) fn reason(&self) -> String {
         if self.item.priority {
             return "a priority".to_string();
         }
         let target = &self.neediest;
-        let Some(label) = target.label.filter(|_| !target.inherited) else {
-            return target.staleness.clause();
+        let is_own_key = target.key.is_some() && !target.inherited;
+        let Some(label) = target.label.filter(|_| is_own_key) else {
+            return self.own.clause();
         };
-        let when = target.staleness.days().map(ago);
-        match (target.key, when) {
-            (Some(_), Some(when)) => format!("{label}, {when}"),
-            (Some(_), None) => format!("{label}, not practised yet"),
-            (None, Some(when)) => format!("practised {when}"),
-            (None, None) => "not practised yet".to_string(),
+        match target.staleness.days().map(ago) {
+            Some(when) => format!("{label}, {when}"),
+            None => format!("{label}, not practised yet"),
         }
     }
 }
@@ -457,7 +463,7 @@ mod tests {
         let ranked = rank_items(&items, &records, clock());
 
         assert_eq!(ranked[0].item.id, "piece");
-        assert_eq!(ranked[0].reason(), "practised 3 weeks ago");
+        assert_eq!(ranked[0].reason(), "practised yesterday");
     }
 
     #[test]

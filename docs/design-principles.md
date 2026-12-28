@@ -563,7 +563,8 @@ and returns, and the item's score where it has none, so only keys and variations
 played lift an item above its own record. Any play that is not a stray tap
 counts as played, scored or not.
 Each row says the rule that placed it, in plain words: "a priority", "G major,
-2 weeks ago", "going cold after 3 weeks", "not practised yet". A
+2 weeks ago", "going cold after 3 weeks", "not practised yet". Variations are
+hidden (#3201), so an item one of them placed gives its own last date (#3204). A
 planned session plays the warm-up first, then by need, as `plan::fill` lays
 it out; a variety rule would go in `plan::fill`.
 
