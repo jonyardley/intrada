@@ -67,9 +67,8 @@ struct LibraryScreen: View {
     } else {
       ScrollView {
         VStack(spacing: IntradaSpacing.cardCompact) {
-          ForEach(Array(rows.enumerated()), id: \.element.id) { index, item in
+          ForEach(rows, id: \.id) { item in
             libraryRow(item)
-              .fadeUp(min(index, 5))
           }
         }
         .padding(.horizontal, IntradaSpacing.card)

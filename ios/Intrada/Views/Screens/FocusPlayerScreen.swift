@@ -129,14 +129,13 @@ struct FocusPlayerScreen: View {
   /// The gaps follow the phone, never the item, so the clock stays put from item to item.
   private func content(_ active: ActiveSessionView, size: PlayerClockSize) -> some View {
     VStack(spacing: 0) {
-      band(active).fadeUp(0).zIndex(1)
+      band(active).zIndex(1)
       PlayerWords(text: PlayerItemText(active)) { wayChips(active) }
         .padding(.vertical, IntradaSpacing.controlGap)
         .frame(maxHeight: .infinity)
-        .fadeUp(1)
-      timer(active, size: size).fadeUp(2)
+      timer(active, size: size)
       clickRow(active).padding(.top, size.metronomeGap)
-      controls(active, gap: size.controlGap).fadeUp(3)
+      controls(active, gap: size.controlGap)
     }
   }
 

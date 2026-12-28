@@ -51,6 +51,14 @@ Hanken Grotesk for every word; DM Mono only for a value that is a number alone, 
 
 Every label (a section's, a field's, a toggle's) is `label`: 15 medium in `inkSecondary`, sentence case, above what it names. Nothing is set in capitals.
 
+## Motion
+
+- A screen appears at once, with its content settled. No fade, slide or stagger as it opens.
+- At most one thing moves as a screen opens: the MasteryDial on Progress counts up, the big ring on an exercise's page draws in, and the "moved up" banner arrives on Session complete when a mark rose. On every other screen nothing moves, apart from the welcome, whose one short splash is T34 in [the design principles](design-principles.md).
+- The player sits still while practice runs. Only the clock and the metronome move, and a key changes at once.
+- Feedback on a press or a drag is separate: it answers the finger, not the screen opening. So are the iPhone's own movements between screens.
+- Under Reduce Motion, show the settled state.
+
 ## Writing
 
 Plain British English in sentence case. A button starts with a verb, in two or three words: "Start session", "Save session". The first run says what the app is in one line: "A notebook for your practice."

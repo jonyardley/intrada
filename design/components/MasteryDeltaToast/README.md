@@ -45,7 +45,7 @@ The celebration banner: the one item whose mark rose most, shown as the mark it 
 
 ## Behaviour
 
-It fades in and drops 10 points into place, half a second after the headline. It stays still when Reduce Motion is on.
+On the summary, with `arrives`, it fades in and drops 10 points into place half a second after the screen opens. It stays still when Reduce Motion is on. On Progress it is simply there, since only the dial moves.
 
 ## Accessibility
 
@@ -65,7 +65,8 @@ MasteryDeltaToast(
   title: "\(toast.itemTitle) moved up",
   subtitle: nil,
   was: Int(toast.previousScore ?? 0),
-  now: Int(toast.currentScore)
+  now: Int(toast.currentScore),
+  arrives: true
 )
 ```
 

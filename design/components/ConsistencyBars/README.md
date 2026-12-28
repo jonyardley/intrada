@@ -30,7 +30,7 @@ Minutes practised in each recent week, as bars, with this week picked out.
 
 ## Behaviour
 
-- On iPhone the bars grow from the baseline when the view appears, one after another, with `IntradaMotion.barGrow` and `barGrowStagger`. Under Reduce Motion they appear at full height.
+- No motion. The bars appear at full height; on Progress only the dial moves.
 - The bars are not interactive.
 
 ## Content

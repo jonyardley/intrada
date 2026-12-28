@@ -282,38 +282,21 @@ struct IntradaShadow {
     color: IntradaColor.ink.opacity(IntradaOpacity.wash), radius: 10, y: 8)
 }
 
-/// Named motion tokens — the "engaging refresh" springs, the signature `fadeUp`
-/// screen-entrance, and the one-shot reveal timings. The *modifiers* that consume
-/// these (`.fadeUp`, `.pop`, the count-up) live in `Motion.swift`; this
-/// is the token layer, the way `IntradaColor` is for colour. Under Reduce Motion
-/// the modifiers skip the animation and render the final state.
+/// Named motion tokens: the springs and the one-shot reveal timings. What may
+/// move, and when, is the Motion section of `docs/design-language.md`.
 enum IntradaMotion {
   // Named springs (response · dampingFraction), from the design system.
   static let standard = Animation.spring(response: 0.35, dampingFraction: 0.85)
   static let snappy = Animation.spring(response: 0.28, dampingFraction: 0.9)
 
-  // `fadeUp` — the signature page-load reveal: opacity 0→1, translateY 12→0,
-  // 500ms ease-out, staggered +60ms per item, once on first paint.
-  static let fadeUpDuration: Double = 0.5
-  static let fadeUpStagger: Double = 0.06
-  static let fadeUpOffset: CGFloat = 12
-
   // One-shots.
-  /// `barGrow` — scaleY 0→1 from the baseline; CSS `cubic-bezier(.2,.8,.3,1)`.
-  static let barGrow = Animation.timingCurve(0.2, 0.8, 0.3, 1, duration: 0.6)
-  static let barGrowStagger: Double = 0.06
   /// MasteryDial count-up + ring-draw (ease-out cubic over 1.5s).
   static let countUpDuration: Double = 1.5
   /// `pop`: spring scale-in from 0.82 to 1 for rep ticks/dots; low damping overshoots.
   static let pop = Animation.spring(response: 0.35, dampingFraction: 0.62)
   /// Reduce Motion's cross-fade where a screen would otherwise animate in.
-  /// FIXME(#2239): only the welcome reads this; the reveals in `Motion.swift` still jump.
+  /// FIXME(#2239): only the welcome reads this; every other reveal still jumps.
   static let reduceFade: Double = 0.15
-
-  /// The per-item `fadeUp` animation for a given stagger index.
-  static func fadeUp(index: Int) -> Animation {
-    .easeOut(duration: fadeUpDuration).delay(Double(index) * fadeUpStagger)
-  }
 }
 
 extension Color {
