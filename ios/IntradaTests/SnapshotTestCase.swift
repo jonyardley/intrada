@@ -41,8 +41,8 @@ class SnapshotTestCase: XCTestCase {
     // strip) is deterministic regardless of host region/timezone: CI runs
     // en-US/UTC, dev sims often en-GB/local, which reorder dates and shift
     // day boundaries.
-    // Suppress intro motion: the refreshed screens' entrance/one-shot animations
-    // (fadeUp, count-up, ring-draw, barGrow, confetti) collapse to their final
+    // Suppress intro motion: the one-shot animations (the dial's count-up, the
+    // big ring's draw, the summary banner's arrival) collapse to their final
     // state, so the captured frame is the settled layout, never a mid-reveal.
     // (`accessibilityReduceMotion` is read-only, so we use our settable flag.)
     // The marker follows the store's profile here as it does under RootView.

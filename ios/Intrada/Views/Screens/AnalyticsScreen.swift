@@ -24,31 +24,24 @@ struct AnalyticsScreen: View {
               title: "Mastery up", subtitle: mover.itemTitle,
               was: Int(mover.previousScore ?? 0), now: Int(mover.currentScore)
             )
-            .fadeUp(0)
           }
           heroCard(analytics)
-            .fadeUp(1)
           if showsVariations && !variationCoverage.isEmpty {
             VariationCoverageSection(
               caption: analytics.variationCoverageCaption, rows: variationCoverage
             )
-            .fadeUp(2)
           }
           if showsVariations && !analytics.pooledVariations.isEmpty {
             PooledMarksSection(
               title: "Variations across the library", rows: analytics.pooledVariations
             )
-            .fadeUp(2)
           }
           if !analytics.pooledKeys.isEmpty {
             PooledMarksSection(title: "Keys across the library", rows: analytics.pooledKeys)
-              .fadeUp(2)
           }
           consistencySection(analytics)
-            .fadeUp(3)
           if !analytics.scoreChanges.isEmpty {
             recentMasterySection(analytics)
-              .fadeUp(4)
           }
         }
         .padding(.horizontal, IntradaSpacing.card)
@@ -97,7 +90,7 @@ struct AnalyticsScreen: View {
     VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
       SectionTitle("Recent mastery")
       VStack(spacing: IntradaSpacing.cardCompact) {
-        ForEach(Array(analytics.scoreChanges.enumerated()), id: \.offset) { idx, change in
+        ForEach(Array(analytics.scoreChanges.enumerated()), id: \.offset) { _, change in
           MasteryDelta(
             title: change.itemTitle,
             subtitle: change.subtitle,
@@ -106,7 +99,6 @@ struct AnalyticsScreen: View {
             direction: change.direction,
             spoken: change.spoken
           )
-          .fadeUp(5 + idx)
         }
       }
     }

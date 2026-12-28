@@ -79,10 +79,8 @@ struct PracticeScreen: View {
               onResume: { store.resumeRecoverableSession() },
               onDiscard: { store.discardSessionInProgress() }
             )
-            .fadeUp(0)
           }
           heroSection
-            .fadeUp(0)
           if let firstRun = store.viewModel?.firstRun, firstRun.showsStartHere {
             StartHereCard(
               progress: firstRun,
@@ -90,12 +88,9 @@ struct PracticeScreen: View {
               onStartSession: { plan == nil ? store.send(.session(.startBuilding)) : editPlan() },
               onPlay: { plan == nil ? store.send(.session(.startBuilding)) : startPlanOrAsk() }
             )
-            .fadeUp(0)
           }
           thisWeek
-            .fadeUp(1)
           selectedDaySection
-            .fadeUp(2)
         }
         .padding(.horizontal, IntradaSpacing.card)
         .padding(.top, IntradaSpacing.card)

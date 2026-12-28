@@ -27,20 +27,20 @@ struct SessionSummaryScreen: View {
       if let summary {
         ScrollView {
           VStack(alignment: .leading, spacing: IntradaSpacing.section) {
-            headline(summary).fadeUp(0)
+            headline(summary)
             if let toast = summary.topMover {
               MasteryDeltaToast(
                 title: "\(toast.itemTitle) moved up",
                 subtitle: nil,
                 was: Int(toast.previousScore ?? 0),
-                now: Int(toast.currentScore)
+                now: Int(toast.currentScore),
+                arrives: true
               )
-              .fadeUp(1)
             }
-            recap(summary).fadeUp(2)
-            noteSection.fadeUp(3)
-            sessionScoreRow(summary).fadeUp(4)
-            controls.fadeUp(5)
+            recap(summary)
+            noteSection
+            sessionScoreRow(summary)
+            controls
           }
           .padding(.horizontal, IntradaSpacing.card)
           .padding(.top, IntradaSpacing.card)

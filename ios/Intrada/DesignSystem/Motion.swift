@@ -23,12 +23,6 @@ extension EnvironmentValues {
 // settled layout, never a mid-flight reveal.
 
 extension View {
-  /// The signature `fadeUp` screen-entrance. Give each top-level child its
-  /// stagger `index` (0, 1, 2, …) so the screen unfurls +60ms per item.
-  func fadeUp(_ index: Int = 0) -> some View {
-    modifier(FadeUpModifier(index: index))
-  }
-
   /// A one-shot `pop` (spring scale-in, slight overshoot) keyed to `value` —
   /// replays whenever `value` changes. Used on a rep dot when it fills.
   func popOnChange<V: Equatable>(_ value: V) -> some View {
@@ -39,28 +33,6 @@ extension View {
   /// they appear (a swapped subtree), where `onChange` never fires.
   func popOnAppear(_ active: Bool = true, delay: Double = 0) -> some View {
     modifier(PopOnAppearModifier(active: active, delay: delay))
-  }
-}
-
-struct FadeUpModifier: ViewModifier {
-  let index: Int
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @Environment(\.intradaMotionDisabled) private var motionDisabled
-  @State private var shown = false
-
-  func body(content: Content) -> some View {
-    if reduceMotion || motionDisabled || UITestFlags.animationsDisabled {
-      // Final state, no @State to settle — deterministic for snapshots.
-      content
-    } else {
-      content
-        .opacity(shown ? 1 : 0)
-        .offset(y: shown ? 0 : IntradaMotion.fadeUpOffset)
-        .onAppear {
-          guard !shown else { return }
-          withAnimation(IntradaMotion.fadeUp(index: index)) { shown = true }
-        }
-    }
   }
 }
 

@@ -38,12 +38,12 @@ A mark from 1 to 10 as a ring that fills clockwise, with the number in the middl
 
 - **Small** (32, 34, 38 or 44 points): use in a row.
 - **Standard** (46, the default): use for a session's own mark on its detail page.
-- **Hero with scale** (`showsScale`, 132 points): use once, at the top of an exercise's page. Adds "of 10" under the mark.
+- **Hero with scale** (`showsScale`, 132 points): use once, at the top of an exercise's page. Adds "of 10" under the mark, and draws in (`drawsIn`).
 - **Key label** (`labelOverride`): use for a key in the Keys card. The key's name replaces the mark; the arc still shows the mark.
 
 ## Behaviour
 
-On iPhone the arc draws in from empty when the ring appears, easing out over `IntradaMotion.countUpDuration`. Under Reduce Motion, and in snapshots and UI tests, it shows filled at once. No haptic; the ring is never pressed.
+The ring appears filled and stands still. Only the hero ring on an exercise's page draws in: with `drawsIn`, the arc fills from empty as the page opens, easing out over `IntradaMotion.countUpDuration`. Under Reduce Motion, and in snapshots and UI tests, it shows filled at once. No haptic; the ring is never pressed.
 
 - The rest reads as an empty clock rather than "not yet played"; that is the refinement pass, #2638.
 
@@ -74,6 +74,7 @@ if showsMastery, let score = item.practice?.latestScore {
   ScoreRing(score: Int(score), size: 32)
 }
 ScoreRing(score: key.latestScore.map(Int.init), size: 44, labelOverride: shortLabel)
+ScoreRing(score: item.practice?.latestScore.map(Int.init), size: 132, showsScale: true, drawsIn: true)
 ```
 
 ## Related

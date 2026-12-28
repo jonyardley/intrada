@@ -9,6 +9,8 @@ struct ScoreRing: View {
   /// Variation variant: renders this text (e.g. a key letter) instead of the
   /// numeral/rest glyph. Scales down and truncates for labels too long to fit.
   var labelOverride: String? = nil
+  /// Draws the arc in from empty on appear: only the one big ring on a screen (#3214).
+  var drawsIn: Bool = false
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.intradaMotionDisabled) private var motionDisabled
@@ -23,7 +25,7 @@ struct ScoreRing: View {
   private var lineWidth: CGFloat { max(3, size * 0.09) }
 
   private var animates: Bool {
-    !reduceMotion && !motionDisabled && !UITestFlags.animationsDisabled
+    drawsIn && !reduceMotion && !motionDisabled && !UITestFlags.animationsDisabled
   }
   private var settled: Bool { shown || !animates }
 

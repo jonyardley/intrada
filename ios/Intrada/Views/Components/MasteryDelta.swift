@@ -53,13 +53,15 @@ struct MasteryDelta: View {
 }
 
 /// The celebration beat on the session summary: "Clair de Lune moved up
-/// 3 → 4". Lands after the headline with a `toastIn` reveal (honours Reduce Motion).
+/// 3 → 4", and the same banner at the top of Progress.
 struct MasteryDeltaToast: View {
   @HotReload private var hotReload
   let title: String
   var subtitle: String?
   let was: Int
   let now: Int
+  /// Fades and drops into place on appear: the summary only, Progress has its dial (#3214).
+  var arrives: Bool = false
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.intradaMotionDisabled) private var motionDisabled
@@ -105,14 +107,14 @@ struct MasteryDeltaToast: View {
     .offset(y: reveal ? 0 : -10)
     .onAppear {
       guard animates else { return }
-      withAnimation(.easeOut(duration: 0.55).delay(0.5)) { shown = true }
+      withAnimation(.easeOut(duration: 0.55)) { shown = true }
     }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel("\(title), mastery up from \(was) to \(now)")
   }
 
   private var animates: Bool {
-    !reduceMotion && !motionDisabled && !UITestFlags.animationsDisabled
+    arrives && !reduceMotion && !motionDisabled && !UITestFlags.animationsDisabled
   }
 
   private var reveal: Bool { shown || !animates }
