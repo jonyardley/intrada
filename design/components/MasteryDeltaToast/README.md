@@ -45,7 +45,7 @@ The celebration banner: the one item whose mark rose most, shown as the mark it 
 
 ## Behaviour
 
-On the summary, with `arrives`, it fades in and drops 10 points into place half a second after it appears. It stays still when Reduce Motion is on. On Progress it is simply there, since only the dial moves.
+On the summary, with `arrives`, it fades in and drops 10 points into place as soon as it appears, with no wait. It stays still when Reduce Motion is on. On Progress it is simply there, since only the dial moves.
 
 ## Accessibility
 

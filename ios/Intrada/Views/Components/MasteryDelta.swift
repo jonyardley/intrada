@@ -107,7 +107,7 @@ struct MasteryDeltaToast: View {
     .offset(y: reveal ? 0 : -10)
     .onAppear {
       guard animates else { return }
-      withAnimation(.easeOut(duration: 0.55).delay(0.5)) { shown = true }
+      withAnimation(.easeOut(duration: 0.55)) { shown = true }
     }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel("\(title), mastery up from \(was) to \(now)")
