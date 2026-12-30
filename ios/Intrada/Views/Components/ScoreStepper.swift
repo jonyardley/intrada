@@ -48,7 +48,7 @@ struct ScoreStepper: View {
 
   init(
     score: Int, caption: Caption, range: ClosedRange<Int>, step: Int = 1,
-    figure: Font = IntradaFont.figureLarge, typing: Bool = false,
+    figure: Font = IntradaFont.title, typing: Bool = false,
     accessibilityLabel: String, accessibilityValue: String? = nil,
     onChange: @escaping (Int) -> Void
   ) {
