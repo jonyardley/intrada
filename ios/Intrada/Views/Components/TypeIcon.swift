@@ -14,7 +14,6 @@ struct TypeIcon: View {
       .imageScale(.small)
       .foregroundStyle(IntradaColor.inkSecondary)
       .frame(width: width)
-      .accessibilityLabel(kind.label)
   }
 }
 

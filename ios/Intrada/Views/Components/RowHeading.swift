@@ -28,7 +28,7 @@ struct RowHeading: View {
       }
     }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(spoken)
+    .accessibilityLabel([name, kind?.label, words].compactMap { $0 }.joined(separator: ", "))
   }
 
   private func line(showsIcon: Bool, @ViewBuilder text: () -> some View) -> some View {
@@ -43,11 +43,6 @@ struct RowHeading: View {
     guard starred else { return Text(name) }
     let star = Text(Image(systemName: "star.fill")).font(IntradaFont.small)
     return Text("\(name)\u{00A0}\(star)")
-  }
-
-  private var spoken: String {
-    [name, kind?.label, starred ? "a priority" : nil, words]
-      .compactMap { $0 }.joined(separator: ", ")
   }
 
   /// Keeps the dot at the end of a wrapped line, never the start of the next.

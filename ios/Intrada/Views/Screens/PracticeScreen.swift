@@ -280,7 +280,6 @@ struct PracticeScreen: View {
       HStack(spacing: IntradaSpacing.cardCompact) {
         RowHeading(name: row.title, kind: row.kind, words: row.reason)
           .frame(maxWidth: .infinity, alignment: .leading)
-          .accessibilityElement(children: .ignore)
           .accessibilityLabel(row.spokenSummary)
         Text("\(row.minutes) min")
           .font(IntradaFont.secondary)
