@@ -491,8 +491,8 @@ one of a few options is `SegmentedPills` (a white track, the chosen pill in
 ink, as in T24) and giving a mark is `ScoreSelector` (ink filled boxes). A
 text field keeps its white `FieldCard` or `FormField` look so it reads as
 editable; the owner asked for this on 25 November 2026. A stepper reads aloud
-as one adjustable control. Last time's value differs from today's by a word
-and a lighter weight as well as by `inkSecondary`. A small edit belonging to the screen underneath
+as one adjustable control. A score set today is the number alone, bold and
+in ink; any other has a word under it and is lighter and grey. A small edit belonging to the screen underneath
 opens in a `BottomSheet` rather than expanding a row in place, as an entry is
 edited; the owner chose this on 25 November 2026 for #3004. The written rules are the Controls
 section of `docs/design-language.md`. Rejected: bare signs (a minus

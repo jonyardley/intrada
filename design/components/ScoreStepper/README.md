@@ -49,9 +49,9 @@ Nudges a number up or down from where it starts, with minus and plus in thin rin
 ## Content
 
 - The score in Hanken Grotesk at 20 points (`IntradaFont.title` once set today, the lighter `IntradaFont.figureLarge` before), between the two rings, with one word centred under it in `IntradaFont.small`. The value column is at least 72 points wide, growing with text size, so the rings line up down a screen; with `xSmall` side padding the stepper is 160 wide at default size and each word fits on one line.
-- The word: "last time" for last time's score, "suggested" for a key never scored, "today" once the musician changes it, "not set" for a key with no score on Session complete.
+- The word: "last time" for last time's score, "suggested" for a key never scored, "not set" for a key with no score on Session complete.
 - Used on Item complete and Session complete to score each key.
-- "last time", "suggested" and "not set" draw the number and the word in `inkSecondary`; "today" draws both in `ink`, the number bold and the word in `smallMedium`. The word tells them apart as well as the colour (T39).
+- "last time", "suggested" and "not set" draw the number and the word in `inkSecondary`; a score set today is the number alone, bold and in `ink`, centred between the rings, and VoiceOver still says "today" (2026-12-30, #3125). The missing word tells it apart as well as the weight and the colour (T39).
 - A unit caption, such as "minutes", draws the number in `ink` and the word in `inkSecondary` at `IntradaFont.small`.
 - Each ring is the shared stepper button: an ink glyph in a 32 point circle stroked one point in `divider`, on no box or fill.
 - The stepper keeps its own width, so at large text sizes the key's name beside it wraps instead of the word spilling under the rings.

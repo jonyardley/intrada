@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// A number nudged with minus and plus in thin rings (T39), with a word under
-/// it saying where a score came from or what unit a length is in. The caller
+/// it saying where a score came from or what unit a length is in. A score set
+/// today is the number alone, though VoiceOver still says "today". The caller
 /// owns the number, the range from the core's limits and the write.
 struct ScoreStepper: View {
   @HotReload private var hotReload
@@ -129,11 +130,13 @@ struct ScoreStepper: View {
         .font(figureFont)
         .monospacedDigit()
         .foregroundStyle(figureTint)
-      Text(caption.text)
-        .font(isToday ? IntradaFont.smallMedium : IntradaFont.small)
-        .foregroundStyle(captionTint)
-        .lineLimit(1)
-        .fixedSize()
+      if !isToday {
+        Text(caption.text)
+          .font(IntradaFont.small)
+          .foregroundStyle(IntradaColor.inkSecondary)
+          .lineLimit(1)
+          .fixedSize()
+      }
     }
     .opacity(typingFocused ? 0 : 1)
     // Keeps a caption that outgrows the column at large text clear of the rings.
@@ -271,8 +274,6 @@ struct ScoreStepper: View {
     case .origin: IntradaColor.inkSecondary
     }
   }
-
-  private var captionTint: Color { isToday ? IntradaColor.ink : IntradaColor.inkSecondary }
 }
 
 #if DEBUG
