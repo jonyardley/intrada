@@ -12,20 +12,15 @@ struct LibraryItemCard: View {
   var showsMastery: Bool = false
   // Library list only, not the picker sheets, which have their own "Add" (#1727).
   var showsMissingDetailsPrompt: Bool = false
-  // Off in a list of exercises only, where the heading already says it (#3201).
-  var showsType: Bool = true
+  // On in a list of exercises only, where a lone key tells one from the next (#3201).
+  var namesOneKey: Bool = false
 
   @Environment(\.scoreRange) private var scoreRange
 
   var body: some View {
     HStack(spacing: IntradaSpacing.card) {
-      VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
-        title
-          .font(IntradaFont.cardTitle)
-          .foregroundStyle(IntradaColor.ink)
-        TypeLine(type: showsType ? item.itemType.label : nil, words: words)
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
+      RowHeading(name: item.title, kind: item.itemType, words: words, starred: item.priority)
+        .frame(maxWidth: .infinity, alignment: .leading)
       if let mark {
         ScoreRing(score: mark, size: 32)
       }
@@ -39,15 +34,8 @@ struct LibraryItemCard: View {
       item.spokenRow(words: words, mark: mark, topMark: scoreRange.upperBound))
   }
 
-  // Inside the text, so the star follows the last word when a long name wraps.
-  private var title: Text {
-    guard item.priority else { return Text(item.title) }
-    let star = Text(Image(systemName: "star.fill")).font(IntradaFont.small)
-    return Text("\(item.title)\u{00A0}\(star)")
-  }
-
   private var words: String? {
-    item.rowWords(promptsForDetails: showsMissingDetailsPrompt, namesOneKey: !showsType)
+    item.rowWords(promptsForDetails: showsMissingDetailsPrompt, namesOneKey: namesOneKey)
   }
 
   private var mark: Int? { showsMastery ? item.practice?.latestScore.map(Int.init) : nil }

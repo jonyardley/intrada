@@ -5,7 +5,10 @@ import SwiftUI
 /// definition. Pass `onRemove` for an editable chip with a ✕.
 struct TagChip: View {
   @HotReload private var hotReload
-  enum Style { case sunken, outlined }
+  /// `highlighted` and `emphasised` are the two type badges (#3278).
+  enum Style { case sunken, outlined, highlighted, emphasised }
+
+  @Environment(\.marker) private var marker
 
   let text: String
   var style: Style = .sunken
@@ -41,8 +44,8 @@ struct TagChip: View {
   private var chip: some View {
     let removable = onRemove != nil
     return HStack(spacing: IntradaSpacing.segmentGap) {
-      KeyText.text(text, .smallMedium)
-        .foregroundStyle(IntradaColor.inkSecondary)
+      KeyText.text(text, isType ? .badge : .smallMedium)
+        .foregroundStyle(style == .highlighted ? IntradaColor.onMarker : IntradaColor.inkSecondary)
         .lineLimit(1)
       if removable {
         Image(systemName: "xmark")
@@ -52,20 +55,33 @@ struct TagChip: View {
     }
     .padding(
       .vertical,
-      style == .outlined ? IntradaSpacing.segmentGap : (removable ? IntradaSpacing.xSmall : 3)
+      style != .sunken ? IntradaSpacing.segmentGap : (removable ? IntradaSpacing.xSmall : 3)
     )
     .padding(
       .horizontal,
-      style == .outlined ? 10 : (removable ? 9 : IntradaSpacing.controlGap)
+      style != .sunken ? 10 : (removable ? 9 : IntradaSpacing.controlGap)
     )
-    .background(
-      style == .sunken ? IntradaColor.surfaceSunken : IntradaColor.cardFill,
-      in: Capsule(style: .circular)
-    )
+    .background(fill, in: Capsule(style: .circular))
     .overlay {
-      if style == .outlined {
-        Capsule(style: .circular).strokeBorder(IntradaColor.hairline, lineWidth: 1)
-      }
+      if let edge { Capsule(style: .circular).strokeBorder(edge, lineWidth: 1) }
+    }
+  }
+
+  private var isType: Bool { style == .highlighted || style == .emphasised }
+
+  private var fill: Color {
+    switch style {
+    case .sunken: IntradaColor.surfaceSunken
+    case .outlined, .emphasised: IntradaColor.cardFill
+    case .highlighted: marker
+    }
+  }
+
+  private var edge: Color? {
+    switch style {
+    case .sunken, .highlighted: nil
+    case .outlined: IntradaColor.hairline
+    case .emphasised: IntradaColor.inkFainter
     }
   }
 }

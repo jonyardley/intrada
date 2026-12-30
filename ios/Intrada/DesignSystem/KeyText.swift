@@ -23,6 +23,8 @@ enum KeyText {
     static let smallMedium = Face(
       letters: IntradaFont.smallMedium, accidental: IntradaAccidental.font(13, relativeTo: .caption)
     )
+    static let badge = Face(
+      letters: IntradaFont.badge, accidental: IntradaAccidental.font(13, relativeTo: .caption))
     static let small = Face(
       letters: IntradaFont.small, accidental: IntradaAccidental.font(13, relativeTo: .caption))
 

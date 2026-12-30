@@ -1,27 +1,14 @@
 import SharedTypes
 import SwiftUI
 
-/// "Piece" or "Exercise" on a swipe of the musician's highlighter: full for a
-/// piece, paler for an exercise (#3201).
+/// "Piece" on the musician's highlighter or "Exercise" on an outlined chip,
+/// the size of the tags beside it (#3278).
 struct TypeBadge: View {
   @HotReload private var hotReload
   let kind: ItemKind
 
   var body: some View {
-    Text(kind.label)
-      .font(IntradaFont.badge)
-      .foregroundStyle(IntradaColor.onMarker)
-      .lineLimit(1)
-      .fixedSize()
-      .padding(.horizontal, IntradaSpacing.xSmall)
-      .markerSwipe(strength: strength, size: .small)
-  }
-
-  private var strength: MarkerSwipe.Strength {
-    switch kind {
-    case .piece: .full
-    case .exercise: .pale
-    }
+    TagChip(kind.label, style: kind == .piece ? .highlighted : .emphasised)
   }
 }
 

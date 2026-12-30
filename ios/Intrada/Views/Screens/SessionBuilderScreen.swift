@@ -353,6 +353,7 @@ struct SessionBuilderScreen: View {
     Image(systemName: "line.3.horizontal")
       .font(IntradaFont.bodyMedium)
       .foregroundStyle(IntradaColor.inkFaintIcon)
+      .frame(width: 24, height: 24)
       .accessibilityHidden(true)
   }
 
@@ -378,11 +379,7 @@ struct SessionBuilderScreen: View {
     HStack(spacing: IntradaSpacing.cardCompact) {
       if !isEditing { gripGlyph }
       HStack(spacing: IntradaSpacing.cardCompact) {
-        VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
-          Text(entry.itemTitle).font(IntradaFont.cardTitle)
-            .foregroundStyle(IntradaColor.ink)
-          TypeLine(type: entry.itemType.label, words: entry.keysLine)
-        }
+        RowHeading(name: entry.itemTitle, kind: entry.itemType, words: entry.keysLine)
         Spacer(minLength: 0)
         if !isEditing { opensCard(entry) }
       }
@@ -415,25 +412,15 @@ struct SessionBuilderScreen: View {
     return HStack(spacing: IntradaSpacing.cardCompact) {
       if !isEditing { gripGlyph }
       HStack(spacing: IntradaSpacing.cardCompact) {
-        VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
-          Text(block.pieceTitle ?? "Related exercises")
-            .font(IntradaFont.cardTitle).foregroundStyle(IntradaColor.ink)
-            .fixedSize(horizontal: false, vertical: true)
-          let summary = collapsed ? [block.relatedLabel, block.plannedDisplay] : [block.caption]
-          let caption = (summary + [block.piece?.keysLine]).compactMap { $0 }
-          if !caption.isEmpty {
-            KeyText.text(caption.joined(separator: " · "), .small)
-              .foregroundStyle(IntradaColor.inkSecondary)
-          }
-        }
+        RowHeading(
+          name: block.pieceTitle ?? "Related exercises",
+          kind: block.pieceTitle == nil ? nil : .piece,
+          words: groupWords(block, collapsed: collapsed), wordsFace: .small)
         Spacer(minLength: IntradaSpacing.controlGap)
       }
       .accessibilityElement(children: .combine)
       .accessibilityAddTraits(.isButton)
-      .accessibilityLabel(
-        "\(block.pieceTitle ?? "Related exercises"), \(block.relatedLabel)"
-          + (block.piece?.keysLine.map { ", \($0)" } ?? "")
-      )
+      .accessibilityLabel(block.spokenHeading)
       .accessibilityHint(collapsed ? "Expands the block" : "Collapses the block")
       .accessibilityAction(named: "Move up") { moveUnit(block, by: -1) }
       .accessibilityAction(named: "Move down") { moveUnit(block, by: 1) }
@@ -454,6 +441,12 @@ struct SessionBuilderScreen: View {
     .cardSegment(position, fill: collapsed ? nil : IntradaColor.surfaceSunken)
   }
 
+  private func groupWords(_ block: SetlistBlockView, collapsed: Bool) -> String? {
+    let summary = collapsed ? [block.relatedLabel, block.plannedDisplay] : [block.caption]
+    let words = (summary + [block.piece?.keysLine]).compactMap { $0 }
+    return words.isEmpty ? nil : words.joined(separator: " · ")
+  }
+
   private func nestedRow(
     _ entry: SetlistEntryView, localIndex: Int, block: SetlistBlockView,
     position: SegmentPosition
@@ -461,13 +454,12 @@ struct SessionBuilderScreen: View {
     VStack(spacing: 0) {
       HairlineDivider().padding(.leading, IntradaSpacing.card)
       HStack(spacing: IntradaSpacing.cardCompact) {
-        if !isEditing { gripGlyph.frame(width: 24, height: 24) }
+        if !isEditing { gripGlyph }
         HStack(spacing: IntradaSpacing.cardCompact) {
-          VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
-            Text(entry.itemTitle).font(IntradaFont.bodyMedium)
-              .foregroundStyle(IntradaColor.ink)
-            TypeLine(type: "Related", words: entry.keysLine)
-          }
+          RowHeading(
+            name: entry.itemTitle, kind: .exercise,
+            words: ["Related", entry.keysLine].compactMap { $0 }.joined(separator: " · "),
+            nameFont: IntradaFont.bodyMedium)
           Spacer(minLength: 0)
           if !isEditing { opensCard(entry) }
         }

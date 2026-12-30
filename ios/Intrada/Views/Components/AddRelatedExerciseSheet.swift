@@ -49,7 +49,7 @@ struct AddRelatedExerciseSheet: View {
               item: item, added: blockEntryByItem[item.id] != nil,
               addHint: "Adds it to this block",
               removeHint: "Takes it back out of this block",
-              showsType: false
+              namesOneKey: true
             ) {
               toggle(item)
             }

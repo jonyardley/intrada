@@ -34,7 +34,7 @@ struct PlaceholderContent: View {
   private var stack: some View {
     VStack(spacing: IntradaSpacing.section) {
       VStack(spacing: IntradaSpacing.cardCompact) {
-        Image(systemName: systemImage)
+        Image(glyph: systemImage)
           .iconSize(.hero)
           .foregroundStyle(glyphTint)
         Text(message)

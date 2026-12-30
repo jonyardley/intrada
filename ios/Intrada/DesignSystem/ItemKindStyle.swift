@@ -1,6 +1,16 @@
 import SharedTypes
 import SwiftUI
 
+extension Image {
+  /// Drawn for the app, because Apple's set has no pair of notes (#3278).
+  static let beamedNotes = "beamed.notes"
+
+  /// Any glyph by name, the app's own or Apple's.
+  init(glyph name: String) {
+    self = name == Self.beamedNotes ? Image(name) : Image(systemName: name)
+  }
+}
+
 /// The glyph and words for each `ItemKind`, defined once here so every surface
 /// that names the type stays in sync.
 extension ItemKind {
@@ -9,7 +19,7 @@ extension ItemKind {
 
   var iconName: String {
     switch self {
-    case .piece: "music.note"
+    case .piece: Image.beamedNotes
     case .exercise: "dumbbell.fill"
     }
   }

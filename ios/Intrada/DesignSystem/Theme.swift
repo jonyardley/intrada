@@ -190,11 +190,9 @@ enum IntradaSpacing {
   static let section: CGFloat = 24
 }
 
-/// The one corner every rounded surface in the app uses; the small swipe and the chart bar have their own.
+/// The one corner every rounded surface in the app uses; the chart bar has its own.
 enum IntradaRadius {
   static let card: CGFloat = 8
-  /// The highlighter swipe behind a small word, where `card` would round its ends off (#3201).
-  static let swipe: CGFloat = 2
   /// A bar in a chart, too narrow for `card` (#3202).
   static let bar: CGFloat = 3
 }

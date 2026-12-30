@@ -27,7 +27,7 @@ A short label in a small rounded pill: a tag on an item, or a word that marks a 
 
 ## When not to use
 
-- Piece or exercise: use `TypeBadge` on an item's page and `TypeLine` on a list row (T3, T29, T46 in [the design principles](../../../docs/design-principles.md)).
+- Piece or exercise: use `TypeBadge` on an item's page and `TypeIcon` on a list row (T3, T29, T46 in [the design principles](../../../docs/design-principles.md)).
 - Tags or keys on a list row: they stay on the item's own page, or become a count in the grey line (T46).
 - Choosing one of a few options: use `SegmentedPills`.
 - A count or status word made by hand: use this component, not a copy. The iPhone copies move onto it in #2608.
@@ -36,6 +36,7 @@ A short label in a small rounded pill: a tag on an item, or a word that marks a 
 
 - **Sunken** (the default): use for a chip inside a card.
 - **Outlined** (`style: .outlined`): use for a chip on bare paper, such as a tag on an item's page, where it needs its own edge.
+- **Highlighted** and **emphasised**: only for `TypeBadge`, which picks between them.
 - **Removable** (`onRemove`): use where the musician edits the tags.
 
 ## Behaviour

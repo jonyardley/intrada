@@ -257,7 +257,7 @@
   extension PlanRowView {
     static var previewScales: PlanRowView {
       PlanRowView(
-        itemId: "plan-scales", title: "Major scales", reason: "warm-up", minutes: 3,
+        itemId: "plan-scales", title: "Major scales", reason: "Warm-up", minutes: 3,
         kind: .exercise, keys: [], keysReason: "")
     }
     static var previewScalesWithKeys: PlanRowView {
@@ -280,18 +280,18 @@
     }
     static var previewBach: PlanRowView {
       PlanRowView(
-        itemId: "plan-bach", title: "Bach Prelude in C", reason: "a priority",
+        itemId: "plan-bach", title: "Bach Prelude in C", reason: "A priority",
         minutes: 10, kind: .piece, keys: [], keysReason: "")
     }
     static var previewEnclosures: PlanRowView {
       PlanRowView(
         itemId: "plan-enclosures", title: "ii V i enclosures",
-        reason: "going cold after 3 weeks", minutes: 7, kind: .exercise, keys: [],
+        reason: "Going cold after 3 weeks", minutes: 7, kind: .exercise, keys: [],
         keysReason: "")
     }
     static var previewClair: PlanRowView {
       PlanRowView(
-        itemId: "plan-clair", title: "Clair de lune", reason: "cold for 5 weeks",
+        itemId: "plan-clair", title: "Clair de lune", reason: "Cold for 5 weeks",
         minutes: 10, kind: .piece, keys: [], keysReason: "")
     }
   }

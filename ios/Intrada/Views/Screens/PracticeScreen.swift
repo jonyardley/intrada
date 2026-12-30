@@ -278,16 +278,10 @@ struct PracticeScreen: View {
     let ticked = row.keys.filter(\.ticked).map(\.label)
     return VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
       HStack(spacing: IntradaSpacing.cardCompact) {
-        VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
-          Text(row.title)
-            .font(IntradaFont.cardTitle)
-            .foregroundStyle(IntradaColor.ink)
-            .fixedSize(horizontal: false, vertical: true)
-          TypeLine(type: row.kind.label, words: row.reason)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(row.spokenSummary)
+        RowHeading(name: row.title, kind: row.kind, words: row.reason)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(row.spokenSummary)
         Text("\(row.minutes) min")
           .font(IntradaFont.secondary)
           .monospacedDigit()
