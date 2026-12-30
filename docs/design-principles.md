@@ -16,7 +16,7 @@
 - **Type is an icon on a row and a word on its own page**: two notes for a piece,
   a dumbbell for an exercise; on the page the word sits on a chip (T3, T29, T46).
 - **Warmth bias in semantics**: brick red danger, olive green success.
-- **Grotesk for words, mono for figures; five sizes, no capitals** (T35).
+- **One typeface for words and figures; five sizes, no capitals** (T35).
 - **Reuse before creating; extend, don't clone.** Hand-rolled copies of a
   primitive are the top source of visual drift.
 
@@ -433,8 +433,8 @@ session.
 - **A field's label sits inside its card, above the value** (`FieldCard`,
   `FieldLabel`), on every form and sheet. A read-only fact row on a details
   screen keeps label left, value right.
-- **Mono is for figures.** A clock, duration or count set alone; mixed words
-  and numbers are Hanken with even-width figures.
+- **Figures are Hanken too**, with even-width digits where a number changes or
+  lines up (2026-12-30, #3125; replaces DM Mono for figures).
 
 ### T36: Android behaves like Android, and looks like intrada
 
@@ -484,7 +484,7 @@ A stepper, and a single button other than the one primary `MarkerButton`, is
 drawn in ink on the card and recedes behind the content it changes. A
 stepper's minus and plus are ink glyphs in thin circles stroked one point in
 `divider`, about 32 points drawn with a 44 point tap area, and the value
-between them is in DM Mono. No white box, filled panel or sunken strip goes
+between them is in Hanken Grotesk. No white box, filled panel or sunken strip goes
 round a stepper's minus and plus or round a single button, and rows are split
 by a hairline divider, not boxed. The catalogue's own looks stay: choosing
 one of a few options is `SegmentedPills` (a white track, the chosen pill in

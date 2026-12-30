@@ -126,7 +126,7 @@ struct ScoreStepper: View {
   private var column: some View {
     VStack(spacing: 0) {
       Text("\(score)")
-        .font(figure)
+        .font(figureFont)
         .monospacedDigit()
         .foregroundStyle(figureTint)
       Text(caption.text)
@@ -256,6 +256,13 @@ struct ScoreStepper: View {
 
   private var isToday: Bool {
     if case .origin(.today) = caption { true } else { false }
+  }
+
+  private var figureFont: Font {
+    switch caption {
+    case .origin(.today), .unit: figure
+    case .origin: IntradaFont.figureLarge
+    }
   }
 
   private var figureTint: Color {

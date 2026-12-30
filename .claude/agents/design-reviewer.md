@@ -29,7 +29,7 @@ that looked wrong (#3018).
 ## What to check
 
 1. **The language.** Paper, ink and one highlighter; Hanken Grotesk for
-   words and DM Mono for figures only, at the five sizes.
+   words and figures, at the five sizes.
 2. **How controls are drawn and how heavy they are**, next to the content and
    next to the neighbouring screens. Controls recede and content leads: a box,
    fill or panel heavier than the content it serves goes back.

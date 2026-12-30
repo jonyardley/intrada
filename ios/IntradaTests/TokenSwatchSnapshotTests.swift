@@ -38,6 +38,7 @@ private struct TokenSwatches: View {
 
   private static let types: [(String, Font)] = [
     ("pageTitle 30", IntradaFont.pageTitle), ("title 20", IntradaFont.title),
+    ("figureLarge 20", IntradaFont.figureLarge),
     ("cardTitle 17", IntradaFont.cardTitle),
     ("body 17", IntradaFont.body), ("bodyMedium 17", IntradaFont.bodyMedium),
     ("label 15", IntradaFont.label), ("secondary 15", IntradaFont.secondary),
