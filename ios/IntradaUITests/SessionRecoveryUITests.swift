@@ -152,13 +152,17 @@ final class SessionRecoveryUITests: XCTestCase {
 
     let mark = app.element("reflection.mark")
     XCTAssertTrue(mark.waitForExistence(timeout: 10), "the item-complete sheet is up")
-    // The score stepper is one element; plus is its trailing ring, minus its leading one.
+    // The score stepper is one element: minus leads, the number is central, plus trails.
+    let offered = (mark.value as? String)?.components(separatedBy: ", ").first ?? ""
+    mark.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    XCTAssertEqual(
+      mark.value as? String, "\(offered), today", "a tap on the number sets the same score")
     mark.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-    if (mark.value as? String)?.hasSuffix(", today") != true {
+    if mark.value as? String == "\(offered), today" {
       mark.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
     }
     let setMark = mark.value as? String
-    XCTAssertTrue(setMark?.hasSuffix(", today") == true, "the nudge set today's score")
+    XCTAssertNotEqual(setMark, "\(offered), today", "the nudge moved the score")
 
     // The tempo is one adjustable element; a drag up raises it.
     let tempo = app.element("reflection.tempo")

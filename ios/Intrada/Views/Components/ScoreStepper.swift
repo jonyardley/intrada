@@ -105,6 +105,8 @@ struct ScoreStepper: View {
         break
       }
     }
+    .accessibilityAction { if isUnsetScore { setAsShown() } }
+    .accessibilityHint(isUnsetScore ? "Double tap to set this score" : "")
   }
 
   @ViewBuilder private var valueColumn: some View {
@@ -116,6 +118,9 @@ struct ScoreStepper: View {
       }
       .buttonStyle(PressRebound())
       .overlay { typingField }
+    } else if isUnsetScore {
+      Button(action: setAsShown) { column }
+        .buttonStyle(PressRebound())
     } else {
       column
     }
@@ -130,7 +135,7 @@ struct ScoreStepper: View {
         .font(figureFont)
         .monospacedDigit()
         .foregroundStyle(figureTint)
-      if !isToday {
+      if !isSetToday {
         Text(caption.text)
           .font(IntradaFont.small)
           .foregroundStyle(IntradaColor.inkSecondary)
@@ -257,22 +262,23 @@ struct ScoreStepper: View {
     min(range.upperBound, max(range.lowerBound, value))
   }
 
-  private var isToday: Bool {
+  private var isSetToday: Bool {
     if case .origin(.today) = caption { true } else { false }
   }
 
-  private var figureFont: Font {
-    switch caption {
-    case .origin(.today), .unit: figure
-    case .origin: IntradaFont.figureLarge
-    }
+  private var isUnsetScore: Bool {
+    if case .origin = caption { !isSetToday } else { false }
   }
 
+  private func setAsShown() {
+    Haptic.selection.play()
+    onChange(score)
+  }
+
+  private var figureFont: Font { isUnsetScore ? IntradaFont.figureLarge : figure }
+
   private var figureTint: Color {
-    switch caption {
-    case .origin(.today), .unit: IntradaColor.ink
-    case .origin: IntradaColor.inkSecondary
-    }
+    isUnsetScore ? IntradaColor.inkSecondary : IntradaColor.ink
   }
 }
 
