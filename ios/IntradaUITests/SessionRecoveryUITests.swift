@@ -154,9 +154,9 @@ final class SessionRecoveryUITests: XCTestCase {
     XCTAssertTrue(mark.waitForExistence(timeout: 10), "the item-complete sheet is up")
     // The score stepper is one element: minus leads, the number is central, plus trails.
     let offered = (mark.value as? String)?.components(separatedBy: ", ").first ?? ""
-    mark.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    mark.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.3)).tap()
     XCTAssertEqual(
-      mark.value as? String, "\(offered), today", "a tap on the number sets the same score")
+      mark.value as? String, "\(offered), today", "a tap beside the number sets the same score")
     mark.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
     if mark.value as? String == "\(offered), today" {
       mark.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()

@@ -104,21 +104,17 @@ struct ScoreStepper: View {
         break
       }
     }
-    .accessibilityAction { if isUnsetScore { setAsShown() } }
-    .accessibilityHint(isUnsetScore ? "Double tap to set this confidence" : "")
+    .accessibilityAction(.default, numberTapped)
+    .accessibilityHint(isUnsetScore ? "Sets this confidence as shown" : "")
   }
 
   @ViewBuilder private var valueColumn: some View {
     if typing {
-      Button {
-        typingFocused = true
-      } label: {
-        column
-      }
-      .buttonStyle(PressRebound())
-      .overlay { typingField }
+      Button(action: numberTapped) { column }
+        .buttonStyle(PressRebound())
+        .overlay { typingField }
     } else if isUnsetScore {
-      Button(action: setAsShown) { column }
+      Button(action: numberTapped) { column }
         .buttonStyle(PressRebound())
     } else {
       column
@@ -138,6 +134,7 @@ struct ScoreStepper: View {
     // Keeps a caption that outgrows the column at large text clear of the rings.
     .padding(.horizontal, IntradaSpacing.xSmall)
     .frame(minWidth: columnMinWidth, minHeight: 44)
+    .contentShape(Rectangle())
   }
 
   private var number: some View {
@@ -279,9 +276,13 @@ struct ScoreStepper: View {
     if case .origin = caption { !isSetToday } else { false }
   }
 
-  private func setAsShown() {
-    Haptic.selection.play()
-    onChange(score)
+  private func numberTapped() {
+    if typing {
+      typingFocused = true
+    } else if isUnsetScore {
+      Haptic.selection.play()
+      onChange(score)
+    }
   }
 
   private var figureFont: Font { isUnsetScore ? IntradaFont.figureLarge : figure }
