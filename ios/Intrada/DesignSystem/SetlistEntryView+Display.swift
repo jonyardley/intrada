@@ -6,3 +6,10 @@ extension SetlistEntryView {
     planTags.count > 1 ? "\(planTags.count) keys" : planTags.first
   }
 }
+
+extension SetlistBlockView {
+  var spokenHeading: String {
+    let name = pieceTitle.map { "\($0), \(ItemKind.piece.label)" } ?? "Related exercises"
+    return [name, relatedLabel, piece?.keysLine].compactMap { $0 }.joined(separator: ", ")
+  }
+}

@@ -9,7 +9,7 @@ struct SelectableLibraryRow: View {
   let added: Bool
   let addHint: String
   let removeHint: String
-  var showsType: Bool = true
+  var namesOneKey: Bool = false
   let action: () -> Void
 
   @ScaledMetric(relativeTo: .title3) private var markWidth: CGFloat = 28
@@ -17,7 +17,7 @@ struct SelectableLibraryRow: View {
   var body: some View {
     Button(action: action) {
       LibraryItemCard(
-        item: item, trailingGutter: markWidth + IntradaSpacing.controlGap, showsType: showsType
+        item: item, trailingGutter: markWidth + IntradaSpacing.controlGap, namesOneKey: namesOneKey
       )
       .overlay(alignment: .trailing) {
         TickMark(chosen: added)

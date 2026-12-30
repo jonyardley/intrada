@@ -13,8 +13,8 @@
 
 - **Paper, ink and one marker**: the highlighter is the only bright colour,
   interactive colour on paper is ink (T24, T27).
-- **Type is a word on the highlighter**: full strength for a piece, paler for
-  an exercise, always with the word (T3, T29).
+- **Type is an icon on a row and a word on its own page**: two notes for a piece,
+  a dumbbell for an exercise; on the page the word sits on a chip (T3, T29, T46).
 - **Warmth bias in semantics**: brick red danger, olive green success.
 - **Grotesk for words, mono for figures; five sizes, no capitals** (T35).
 - **Reuse before creating; extend, don't clone.** Hand-rolled copies of a
@@ -85,8 +85,9 @@ The default live-session screen stays bare. Config is reachable, not resident.
 ### T3: Decode-by-colour vs accessibility
 
 **DECIDED (revisit) 2026-05-31.** **Colour is always an accelerator, never the
-sole carrier of meaning.** Every type signal also carries a shape or text cue;
-the type is always the word itself, on a badge (T29) or a row (T46).
+sole carrier of meaning.** Every type signal also carries a shape or text cue:
+the word on a badge (T29), or a shape of its own on a row, which VoiceOver
+speaks as the word (T46).
 
 ### T4: Direct manipulation
 
@@ -102,8 +103,9 @@ Audit: #761.
 
 **DECIDED 2026-05-31.** Chrome earns its space on navigation and structural
 surfaces. On content surfaces every element serves recognition, hierarchy or
-navigation. The type bars went on 2026-12-23 (#3201): a word says the type
-better. Ornament only: cut it.
+navigation. The type bars went on 2026-12-23 (#3201) and the word on
+2026-12-30 (#3278): a small icon says the type with less to read. Ornament
+only: cut it.
 
 ### T6 — Reversible-by-default vs today's confirm sheets
 
@@ -293,12 +295,11 @@ retired.
 
 - **Interactive colour on paper is ink.** The marker is a fill, with ink on it
   (11.3:1), on primary buttons, the hero's start button, the swipe under
-  page titles, the small swipe behind the type badge's word on an item's page
-  (T29), the sounding beats in the metronome settings (T44) and the key being
-  played (T39).
+  page titles, the "Piece" chip on an item's page (T29), the sounding
+  beats in the metronome settings (T44) and the key being played (T39).
   The hero and celebration toast are dark ink with the marker as accent.
-- The type badge never reads as a button, because it is a half height swipe
-  behind a word, with no outline, fill or icon (amended 2026-12-23, #3201).
+- The type badge reads as one of the tags it sits beside, never a button
+  (amended 2026-12-30, #3278).
   A check or outline stays ink for both kinds, because a pastel border on white
   misses the 3:1 WCAG sets for a control.
 - The player stays light for now; a dark focus screen is #1679, and choosing
@@ -339,23 +340,25 @@ pill. The round "+" that adds to a page and the Practice profile badge stay
 beside the large title as our own drawing. The bar is an opaque `paperTop`
 fill with no seam.
 
-### T29: Section, field and tag each have one look; the type badge is a word on a swipe
+### T29: Section, field and tag each have one look; the type badge is a chip
 
 **DECIDED 2026-09-15 (#1876); looks amended by T35.** Three label kinds:
 
 - **A section** (replaced by T35) is named inside its card, with a count as
   "· 3" and Edit at the trailing edge.
 - **A field label** (replaced by T35) is quieter than its value.
-- **A tag** is a pill. The piece or exercise badge is a word on a swipe of the
-  highlighter, first in the row of tags.
+- **A tag** is a pill. The piece or exercise badge is a chip, first in the
+  row of tags.
 
 **Amended 2026-12-22 (#3213):** the player shows the type as a word under the
 title, "Exercise, for Autumn Leaves", so the clock and the key lead.
 
-**Amended 2026-12-23 (#3201), decided by the owner:** the badge was a tinted pill
-with an icon. It is now the word on the highlighter swipe, full for a piece and
-60% for an exercise. It sits on the item's own page only; the coloured stripe on
-rows is gone, and a row says the type in its grey line (T46).
+**Amended 2026-12-23 (#3201), decided by the owner:** the badge sits on the item's
+own page only; the coloured stripe on rows is gone.
+
+**Amended 2026-12-30 (#3278), decided by the owner:** the badge is a chip the size
+of the tags beside it, words only: filled with the highlighter for a piece, white
+with a darker outline for an exercise. A row shows the type as an icon (T46).
 
 ### T30: The banner has two tones, and grey means it worked
 
@@ -634,10 +637,21 @@ nothing at all (`TickMark`).
 session and Add to session had up to five lines, and were hard to scan.
 
 - **The name** carries a star when the item is a priority.
-- **The grey line** starts with the type, then the one thing that screen needs:
-  the composer, why the plan chose it, or how many keys (`TypeLine`).
+- **The grey line** starts with the type's icon, then the one thing that screen
+  needs: the composer, why the plan chose it, or how many keys (`RowHeading`).
 - **The fact on the right** is the mark, the minutes or the tick.
 - **Everything else** is a tap away on the item's page: key, tempo, tags, linked
   exercises, the warm-up. The highlighter stays off rows.
 - **Practice adds one line**, today's keys, because tapping it changes them.
 - **Given up:** seeing key and tempo while scrolling the Library.
+
+**Amended 2026-12-30 (#3278), decided by the owner:** the word at the start of the
+grey line made pieces and exercises look alike. A small grey icon takes its
+place: two notes for a piece, a dumbbell for an exercise.
+
+- **A row with no grey line** carries the icon before its name, never alone on a
+  line of its own.
+- **Every row shows it**, a list of one type included, so its meaning is learnt.
+- **Turned down:** pills and highlighter chips on rows, bigger icons at the side.
+- **Given up:** the type spelt out on a row. The item's page and the filter menu
+  still say it, and so does VoiceOver on every row.

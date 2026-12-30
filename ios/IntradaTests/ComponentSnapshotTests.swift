@@ -577,7 +577,8 @@ final class ComponentSnapshotTests: SnapshotTestCase {
     }
     var arpeggios = LibraryItemView.previewScales
     arpeggios.id = "arpeggios"
-    arpeggios.title = "Arpeggios"
+    arpeggios.title = "Arpeggios in every key, hands together, four octaves"
+    arpeggios.priority = true
     let rows = ZStack {
       PaperBackground()
       VStack(spacing: IntradaSpacing.cardCompact) {

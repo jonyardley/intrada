@@ -32,15 +32,17 @@ One piece or exercise in a list, with what it is and how it is going at a glance
 ## Variants
 
 - **Library row** (`showsMastery` and `showsMissingDetailsPrompt` on): use in the Library. It adds the mark ring once the item has a mark and, when an item has no composer, key or tempo, a prompt to add them.
-- **Picker row** (`SelectableLibraryRow`): use where a tap adds or removes the item. Once added it shows a filled tick (`TickMark`); before, an empty circle. In a list of exercises only, turn the type off (`showsType: false`).
+- **Picker row** (`SelectableLibraryRow`): use where a tap adds or removes the item. Once added it shows a filled tick (`TickMark`); before, an empty circle. In a list of exercises only, name a lone key (`namesOneKey: true`), which tells one from the next.
 
 ## Content
 
+- `RowHeading` draws the title and the grey line, here and on Practice and Build session.
 - The title, with a star after its last word for a priority.
-- One line under it (`TypeLine`, `IntradaFont.secondary` in `inkSecondary`): the type, then the composer, such as "Piece · Claude Debussy".
-- With no composer, the line gives the number of keys when there is more than one, such as "Exercise · 12 keys".
+- One line under it (`IntradaFont.secondary` in `inkSecondary`): the type's icon (`TypeIcon`), then the composer. The icon is two notes for a piece and a dumbbell for an exercise, in a 16 point width that scales with the text.
+- With nothing to say on that line, the icon goes before the title instead, never on a line of its own.
+- With no composer, the line gives the number of keys when there is more than one, such as "12 keys".
 - With no composer, key or tempo, the Library writes "Add composer, key and tempo" for a piece, or "Add key and tempo" for an exercise.
-- With the type off and no composer, the line names a single key, such as "D♭ major".
+- With `namesOneKey` on and no composer, the line names a single key, such as "D♭ major".
 - Key, tempo, tags, linked exercises and the warm-up are on the item's own page only.
 - The mark ring on the right shows the latest mark. An item with no mark yet shows no ring; the ring appears with its first mark (#3212).
 
@@ -52,6 +54,7 @@ One piece or exercise in a list, with what it is and how it is going at a glance
 ## Do and don't
 
 - **Do** keep the card to a name, one grey line and one fact on the right (T46).
+- **Do** show the icon on every row, a list of one type included (T46).
 - **Don't** add a chip, a coloured bar or the highlighter to a row.
 
 ## Usage

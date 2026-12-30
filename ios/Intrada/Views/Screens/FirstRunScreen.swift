@@ -344,7 +344,7 @@ private struct FirstPieceStep: View {
           }
           VStack(spacing: 0) {
             FirstPieceRow(
-              systemImage: "music.note", title: "Add a piece",
+              systemImage: ItemKind.piece.iconName, title: "Add a piece",
               line: "Fill in the title and composer yourself",
               identifier: "firstRun.typePiece"
             ) { adding = .piece }
@@ -385,7 +385,7 @@ private struct FirstPieceRow: View {
   var body: some View {
     Button(action: action) {
       HStack(spacing: IntradaSpacing.cardCompact) {
-        Image(systemName: systemImage)
+        Image(glyph: systemImage)
           .iconSize(.control)
           .foregroundStyle(IntradaColor.accent)
           .frame(width: 28)

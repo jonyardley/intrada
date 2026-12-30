@@ -7,10 +7,10 @@ Intrada is a practice notebook for musicians, with an iPhone app. This is the wr
 - Set every screen on `paperTop`, an off-white paper.
 - Set text and anything you can press in `ink`. Interactive colour on paper is ink; there is no brand hue (`accent` is `ink`).
 - Set secondary lines and every label in `inkSecondary`.
-- The only bright colour is the musician's highlighter: one of eight pastels they choose (`marker-butter` to `marker-powder`), `marker` (butter) by default. Use it only as a fill with `ink` on it (12.3:1 on butter): the one primary button on a screen (MarkerButton), the swipe under page titles, the smaller swipe behind the type badge's word on an item's page (TypeBadge), the key being played (PlayerKeyControl) until its time is up and then the card that moves on (MoveOnCard), the celebration glyph and the sounding beats in the metronome settings. Never set text or an outline in it; butter on paper is about 1.1:1.
+- The only bright colour is the musician's highlighter: one of eight pastels they choose (`marker-butter` to `marker-powder`), `marker` (butter) by default. Use it only as a fill with `ink` on it (12.3:1 on butter): the one primary button on a screen (MarkerButton), the swipe under page titles, the chip that says "Piece" on an item's page (TypeBadge), the key being played (PlayerKeyControl) until its time is up and then the card that moves on (MoveOnCard), the celebration glyph and the sounding beats in the metronome settings. Never set text or an outline in it; butter on paper is about 1.1:1.
 - Danger is `danger`, a brick red; success is `success`, an olive green. Both lean warm.
-- On an item's page a piece takes the full highlighter and an exercise a paler one, always behind the word "Piece" or "Exercise" in ink. The strength helps you spot the kind but is never the only signal.
-- A list row says the type as the first word of the grey line under the name, with no highlighter: a name, one grey line and one fact on the right (T46).
+- On an item's page the type is a chip in the row of tags, words only: "Piece" on the highlighter, "Exercise" in `inkSecondary` on white with an `inkFainter` outline (T29).
+- A list row shows the type as a small `inkSecondary` icon at the start of the grey line under the name, two notes or a dumbbell, with no highlighter: a name, one grey line and one fact on the right. With no grey line, the icon goes before the name (T46).
 
 ## Cards
 

@@ -21,7 +21,8 @@ const MINUTES_PER_KEY: u32 = 3;
 pub struct PlanRowView {
     pub item_id: String,
     pub title: String,
-    /// "a priority", or "warm-up" on the warm-up row; `kind` carries the type.
+    /// A line of its own, "A priority", or "Warm-up" on the warm-up row;
+    /// `kind` carries the type.
     pub reason: String,
     pub minutes: u32,
     pub kind: ItemKind,
@@ -153,12 +154,19 @@ fn row(item: &LibraryItemView, reason: String, keys: Vec<PlanKeyView>) -> PlanRo
     PlanRowView {
         item_id: item.id.clone(),
         title: item.title.clone(),
-        reason,
+        reason: capitalised(&reason),
         minutes: item.usual_minutes,
         kind: item.item_type.clone(),
         keys_reason: keys_reason(&keys, item.usual_minutes),
         keys,
     }
+}
+
+fn capitalised(words: &str) -> String {
+    let mut letters = words.chars();
+    letters.next().map_or_else(String::new, |first| {
+        first.to_uppercase().chain(letters).collect()
+    })
 }
 
 /// Every kept key in need order, the neediest few suggested; a tick for a key
@@ -516,7 +524,7 @@ mod tests {
         let plan = filled(&items, 20);
         let reasons: Vec<&str> = plan.rows.iter().map(|r| r.reason.as_str()).collect();
 
-        assert_eq!(reasons, ["not practised yet", "practised 3 days ago"]);
+        assert_eq!(reasons, ["Not practised yet", "Practised 3 days ago"]);
     }
 
     #[test]
@@ -554,7 +562,7 @@ mod tests {
 
         assert_eq!(
             reasons,
-            ["warm-up", "a priority", "going cold after 2 weeks"]
+            ["Warm-up", "A priority", "Going cold after 2 weeks"]
         );
     }
 
