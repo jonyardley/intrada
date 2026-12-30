@@ -666,7 +666,8 @@ exercises, newest added first, so yesterday's piece could be far down the list.
 - **The line under the title counts both types**, so exercises are never
   forgotten behind the filter.
 - **A search looks through both types**, then goes back to the filter it left.
-- **Adding an item moves the filter to its type**, so what was added is on screen.
+- **Adding an item moves the filter to its type**, so it is not
+  hidden behind the other one.
 - **A picked filter stays** until the app next starts.
 - **Given up:** seeing exercises the moment the Library opens.
 - **Turned down:** two lists on one screen, and planning tools in the Library,

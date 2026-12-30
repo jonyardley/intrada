@@ -57,6 +57,20 @@ final class LibrarySnapshotTests: SnapshotTestCase {
         store: .previewLibrarySearching), as: config)
   }
 
+  /// The Library starts on pieces, so a tag only exercises carry empties it (#3283).
+  func testLibraryScreenPiecesMatchNoTag() {
+    let store = Store(
+      bridge: PreviewBridge(
+        items: [.previewPiece, .previewExercise],
+        activeQuery: ListQuery(
+          text: nil, itemType: .piece, key: nil, tags: ["warm-up"], priorityOnly: false),
+        visibleIds: [LibraryItemView.previewExercise.id]))
+    assertSnapshot(
+      of: host(
+        NavigationStack { LibraryScreen().navigationBarHiddenAtRoot() }, store: store),
+      as: config)
+  }
+
   /// A search that matches nothing keeps sort, filter and search on screen, so
   /// it can be cleared; only an empty library hides them.
   func testLibraryScreenSearchMatchesNothing() {

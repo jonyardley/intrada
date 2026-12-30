@@ -11,6 +11,15 @@ pub(crate) fn open_on_pieces(model: &mut Model) {
     if model.library_opened || !has_pieces {
         return;
     }
+    let searching = model
+        .active_query
+        .as_ref()
+        .is_some_and(|q| q.text.is_some());
+    if searching {
+        model.library_opened = true;
+        model.kind_before_search = Some(ItemKind::Piece);
+        return;
+    }
     set_query(
         model,
         Some(ListQuery {
@@ -48,6 +57,7 @@ pub(crate) fn search(model: &mut Model, text: String) {
 
 /// A new item is never hidden by a filter on the other type.
 pub(crate) fn show_added(model: &mut Model, kind: &ItemKind) {
+    model.library_opened = true;
     let filtered = model
         .active_query
         .as_mut()
@@ -91,12 +101,13 @@ mod tests {
 
     fn opened_with(items: Vec<Item>) -> Model {
         let mut model = Model::default();
-        send(&mut model, Event::StartApp);
-        send(
-            &mut model,
-            Event::StoreLoaded(PersistenceOutput::Items(items)),
-        );
+        load(&mut model, items);
         model
+    }
+
+    fn load(model: &mut Model, items: Vec<Item>) {
+        send(model, Event::StartApp);
+        send(model, Event::StoreLoaded(PersistenceOutput::Items(items)));
     }
 
     fn pick(model: &mut Model, kind: Option<ItemKind>) {
@@ -158,11 +169,7 @@ mod tests {
             let mut model = opened_with(mixed());
             pick(&mut model, kind.clone());
             let picked = shown(&model);
-            send(&mut model, Event::StartApp);
-            send(
-                &mut model,
-                Event::StoreLoaded(PersistenceOutput::Items(mixed())),
-            );
+            load(&mut model, mixed());
             assert_eq!(shown(&model), picked, "{kind:?}");
         }
     }
@@ -176,6 +183,24 @@ mod tests {
         assert_eq!(shown(&model), ["Major scales"]);
         send(&mut model, Event::SearchLibrary(String::new()));
         assert_eq!(shown(&model), ["Clair de Lune"]);
+    }
+
+    #[test]
+    fn pieces_landing_during_a_search_leave_it_running() {
+        let mut model = opened_with(vec![item("Major scales", ItemKind::Exercise)]);
+        send(&mut model, Event::SearchLibrary("scales".to_string()));
+        load(&mut model, mixed());
+        assert_eq!(shown(&model), ["Major scales"]);
+        send(&mut model, Event::SearchLibrary(String::new()));
+        assert_eq!(shown(&model), ["Clair de Lune"]);
+    }
+
+    #[test]
+    fn a_first_piece_added_on_all_is_not_filtered_by_a_later_load() {
+        let mut model = opened_with(vec![item("Major scales", ItemKind::Exercise)]);
+        add(&mut model, "Nocturne", ItemKind::Piece);
+        load(&mut model, mixed());
+        assert_eq!(shown(&model).len(), 2);
     }
 
     #[test]

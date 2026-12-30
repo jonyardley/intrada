@@ -41,7 +41,7 @@ Decisions whose full records were removed from the repo, one line each; git hist
 - The click start is a device default the core owns and applies; the shell only saves the blob (#1915).
 - Superseded by 2026-11-13, focus, repetitions and the Add detail choices removed (#2791): The repetition target it once held went with #2791.
 - A preferred length of 10 to 120 minutes lives on the practice defaults; the builder can change it for today only (#1736).
-- Library sort is a saved device setting the core applies; the default is newest first (#848).
+- Library sort is a saved device setting the core applies; the default is last practised first (#848, #3283).
 - The core can send a notice as well as an error; notices show as a calm grey banner (#1325).
 - Derived views are cached per change and the library crosses the bridge once per render (#1998).
 - A list load that lands after a newer edit is dropped, so a reload never overwrites it (#2067).
