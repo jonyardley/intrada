@@ -1,8 +1,7 @@
 import SwiftUI
 
 /// A number nudged with minus and plus in thin rings (T39), with a word under
-/// it saying where a score came from or what unit a length is in. A score set
-/// today is the number alone, though VoiceOver still says "today". The caller
+/// it saying where a score came from or what unit a length is in. The caller
 /// owns the number, the range from the core's limits and the write.
 struct ScoreStepper: View {
   @HotReload private var hotReload
@@ -106,7 +105,7 @@ struct ScoreStepper: View {
       }
     }
     .accessibilityAction { if isUnsetScore { setAsShown() } }
-    .accessibilityHint(isUnsetScore ? "Double tap to set this score" : "")
+    .accessibilityHint(isUnsetScore ? "Double tap to set this confidence" : "")
   }
 
   @ViewBuilder private var valueColumn: some View {
@@ -130,23 +129,33 @@ struct ScoreStepper: View {
   @ScaledMetric(relativeTo: .caption) private var columnMinWidth: CGFloat = 72
 
   private var column: some View {
-    VStack(spacing: 0) {
-      Text("\(score)")
-        .font(figureFont)
-        .monospacedDigit()
-        .foregroundStyle(figureTint)
-      if !isSetToday {
-        Text(caption.text)
-          .font(IntradaFont.small)
-          .foregroundStyle(IntradaColor.inkSecondary)
-          .lineLimit(1)
-          .fixedSize()
-      }
+    ZStack {
+      // Holds the row's height when a tap takes the word away at large text.
+      captionedNumber.opacity(isSetToday ? 0 : 1)
+      if isSetToday { number }
     }
     .opacity(typingFocused ? 0 : 1)
     // Keeps a caption that outgrows the column at large text clear of the rings.
     .padding(.horizontal, IntradaSpacing.xSmall)
     .frame(minWidth: columnMinWidth, minHeight: 44)
+  }
+
+  private var number: some View {
+    Text("\(score)")
+      .font(figureFont)
+      .monospacedDigit()
+      .foregroundStyle(figureTint)
+  }
+
+  private var captionedNumber: some View {
+    VStack(spacing: 0) {
+      number
+      Text(caption.text)
+        .font(IntradaFont.small)
+        .foregroundStyle(IntradaColor.inkSecondary)
+        .lineLimit(1)
+        .fixedSize()
+    }
   }
 
   /// Always present when typing is on, so focus can land on it; seen only while typing.
