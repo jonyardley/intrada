@@ -38,13 +38,12 @@ private struct TokenSwatches: View {
 
   private static let types: [(String, Font)] = [
     ("pageTitle 30", IntradaFont.pageTitle), ("title 20", IntradaFont.title),
-    ("figureLarge 20", IntradaFont.figureLarge),
-    ("cardTitle 17", IntradaFont.cardTitle),
+    ("figureLarge 20", IntradaFont.figureLarge), ("cardTitle 17", IntradaFont.cardTitle),
     ("body 17", IntradaFont.body), ("bodyMedium 17", IntradaFont.bodyMedium),
     ("label 15", IntradaFont.label), ("secondary 15", IntradaFont.secondary),
-    ("button 15", IntradaFont.button),
-    ("segment 15", IntradaFont.segment), ("small 13", IntradaFont.small),
-    ("smallMedium 13", IntradaFont.smallMedium), ("badge 13", IntradaFont.badge),
+    ("button 15", IntradaFont.button), ("segment 15", IntradaFont.segment),
+    ("small 13", IntradaFont.small), ("smallMedium 13", IntradaFont.smallMedium),
+    ("badge 13", IntradaFont.badge),
     ("timer", IntradaFont.timer(40)), ("scoreNumeral", IntradaFont.scoreNumeral(32)),
     ("chart", IntradaFont.chart), ("chartEditor", IntradaFont.chartEditor),
   ]
