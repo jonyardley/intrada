@@ -15,6 +15,7 @@ use crate::domain::practice_defaults::{
 use crate::domain::profile::{handle_profile_event, Profile, ProfileEvent};
 use crate::domain::session::{handle_session_event, ActiveSession, SessionEvent};
 use crate::domain::types::{LibrarySort, ListQuery};
+use crate::library_query;
 use crate::model::{Model, ViewModel};
 use crate::persistence::{self, PersistenceOperation, PersistenceOutput};
 use crate::view::library::build_practice_summaries;
@@ -53,6 +54,7 @@ pub enum Event {
     /// Dismiss the neutral banner (#1325). Independent of `ClearError`.
     ClearNotice,
     SetQuery(Option<ListQuery>),
+    SearchLibrary(String),
     /// User chose a library sort order; persist it and re-render.
     SetSort(LibrarySort),
 
@@ -191,6 +193,7 @@ impl Intrada {
             Event::LoadSampleData => {
                 model.variations = crate::sample::sample_variations().into();
                 model.items = crate::sample::sample_items().into();
+                library_query::open_on_pieces(model);
                 model.sessions = crate::sample::sample_sessions().into();
                 model.practice_summaries = build_practice_summaries(&model.sessions).into();
                 model.last_error = None;
@@ -217,7 +220,11 @@ impl Intrada {
                 crux_core::render::render()
             }
             Event::SetQuery(query) => {
-                model.active_query = query.and_then(ListQuery::normalised);
+                library_query::set_query(model, query);
+                crux_core::render::render()
+            }
+            Event::SearchLibrary(text) => {
+                library_query::search(model, text);
                 crux_core::render::render()
             }
             Event::SetSort(sort) => {
@@ -234,6 +241,7 @@ impl Intrada {
                     persistence::Landed::Apply => {
                         model.items = items.into();
                         crate::domain::item::forget_replaced_photo(model);
+                        library_query::open_on_pieces(model);
                         crux_core::render::render()
                     }
                     persistence::Landed::Drop => Command::done(),
@@ -903,7 +911,12 @@ mod tests {
             let _cmd = app.update(Event::SetQuery(Some(query.clone())), &mut model);
             let vm = app.rendered(&model);
             assert_eq!(vm.active_query, Some(query.clone()), "{query:?}");
-            assert_eq!(vm.library_count_line, "No matches", "{query:?}");
+            // The type alone narrows the rows, never the count (#3283).
+            let line = match query.item_type {
+                Some(_) => "No items yet",
+                None => "No matches",
+            };
+            assert_eq!(vm.library_count_line, line, "{query:?}");
         }
     }
 
@@ -2903,7 +2916,7 @@ mod tests {
     }
 
     #[test]
-    fn view_default_sort_is_date_added_newest_first() {
+    fn view_default_sort_puts_never_practised_items_newest_first() {
         let app = Intrada;
         let mut model = Model::default();
         let t1 = chrono::Utc::now() - chrono::Duration::hours(2);
@@ -3092,7 +3105,7 @@ mod tests {
     }
 
     #[test]
-    fn view_counts_describe_the_visible_set() {
+    fn view_counts_both_types_and_follow_a_search() {
         let app = Intrada;
         let mut model = Model::default();
         let now = chrono::Utc::now();
@@ -3115,7 +3128,7 @@ mod tests {
         });
         let vm = app.rendered(&model);
         assert_eq!(visible(&vm).len(), 1);
-        assert_eq!(vm.library_count_line, "1 exercise");
+        assert_eq!(vm.library_count_line, "2 pieces · 1 exercise");
 
         model.active_query = Some(ListQuery {
             item_type: None,

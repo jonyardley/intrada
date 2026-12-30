@@ -33,6 +33,19 @@ struct LibraryQueryFilterTests {
     #expect(try bridge.rendered().visibleItems.map(\.title) == ["Hanon No. 1"])
   }
 
+  @Test("a library search crosses the wire, finds both types and goes back")
+  func aLibrarySearchFindsBothTypes() throws {
+    let bridge = try seededBridge()
+    _ = try bridge.update(
+      .setQuery(ListQuery(text: nil, itemType: .piece, key: nil, tags: [], priorityOnly: false)))
+
+    _ = try bridge.update(.searchLibrary("hanon"))
+    #expect(try bridge.rendered().visibleItems.map(\.title) == ["Hanon No. 1"])
+
+    _ = try bridge.update(.searchLibrary(""))
+    #expect(try bridge.rendered().visibleItems.map(\.title) == ["Clair de Lune"])
+  }
+
   @Test("clearing the query restores the full list")
   func clearingTheQueryRestoresTheFullList() throws {
     let bridge = try seededBridge()

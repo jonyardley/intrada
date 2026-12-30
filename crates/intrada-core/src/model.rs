@@ -3,7 +3,7 @@ use std::ops::{Deref, DerefMut};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::domain::first_run::FirstRun;
-use crate::domain::item::Item;
+use crate::domain::item::{Item, ItemKind};
 use crate::domain::practice_defaults::PracticeDefaults;
 use crate::domain::profile::Profile;
 use crate::domain::session::{PracticeSession, SessionStatus};
@@ -61,6 +61,9 @@ pub struct Model {
     /// The item and photo id the last photo removal took off, for its undo (#2615).
     pub cleared_photo: Option<(String, String)>,
     pub active_query: Option<ListQuery>,
+    /// The Library has its filter, opened on or picked, so a load leaves it alone (#3283).
+    pub library_opened: bool,
+    pub kind_before_search: Option<ItemKind>,
     pub active_sort: LibrarySort,
     pub last_error: Option<String>,
     /// Where the current error is, when the handler that set it could say.

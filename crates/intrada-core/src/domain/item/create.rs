@@ -32,6 +32,7 @@ pub(super) fn add(model: &mut Model, input: CreateItem) -> Command<Effect, Event
     };
 
     model.items.push(item.clone());
+    crate::library_query::show_added(model, &item.kind);
     model.clear_error();
     let mut writes = Vec::new();
     if !minted.is_empty() {
@@ -140,6 +141,7 @@ pub(super) fn add_piece_in_full(
 
     model.items.extend(created.iter().cloned());
     model.items.push(piece_item.clone());
+    crate::library_query::show_added(model, &piece_item.kind);
     model.clear_error();
 
     // One batch, exercises before the piece: the shell writes it in a

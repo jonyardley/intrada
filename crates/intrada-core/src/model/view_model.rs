@@ -19,8 +19,8 @@ pub struct ViewModel {
     pub active_query: Option<ListQuery>,
     /// Active sort, mirrored so the shell's menu reads one source of truth.
     pub active_sort: LibrarySort,
-    /// The Library header's line, "2 pieces · 1 exercise", worded for the
-    /// visible set so both phones show the same text (#2454).
+    /// The Library header's line, "2 pieces · 1 exercise", both types
+    /// whatever the type filter (#2454, #3283).
     pub library_count_line: String,
     /// Distinct tags across the whole library (case-folded dedupe, sorted):
     /// the vocabulary for the filter sheet and the add/edit autocomplete.
