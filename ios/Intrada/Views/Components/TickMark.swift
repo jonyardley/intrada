@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// The one mark for a choice in a list: a filled circle when chosen, an empty
-/// one when not (#3201), a paler filled one when already added and fixed (#3198).
-/// The row speaks the choice, so the mark stays silent.
+/// The one mark for a choice in a list (#3201), paler when already added and fixed
+/// (#3198). The row speaks the choice, so the mark stays silent.
 struct TickMark: View {
   @HotReload private var hotReload
   let chosen: Bool
