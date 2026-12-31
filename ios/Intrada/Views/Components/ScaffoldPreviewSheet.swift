@@ -74,13 +74,13 @@ struct ScaffoldPreviewSheet: View {
 
   @ViewBuilder private func specRow(_ spec: ScaffoldSpecView) -> some View {
     if spec.alreadyLinked {
-      SpecRow(spec: spec, isOn: false, selectable: false)
+      SpecRow(spec: spec, isOn: false)
     } else {
       let isOn = selected.contains(spec.kind)
       Button {
         toggle(spec.kind, isOn: isOn)
       } label: {
-        SpecRow(spec: spec, isOn: isOn, selectable: true)
+        SpecRow(spec: spec, isOn: isOn)
       }
       .buttonStyle(.plain)
       .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
@@ -114,7 +114,6 @@ private struct SpecRow: View {
   @HotReload private var hotReload
   let spec: ScaffoldSpecView
   let isOn: Bool
-  let selectable: Bool
 
   var body: some View {
     HStack(spacing: IntradaSpacing.card) {
@@ -122,7 +121,7 @@ private struct SpecRow: View {
         HStack(spacing: IntradaSpacing.controlGap) {
           Text(spec.title)
             .font(IntradaFont.cardTitle)
-            .foregroundStyle(IntradaColor.ink)
+            .foregroundStyle(spec.alreadyLinked ? IntradaColor.inkSecondary : IntradaColor.ink)
           if spec.alreadyLinked {
             TagChip("Already added")
           }
@@ -136,14 +135,11 @@ private struct SpecRow: View {
           .fixedSize(horizontal: false, vertical: true)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-      if selectable {
-        TickMark(chosen: isOn)
-      }
+      TickMark(chosen: isOn, alreadyAdded: spec.alreadyLinked)
     }
     .padding(IntradaSpacing.card)
     .background(IntradaColor.cardFill)
     .contentShape(Rectangle())
-    .opacity(selectable ? 1 : IntradaOpacity.soft)
     .accessibilityElement(children: .combine)
     .accessibilityLabel(accessibilityLabel)
   }

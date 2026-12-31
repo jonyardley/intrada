@@ -380,6 +380,11 @@ the hollow dot is `inkFaintIcon`. The earlier score in a mastery change and
 future days in the week strip take `inkSecondary`; the paler colours they used
 are deleted.
 
+**Amended 2026-12-31 (#3198):** on the dark celebration banner the step is a
+colour too: the earlier score is `celebrationInk` at `IntradaOpacity.secondary`,
+never faded with a modifier. A suggestion already added keeps its row at full
+strength: the title steps to `inkSecondary` and its tick to `inkFaintIcon`.
+
 ### T32: The hero carries today's plan, and Start plays it
 
 **DECIDED 2026-10-01 (#57, #999); superseded by T41.** Amends T15: with a preferred length the
@@ -510,6 +515,11 @@ the highlighter fill until its time is up, then the move on card takes it, so
 one thing on the player is bright at a time.
 
 **Amended 2026-12-13 (#3212):** a stepper that sets something for the whole screen, such as the session length on Practice, sits on the paper on one line with its label.
+
+**Amended 2026-12-31 (#3198), the owner's choice:** the star in a browse header
+(`BrowseStarButton`) is the one filled round button in a row of controls. On,
+its capsule fills with ink under a white star, like the chosen pill in
+`SegmentedPills`; off, it is an ink outline star in a thin `divider` capsule.
 
 ### T40: A score left unchanged keeps last time's, taken as agreement
 

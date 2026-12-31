@@ -3,12 +3,13 @@ name: BrowseActionButtons
 status: stable
 ios_symbol: BrowseActionButtons, BrowseStarButton
 ios_file: ios/Intrada/Views/Components/BrowseActionButtons.swift
-ios_snapshots: LibrarySnapshotTests/testLibraryScreenPriorities.1.png
+ios_snapshots: LibrarySnapshotTests/testLibraryScreenPriorities.1.png, LibrarySnapshotTests/testLibraryScreenPrioritiesOnly.1.png
+decisions: T39
 ---
 
 # BrowseActionButtons
 
-Owner: Jon. Last checked against the code on 16 Dec 2026.
+Owner: Jon. Last checked against the code on 31 Dec 2026.
 
 The small controls at the edge of a browse header: priorities star, sort, tag filter and search.
 
@@ -16,6 +17,8 @@ The small controls at the edge of a browse header: priorities star, sort, tag fi
 ## Pictures
 
 ![BrowseActionButtons: LibrarySnapshotTests testLibraryScreenPriorities](../../../ios/IntradaTests/__Snapshots__/LibrarySnapshotTests/testLibraryScreenPriorities.1.png)
+
+![BrowseActionButtons: LibrarySnapshotTests testLibraryScreenPrioritiesOnly](../../../ios/IntradaTests/__Snapshots__/LibrarySnapshotTests/testLibraryScreenPrioritiesOnly.1.png)
 <!-- pictures:end -->
 
 ## When to use
@@ -29,11 +32,13 @@ The small controls at the edge of a browse header: priorities star, sort, tag fi
 ## Behaviour
 
 - The star is its own piece, `BrowseStarButton`, drawn as a capsule; sort, tags and search follow as one group.
-- Tapping the active sort field flips its direction; tags and search turn to `accent` while active.
+- Tapping the active sort field flips its direction. The tag glyph fills while a tag is chosen, and search shows its field.
+- Tapping the star fills its capsule; tapping again returns it to an outline.
 
 ## Content
 
-- Drawn with `IntradaFont.smallMedium`, `inkFaintIcon` at rest and `accent` when on, `divider` for the star's outline.
+- Every glyph is `IntradaFont.smallMedium` in `ink`.
+- The star off is an outline star in a one point `divider` capsule. On, it is a filled star in `onAccent` on a capsule filled with `ink`, the same size and with no outline. It is the one filled round button in a row of controls (T39 in [the design principles](../../../docs/design-principles.md)).
 - Identifiers: browse.star, browse.sort, browse.tags, browse.search.
 
 ## Accessibility

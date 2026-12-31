@@ -4,12 +4,12 @@ status: stable
 ios_symbol: MasteryDeltaToast
 ios_file: ios/Intrada/Views/Components/MasteryDelta.swift
 ios_snapshots: ComponentSnapshotTests/testMasteryDeltaToast.1.png
-decisions: T24
+decisions: T24, T31
 ---
 
 # MasteryDeltaToast
 
-Owner: Jon. Last checked against the code on 16 Dec 2026.
+Owner: Jon. Last checked against the code on 31 Dec 2026.
 
 The celebration banner: the one item whose mark rose most, shown as the mark it was and the mark it is now.
 
@@ -41,7 +41,7 @@ The celebration banner: the one item whose mark rose most, shown as the mark it 
 - On the left, a sparkle on a disc in the musician's highlighter, then the title.
 - On the right, the earlier mark, an arrow in the highlighter and the new mark, at title size.
 - The core picks the item (`top_mover`: the largest rise). The shell writes the titles.
-- The earlier mark is faded rather than a step of colour; #2607 (I30).
+- The earlier mark is a step of colour, `celebrationInk` at `IntradaOpacity.secondary`, never a fade on the view (T31 in [the design principles](../../../docs/design-principles.md)).
 
 ## Behaviour
 

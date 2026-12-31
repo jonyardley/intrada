@@ -137,7 +137,7 @@ struct LinkedItemPickerSheet: View {
       BrowseStarButton(isOn: priorityOnly) { priorityOnly.toggle() }
       Spacer(minLength: IntradaSpacing.controlGap)
       BrowseActionButtons(
-        sort: sort, tagCount: selectedTags.count, searchRevealed: searchRevealed,
+        sort: sort, tagCount: selectedTags.count,
         onSort: { sort = $0 }, onTags: { filteringTags = true }, onSearch: toggleSearch)
     }
     .padding(.horizontal, IntradaSpacing.card)

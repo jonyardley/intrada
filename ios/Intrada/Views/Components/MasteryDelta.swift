@@ -88,7 +88,7 @@ struct MasteryDeltaToast: View {
       Spacer(minLength: IntradaSpacing.controlGap)
       HStack(spacing: IntradaSpacing.segmentGap) {
         Text("\(was)")
-          .opacity(IntradaOpacity.dimmed)
+          .foregroundStyle(IntradaColor.celebrationInk.opacity(IntradaOpacity.secondary))
         Image(systemName: "arrow.right")
           .iconSize(.inline)
           .foregroundStyle(marker)
