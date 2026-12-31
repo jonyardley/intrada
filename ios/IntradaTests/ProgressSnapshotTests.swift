@@ -94,7 +94,6 @@ final class ProgressSnapshotTests: SnapshotTestCase {
     assertSnapshot(of: host(bars), as: config)
   }
 
-  /// A past week with no practice keeps a pale stub, so it never reads as a little practice (#3198).
   func testConsistencyBarsEmptyPastWeek() {
     var weeks = AnalyticsView.previewAnalytics.consistencyWeeks
     weeks[1].minutes = 0
