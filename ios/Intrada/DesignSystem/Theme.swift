@@ -107,7 +107,7 @@ extension RadialGradient {
     center: UnitPoint(x: 0.5, y: 0.22), startRadius: 0, endRadius: 440)
 }
 
-/// Semantic type styles: Hanken Grotesk, with DM Mono for figures (bundled via
+/// Semantic type styles: Hanken Grotesk for words and figures (bundled via
 /// `IntradaFonts`). `relativeTo:` tracks Dynamic Type; weights use named-instance
 /// PostScript names, not `.weight()`, which is synthetic over a variable axis.
 /// Five sizes (30, 20, 17, 15, 13); weight and colour carry the rest (T35).
@@ -120,8 +120,8 @@ enum IntradaFont {
 
   // ── 20 ──
   static let title = Font.custom(Hanken.semibold, size: 20, relativeTo: .title3)
-  /// A number that leads its row, such as the score on a score stepper.
-  static let figureLarge = Font.custom(Mono.regular, size: 20, relativeTo: .title3)
+  /// A score not set today, on a score stepper; one set today takes `title`.
+  static let figureLarge = Font.custom(Hanken.regular, size: 20, relativeTo: .title3)
 
   // ── 17 ──
   static let cardTitle = Font.custom(Hanken.semibold, size: cardTitleSize, relativeTo: .headline)
@@ -133,8 +133,6 @@ enum IntradaFont {
   static let label = Font.custom(Hanken.medium, size: 15, relativeTo: .subheadline)
   static let secondary = Font.custom(Hanken.regular, size: 15, relativeTo: .subheadline)
     .monospacedDigit()
-  /// A value that is only a number: a clock, a duration, a count.
-  static let figure = Font.custom(Mono.regular, size: 15, relativeTo: .subheadline)
   static let button = Font.custom(Hanken.bold, size: 15, relativeTo: .subheadline)
   static let segment = Font.custom(Hanken.medium, size: 15, relativeTo: .subheadline)
 
@@ -160,10 +158,6 @@ enum IntradaFont {
     static let medium = "HankenGrotesk-Medium"
     static let semibold = "HankenGrotesk-SemiBold"
     static let bold = "HankenGrotesk-Bold"
-  }
-
-  enum Mono {
-    static let regular = "DMMono-Regular"
   }
 }
 

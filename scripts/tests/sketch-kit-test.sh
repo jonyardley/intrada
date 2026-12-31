@@ -47,7 +47,6 @@ enum IntradaFont {
   static let pageTitle = Font.custom(Hanken.semibold, size: pageTitleSize, relativeTo: .largeTitle)
   static let secondary = Font.custom(Hanken.regular, size: 15, relativeTo: .subheadline)
     .monospacedDigit()
-  static let figure = Font.custom(Mono.regular, size: 15, relativeTo: .subheadline)
   static func timer(_ size: CGFloat = 56) -> Font {
     .custom(Hanken.semibold, size: size, relativeTo: .largeTitle)
   }
@@ -55,9 +54,6 @@ enum IntradaFont {
   enum Hanken {
     static let regular = "HankenGrotesk-Regular"
     static let semibold = "HankenGrotesk-SemiBold"
-  }
-  enum Mono {
-    static let regular = "DMMono-Regular"
   }
 }
 enum IntradaSpacing {
@@ -108,7 +104,7 @@ cp "$root/design/sketch-kit/drawables/ic_star.xml" "$tmp/drawable/"
 echo '<vector xmlns:android="http://schemas.android.com/apk/res/android"><group/></vector>' \
   >"$tmp/drawable/ic_launcher_foreground.xml"
 
-notes='{"tokens": {}, "styles": {"pageTitle": "t", "secondary": "s", "figure": "f"}, "families": {}}'
+notes='{"tokens": {}, "styles": {"pageTitle": "t", "secondary": "s"}, "families": {}}'
 for n in paperTop cardFill ink accent marker marker-butter marker-coral shadow sheetScrim \
   spacing-card radius-card glyph-bar icon-inline opacity-wash shadow-card shadow-hero shadow-appIcon; do
   notes=$(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); d["tokens"][sys.argv[2]]="u"; print(json.dumps(d))' "$notes" "$n")
@@ -143,7 +139,7 @@ expect "opacity" "0.12" "$(token opacity-wash)"
 expect "shadow through a token" "0 1px 1px rgba(42, 39, 37, 0.05)" "$(token shadow-card)"
 expect "two-line shadow with an opacity token" "0 8px 10px rgba(42, 39, 37, 0.12)" "$(token shadow-appIcon)"
 expect "clear shadow left out" "" "$(token shadow-none)"
-expect "type styles" "pageTitle:30px:600:sans secondary:15px:400:sans figure:15px:400:mono" \
+expect "type styles" "pageTitle:30px:600:sans secondary:15px:400:sans" \
   "$(python3 -c 'import json,sys
 d=json.load(open(sys.argv[1]))
 print(" ".join(":".join(str(s[k]) for k in ("name", "fontSize", "fontWeight", "family")) for s in d["type"]["groups"][0]["styles"]))' "$tmp/kit/tokens.json")"
@@ -156,9 +152,8 @@ expect "css plain value" 1 "$(grep -cx '  --spacing-card: 16px;' "$css")"
 expect "css shadow" 1 "$(grep -cx '  --shadow-card: 0 1px 1px rgba(42, 39, 37, 0.05);' "$css")"
 expect "css sans family" 1 "$(grep -cx '  --font-sans: "Hanken Grotesk", system-ui, sans-serif;' "$css")"
 expect "css type class" 1 "$(grep -cx '.pageTitle { font-family: var(--font-sans); font-size: 30px; font-weight: 600; }' "$css")"
-expect "css mono type class" 1 "$(grep -cx '.figure { font-family: var(--font-mono); font-size: 15px; font-weight: 400; }' "$css")"
-expect "css font face per face" 3 "$(grep -c '^@font-face' "$css")"
-expect "css font from the fonts folder" 1 "$(grep -c 'url("fonts/DMMono-Regular.ttf")' "$css")"
+expect "css font face per face" 2 "$(grep -c '^@font-face' "$css")"
+expect "css font from the fonts folder" 1 "$(grep -c 'url("fonts/HankenGrotesk-Regular.ttf")' "$css")"
 expect "fresh kit passes --check" 0 "$(run --check)"
 expect "alias left inside a css value fails" \
   'tokens.css: cannot turn `{ink} 50%` for glow into CSS' \

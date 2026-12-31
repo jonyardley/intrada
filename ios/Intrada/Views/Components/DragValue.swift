@@ -259,7 +259,7 @@ extension DragStep {
 #endif
 
 /// A tempo as a drag value: the core's readout set as the metronome sets it, in
-/// Hanken Grotesk with tabular digits, since "♩ =" is words, not a figure; typed on a tap.
+/// Hanken Grotesk with tabular digits; typed on a tap.
 struct TempoDrag: View {
   @HotReload private var hotReload
   @Binding var value: Int

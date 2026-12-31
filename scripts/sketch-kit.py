@@ -25,7 +25,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 KIT = "design/sketch-kit"
-FAMILIES = {"Hanken": ("Hanken Grotesk", "sans"), "Mono": ("DM Mono", "mono")}
+FAMILIES = {"Hanken": ("Hanken Grotesk", "sans")}
 WEIGHTS = {"Regular": 400, "Medium": 500, "SemiBold": 600, "Bold": 700}
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 
@@ -146,14 +146,14 @@ def parse_numbers(body, enum, kind=r"CGFloat|Double"):
 
 def parse_fonts(body):
     sizes, faces, styles = {}, {}, []
-    nested = blocks(body.replace("  enum ", "enum "), ["Hanken", "Mono"])
+    nested = blocks(body.replace("  enum ", "enum "), ["Hanken"])
     for fam, inner in nested.items():
         for line in statements(inner):
             m = re.fullmatch(r'static let (\w+) = "([\w-]+)"', line)
             if not m:
                 raise KitError(f"IntradaFont.{fam}: cannot read `{line}`")
             faces[f"{fam}.{m.group(1)}"] = (fam, m.group(2))
-    outer = re.sub(r"enum (Hanken|Mono) \{.*?\n\s*\}", "", body, flags=re.S)
+    outer = re.sub(r"enum Hanken \{.*?\n\s*\}", "", body, flags=re.S)
     for line in statements(outer):
         if m := re.fullmatch(r"static let (\w+): CGFloat = ([\d.]+)", line):
             sizes[m.group(1)] = m.group(2)
@@ -285,7 +285,6 @@ def tokens_json(theme_path, notes_path):
             ],
             "families": {
                 "sans": '"Hanken Grotesk", system-ui, sans-serif',
-                "mono": '"DM Mono", ui-monospace, monospace',
             },
             "groups": [{
                 "name": "Five sizes",

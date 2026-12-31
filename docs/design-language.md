@@ -23,7 +23,7 @@ Intrada is a practice notebook for musicians, with an iPhone app. This is the wr
 ## Controls
 
 - Draw a stepper and a single button other than the one primary MarkerButton in ink, on the card or row it changes, so it recedes behind that content.
-- A stepper's minus and plus are ink glyphs inside thin circles, stroked one point in `divider`: about 32 points drawn, with a 44 point tap area. The value sits between them in DM Mono.
+- A stepper's minus and plus are ink glyphs inside thin circles, stroked one point in `divider`: about 32 points drawn, with a 44 point tap area. The value sits between them in Hanken Grotesk.
 - Never put a white box, a filled panel or a sunken strip round a stepper's minus and plus, or round a single button. A stepper that sets something for the whole screen, such as the session length on Practice, sits on one line on the paper with its label on the left, and stacks under the label only when the text is too large to fit.
 - A header's round button is drawn 44 points across, its tap area and its drawn size the same: the Library's add is a solid ink disc, the Practice profile button the highlighter disc with the instrument on it.
 - One rule sits under a page title, and none under the Library's filter row.
@@ -39,14 +39,14 @@ Intrada is a practice notebook for musicians, with an iPhone app. This is the wr
 
 ## Type
 
-Hanken Grotesk for every word; DM Mono only for a value that is a number alone, such as a clock, a duration or a count. Five sizes, and weight and colour carry the rest (T35):
+Hanken Grotesk for every word and every figure, with even-width digits where a number changes or lines up. Five sizes, and weight and colour carry the rest (T35):
 
 | Size | Styles | For |
 |---|---|---|
 | 30 | `pageTitle` | The page title |
-| 20 | `title`, `figureLarge` | A hero or the key picker, a number that leads its row |
+| 20 | `title`, `figureLarge` | A hero or the key picker, a score set today, a score not set today |
 | 17 | `cardTitle`, `body`, `bodyMedium` | Card titles, body, fields and values, emphasis |
-| 15 | `label`, `secondary`, `figure`, `button`, `segment` | Labels, secondary lines, figures, buttons, pills |
+| 15 | `label`, `secondary`, `button`, `segment` | Labels, secondary lines and durations, buttons, pills |
 | 13 | `small`, `smallMedium`, `badge` | Tabs, badges and chips |
 
 Every label (a section's, a field's, a toggle's) is `label`: 15 medium in `inkSecondary`, sentence case, above what it names. Nothing is set in capitals.

@@ -7,7 +7,7 @@ import UIKit
 struct IntradaFontTests {
   @Test(arguments: [
     IntradaFont.Hanken.regular, IntradaFont.Hanken.medium, IntradaFont.Hanken.semibold,
-    IntradaFont.Hanken.bold, IntradaFont.Mono.regular,
+    IntradaFont.Hanken.bold,
   ])
   func bundledFaceResolves(_ name: String) {
     IntradaFonts.register()

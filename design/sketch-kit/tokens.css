@@ -3,7 +3,6 @@
 @font-face { font-family: "Hanken Grotesk"; src: url("fonts/HankenGrotesk-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
 @font-face { font-family: "Hanken Grotesk"; src: url("fonts/HankenGrotesk-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
 @font-face { font-family: "Hanken Grotesk"; src: url("fonts/HankenGrotesk-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "DM Mono"; src: url("fonts/DMMono-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
 :root {
   --paperTop: #f7f4ef;
   --cardFill: #ffffff;
@@ -85,17 +84,15 @@
   --glyph-tile: 56px;
   --glyph-hero: 88px;
   --font-sans: "Hanken Grotesk", system-ui, sans-serif;
-  --font-mono: "DM Mono", ui-monospace, monospace;
 }
 .pageTitle { font-family: var(--font-sans); font-size: 30px; font-weight: 600; }
 .title { font-family: var(--font-sans); font-size: 20px; font-weight: 600; }
-.figureLarge { font-family: var(--font-mono); font-size: 20px; font-weight: 400; }
+.figureLarge { font-family: var(--font-sans); font-size: 20px; font-weight: 400; }
 .cardTitle { font-family: var(--font-sans); font-size: 17px; font-weight: 600; }
 .body { font-family: var(--font-sans); font-size: 17px; font-weight: 400; }
 .bodyMedium { font-family: var(--font-sans); font-size: 17px; font-weight: 500; }
 .label { font-family: var(--font-sans); font-size: 15px; font-weight: 500; }
 .secondary { font-family: var(--font-sans); font-size: 15px; font-weight: 400; }
-.figure { font-family: var(--font-mono); font-size: 15px; font-weight: 400; }
 .button { font-family: var(--font-sans); font-size: 15px; font-weight: 700; }
 .segment { font-family: var(--font-sans); font-size: 15px; font-weight: 500; }
 .small { font-family: var(--font-sans); font-size: 13px; font-weight: 400; }

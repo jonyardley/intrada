@@ -7,7 +7,7 @@ paths:
 
 Off-white paper, near-neutral ink, one highlighter as the only bright colour,
 the musician's choice of eight through `@Environment(\.marker)` (#1677);
-Hanken Grotesk for words, DM Mono for figures only. Every token lives in
+Hanken Grotesk for words and figures. Every token lives in
 `ios/Intrada/DesignSystem/Theme.swift`; the canvas tokens are
 derived from it.
 

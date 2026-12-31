@@ -48,7 +48,7 @@ struct ScoreStepper: View {
 
   init(
     score: Int, caption: Caption, range: ClosedRange<Int>, step: Int = 1,
-    figure: Font = IntradaFont.figureLarge, typing: Bool = false,
+    figure: Font = IntradaFont.title, typing: Bool = false,
     accessibilityLabel: String, accessibilityValue: String? = nil,
     onChange: @escaping (Int) -> Void
   ) {
@@ -104,17 +104,18 @@ struct ScoreStepper: View {
         break
       }
     }
+    .accessibilityAction(.default, numberTapped)
+    .accessibilityHint(isUnsetScore ? "Sets this confidence as shown" : "")
   }
 
   @ViewBuilder private var valueColumn: some View {
     if typing {
-      Button {
-        typingFocused = true
-      } label: {
-        column
-      }
-      .buttonStyle(PressRebound())
-      .overlay { typingField }
+      Button(action: numberTapped) { column }
+        .buttonStyle(PressRebound())
+        .overlay { typingField }
+    } else if isUnsetScore {
+      Button(action: numberTapped) { column }
+        .buttonStyle(PressRebound())
     } else {
       column
     }
@@ -124,21 +125,34 @@ struct ScoreStepper: View {
   @ScaledMetric(relativeTo: .caption) private var columnMinWidth: CGFloat = 72
 
   private var column: some View {
-    VStack(spacing: 0) {
-      Text("\(score)")
-        .font(figure)
-        .monospacedDigit()
-        .foregroundStyle(figureTint)
-      Text(caption.text)
-        .font(isToday ? IntradaFont.smallMedium : IntradaFont.small)
-        .foregroundStyle(captionTint)
-        .lineLimit(1)
-        .fixedSize()
+    ZStack {
+      // Holds the row's height when a tap takes the word away at large text.
+      captionedNumber.opacity(isSetToday ? 0 : 1)
+      if isSetToday { number }
     }
     .opacity(typingFocused ? 0 : 1)
     // Keeps a caption that outgrows the column at large text clear of the rings.
     .padding(.horizontal, IntradaSpacing.xSmall)
     .frame(minWidth: columnMinWidth, minHeight: 44)
+    .contentShape(Rectangle())
+  }
+
+  private var number: some View {
+    Text("\(score)")
+      .font(figureFont)
+      .monospacedDigit()
+      .foregroundStyle(figureTint)
+  }
+
+  private var captionedNumber: some View {
+    VStack(spacing: 0) {
+      number
+      Text(caption.text)
+        .font(IntradaFont.small)
+        .foregroundStyle(IntradaColor.inkSecondary)
+        .lineLimit(1)
+        .fixedSize()
+    }
   }
 
   /// Always present when typing is on, so focus can land on it; seen only while typing.
@@ -254,18 +268,28 @@ struct ScoreStepper: View {
     min(range.upperBound, max(range.lowerBound, value))
   }
 
-  private var isToday: Bool {
+  private var isSetToday: Bool {
     if case .origin(.today) = caption { true } else { false }
   }
 
-  private var figureTint: Color {
-    switch caption {
-    case .origin(.today), .unit: IntradaColor.ink
-    case .origin: IntradaColor.inkSecondary
+  private var isUnsetScore: Bool {
+    if case .origin = caption { !isSetToday } else { false }
+  }
+
+  private func numberTapped() {
+    if typing {
+      typingFocused = true
+    } else if isUnsetScore {
+      Haptic.selection.play()
+      onChange(score)
     }
   }
 
-  private var captionTint: Color { isToday ? IntradaColor.ink : IntradaColor.inkSecondary }
+  private var figureFont: Font { isUnsetScore ? IntradaFont.figureLarge : figure }
+
+  private var figureTint: Color {
+    isUnsetScore ? IntradaColor.inkSecondary : IntradaColor.ink
+  }
 }
 
 #if DEBUG

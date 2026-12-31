@@ -1,6 +1,6 @@
 # December 2026 look walkthrough
 
-The drawing and pictures behind the twelve look changes accepted on 8 December 2026 for One look on iPhone ([#3194](https://github.com/jonyardley/intrada/issues/3194)). Today's Paper and Score look stays; these changes refine it. Nothing here is built yet: each change lands in a story of the epic, and each story still runs the design route. Where this drawing and `docs/design-language.md` disagree (the stepper and number-only values in DM Mono, for one), the drawing is the accepted look and the story's pull request rewrites the written rule.
+The drawing and pictures behind the twelve look changes accepted on 8 December 2026 for One look on iPhone ([#3194](https://github.com/jonyardley/intrada/issues/3194)). Today's Paper and Score look stays; these changes refine it. Each change lands in a story of the epic, and each story still runs the design route. Where this drawing and `docs/design-language.md` disagree, the drawing is the accepted look and the story's pull request rewrites the written rule.
 
 ## What is here
 

@@ -4,10 +4,6 @@ Hanken Grotesk (HankenGrotesk-Regular/-Medium/-SemiBold/-Bold.ttf)
   Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)
   Source: https://github.com/marcologous/hanken-grotesk/tree/HEAD/fonts/ttf
 
-DM Mono (DMMono-Regular.ttf)
-  Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono)
-  Source: https://github.com/google/fonts/tree/main/ofl/dmmono
-
 IntradaAccidentals (IntradaAccidentals.otf)
   A modified subset of Bravura 1.482: only U+266D, U+266E and U+266F, rescaled, moved and
   emboldened to sit beside Hanken Grotesk, and renamed because the licence reserves the name "Bravura".
