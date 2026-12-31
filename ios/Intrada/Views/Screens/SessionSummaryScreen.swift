@@ -106,8 +106,7 @@ struct SessionSummaryScreen: View {
         Spacer()
         if !unfinished {
           Text(entry.durationDisplay)
-            .font(IntradaFont.figure)
-            .monospacedDigit()
+            .font(IntradaFont.secondary)
             .foregroundStyle(IntradaColor.inkSecondary)
         }
       }

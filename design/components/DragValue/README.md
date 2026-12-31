@@ -60,7 +60,7 @@ A number dragged up or down in steps, with a faint up and down glyph saying it c
 
 - The caller's readout, then `arrow.up.and.down` at caption size in `inkFaintIcon`, in a capsule padded by `IntradaSpacing.cardCompact`, at least 44 points tall.
 - At rest the capsule is clear. Dragging, it is `accent` at `IntradaOpacity.wash` with the lifted shadow.
-- `TempoDrag` shows the core's readout, "♩ = 88" or "♪ = 168" by the bar's unit, in `ink` in Hanken Grotesk at 20 points (`IntradaFont.title`) with tabular digits, set as the metronome sets its readout: "♩ =" is words, so DM Mono would space it wide.
+- `TempoDrag` shows the core's readout, "♩ = 88" or "♪ = 168" by the bar's unit, in `ink` in Hanken Grotesk at 20 points (`IntradaFont.title`) with tabular digits, set as the metronome sets its readout.
 - The picture shows a crotchet tempo, a quaver tempo and the top of the band.
 
 ## Accessibility

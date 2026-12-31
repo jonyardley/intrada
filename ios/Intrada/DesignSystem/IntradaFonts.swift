@@ -2,7 +2,7 @@ import CoreText
 import Foundation
 import os
 
-/// Registers the bundled Hanken Grotesk, DM Mono and accidentals faces with the process font
+/// Registers the bundled Hanken Grotesk and accidentals faces with the process font
 /// manager (idempotent). The app calls this at launch; snapshot tests call it
 /// too, since they render screens without launching the app to do it for them.
 enum IntradaFonts {
@@ -16,7 +16,7 @@ enum IntradaFonts {
     for (face, ext) in [
       ("HankenGrotesk-Regular", "ttf"), ("HankenGrotesk-Medium", "ttf"),
       ("HankenGrotesk-SemiBold", "ttf"), ("HankenGrotesk-Bold", "ttf"),
-      ("DMMono-Regular", "ttf"), (IntradaAccidental.face, "otf"),
+      (IntradaAccidental.face, "otf"),
     ] {
       guard let url = bundle.url(forResource: face, withExtension: ext) else {
         assertionFailure("Missing bundled font \(face).\(ext)")
