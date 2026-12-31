@@ -26,6 +26,7 @@ struct LibraryFilterMenu: View {
         .accessibilityHidden(true)
         .padding(.vertical, IntradaSpacing.controlGap)
     }
+    .accessibilityIdentifier("browse.type")
     .accessibilityLabel("Filter by type")
     .accessibilityValue(current.label)
   }

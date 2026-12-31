@@ -23,6 +23,7 @@ struct LibrarySearchBar: View {
           .textInputAutocapitalization(.never)
           .autocorrectionDisabled()
           .accessibilityLabel("Search library")
+          .accessibilityIdentifier("browse.searchField")
         if !text.isEmpty {
           Button {
             text = ""

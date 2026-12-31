@@ -3,6 +3,7 @@ pub mod app;
 pub mod domain;
 pub mod error;
 pub(crate) mod fit;
+pub(crate) mod library_query;
 pub mod model;
 pub mod persistence;
 pub mod plan;

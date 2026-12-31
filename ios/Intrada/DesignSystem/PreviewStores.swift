@@ -80,20 +80,17 @@
     func view() throws -> ViewModel {
       var viewModel = try ViewModel.bincodeDeserialize(input: [UInt8](core.view()))
       viewModel.activeQuery = activeQuery
-      let visible: [LibraryItemView]
-      if let visibleIds {
-        visible = items.filter { visibleIds.contains($0.id) }
-      } else {
-        let kind = activeQuery?.itemType
-        let priorityOnly = activeQuery?.priorityOnly ?? false
-        visible = items.filter { item in
-          (kind.map { item.itemType == $0 } ?? true) && (!priorityOnly || item.priority)
-        }
+      let kind = activeQuery?.itemType
+      let priorityOnly = activeQuery?.priorityOnly ?? false
+      let counted = items.filter { item in
+        visibleIds.map { $0.contains(item.id) } ?? (!priorityOnly || item.priority)
       }
+      let visible = counted.filter { item in kind.map { item.itemType == $0 } ?? true }
       viewModel.visibleIds = visible.map(\.id)
       // A stub bridge holds no items in the core, so the fixture words the
       // line the way the core does; the bridge tests pin the real one (#2454).
-      viewModel.libraryCountLine = previewCountLine(visible, filtered: activeQuery != nil)
+      viewModel.libraryCountLine = previewCountLine(
+        counted, filtered: priorityOnly || visibleIds != nil)
       viewModel.buildingSetlist = buildingSetlist
       viewModel.activeSession = activeSession
       viewModel.summary = summary

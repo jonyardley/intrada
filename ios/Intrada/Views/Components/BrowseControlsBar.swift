@@ -60,7 +60,7 @@ struct BrowseControlsBar: View {
         selected: activeTags, onChange: sendTagFilter)
     }
     .onChange(of: searchText) { _, newValue in
-      sendQuery(kind: store.viewModel?.activeQuery?.itemType, text: newValue)
+      search(newValue)
     }
   }
 
@@ -125,7 +125,7 @@ struct BrowseControlsBar: View {
   @ViewBuilder private var actionControls: some View {
     BrowseActionButtons(
       sort: store.viewModel?.activeSort
-        ?? LibrarySort(field: .dateAdded, direction: .descending),
+        ?? LibrarySort(field: .lastPracticed, direction: .descending),
       tagCount: activeTags.count, searchRevealed: searchRevealed,
       onSort: { store.send(.setSort($0)) }, onTags: { filtering = true },
       onSearch: toggleSearch)
@@ -144,6 +144,15 @@ struct BrowseControlsBar: View {
     searchText = ""
     searchFocused = false
     withAnimation(IntradaMotion.standard) { searchRevealed = false }
+  }
+
+  // A bar with no type menu belongs to a sheet of one type, so its search stays there.
+  private func search(_ text: String) {
+    if showsTypeFilter {
+      store.send(.searchLibrary(text))
+    } else {
+      sendQuery(kind: store.viewModel?.activeQuery?.itemType, text: text)
+    }
   }
 
   // Change one dimension while preserving the others, so the four filters

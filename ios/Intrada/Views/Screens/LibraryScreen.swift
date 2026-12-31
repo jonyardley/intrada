@@ -149,10 +149,17 @@ struct LibraryScreen: View {
     if let text = store.viewModel?.activeQuery?.text, !text.isEmpty {
       return "No items match “\(text)”."
     }
-    if priorityOnly {
-      return "No priorities yet. Swipe a row to add it to priorities."
+    let type = LibraryFilter(kind: store.viewModel?.activeQuery?.itemType)
+    let named = type == .all ? "items" : type.label.lowercased()
+    if !(store.viewModel?.activeQuery?.tags ?? []).isEmpty {
+      return "No \(named) match these filters."
     }
-    switch LibraryFilter(kind: store.viewModel?.activeQuery?.itemType) {
+    if priorityOnly {
+      return type == .all
+        ? "No priorities yet. Swipe a row to add it to priorities."
+        : "No \(named) in your priorities."
+    }
+    switch type {
     case .all: return "No items match these filters."
     case .pieces: return "No pieces yet."
     case .exercises: return "No exercises yet."

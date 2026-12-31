@@ -149,8 +149,8 @@ impl ListQuery {
 #[cfg_attr(feature = "facet_typegen", derive(facet::Facet))]
 #[cfg_attr(feature = "facet_typegen", repr(C))]
 pub enum SortField {
-    #[default]
     DateAdded,
+    #[default]
     LastPracticed,
     Title,
 }
@@ -164,7 +164,7 @@ pub enum SortDirection {
     Ascending,
 }
 
-/// Default = Date Added, newest first.
+/// Default = last practised first (#3283).
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[cfg_attr(feature = "facet_typegen", derive(facet::Facet))]
 pub struct LibrarySort {
@@ -228,9 +228,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn library_sort_defaults_to_date_added_descending() {
+    fn library_sort_defaults_to_last_practised_first() {
         let sort = LibrarySort::default();
-        assert_eq!(sort.field, SortField::DateAdded);
+        assert_eq!(sort.field, SortField::LastPracticed);
         assert_eq!(sort.direction, SortDirection::Descending);
     }
 

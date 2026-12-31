@@ -656,3 +656,22 @@ place: two notes for a piece, a dumbbell for an exercise.
 - **Turned down:** pills and highlighter chips on rows, bigger icons at the side.
 - **Given up:** the type spelt out on a row. The item's page and the filter menu
   still say it, and so does VoiceOver on every row.
+
+### T47: The Library opens on pieces, last played first
+
+**DECIDED 2026-12-30 (#3283), by the owner.** The Library mixed pieces and
+exercises, newest added first, so yesterday's piece could be far down the list.
+
+- **It opens on Pieces**, last practised first, or on All with no pieces yet. A
+  sort the musician has chosen is kept.
+- **A new item counts as played the day it was added**, so it starts at the top
+  and slips down as other things are played (decided 2026-12-31).
+- **The line under the title counts both types**, so exercises are never
+  forgotten behind the filter.
+- **A search looks through both types**, then goes back to the filter it left.
+- **Adding an item moves the filter to its type**, so it is not
+  hidden behind the other one.
+- **A picked filter stays** until the app next starts.
+- **Given up:** seeing exercises the moment the Library opens.
+- **Turned down:** two lists on one screen, and planning tools in the Library,
+  which belong to the Plan tab.

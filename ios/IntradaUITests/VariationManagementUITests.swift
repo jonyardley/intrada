@@ -20,6 +20,8 @@ final class VariationManagementUITests: XCTestCase {
     app.launch()
 
     app.tabBars.buttons["Library"].tap()
+    app.control("browse.type", spoken: "Filter by type", timeout: 10).tap()
+    app.buttons["Exercises"].tap()
     let scalesRow = app.row("library.row", spokenContaining: "Major Scales")
     XCTAssertTrue(scalesRow.waitForExistence(timeout: 10), "Major Scales library row")
     scalesRow.tap()
@@ -70,6 +72,12 @@ final class VariationManagementUITests: XCTestCase {
     app.launchArguments = ["--seed-sample-data", "--disable-animations", "--show-variations"]
     app.launch()
     app.tabBars.buttons["Library"].tap()
+    XCTAssertTrue(
+      app.row("library.row", spokenContaining: "Clair de Lune").waitForExistence(timeout: 10))
+    XCTAssertFalse(
+      app.row("library.row", spokenContaining: "Major Scales").exists, "it opens on pieces")
+    app.control("browse.search", spoken: "Search").tap()
+    app.element("browse.searchField").typeText("scales")
     let scalesRow = app.row("library.row", spokenContaining: "Major Scales")
     XCTAssertTrue(scalesRow.waitForExistence(timeout: 10), "Major Scales library row")
     scalesRow.tap()

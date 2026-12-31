@@ -3,6 +3,7 @@ use crate::domain::first_run::build_first_run_view;
 use crate::domain::item::ItemKind;
 use crate::domain::profile::build_profile_view;
 use crate::domain::session::{last_score, sheet_start_score, SessionStatus};
+use crate::domain::types::ListQuery;
 use crate::model::{
     BuildingSetlistView, EntryVariationsView, LimitsView, Model, SetlistBlockView, ViewModel,
 };
@@ -49,15 +50,21 @@ pub(crate) fn build_view_at(model: &Model, now: chrono::DateTime<chrono::Utc>) -
         })
         .collect();
 
-    // Counted after the filter so the header line describes the visible set.
-    let visible_pieces = visible
-        .iter()
-        .filter(|i| i.item_type == ItemKind::Piece)
-        .count();
-    let visible_exercises = visible
-        .iter()
-        .filter(|i| i.item_type == ItemKind::Exercise)
-        .count();
+    // The type filter only picks which rows show, so the line counts both types (#3283).
+    let counted_by = model.active_query.clone().and_then(|q| {
+        ListQuery {
+            item_type: None,
+            ..q
+        }
+        .normalised()
+    });
+    let count = |kind: ItemKind| {
+        cached
+            .rows()
+            .filter(|i| i.item_type == kind)
+            .filter(|i| counted_by.as_ref().is_none_or(|q| matches_query(i, q)))
+            .count()
+    };
     let visible_ids = visible.iter().map(|i| i.id.clone()).collect();
 
     let labels = crate::view::session::play_labels(&model.variations);
@@ -208,9 +215,9 @@ pub(crate) fn build_view_at(model: &Model, now: chrono::DateTime<chrono::Utc>) -
         active_query: model.active_query.clone(),
         active_sort: model.active_sort,
         library_count_line: library_count_line(
-            visible_pieces,
-            visible_exercises,
-            model.active_query.is_some(),
+            count(ItemKind::Piece),
+            count(ItemKind::Exercise),
+            counted_by.is_some(),
         ),
         available_tags: cached.available_tags.clone(),
         available_composers: cached.available_composers.clone(),
