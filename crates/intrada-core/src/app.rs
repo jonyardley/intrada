@@ -2823,34 +2823,25 @@ mod tests {
     }
 
     #[test]
-    fn view_never_practiced_sorts_as_oldest() {
+    fn a_new_item_opens_the_library_until_something_is_played() {
         let app = Intrada;
         let mut model = Model::default();
         let now = chrono::Utc::now();
         model.items = vec![
-            make_item("a", "Practiced", ItemKind::Piece, now),
-            make_item("b", "NeverPractised", ItemKind::Piece, now),
+            make_item(
+                "a",
+                "Played",
+                ItemKind::Piece,
+                now - chrono::Duration::days(9),
+            ),
+            make_item("b", "New", ItemKind::Piece, now - chrono::Duration::days(1)),
         ]
         .into();
         set_last_practiced(&mut model, "a", now - chrono::Duration::days(2));
-        // "b" has no practice summary -> never practised.
+        assert_eq!(app.rendered(&model).items[0].title, "New");
 
-        // Ascending (longest since practised first): never-practised rises to the top.
-        model.active_sort = LibrarySort {
-            field: SortField::LastPracticed,
-            direction: SortDirection::Ascending,
-        };
-        assert_eq!(app.rendered(&model).items[0].title, "NeverPractised");
-
-        // Descending (most recent first): never-practised sinks to the bottom.
-        model.active_sort = LibrarySort {
-            field: SortField::LastPracticed,
-            direction: SortDirection::Descending,
-        };
-        assert_eq!(
-            app.rendered(&model).items.last().unwrap().title,
-            "NeverPractised"
-        );
+        set_last_practiced(&mut model, "a", now);
+        assert_eq!(app.rendered(&model).items[0].title, "Played");
     }
 
     #[test]

@@ -664,6 +664,8 @@ exercises, newest added first, so yesterday's piece could be far down the list.
 
 - **It opens on Pieces**, last practised first, or on All with no pieces yet. A
   sort the musician has chosen is kept.
+- **A new item counts as played the day it was added**, so it starts at the top
+  and slips down as other things are played (decided 2026-12-31).
 - **The line under the title counts both types**, so exercises are never
   forgotten behind the filter.
 - **A search looks through both types**, then goes back to the filter it left.

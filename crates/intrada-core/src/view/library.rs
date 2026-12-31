@@ -638,6 +638,14 @@ struct CandidateRef<'a> {
     last_practiced_at: Option<&'a str>,
 }
 
+impl CandidateRef<'_> {
+    /// An unplayed item counts as played when it was added, so a new one starts
+    /// at the top of "last practised" instead of below everything played (#3283).
+    fn practised_or_added_at(&self) -> &str {
+        self.last_practiced_at.unwrap_or(self.created_at)
+    }
+}
+
 impl LibraryItemView {
     fn as_candidate_ref(&self) -> CandidateRef<'_> {
         CandidateRef {
@@ -663,9 +671,7 @@ fn compare_candidates(
     let primary = match sort.field {
         SortField::DateAdded => a.created_at.cmp(b.created_at),
         SortField::Title => title_sort_key(a.title).cmp(&title_sort_key(b.title)),
-        // None = "never practised" = earliest. Option ordering puts
-        // None < Some, which is exactly that.
-        SortField::LastPracticed => a.last_practiced_at.cmp(&b.last_practiced_at),
+        SortField::LastPracticed => a.practised_or_added_at().cmp(b.practised_or_added_at()),
     };
     let directed = match sort.direction {
         SortDirection::Ascending => primary,
@@ -1495,17 +1501,22 @@ mod tests {
     // Deliberately in the wrong order for every assertion below, so a
     // comparator that returns "equal" and leaves the input alone fails.
     // Translated from the deleted `LibraryItemSortTests.swift` (#1653).
-    fn never_practiced_candidates() -> Vec<PickerCandidate> {
-        vec![
+    fn candidates_played_together() -> Vec<PickerCandidate> {
+        [
             picker_candidate("b", "Scales", "2026-01-01"),
             picker_candidate("c", "Thirds", "2026-06-01"),
             picker_candidate("a", "Arpeggios", "2026-06-01"),
         ]
+        .map(|c| PickerCandidate {
+            last_practiced_at: Some("2026-07-01".to_string()),
+            ..c
+        })
+        .to_vec()
     }
 
     #[test]
     fn sort_and_filter_candidates_ties_resolve_newest_first_then_id() {
-        let candidates = never_practiced_candidates();
+        let candidates = candidates_played_together();
         let sort = LibrarySort {
             field: SortField::LastPracticed,
             direction: SortDirection::Ascending,
@@ -1516,14 +1527,13 @@ mod tests {
         assert_eq!(
             ids,
             vec!["a", "c", "b"],
-            "never-practised items tie on the primary key; the newest created_at \
-             wins the tiebreak, then id"
+            "items played together tie; the newest added wins, then id"
         );
     }
 
     #[test]
     fn sort_and_filter_candidates_tiebreak_ignores_direction() {
-        let candidates = never_practiced_candidates();
+        let candidates = candidates_played_together();
         let sort = LibrarySort {
             field: SortField::LastPracticed,
             direction: SortDirection::Descending,
@@ -1566,45 +1576,31 @@ mod tests {
     }
 
     #[test]
-    fn sort_and_filter_candidates_practised_item_sorts_after_never_practised() {
-        // The never-practised one is older, so the tiebreak alone would put it
-        // second; the primary key must decide first.
-        let mut practised = picker_candidate("a", "Scales", "2026-01-02");
-        practised.last_practiced_at = Some("2026-08-01".to_string());
-        let never = picker_candidate("b", "Arpeggios", "2026-01-01");
-        let candidates = vec![practised, never];
-        let sort = LibrarySort {
+    fn sort_and_filter_candidates_place_an_unplayed_item_by_the_day_it_was_added() {
+        let played = |id: &str, at: &str| PickerCandidate {
+            last_practiced_at: Some(at.to_string()),
+            ..picker_candidate(id, id, "2026-01-01")
+        };
+        let candidates = vec![
+            played("played before", "2026-02-01"),
+            picker_candidate("unplayed", "unplayed", "2026-03-01"),
+            played("played since", "2026-04-01"),
+        ];
+        let sort = |direction| LibrarySort {
             field: SortField::LastPracticed,
-            direction: SortDirection::Ascending,
+            direction,
+        };
+        let ids = |direction| {
+            sort_and_filter_candidates(&candidates, &sort(direction), "", &PickerFilter::default())
         };
 
-        let ids = sort_and_filter_candidates(&candidates, &sort, "", &PickerFilter::default());
-
         assert_eq!(
-            ids,
-            vec!["b", "a"],
-            "never-practised sorts before a practised item"
+            ids(SortDirection::Descending),
+            ["played since", "unplayed", "played before"]
         );
-    }
-
-    #[test]
-    fn sort_and_filter_candidates_never_practiced_sorts_as_oldest() {
-        let mut never = picker_candidate("p1", "Never practised", "2026-01-01");
-        never.last_practiced_at = None;
-        let mut practiced = picker_candidate("p2", "Practised", "2026-01-02");
-        practiced.last_practiced_at = Some("2026-01-10".to_string());
-        let candidates = vec![practiced, never];
-        let sort = LibrarySort {
-            field: SortField::LastPracticed,
-            direction: SortDirection::Ascending,
-        };
-
-        let ids = sort_and_filter_candidates(&candidates, &sort, "", &PickerFilter::default());
-
         assert_eq!(
-            ids,
-            vec!["p1", "p2"],
-            "never-practised sorts earliest, same rule as the Library screen"
+            ids(SortDirection::Ascending),
+            ["played before", "unplayed", "played since"]
         );
     }
 

@@ -76,7 +76,7 @@ struct LibraryItemPickerSortTests {
       by: LibrarySort(field: .lastPracticed, direction: .ascending), search: "",
       filter: Self.noFilter)
 
-    #expect(result.map(\.id) == ["b", "a"], "never practised sorts before a practised item")
+    #expect(result.map(\.id) == ["b", "a"], "an unplayed item sorts by the day it was added")
   }
 
   @Test(
