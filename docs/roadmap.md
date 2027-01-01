@@ -18,7 +18,7 @@ variations and showed their marks back (#50); sections were removed in v0.19.0
 (#2767). **The goal from 2026-10-13 is
 1.0: intrada public on the App Store, used daily by musicians
 who have never met its maker.** The order: make the data model sound, simplify
-practice, give the app one look, build Progress, Plan and reflection, get
+practice, give the app one look, find standards by title, build Progress, Plan and reflection, get
 every tab to where it is used daily in anger, then sync and release. Sync comes after everything that
 adds to the record, because every change to the record after it ships has to be
 migrated on every device.
@@ -29,60 +29,50 @@ There is one sequence of milestones and no parallel streams. Where this list and
 issue's [horizon label](how-the-work-runs.md#horizons) disagree, this list
 wins.
 
-### Now: the plan-a-session release
+### Now: v0.21.0 One look
 
-**Plan a session from the time you have: say how long, get a plan that fills it, play and score each key.** iPhone only.
+**One look on iPhone: the same tick, card, sheet and words on every screen, easy to read and easy to tap.** iPhone only.
 
 Which release is out is not written here; `gh release list` marks it (#1932).
 Each release's write-up is its
 [GitHub release](https://github.com/jonyardley/intrada/releases), from v0.12.0
 on.
 
-- **From Jon's UX teardown** of 10 November 2026: the practice clock counts
-  down from the session length (#2789), the length is split between items by
-  weight, designed with Jon as one piece with customise item (#2790), and a
-  key chip appears while practising a piece with more than one key (#2788).
-- **Taken out**: focus, repetitions and the Add detail choices, so intent and
-  reflection are free text (#2791), and the reading of pieces from photos,
-  keeping score photos (#2792).
-- **Confidence in place of mark** everywhere (#2793), and the confidence
-  control redesigned with Jon (#2794).
-- **Two ideas to explore**, not to build yet: warm-ups (#2795) and a
-  checklist for starting a new piece (#2796).
-- **One database change per release**: this one removes focus, repetitions
-  and the Add detail choices. A second, the warm-up switch on each item
-  (#3006), was agreed with the owner on 26 November 2026.
+- **Finish all of it before the jazz work** (epic #3194), so the new jazz
+  screens are designed once, in the final look: pieces and exercises told
+  apart at a glance (#3278), readable faint marks (#3198), even spacing
+  (#2706), one typeface (#3125), then the paper fade and flat cards (#2638).
 
 ### Next, in order
 
-1. **v0.21.0 One look**: the design audit already running
-   (#2599), with one component catalogue (#2620), its fixes
-   (#2607, #2608, #2610, #2611, #2201, #2237), Undo instead of a confirm when
-   removing a variation or photo (#2615) and the design tool (#2603).
-   Its one database change is the time zone a session
-   was played in (#1379).
-2. **v0.22.0 Progress, redesigned**: the four-week look back decided on
-   2026-10-04 (#1787), core first (#2375), then the screen (#2376), with
-   variation coverage on the exercise (#2377), per-variation trends (#1793,
-   #1794) and history showing an item's current name (#2583).
-3. **v0.23.0 Plan, in place of Routines**: the fourth tab becomes Plan, the
+Jazz comes first from 30 December 2026 (#3280): standards by title moved up
+from the release before sync, and Progress gained a grid of tunes by key.
+
+1. **v0.22.0 Find a standard by title** (#2723): type "autumn", tap the tune,
+   and its composer, key and time signature fill in. The list is built (#2719);
+   the design (#2721), the search (#2720) and the iPhone screen (#2722) follow.
+2. **v0.23.0 Progress, redesigned**: the four-week look back decided on
+   2026-10-04 (#1787), core first (#2375), then the screen (#2376), designed
+   together with a grid of tunes against the twelve keys (#3281). What moves out
+   to make room is decided when the release is planned: the variation stories
+   (#2377, #1793, #1794) are the likely ones.
+3. **v0.24.0 Plan, in place of Routines**: the fourth tab becomes Plan, the
    week's practice set, and a routine becomes a saved plan (#2579, specified in
    #2622). The week is set by hand or captured from a lesson (#2621, #1926),
    and today's plan starts from it (#2180, #2185). The lesson trial (#1927) and
    research note (#1928) feed the spec.
-4. **v0.24.0 Intentions and reflections**: the aim set before playing and the
+4. **v0.25.0 Intentions and reflections**: the aim set before playing and the
    note made after, typed or recorded (#2623, #69), with Session complete
    redesigned around them (#1976, #1369, #1728).
-5. **v0.25.0 Every tab in daily use**: a written bar per tab, met (#2578), fed
+5. **v0.26.0 Every tab in daily use**: a written bar per tab, met (#2578), fed
    by three new musicians trying the first run (#2120), the welcome's next pass
-   (#2296) and example content (#2115), with the player basics (#1000, #1002),
-   Library housekeeping (#45, #1811) and finding a jazz standard by title
-   when adding a piece (#2723).
-6. **v0.26.0 Sync and safe keeping**: iCloud sync between iPhone and iPad
+   (#2296) and example content (#2115), with the player basics (#1002) and
+   Library housekeeping (#45, #1811).
+6. **v0.27.0 Sync and safe keeping**: iCloud sync between iPhone and iPad
    (#2353) on the settled record, and export and restore (#2624).
-7. **v0.27.0 Release candidate**: a build a tester can trust on the App Store
-   (#1982, #2566), a way to reach Jon (#2369, #2625), and the
-   privacy policy and store listings (#2626, #2627).
+7. **v0.28.0 Release candidate**: a build a tester can trust on the App Store
+   (#1982), a way to ask for help (#2369, #2625), and the privacy policy and
+   App Store listing (#2626).
 8. **1.0.0 Public on the App Store** (#2628).
 
 ### Off the milestones
@@ -114,7 +104,7 @@ intrada is a native SwiftUI app for iPhone on a Rust core, and keeps
 everything on the phone. There is no web app and no
 sync yet: the server that once carried sync was removed (#1746), and iCloud
 sync between iPhone and iPad (#2353) with export and restore
-(#2624) is planned for v0.26.0.
+(#2624) is planned for v0.27.0.
 
 ## Open questions
 
