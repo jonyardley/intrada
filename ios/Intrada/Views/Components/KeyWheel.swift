@@ -71,7 +71,7 @@ struct KeyWheel<Hub: View>: View {
     return Group {
       if let alt = KeyHelper.enharmonicAlt(ring: ring, mode: .major) {
         let pair = displayedPair(ring: ring, mode: .major, primary: primary, alt: alt)
-        VStack(spacing: 1) {
+        VStack(spacing: IntradaSpacing.xxSmall) {
           KeyText.text(KeyHelper.prettify(pair.top), .segment)
             .foregroundStyle(selected ? IntradaColor.onAccent : IntradaColor.ink)
           KeyText.text("\u{21C5} \(KeyHelper.prettify(pair.bottom))", .small)  // ⇅

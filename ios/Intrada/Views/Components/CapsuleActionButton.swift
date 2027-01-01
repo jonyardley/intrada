@@ -12,8 +12,7 @@ struct CapsuleActionButton: View {
       Text(title)
         .font(IntradaFont.badge)
         .foregroundStyle(IntradaColor.accent)
-        // 10/5 are capsule-specific insets, below the token scale floor.
-        .padding(.horizontal, 10)
+        .padding(.horizontal, IntradaSpacing.controlGap)
         .padding(.vertical, IntradaSpacing.segmentGap)
         .background(
           RoundedRectangle(cornerRadius: IntradaRadius.card)

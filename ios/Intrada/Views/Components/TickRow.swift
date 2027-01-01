@@ -17,7 +17,7 @@ struct TickRow: View {
     } label: {
       HStack(spacing: IntradaSpacing.cardCompact) {
         TickMark(chosen: chosen)
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
           KeyText.text(label, .body)
             .foregroundStyle(IntradaColor.ink)
           if let caption {

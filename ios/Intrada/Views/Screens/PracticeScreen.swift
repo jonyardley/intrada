@@ -71,7 +71,7 @@ struct PracticeScreen: View {
       .accessibilityIdentifier("practice.profile")
     } content: {
       ScrollView {
-        VStack(spacing: IntradaSpacing.section) {
+        VStack(spacing: IntradaSpacing.sectionGap) {
           if let recoverable = store.recoverableSession {
             RecoveryPromptCard(
               session: recoverable,
@@ -153,7 +153,7 @@ struct PracticeScreen: View {
   // An empty library has no plan; the plain hero still opens the builder.
   @ViewBuilder private var heroSection: some View {
     if let plan {
-      VStack(alignment: .leading, spacing: IntradaSpacing.section) {
+      VStack(alignment: .leading, spacing: IntradaSpacing.sectionGap) {
         lengthSection(plan)
         warmUpHint(plan)
         planSection(plan)
@@ -172,7 +172,7 @@ struct PracticeScreen: View {
         Spacer(minLength: IntradaSpacing.controlGap)
         lengthStepper(plan)
       }
-      VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+      VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
         SectionTitle("How long have you got?")
         lengthStepper(plan)
           .frame(maxWidth: .infinity)
@@ -197,7 +197,7 @@ struct PracticeScreen: View {
 
   @ViewBuilder private func warmUpHint(_ plan: PlanView) -> some View {
     if plan.warmUpEnabled && plan.warmUp == nil {
-      VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+      VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
         SectionTitle("Warm-up")
         emptyWarmUpCard
       }
@@ -226,7 +226,7 @@ struct PracticeScreen: View {
 
   private func planSection(_ plan: PlanView) -> some View {
     let rows = (plan.warmUp.map { [$0] } ?? []) + plan.rows
-    return VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+    return VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
       HStack(alignment: .firstTextBaseline) {
         SectionHeader(title: "Today's plan")
         Spacer(minLength: IntradaSpacing.controlGap)
@@ -262,12 +262,10 @@ struct PracticeScreen: View {
   }
 
   private var changeButton: some View {
-    Button(action: editPlan) {
+    TapButton(action: editPlan) {
       Text("Change")
         .font(IntradaFont.bodyMedium)
         .foregroundStyle(IntradaColor.accent)
-        .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-        .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
     .accessibilityLabel("Change today's plan")
@@ -416,7 +414,7 @@ struct PracticeScreen: View {
 
   private var thisWeek: some View {
     let count = Int(selectedWeek?.practisedDays ?? 0)
-    return VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+    return VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
       SectionHeader(
         title: selectedWeek?.title ?? "This week",
         trailing: "\(count) day\(count == 1 ? "" : "s") practised")
@@ -454,7 +452,7 @@ struct PracticeScreen: View {
   // MARK: - (2) Selected day
 
   private var selectedDaySection: some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+    VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
       SectionHeader(title: dayLabel, trailing: dayCountLabel)
       dayContent
     }

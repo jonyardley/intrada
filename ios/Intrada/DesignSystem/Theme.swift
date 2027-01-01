@@ -182,6 +182,8 @@ enum IntradaSpacing {
   static let cardCompact: CGFloat = 12
   static let card: CGFloat = 16
   static let section: CGFloat = 24
+  /// Between labelled sections, on a screen or in Today's keys.
+  static let sectionGap: CGFloat = 32
 }
 
 /// The one corner every rounded surface in the app uses; the chart bar has its own.

@@ -122,7 +122,7 @@ struct RelatedExercisesCard: View {
               .font(IntradaFont.bodyMedium)
               .foregroundStyle(IntradaColor.ink)
               .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
               Text(suggestionHeadline(preview))
                 .font(IntradaFont.bodyMedium)
                 .foregroundStyle(IntradaColor.ink)
@@ -216,8 +216,7 @@ private struct LinkedExerciseTitle: View {
   let exercise: LinkedExerciseView
 
   var body: some View {
-    // spacing: 3 is a tight title/meta baseline gap, below the token scale floor.
-    VStack(alignment: .leading, spacing: 3) {
+    VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
       Text(exercise.title)
         .font(IntradaFont.cardTitle)
         .foregroundStyle(IntradaColor.ink)

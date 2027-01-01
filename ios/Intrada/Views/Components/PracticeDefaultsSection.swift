@@ -8,7 +8,7 @@ struct PracticeDefaultsSection: View {
   let onSave: (PracticeDefaults) -> Void
 
   var body: some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+    VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
       SectionTitle("Practice defaults")
       VStack(alignment: .leading, spacing: 0) {
         VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {

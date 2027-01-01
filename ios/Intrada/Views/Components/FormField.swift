@@ -30,7 +30,7 @@ struct FormField: View {
           .foregroundStyle(IntradaColor.inkSecondary)
       }
     }
-    .padding(.vertical, 10)
+    .padding(.vertical, IntradaSpacing.cardCompact)
     .padding(.horizontal, IntradaSpacing.card)
     .frame(maxWidth: .infinity, alignment: .leading)
     .faultWash(faulted)

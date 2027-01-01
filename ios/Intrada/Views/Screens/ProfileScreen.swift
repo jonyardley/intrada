@@ -20,7 +20,7 @@ struct ProfileScreen: View {
       },
       content: {
         ScrollView {
-          VStack(alignment: .leading, spacing: IntradaSpacing.section) {
+          VStack(alignment: .leading, spacing: IntradaSpacing.sectionGap) {
             hero
             highlighter
             practiceDefaults
@@ -70,7 +70,7 @@ struct ProfileScreen: View {
   }
 
   private var highlighter: some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+    VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
       SectionTitle("Highlighter")
       HStack(spacing: IntradaSpacing.cardCompact) {
         Circle()
@@ -91,7 +91,7 @@ struct ProfileScreen: View {
   }
 
   private var feedback: some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+    VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
       SectionTitle("Beta")
       FormSectionRow(
         title: "Send feedback", accessory: .opensSheet, hint: "Opens the feedback form",

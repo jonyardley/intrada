@@ -18,7 +18,7 @@ struct AnalyticsScreen: View {
   @ViewBuilder private var content: some View {
     if let analytics {
       ScrollView {
-        VStack(alignment: .leading, spacing: IntradaSpacing.section) {
+        VStack(alignment: .leading, spacing: IntradaSpacing.sectionGap) {
           if let mover = analytics.topMover {
             MasteryDeltaToast(
               title: "Mastery up", subtitle: mover.itemTitle,
@@ -72,7 +72,7 @@ struct AnalyticsScreen: View {
   // ── Consistency ──
 
   private func consistencySection(_ analytics: AnalyticsView) -> some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+    VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
       SectionHeader(title: "Last five weeks", trailing: analytics.bestWeek)
       ConsistencyBars(weeks: analytics.consistencyWeeks)
     }
@@ -87,7 +87,7 @@ struct AnalyticsScreen: View {
   // ── Recent mastery ──
 
   private func recentMasterySection(_ analytics: AnalyticsView) -> some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+    VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
       SectionTitle("Recent mastery")
       VStack(spacing: IntradaSpacing.cardCompact) {
         ForEach(Array(analytics.scoreChanges.enumerated()), id: \.offset) { _, change in

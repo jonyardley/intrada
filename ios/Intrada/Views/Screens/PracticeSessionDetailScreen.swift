@@ -16,7 +16,7 @@ struct PracticeSessionDetailScreen: View {
   var body: some View {
     ScreenScaffold(title: session.dayLabel, subtitle: subtitle) {
       ScrollView {
-        VStack(alignment: .leading, spacing: IntradaSpacing.section) {
+        VStack(alignment: .leading, spacing: IntradaSpacing.sectionGap) {
           if session.sessionScore != nil {
             sessionScoreCard
           }
@@ -71,7 +71,7 @@ struct PracticeSessionDetailScreen: View {
   // ── Note ──
 
   private func noteCard(_ notes: String) -> some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.xSmall) {
+    VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
       SectionTitle("Your note")
       Text(notes)
         .font(IntradaFont.body)
@@ -84,12 +84,13 @@ struct PracticeSessionDetailScreen: View {
   // ── What you played ──
 
   private var playedSection: some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+    VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
       SectionTitle("What you played")
         .accessibilityIdentifier("sessionDetail.played")
       VStack(spacing: 0) {
         ForEach(Array(session.entries.enumerated()), id: \.element.id) { index, entry in
           entryRow(entry)
+            .openListRowPadding(at: index, of: session.entries.count)
           if index < session.entries.count - 1 {
             HairlineDivider()
           }
@@ -107,13 +108,12 @@ struct PracticeSessionDetailScreen: View {
       if let ring { ScoreRing(score: ring, size: 34) }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.vertical, IntradaSpacing.cardCompact)
     .accessibilityElement(children: .combine)
     .accessibilityLabel(entryAccessibilityLabel(entry))
   }
 
   private func entryText(_ entry: SetlistEntryView, played: Bool) -> some View {
-    VStack(alignment: .leading, spacing: 3) {
+    VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
       Text(entry.itemTitle)
         .font(IntradaFont.bodyMedium)
         .foregroundStyle(played ? IntradaColor.ink : IntradaColor.inkSecondary)

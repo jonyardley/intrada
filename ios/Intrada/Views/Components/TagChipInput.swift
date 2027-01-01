@@ -41,7 +41,7 @@ struct TagChipInput: View {
           .accessibilityIdentifier("itemForm.tagInput")
           .accessibilityHint(FaultMark.spoken(faulted))
       }
-      .padding(.vertical, 10)
+      .padding(.vertical, IntradaSpacing.cardCompact)
       .padding(.horizontal, IntradaSpacing.card)
       .frame(maxWidth: .infinity, alignment: .leading)
       .faultWash(faulted, over: IntradaColor.cardFill)

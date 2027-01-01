@@ -7,7 +7,7 @@ struct SessionCard: View {
   let session: PracticeSessionView
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 3) {
+    VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
       Text(session.dayLabel)
         .font(IntradaFont.cardTitle)
         .foregroundStyle(IntradaColor.ink)

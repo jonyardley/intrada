@@ -35,7 +35,7 @@ struct AutocompleteField: View {
           .accessibilityIdentifier(identifier ?? label)
           .accessibilityHint(hint)
       }
-      .padding(.vertical, 10)
+      .padding(.vertical, IntradaSpacing.cardCompact)
       .padding(.horizontal, IntradaSpacing.card)
       .frame(maxWidth: .infinity, alignment: .leading)
       // Opaque fill + zIndex so the list slides *behind* the input on

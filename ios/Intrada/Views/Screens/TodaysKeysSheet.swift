@@ -38,20 +38,22 @@ struct TodaysKeysSheet: View {
         FormErrorBanner(message: formError)
           .padding(.horizontal, IntradaSpacing.card)
       }
-      VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
-        Text("\(row.title), \(row.minutes) min")
-          .font(IntradaFont.cardTitle)
-          .foregroundStyle(IntradaColor.ink)
-          .fixedSize(horizontal: false, vertical: true)
-        Text(row.keysReason)
-          .font(IntradaFont.secondary)
-          .foregroundStyle(IntradaColor.inkSecondary)
-          .fixedSize(horizontal: false, vertical: true)
+      VStack(alignment: .leading, spacing: IntradaSpacing.sectionGap) {
+        VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
+          Text("\(row.title), \(row.minutes) min")
+            .font(IntradaFont.cardTitle)
+            .foregroundStyle(IntradaColor.ink)
+            .fixedSize(horizontal: false, vertical: true)
+          Text(row.keysReason)
+            .font(IntradaFont.secondary)
+            .foregroundStyle(IntradaColor.inkSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+        .padding(.horizontal, IntradaSpacing.card)
+        section("Suggested", row.keys.filter(\.suggested), in: row)
+        section("Other keys", row.keys.filter { !$0.suggested }, in: row)
       }
-      .accessibilityElement(children: .combine)
-      .padding(.horizontal, IntradaSpacing.card)
-      section("Suggested", row.keys.filter(\.suggested), in: row)
-      section("Other keys", row.keys.filter { !$0.suggested }, in: row)
       Text(
         "Ticking more keys keeps \(row.minutes) minutes and gives each key less time."
       )
@@ -66,17 +68,19 @@ struct TodaysKeysSheet: View {
   @ViewBuilder
   private func section(_ title: String, _ keys: [PlanKeyView], in row: PlanRowView) -> some View {
     if !keys.isEmpty {
-      SectionTitle(title).padding(.horizontal, IntradaSpacing.card)
-      VStack(spacing: 0) {
-        ForEach(Array(keys.enumerated()), id: \.element.label) { index, key in
-          if index > 0 { HairlineDivider().padding(.leading, IntradaSpacing.card) }
-          TickRow(
-            label: key.label, caption: Self.caption(key), chosen: key.ticked,
-            identifier: "todaysKeys.row", toggle: { toggle(key, in: row) })
+      VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
+        SectionTitle(title).padding(.horizontal, IntradaSpacing.card)
+        VStack(spacing: 0) {
+          ForEach(Array(keys.enumerated()), id: \.element.label) { index, key in
+            if index > 0 { HairlineDivider().padding(.leading, IntradaSpacing.card) }
+            TickRow(
+              label: key.label, caption: Self.caption(key), chosen: key.ticked,
+              identifier: "todaysKeys.row", toggle: { toggle(key, in: row) })
+          }
         }
+        .cardSurface()
+        .padding(.horizontal, IntradaSpacing.card)
       }
-      .cardSurface()
-      .padding(.horizontal, IntradaSpacing.card)
     }
   }
 

@@ -46,7 +46,7 @@ A labelled text field on the item form, as one row inside the form's card.
 - The label is `FieldLabel`, in `inkSecondary` or `danger` when faulted.
 - The value is `IntradaFont.body` in `ink`, at 16 points or more so iPhone does not zoom on focus. The placeholder uses the system placeholder colour.
 - The note is `IntradaFont.small` in `inkSecondary`.
-- The row is padded `IntradaSpacing.card` (16) at the sides. Above and below it pads 10 points.
+- The row is padded `IntradaSpacing.card` (16) at the sides. Above and below it pads `IntradaSpacing.cardCompact` (12).
 - The row has no fill of its own: it sits in the form's card and shows the card through it.
 
 ## Accessibility

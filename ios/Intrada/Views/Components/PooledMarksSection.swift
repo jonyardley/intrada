@@ -8,7 +8,7 @@ struct PooledMarksSection: View {
   let rows: [PooledMarkView]
 
   var body: some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+    VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
       SectionHeader(title: title)
       VStack(spacing: IntradaSpacing.cardCompact) {
         ForEach(rows, id: \.label) { row in

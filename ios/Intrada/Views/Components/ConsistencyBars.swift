@@ -12,10 +12,9 @@ struct ConsistencyBars: View {
   private var peakMinutes: UInt32 { max(1, weeks.map(\.minutes).max() ?? 1) }
 
   var body: some View {
-    HStack(alignment: .bottom, spacing: 9) {
+    HStack(alignment: .bottom, spacing: IntradaSpacing.controlGap) {
       ForEach(Array(weeks.enumerated()), id: \.offset) { _, week in
         VStack(spacing: IntradaSpacing.small) {
-          Spacer(minLength: 0)
           RoundedRectangle(cornerRadius: IntradaRadius.bar)
             .fill(barColour(for: week))
             .frame(maxWidth: .infinity)
@@ -25,12 +24,12 @@ struct ConsistencyBars: View {
             .foregroundStyle(week.isCurrent ? IntradaColor.accent : IntradaColor.inkSecondary)
             .fontWeight(week.isCurrent ? .semibold : .regular)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(week.spoken)
       }
     }
-    .frame(height: maxBarHeight + 18, alignment: .bottom)
+    .fixedSize(horizontal: false, vertical: true)
   }
 
   private func barColour(for week: ConsistencyWeekView) -> Color {

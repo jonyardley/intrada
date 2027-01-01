@@ -44,7 +44,7 @@ No motion and no haptic.
 - The card is `cardSurface()`: white with a hairline edge and the 8 point corner.
 - The label is `FieldLabel`, 15 point medium, in `inkSecondary`.
 - The control sits `IntradaSpacing.controlGap` (8) under the label.
-- The content sits 16 in from the sides (`IntradaSpacing.card`) and 10 from the top and bottom. Moving the 10 onto a spacing token is #2706.
+- The content sits 16 in from the sides (`IntradaSpacing.card`) and 12 from the top and bottom (`IntradaSpacing.cardCompact`).
 - The item form's rows match this padding.
 - No states of its own; the control inside it has its states.
 - The label is one to three words, sentence case, naming what the musician sets. The shell writes the labels.

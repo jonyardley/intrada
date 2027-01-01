@@ -1,41 +1,5 @@
 # Raw spacing numbers the screens used on 18 October 2026, when the theme check
 # began (#2699). No raw colours were found. Nothing is added here: a value the
-# theme lacks becomes a token in the theme file. #2706 removes these entries,
-# and scripts/check-theme-values.sh fails when a count rises, and when it falls
-# until the entry is lowered or removed.
+# theme lacks becomes a token in the theme file. #2706 removed the last entry,
+# and scripts/check-theme-values.sh fails when a count rises above the list.
 # Each line: path, the text matched, how many times, the issue; tab separated.
-
-ios/Intrada/DesignSystem/GlobalBanner.swift	.padding(.vertical, 10)	1	#2706
-ios/Intrada/DesignSystem/PlaceholderContent.swift	.padding(32)	1	#2706
-ios/Intrada/DesignSystem/ScreenScaffold.swift	spacing: 3	1	#2706
-ios/Intrada/Views/Components/AutocompleteField.swift	.padding(.vertical, 10)	1	#2706
-ios/Intrada/Views/Components/BrowseActionButtons.swift	.padding(.horizontal, 10)	1	#2706
-ios/Intrada/Views/Components/CapsuleActionButton.swift	.padding(.horizontal, 10)	1	#2706
-ios/Intrada/Views/Components/ClickControl.swift	spacing: 32	1	#2706
-ios/Intrada/Views/Components/ConsistencyBars.swift	spacing: 9	1	#2706
-ios/Intrada/Views/Components/DraftItemRow.swift	spacing: 3	1	#2706
-ios/Intrada/Views/Components/FormField.swift	.padding(.vertical, 10)	1	#2706
-ios/Intrada/Views/Components/InlineSuggestionList.swift	.padding(.vertical, 10)	1	#2706
-ios/Intrada/Views/Components/InlineSuggestionList.swift	spacing: 10	1	#2706
-ios/Intrada/Views/Components/KeyPicker.swift	.padding(.bottom, 20)	1	#2706
-ios/Intrada/Views/Components/KeyPicker.swift	.padding(.vertical, 10)	1	#2706
-ios/Intrada/Views/Components/KeyWheel.swift	spacing: 1	1	#2706
-ios/Intrada/Views/Components/LibrarySearchBar.swift	.padding(.vertical, 9)	1	#2706
-ios/Intrada/Views/Components/LibrarySearchBar.swift	spacing: 10	1	#2706
-ios/Intrada/Views/Components/LinkedItemPickerSheet.swift	spacing: 3	1	#2706
-ios/Intrada/Views/Components/MasteryDelta.swift	.padding(.horizontal, 14)	1	#2706
-ios/Intrada/Views/Components/MasteryDelta.swift	.padding(.vertical, 11)	1	#2706
-ios/Intrada/Views/Components/MasteryDelta.swift	.padding(.vertical, 14)	1	#2706
-ios/Intrada/Views/Components/MasteryDelta.swift	spacing: 11	1	#2706
-ios/Intrada/Views/Components/MasteryDelta.swift	spacing: 13	1	#2706
-ios/Intrada/Views/Components/ScaffoldPreviewSheet.swift	spacing: 3	1	#2706
-ios/Intrada/Views/Components/SessionCard.swift	spacing: 3	1	#2706
-ios/Intrada/Views/Components/TagChipInput.swift	.padding(.vertical, 10)	1	#2706
-ios/Intrada/Views/Components/TickRow.swift	spacing: 3	1	#2706
-ios/Intrada/Views/Components/UsedInCard.swift	spacing: 3	1	#2706
-ios/Intrada/Views/Components/VariationRowsSection.swift	.padding(.top, 10)	1	#2706
-ios/Intrada/Views/Screens/FocusPlayerScreen.swift	.padding(.horizontal, 14)	1	#2706
-ios/Intrada/Views/Screens/FocusPlayerScreen.swift	spacing: 7	1	#2706
-ios/Intrada/Views/Screens/LibraryDetail/RelatedExercisesCard.swift	spacing: 3	2	#2706
-ios/Intrada/Views/Screens/PracticeSessionDetailScreen.swift	spacing: 3	1	#2706
-ios/Intrada/Views/Screens/SessionSummaryScreen.swift	spacing: 10	1	#2706
