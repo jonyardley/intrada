@@ -121,13 +121,11 @@ struct LaunchSplashTests {
     #expect(SplashFrame.hapticCues.count == 6)
   }
 
-  /// A `UILaunchScreen` key from the generated plist would win over the storyboard.
   @Test func theLaunchScreenIsThePaperFade() throws {
-    let info = Bundle.main
-    #expect(info.object(forInfoDictionaryKey: "UILaunchScreen") == nil)
-    #expect(
-      info.object(forInfoDictionaryKey: "UILaunchStoryboardName") as? String == "LaunchScreen")
-    let image = try #require(UIImage(named: "LaunchPaper")?.cgImage)
+    let launch = try #require(
+      Bundle.main.object(forInfoDictionaryKey: "UILaunchScreen") as? [String: Any])
+    let name = try #require(launch["UIImageName"] as? String)
+    let image = try #require(UIImage(named: name)?.cgImage)
     #expect(try row(0, of: image) == rgb(IntradaColor.paperFadeTop).map { Int($0 * 255 + 0.5) })
     #expect(
       try row(image.height - 1, of: image)
