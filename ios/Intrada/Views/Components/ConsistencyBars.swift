@@ -17,7 +17,7 @@ struct ConsistencyBars: View {
         VStack(spacing: IntradaSpacing.small) {
           Spacer(minLength: 0)
           RoundedRectangle(cornerRadius: IntradaRadius.bar)
-            .fill(week.isCurrent ? IntradaColor.ink : IntradaColor.track)
+            .fill(barColour(for: week))
             .frame(maxWidth: .infinity)
             .frame(height: barHeight(for: week))
           Text(week.label)
@@ -31,6 +31,11 @@ struct ConsistencyBars: View {
       }
     }
     .frame(height: maxBarHeight + 18, alignment: .bottom)
+  }
+
+  private func barColour(for week: ConsistencyWeekView) -> Color {
+    if week.isCurrent { return IntradaColor.ink }
+    return week.minutes == 0 ? IntradaColor.track : IntradaColor.inkFaintIcon
   }
 
   private func barHeight(for week: ConsistencyWeekView) -> CGFloat {

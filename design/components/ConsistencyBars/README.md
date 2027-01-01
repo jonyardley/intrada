@@ -3,12 +3,12 @@ name: ConsistencyBars
 status: stable
 ios_symbol: ConsistencyBars
 ios_file: ios/Intrada/Views/Components/ConsistencyBars.swift
-ios_snapshots: ProgressSnapshotTests/testConsistencyBars.1.png
+ios_snapshots: ProgressSnapshotTests/testConsistencyBars.1.png, ProgressSnapshotTests/testConsistencyBarsEmptyPastWeek.1.png
 ---
 
 # ConsistencyBars
 
-Owner: Jon. Last checked against the code on 16 Dec 2026.
+Owner: Jon. Last checked against the code on 31 Dec 2026.
 
 Minutes practised in each recent week, as bars, with this week picked out.
 
@@ -16,6 +16,8 @@ Minutes practised in each recent week, as bars, with this week picked out.
 ## Pictures
 
 ![ConsistencyBars: ProgressSnapshotTests testConsistencyBars](../../../ios/IntradaTests/__Snapshots__/ProgressSnapshotTests/testConsistencyBars.1.png)
+
+![ConsistencyBars: ProgressSnapshotTests testConsistencyBarsEmptyPastWeek](../../../ios/IntradaTests/__Snapshots__/ProgressSnapshotTests/testConsistencyBarsEmptyPastWeek.1.png)
 <!-- pictures:end -->
 
 ## When to use
@@ -36,7 +38,8 @@ Minutes practised in each recent week, as bars, with this week picked out.
 ## Content
 
 - The busiest week's bar is 58 points tall and the others scale to it. A week with little or no practice still shows a 6 point stub, so every week has a mark.
-- Past weeks fill with `track`. This week fills with `ink`. No bar has a shadow.
+- Past weeks fill with `inkFaintIcon`, which clears the 3:1 floor for graphics. This week fills with `ink`. No bar has a shadow.
+- A past week with no practice draws its stub in `track`, so it does not read as a little practice.
 - Each bar has the 3 point `IntradaRadius.bar` corner and the bars sit 9 points apart, sharing the width equally.
 - Week labels are `IntradaFont.small` in `inkSecondary`; this week's is `accent` and semibold.
 - The bars sit on the paper, not in a card.

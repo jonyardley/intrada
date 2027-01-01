@@ -43,6 +43,20 @@ final class LibrarySnapshotTests: SnapshotTestCase {
         store: .previewLibraryPriorities), as: config)
   }
 
+  func testLibraryScreenPrioritiesOnly() {
+    var starred = LibraryItemView.previewPiece
+    starred.priority = true
+    let store = Store(
+      bridge: PreviewBridge(
+        items: [starred, .previewMinimal],
+        activeQuery: ListQuery(
+          text: nil, itemType: .piece, key: nil, tags: [], priorityOnly: true)))
+    assertSnapshot(
+      of: host(
+        NavigationStack { LibraryScreen().navigationBarHiddenAtRoot() }, store: store),
+      as: config)
+  }
+
   func testLibraryScreenFiltered() {
     assertSnapshot(
       of: host(

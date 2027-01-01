@@ -126,7 +126,7 @@ struct BrowseControlsBar: View {
     BrowseActionButtons(
       sort: store.viewModel?.activeSort
         ?? LibrarySort(field: .lastPracticed, direction: .descending),
-      tagCount: activeTags.count, searchRevealed: searchRevealed,
+      tagCount: activeTags.count,
       onSort: { store.send(.setSort($0)) }, onTags: { filtering = true },
       onSearch: toggleSearch)
   }

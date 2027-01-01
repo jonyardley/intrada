@@ -93,4 +93,13 @@ final class ProgressSnapshotTests: SnapshotTestCase {
     }
     assertSnapshot(of: host(bars), as: config)
   }
+
+  func testConsistencyBarsEmptyPastWeek() {
+    var weeks = AnalyticsView.previewAnalytics.consistencyWeeks
+    weeks[1].minutes = 0
+    let bars = ConsistencyBars(weeks: weeks)
+      .padding(IntradaSpacing.card)
+      .background(IntradaColor.paperTop)
+    assertFitted(bars)
+  }
 }

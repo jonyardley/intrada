@@ -14,9 +14,9 @@ enum IntradaColor {
 
   static let ink = Color(hex: 0x2A2725)
   static let inkSecondary = Color(hex: 0x6E6A66)
-  /// A dimmed glyph with no text of its own to fall back on (#1458): 3.49:1 on
-  /// paper, clearing the 3:1 floor for non-text graphical objects
-  /// (WCAG 1.4.11). Never for text.
+  /// A dimmed glyph or a data mark with no text of its own to fall back on
+  /// (#1458, #3198): 3.49:1 on paper, clearing the 3:1 floor for non-text
+  /// graphical objects (WCAG 1.4.11). Never for text.
   static let inkFaintIcon = Color(hex: 0x8F8070)
   /// The app icon's line art, warmer than `ink` so it holds on any highlighter.
   static let iconInk = Color(hex: 0x3B2A1E)
@@ -59,7 +59,7 @@ enum IntradaColor {
   /// Mastery is monochrome ink: the *count* carries meaning (colour-blind
   /// safe); never recolour a meter/dial by level.
   static let masteryFill = ink
-  /// The empty part of a ring, dial, timer or bar chart.
+  /// The empty part of a ring, dial or timer, and a week with no practice. Never data (#3198).
   static let track = Color(hex: 0xEDE8DC)
   /// Dashed outline on full-width "+ Add …" rows.
   static let addDashOutline = Color(hex: 0xC9BFB0)
@@ -246,7 +246,7 @@ enum IntradaIconSize {
 enum IntradaOpacity {
   /// A faint tint washing a surface (a pressed capsule, a card on a dark hero).
   static let wash: Double = 0.12
-  /// A row or figure that is disabled, unplayed or superseded.
+  /// A resting glyph that asks for nothing, never words or a figure (T31).
   static let dimmed: Double = 0.5
   /// A softened fill or edge that still reads as the colour it came from.
   static let soft: Double = 0.6

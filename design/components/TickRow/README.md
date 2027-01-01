@@ -3,13 +3,13 @@ name: TickRow
 status: stable
 ios_symbol: TickRow, TickMark
 ios_file: ios/Intrada/Views/Components/TickRow.swift, ios/Intrada/Views/Components/TickMark.swift
-ios_snapshots: ComponentSnapshotTests/testTickRow.1.png
-decisions: T24, T45
+ios_snapshots: ComponentSnapshotTests/testTickRow.1.png, LibraryDetailSnapshotTests/testScaffoldPreviewSheet.1.png
+decisions: T24, T31, T45
 ---
 
 # TickRow
 
-Last checked against the code on 23 Dec 2026.
+Last checked against the code on 31 Dec 2026.
 
 One choice in a sheet's list, with the one tick the app uses everywhere.
 
@@ -17,6 +17,8 @@ One choice in a sheet's list, with the one tick the app uses everywhere.
 ## Pictures
 
 ![TickRow: ComponentSnapshotTests testTickRow](../../../ios/IntradaTests/__Snapshots__/ComponentSnapshotTests/testTickRow.1.png)
+
+![TickRow: LibraryDetailSnapshotTests testScaffoldPreviewSheet](../../../ios/IntradaTests/__Snapshots__/LibraryDetailSnapshotTests/testScaffoldPreviewSheet.1.png)
 <!-- pictures:end -->
 
 ## When to use
@@ -37,6 +39,7 @@ One choice in a sheet's list, with the one tick the app uses everywhere.
 ## Content
 
 - Chosen is a filled circle with a tick in `ink`; not chosen is an empty circle in `inkFaintIcon`, both at `IntradaIconSize.control`.
+- Already added (`alreadyAdded`) is the filled circle with a tick in `inkFaintIcon`, for a row that was picked before and cannot be changed here. The row says "Already added" in words, and is not a button.
 - The mark sits on the left in a plain list, and on the right of a row that shows a piece or an exercise.
 - The label is `IntradaFont.body` in `ink`, with an optional caption under it in `inkSecondary`.
 
@@ -55,6 +58,7 @@ One choice in a sheet's list, with the one tick the app uses everywhere.
 ```swift
 TickRow(label: tag, chosen: isOn, identifier: "tagFilter.row", toggle: { toggle(tag) })
 TickMark(chosen: added)
+TickMark(chosen: isOn, alreadyAdded: spec.alreadyLinked)
 ```
 
 ## Related

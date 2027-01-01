@@ -10,10 +10,10 @@ struct BrowseStarButton: View {
     Button(action: onToggle) {
       Image(systemName: isOn ? "star.fill" : "star")
         .font(IntradaFont.smallMedium)
-        .foregroundStyle(isOn ? IntradaColor.accent : IntradaColor.inkFaintIcon)
+        .foregroundStyle(isOn ? IntradaColor.onAccent : IntradaColor.ink)
         .padding(.vertical, IntradaSpacing.small)
         .padding(.horizontal, 10)
-        .overlay(Capsule(style: .circular).strokeBorder(IntradaColor.divider, lineWidth: 1))
+        .background { capsule }
         .tapTarget()
     }
     .buttonStyle(.plain)
@@ -22,13 +22,20 @@ struct BrowseStarButton: View {
     .accessibilityAddTraits(isOn ? [.isSelected] : [])
     .padding(.horizontal, -IntradaSpacing.xSmall)
   }
+
+  @ViewBuilder private var capsule: some View {
+    if isOn {
+      Capsule(style: .circular).fill(IntradaColor.ink)
+    } else {
+      Capsule(style: .circular).strokeBorder(IntradaColor.divider, lineWidth: 1)
+    }
+  }
 }
 
 struct BrowseActionButtons: View {
   @HotReload private var hotReload
   let sort: LibrarySort
   let tagCount: Int
-  let searchRevealed: Bool
   let onSort: (LibrarySort) -> Void
   let onTags: () -> Void
   let onSearch: () -> Void
@@ -50,7 +57,7 @@ struct BrowseActionButtons: View {
           : "line.3.horizontal.decrease.circle.fill"
       )
       .font(IntradaFont.smallMedium)
-      .foregroundStyle(tagCount == 0 ? IntradaColor.inkFaintIcon : IntradaColor.accent)
+      .foregroundStyle(IntradaColor.ink)
       .tapTarget()
     }
     .buttonStyle(.plain)
@@ -60,7 +67,7 @@ struct BrowseActionButtons: View {
     Button(action: onSearch) {
       Image(systemName: "magnifyingglass")
         .font(IntradaFont.smallMedium)
-        .foregroundStyle(searchRevealed ? IntradaColor.accent : IntradaColor.inkFaintIcon)
+        .foregroundStyle(IntradaColor.ink)
         .tapTarget()
     }
     .buttonStyle(.plain)

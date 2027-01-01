@@ -24,7 +24,7 @@ Intrada is a practice notebook for musicians, with an iPhone app. This is the wr
 
 - Draw a stepper and a single button other than the one primary MarkerButton in ink, on the card or row it changes, so it recedes behind that content.
 - A stepper's minus and plus are ink glyphs inside thin circles, stroked one point in `divider`: about 32 points drawn, with a 44 point tap area. The value sits between them in Hanken Grotesk.
-- Never put a white box, a filled panel or a sunken strip round a stepper's minus and plus, or round a single button. A stepper that sets something for the whole screen, such as the session length on Practice, sits on one line on the paper with its label on the left, and stacks under the label only when the text is too large to fit.
+- Never put a white box, a filled panel or a sunken strip round a stepper's minus and plus, or round a single button. The one filled round button in a row of controls is the browse header's star: an ink outline star in a thin `divider` capsule when off, and a white star on a capsule filled in ink when it shows only priorities. A stepper that sets something for the whole screen, such as the session length on Practice, sits on one line on the paper with its label on the left, and stacks under the label only when the text is too large to fit.
 - A header's round button is drawn 44 points across, its tap area and its drawn size the same: the Library's add is a solid ink disc, the Practice profile button the highlighter disc with the instrument on it.
 - One rule sits under a page title, and none under the Library's filter row.
 - A Library row shows its ScoreRing only once the item has a mark; an item with none shows no ring.
@@ -33,6 +33,7 @@ Intrada is a practice notebook for musicians, with an iPhone app. This is the wr
 - Split rows with a hairline divider (HairlineDivider); never box them.
 - A stepper reads aloud as one adjustable control.
 - A tempo is a drag value (DragValue): the readout in Hanken Grotesk with tabular digits, as the metronome sets it, with a faint up and down glyph, dragged up or down in steps, typed on a tap. No rings.
+- A mark that carries information, such as a past week's bar or a tick for a session with no measured tempo, is `inkFaintIcon` or darker. `track` is only for what is empty.
 - When last time's value is shown beside today's, a word tells them apart as well as `inkSecondary`.
 - A small edit that belongs to the screen underneath, such as a key's tempo and note, opens in a BottomSheet rather than expanding a row in place.
 - Rejected: white boxed buttons on a grey filled panel (#3004, T39 in [the design principles](design-principles.md)).

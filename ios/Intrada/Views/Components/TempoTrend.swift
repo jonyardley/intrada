@@ -155,7 +155,7 @@ struct TempoTrend: View {
           // Below the axis, never on it: a mark inside the plot would read as
           // ♩ = 0, which is the reading this whole card exists to avoid.
           Rectangle()
-            .fill(IntradaColor.inkFainter)
+            .fill(IntradaColor.inkFaintIcon)
             .frame(width: 1.5, height: tickHeight)
             .offset(x: x(at: index, width: width) - 0.75, y: plotHeight + 1)
         }
