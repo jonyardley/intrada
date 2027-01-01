@@ -15,7 +15,7 @@ struct MasteryDelta: View {
   var kind: ItemKind = .piece
 
   var body: some View {
-    HStack(spacing: 11) {
+    HStack(spacing: IntradaSpacing.cardCompact) {
       Circle()
         .fill(kind.accent)
         .frame(width: 8, height: 8)
@@ -43,8 +43,8 @@ struct MasteryDelta: View {
       }
       .font(IntradaFont.cardTitle)
     }
-    .padding(.vertical, 11)
-    .padding(.horizontal, 14)
+    .padding(.vertical, IntradaSpacing.cardCompact)
+    .padding(.horizontal, IntradaSpacing.card)
     .frame(maxWidth: .infinity, alignment: .leading)
     .cardSurface()
     .accessibilityElement(children: .ignore)
@@ -69,7 +69,7 @@ struct MasteryDeltaToast: View {
   @State private var shown = false
 
   var body: some View {
-    HStack(spacing: 13) {
+    HStack(spacing: IntradaSpacing.cardCompact) {
       Image(systemName: "sparkles")
         .iconSize(.inline)
         .foregroundStyle(IntradaColor.onMarker)
@@ -97,7 +97,7 @@ struct MasteryDeltaToast: View {
       .font(IntradaFont.title)
       .foregroundStyle(IntradaColor.celebrationInk)
     }
-    .padding(.vertical, 14)
+    .padding(.vertical, IntradaSpacing.cardCompact)
     .padding(.horizontal, IntradaSpacing.card)
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(IntradaColor.celebrationBg)

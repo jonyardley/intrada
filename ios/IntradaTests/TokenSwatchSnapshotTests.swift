@@ -53,6 +53,7 @@ private struct TokenSwatches: View {
     ("segmentGap", IntradaSpacing.segmentGap), ("small", IntradaSpacing.small),
     ("controlGap", IntradaSpacing.controlGap), ("cardCompact", IntradaSpacing.cardCompact),
     ("card", IntradaSpacing.card), ("section", IntradaSpacing.section),
+    ("sectionGap", IntradaSpacing.sectionGap),
   ]
 
   var body: some View {

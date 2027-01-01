@@ -58,7 +58,7 @@ struct GlobalBanner: View {
         }
         .buttonStyle(.plain)
         // The 44pt target reaches into the bar's padding rather than growing the bar.
-        .padding(.vertical, -10)
+        .padding(.vertical, -IntradaSpacing.cardCompact)
         .accessibilityIdentifier("globalBanner.action")
       }
       if let onDismiss {
@@ -81,7 +81,7 @@ struct GlobalBanner: View {
       }
     }
     .padding(.horizontal, IntradaSpacing.card)
-    .padding(.vertical, 10)
+    .padding(.vertical, IntradaSpacing.cardCompact)
     .frame(maxWidth: .infinity)
     .background(fill)
     .overlay(alignment: .bottom) {

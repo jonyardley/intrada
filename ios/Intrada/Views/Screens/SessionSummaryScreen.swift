@@ -26,7 +26,7 @@ struct SessionSummaryScreen: View {
     ScreenScaffold(title: "Session complete") {
       if let summary {
         ScrollView {
-          VStack(alignment: .leading, spacing: IntradaSpacing.section) {
+          VStack(alignment: .leading, spacing: IntradaSpacing.sectionGap) {
             headline(summary)
             if let toast = summary.topMover {
               MasteryDeltaToast(
@@ -76,11 +76,12 @@ struct SessionSummaryScreen: View {
   // ── Recap ──
 
   private func recap(_ summary: SummaryView) -> some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+    VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
       SectionTitle("What you played")
       VStack(spacing: 0) {
         ForEach(Array(summary.entries.enumerated()), id: \.element.id) { index, entry in
           row(entry)
+            .openListRowPadding(at: index, of: summary.entries.count)
           if index < summary.entries.count - 1 {
             Rectangle().fill(IntradaColor.hairline).frame(height: 1)
           }
@@ -117,7 +118,6 @@ struct SessionSummaryScreen: View {
         noteRow(entry)
       }
     }
-    .padding(.vertical, IntradaSpacing.cardCompact)
   }
 
   @ViewBuilder
@@ -287,7 +287,7 @@ struct SessionSummaryScreen: View {
   }
 
   private var controls: some View {
-    VStack(spacing: 10) {
+    VStack(spacing: IntradaSpacing.cardCompact) {
       MarkerButton("Save session") {
         store.send(.session(.saveSession(now: SessionClock.nowRFC3339())))
       }

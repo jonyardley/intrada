@@ -40,7 +40,7 @@ struct FieldCard<Content: View>: View {
 
 extension View {
   func fieldCardSurface() -> some View {
-    padding(.vertical, 10)
+    padding(.vertical, IntradaSpacing.cardCompact)
       .padding(.horizontal, IntradaSpacing.card)
       .frame(maxWidth: .infinity, alignment: .leading)
       .cardSurface()

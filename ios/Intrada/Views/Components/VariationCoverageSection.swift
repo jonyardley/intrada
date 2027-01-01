@@ -8,7 +8,7 @@ struct VariationCoverageSection: View {
   let rows: [VariationCoverageView]
 
   var body: some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+    VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
       SectionHeader(title: "Variations", trailing: caption)
       VStack(spacing: IntradaSpacing.cardCompact) {
         ForEach(rows, id: \.itemId) { row in

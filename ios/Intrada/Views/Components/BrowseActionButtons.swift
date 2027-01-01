@@ -12,7 +12,7 @@ struct BrowseStarButton: View {
         .font(IntradaFont.smallMedium)
         .foregroundStyle(isOn ? IntradaColor.onAccent : IntradaColor.ink)
         .padding(.vertical, IntradaSpacing.small)
-        .padding(.horizontal, 10)
+        .padding(.horizontal, IntradaSpacing.controlGap)
         .background { capsule }
         .tapTarget()
     }
@@ -20,7 +20,8 @@ struct BrowseStarButton: View {
     .accessibilityIdentifier("browse.star")
     .accessibilityLabel("Show priorities only")
     .accessibilityAddTraits(isOn ? [.isSelected] : [])
-    .padding(.horizontal, -IntradaSpacing.xSmall)
+    .padding(.leading, -IntradaSpacing.small)
+    .padding(.trailing, -IntradaSpacing.xSmall)
   }
 
   @ViewBuilder private var capsule: some View {

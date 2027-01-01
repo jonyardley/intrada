@@ -12,7 +12,7 @@ struct ConsistencyBars: View {
   private var peakMinutes: UInt32 { max(1, weeks.map(\.minutes).max() ?? 1) }
 
   var body: some View {
-    HStack(alignment: .bottom, spacing: 9) {
+    HStack(alignment: .bottom, spacing: IntradaSpacing.controlGap) {
       ForEach(Array(weeks.enumerated()), id: \.offset) { _, week in
         VStack(spacing: IntradaSpacing.small) {
           Spacer(minLength: 0)

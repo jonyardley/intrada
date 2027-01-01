@@ -53,7 +53,7 @@ The look is intrada's: the highlighter swipe, the round add disc and the rule.
 
 - The ground is `paperTop`, edge to edge. The header sits `IntradaSpacing.card` (16) in from each side and `controlGap` (8) below the top safe area.
 - The title is `IntradaFont.pageTitle` in `ink`. On iPhone the highlighter swipes behind it when it fits on one line (`markerSwipe`).
-- The subtitle is `IntradaFont.secondary` in `inkSecondary`, 3 points under the title.
+- The subtitle is `IntradaFont.secondary` in `inkSecondary`, `IntradaSpacing.xxSmall` (2) under the title.
 - The rule is a 1 point line in `divider`, `IntradaSpacing.cardCompact` (12) under the header, full width. The content fills the rest and owns its own scrolling.
 - The page title names the place in one or two words, sentence case, with no possessive ("Library", not "Your library"; [tone of voice](../../../docs/tone-of-voice.md), rule 3). The piece page uses the item's title.
 - The subtitle is a fact about the page, joined with " · ". The core writes it when it is data (`libraryCountLine`).

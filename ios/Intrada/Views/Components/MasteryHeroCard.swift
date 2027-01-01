@@ -7,16 +7,14 @@ struct MasteryHeroCard: View {
   let change: String?
   let climbing: String?
 
-  private let gutter: CGFloat = 18
-
   var body: some View {
-    HStack(spacing: gutter) {
+    HStack(spacing: IntradaSpacing.card) {
       MasteryDial(value: mastery)
       summary
       Spacer(minLength: 0)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(gutter)
+    .padding(IntradaSpacing.card)
     .cardSurface()
   }
 

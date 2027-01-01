@@ -53,7 +53,7 @@ struct PlaceholderContent: View {
         }
       }
     }
-    .padding(32)
+    .padding(IntradaSpacing.sectionGap)
     .frame(maxWidth: .infinity)
   }
 }

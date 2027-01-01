@@ -47,7 +47,7 @@ struct KeyPicker: View {
           Spacer(minLength: 0)
         }
         .padding(.top, IntradaSpacing.cardCompact)
-        .padding(.bottom, 20)
+        .padding(.bottom, IntradaSpacing.card)
         .transition(.move(edge: .top).combined(with: .opacity))
       }
     }
@@ -92,7 +92,7 @@ struct KeyPicker: View {
         // chevron doesn't land on clear and wipe the key.
         .padding(.leading, IntradaSpacing.cardCompact)
     }
-    .padding(.vertical, 10)
+    .padding(.vertical, IntradaSpacing.cardCompact)
     .padding(.horizontal, IntradaSpacing.card)
     .contentShape(Rectangle())
     .onTapGesture {

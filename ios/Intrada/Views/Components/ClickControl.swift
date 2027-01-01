@@ -244,7 +244,7 @@ struct ClickControl: View {
 
 #if DEBUG
   #Preview("Click control") {
-    VStack(spacing: 32) {
+    VStack(spacing: IntradaSpacing.sectionGap) {
       ForEach(0..<4, id: \.self) { state in
         ClickControl(
           bpm: state == 1 ? 72 : (state == 0 ? 66 : 96), step: LimitsView.preview.clickStep,

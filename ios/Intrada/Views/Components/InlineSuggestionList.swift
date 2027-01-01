@@ -18,7 +18,7 @@ struct InlineSuggestionList: View {
           onPick(suggestion)
           Haptic.selection.play()
         } label: {
-          HStack(spacing: 10) {
+          HStack(spacing: IntradaSpacing.controlGap) {
             Image(systemName: systemImage)
               .font(IntradaFont.secondary)
               .foregroundStyle(IntradaColor.inkFaintIcon)
@@ -27,7 +27,7 @@ struct InlineSuggestionList: View {
               .foregroundStyle(IntradaColor.ink)
             Spacer(minLength: 0)
           }
-          .padding(.vertical, 10)
+          .padding(.vertical, IntradaSpacing.cardCompact)
           .padding(.horizontal, IntradaSpacing.card)
           .frame(maxWidth: .infinity, alignment: .leading)
           .contentShape(Rectangle())

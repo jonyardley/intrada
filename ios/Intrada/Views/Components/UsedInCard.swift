@@ -13,7 +13,7 @@ struct UsedInCard: View {
   let onLinkAPiece: () -> Void
 
   var body: some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
+    VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
       SectionHeader(title: "Used in", caption: pieceCountCaption)
       VStack(spacing: 0) {
         if usage.isEmpty {
@@ -129,7 +129,7 @@ struct UsedInRow: View {
       // `spokenRow` (#1468).
       ScoreRing(score: usage.latestScore.map(Int.init), size: 44)
         .accessibilityHidden(true)
-      VStack(alignment: .leading, spacing: 3) {
+      VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
         Text(usage.rowTitle)
           .font(isStandalone ? IntradaFont.bodyMedium : IntradaFont.cardTitle)
           .foregroundStyle(usage.pieceRemoved ? IntradaColor.inkSecondary : IntradaColor.ink)

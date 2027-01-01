@@ -53,7 +53,7 @@ Fills an empty screen or list with what belongs there and the one thing to do ne
 - The glyph is an SF Symbol at `IntradaIconSize.hero` (38 points) in `accent` at `IntradaOpacity.dimmed`.
 - The message is `IntradaFont.body` in `inkSecondary`, centred.
 - The first action is a `MarkerButton`; further actions are plain text buttons, `IntradaFont.bodyMedium` in `accent`.
-- Spacing: `IntradaSpacing.cardCompact` (12) between glyph and message and between buttons, `section` (24) above the buttons, and 32 points round the whole, centred on the screen.
+- Spacing: `IntradaSpacing.cardCompact` (12) between glyph and message and between buttons, `section` (24) above the buttons, and `sectionGap` (32) round the whole, centred on the screen.
 - The Routines message is reworded to match what the tab does in #2610.
 
 ## Accessibility

@@ -10,7 +10,7 @@ struct LibrarySearchBar: View {
   var onCancel: () -> Void
 
   var body: some View {
-    HStack(spacing: 10) {
+    HStack(spacing: IntradaSpacing.controlGap) {
       HStack(spacing: IntradaSpacing.controlGap) {
         Image(systemName: "magnifyingglass")
           .iconSize(.inline, weight: .medium)
@@ -36,7 +36,7 @@ struct LibrarySearchBar: View {
           .accessibilityLabel("Clear search")
         }
       }
-      .padding(.vertical, 9)
+      .padding(.vertical, IntradaSpacing.controlGap)
       .padding(.horizontal, IntradaSpacing.cardCompact)
       .background(Capsule(style: .continuous).fill(IntradaColor.cardFill))
       .overlay(Capsule(style: .continuous).strokeBorder(IntradaColor.hairline, lineWidth: 1))

@@ -117,7 +117,7 @@ private struct SpecRow: View {
 
   var body: some View {
     HStack(spacing: IntradaSpacing.card) {
-      VStack(alignment: .leading, spacing: 3) {
+      VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
         HStack(spacing: IntradaSpacing.controlGap) {
           Text(spec.title)
             .font(IntradaFont.cardTitle)

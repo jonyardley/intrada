@@ -267,7 +267,7 @@ struct LinkedItemPickerSheet: View {
 
   private func itemRow(_ item: LibraryItemView, isOn: Bool) -> some View {
     HStack(spacing: IntradaSpacing.cardCompact) {
-      VStack(alignment: .leading, spacing: 3) {
+      VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
         Text(item.title)
           .font(IntradaFont.cardTitle)
           .foregroundStyle(IntradaColor.ink)

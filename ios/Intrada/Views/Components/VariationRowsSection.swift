@@ -21,7 +21,7 @@ struct VariationRowsSection: View {
         .accessibilityHint(FaultMark.spoken(faulted))
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, IntradaSpacing.card)
-        .padding(.top, 10)
+        .padding(.top, IntradaSpacing.cardCompact)
       if rows.isEmpty {
         presets
       } else {

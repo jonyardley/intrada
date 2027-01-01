@@ -140,7 +140,7 @@ struct ScreenScaffold<Content: View, Leading: View, Trailing: View>: View {
 
   private var header: some View {
     HStack(alignment: .firstTextBaseline) {
-      VStack(alignment: .leading, spacing: 3) {
+      VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
         // A swipe behind a wrapped title would land under its last line only.
         ViewThatFits(in: .horizontal) {
           titleText.lineLimit(1).markerSwipe()

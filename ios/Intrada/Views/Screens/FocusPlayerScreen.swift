@@ -269,7 +269,7 @@ struct FocusPlayerScreen: View {
 
   private func chip(_ text: Text, muted: Bool, action: @escaping () -> Void) -> some View {
     Button(action: action) {
-      HStack(spacing: 7) {
+      HStack(spacing: IntradaSpacing.controlGap) {
         text
           .foregroundStyle(muted ? IntradaColor.inkSecondary : IntradaColor.ink)
           // A variation named "2nd inversion" shrinks rather than
@@ -280,7 +280,7 @@ struct FocusPlayerScreen: View {
           .font(IntradaFont.small.weight(.semibold))
           .foregroundStyle(IntradaColor.inkSecondary)
       }
-      .padding(.horizontal, 14)
+      .padding(.horizontal, IntradaSpacing.card)
       .frame(minHeight: 44)
       .background(IntradaColor.cardFill, in: Capsule(style: .circular))
       .overlay {
