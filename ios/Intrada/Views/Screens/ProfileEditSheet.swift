@@ -101,17 +101,7 @@ struct ProfileEditSheet: View {
       Button {
         choosingIcon = true
       } label: {
-        Text("Change")
-          .font(IntradaFont.button)
-          .foregroundStyle(IntradaColor.ink)
-          .padding(.horizontal, IntradaSpacing.cardCompact)
-          .frame(minHeight: 44)
-          .background(IntradaColor.cardFill)
-          .overlay(
-            RoundedRectangle(cornerRadius: IntradaRadius.card)
-              .stroke(IntradaColor.divider, lineWidth: 1)
-          )
-          .contentShape(RoundedRectangle(cornerRadius: IntradaRadius.card))
+        Text("Change").plainAction().tapTarget()
       }
       .buttonStyle(.plain)
       .accessibilityLabel("Change icon")

@@ -37,6 +37,5 @@ struct PlayerNotesSheet: View {
       }
     }
     .cardSurface()
-    .cardShadow()
   }
 }

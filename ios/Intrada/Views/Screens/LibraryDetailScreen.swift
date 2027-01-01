@@ -97,7 +97,7 @@ struct LibraryDetailScreen: View {
 
   private func notesSection(_ notes: String) -> some View {
     VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
-      SectionTitle("Notes")
+      SectionTitle("Notes", .inCard)
       Text(notes)
         .font(IntradaFont.body)
         .foregroundStyle(IntradaColor.inkSecondary)
@@ -274,7 +274,6 @@ struct LibraryDetailScreen: View {
       }
       .padding(IntradaSpacing.card)
     }
-    .scrollEdgeShadow()
   }
 
   private var variationsSection: some View {

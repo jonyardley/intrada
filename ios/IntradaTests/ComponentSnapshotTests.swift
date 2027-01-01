@@ -199,7 +199,7 @@ final class ComponentSnapshotTests: SnapshotTestCase {
       PaperBackground()
       VStack(spacing: 24) {
         Color.clear.frame(height: 64).cardSurface()
-        Color.clear.frame(height: 64).cardSurface().cardShadow()
+        Color.clear.frame(height: 64).cardSurface(keepsEdge: true)
       }
       .padding(24)
     }

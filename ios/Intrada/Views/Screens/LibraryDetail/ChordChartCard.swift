@@ -9,7 +9,7 @@ struct ChordChartCard: View {
   var body: some View {
     VStack(spacing: 0) {
       SectionHeader(
-        title: "Chord chart",
+        title: "Chord chart", place: .inCard,
         action: .init(
           title: item.chordChart == nil ? "Add" : "Edit",
           accessibilityLabel: item.chordChart == nil ? "Add a chord chart" : "Edit chord chart",

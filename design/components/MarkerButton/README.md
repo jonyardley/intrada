@@ -26,7 +26,7 @@ The one call to action on a screen, filled with the musician's chosen highlighte
 
 ## When not to use
 
-- A second or quieter action: use a plain ink text button.
+- A second or quieter action: use plain ink words (`plainAction()`).
 - Choosing an option: use `SegmentedPills` or `TickRow`. A selected choice is never highlighter.
 - Anything destructive: use `DeleteButton` and a confirm.
 
@@ -34,14 +34,16 @@ The one call to action on a screen, filled with the musician's chosen highlighte
 
 One: full width, with a text label only. `MarkerButton` takes no glyph.
 
-iPhone's `BrandBarButton` is the version with a glyph: a leading play, timer or plus, or a trailing arrow to move on. It also draws a drop shadow and has no press spring.
+iPhone's `BrandBarButton` is the version with a glyph: a leading play, timer or plus, or a trailing arrow to move on. It has no press spring.
 
-One button, named `MarkerButton`. `BrandBarButton` folds into it in #2684. Whether it has a lift and a bounce is settled in the refinement pass, #2638.
+**Lifted** (`BrandBarButton(lifted: true)`): use only for the Start button on Practice and Build session, inside `StartBar`. Two soft shadows, `IntradaShadow.startEdge` and `startDrop`, raise it off the bar (#2638). Every other button is flat.
+
+One button, named `MarkerButton`. `BrandBarButton` folds into it in #2684.
 
 ## Behaviour
 
 - Tapping it sends one event to the core. Any success haptic fires only after the core confirms.
-- Pressed, it changes no colour. `MarkerButton` also shrinks slightly and springs back (`PressRebound`); whether it keeps that is #2638.
+- Pressed, it changes no colour. `MarkerButton` also shrinks slightly and springs back (`PressRebound`).
 
 ## Content
 

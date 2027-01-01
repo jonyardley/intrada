@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UIKit
 
 @testable import Intrada
 
@@ -120,10 +121,13 @@ struct LaunchSplashTests {
     #expect(SplashFrame.hapticCues.count == 6)
   }
 
-  /// The generated plist overwrites this key if `UILaunchScreen_Generation` comes back.
-  @Test func theLaunchScreenIsPaper() {
-    let screen = Bundle.main.object(forInfoDictionaryKey: "UILaunchScreen") as? [String: Any]
-    #expect(screen?["UIColorName"] as? String == "LaunchPaper")
+  /// A `UILaunchScreen` key from the generated plist would win over the storyboard.
+  @Test func theLaunchScreenIsThePaperFade() {
+    let info = Bundle.main
+    #expect(info.object(forInfoDictionaryKey: "UILaunchScreen") == nil)
+    #expect(
+      info.object(forInfoDictionaryKey: "UILaunchStoryboardName") as? String == "LaunchScreen")
+    #expect(UIImage(named: "LaunchPaper") != nil)
   }
 }
 

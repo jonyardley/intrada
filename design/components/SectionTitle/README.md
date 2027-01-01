@@ -21,7 +21,8 @@ Names a section, in sentence case, above what it names.
 
 ## When to use
 
-- A section with only a name: Recent sessions, What you played, Practice defaults.
+- A section with only a name: What you played, Practice defaults.
+- A card's own title, inside the card: Recent sessions, Notes.
 - A name and one fact in a single line, joined by a middle dot: "Item complete · " and the time played, "Last practised · " and the day.
 - A title on the dark Practice card, with the light tint.
 
@@ -33,7 +34,8 @@ Names a section, in sentence case, above what it names.
 
 ## Variants
 
-- **On paper** (the default): use for every section on a screen or sheet.
+- **Above a card** (the default): use for every section on a screen or sheet.
+- **In a card** (`.inCard`): use for a card's own title, such as Notes or Photo on an item's page. Ask for it by name: a field's label, a chart's section letter or a heading partway down a card stays grey. T35 lists which is which.
 - **On a dark card** (`tint: IntradaColor.onAccent.opacity(IntradaOpacity.secondary)`): use only on the Practice card, where T35 in [the design principles](../../../docs/design-principles.md) keeps the label light on dark.
 
 ## Behaviour
@@ -42,7 +44,7 @@ No motion and no haptic.
 
 ## Content
 
-- One line of text: `IntradaFont.label` in `inkSecondary`. It draws `FieldLabel`, so a section title and a field label look the same (T35).
+- One line of text: `IntradaFont.label` in `inkSecondary`. It draws `FieldLabel`, so a section title and a field label look the same (T35). In a card it is `IntradaFont.cardTitle`, 17 semibold, in `ink`.
 - A name, or name · fact: the name in sentence case, then one middle dot with single spaces and the fact, no full stop.
 - Most names are one to three words; "How long have you got?" is the longest that ships. The shell writes the titles.
 - No states.
@@ -60,7 +62,8 @@ No motion and no haptic.
 ## Usage
 
 ```swift
-SectionTitle("Recent sessions")
+SectionTitle("What you played")
+SectionTitle("Recent sessions", .inCard)
 SectionTitle("Then", tint: IntradaColor.onAccent.opacity(IntradaOpacity.secondary))
 ```
 

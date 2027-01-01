@@ -40,12 +40,12 @@ struct StartHereCard: View {
         .foregroundStyle(IntradaColor.inkSecondary)
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .firstTextBaseline) {
-          SectionTitle("Start here")
+          SectionTitle("Start here", .inCard)
           Spacer()
           count
         }
         VStack(alignment: .leading, spacing: IntradaSpacing.xSmall) {
-          SectionTitle("Start here")
+          SectionTitle("Start here", .inCard)
           count
         }
       }

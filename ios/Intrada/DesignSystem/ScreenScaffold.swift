@@ -127,6 +127,7 @@ struct ScreenScaffold<Content: View, Leading: View, Trailing: View>: View {
       // Forced visible so an item-less bar keeps the iPad split's columns matched
       // (#1868, #1682); a tab's first screen drops its empty band instead (#1912).
       .toolbar(hidesBar ? .hidden : .visible, for: .navigationBar)
+      .toolbarBackground(.hidden, for: .navigationBar)
   }
 
   // Unproven before iOS 26.5: an opened screen or sheet may inherit the flag (#1912).

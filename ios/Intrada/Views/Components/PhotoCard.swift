@@ -55,7 +55,7 @@ struct PhotoCard: View {
 
   private var header: some View {
     HStack {
-      SectionTitle("Photo")
+      SectionTitle("Photo", .inCard)
       Spacer()
       Menu {
         if PhotoCaptureSources.canScan {
@@ -79,9 +79,7 @@ struct PhotoCard: View {
           }
         }
       } label: {
-        Text(photoId == nil ? "Add" : "Change")
-          .font(IntradaFont.bodyMedium)
-          .foregroundStyle(IntradaColor.accent)
+        Text(photoId == nil ? "Add" : "Change").plainAction()
       }
       .accessibilityLabel(photoId == nil ? "Add a photo" : "Change the photo")
     }

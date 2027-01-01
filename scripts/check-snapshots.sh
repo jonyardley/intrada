@@ -20,7 +20,7 @@ ROOT="${SNAPSHOT_IOS_ROOT:-ios/IntradaTests}"
 SNAP_DIR="$ROOT/__Snapshots__"
 MAX_BYTES="${SNAPSHOT_MAX_BYTES:-200000}"
 # References that stay large as lossless PNG even after `oxipng -o max -Z`:
-# smooth gradients (Practice one-tap hero, Focus player radial), dense-control
+# smooth gradients (Practice's paper fade behind a full page, Focus player radial), dense-control
 # screens (Session summary's per-item score-pill rows over the gold gradient
 # toast), and the token sheet (a tall page of antialiased text). They get a
 # higher bound. Keep this list TIGHT: add only a reference proven irreducible,
@@ -33,6 +33,7 @@ is_large() {
   case "$1" in
     testPracticeScreen | testPracticeScreenPopulated | \
       testPracticeScreenQuietDay | testPracticeScreenGreeting | \
+      testPracticeScreenStartHere | testPracticeScreenDayStillToCome | \
       testFocusPlayerWithReps | testFocusPlayerWithTarget | testFocusPlayerLongSession | \
       testFocusPlayerWithVariations | testFocusPlayerKeyChip | testFocusPlayerOneKeyReadsAsText | \
       testFocusPlayerKeyAndVariationChips | testFocusPlayerHidesVariations | \

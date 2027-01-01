@@ -4,7 +4,11 @@ import SwiftUI
 /// Every colour, gradient, and type style the native shell draws traces back to
 /// a token here — views never hard-code a hex value or raw `.system` font.
 enum IntradaColor {
+  /// The flat paper of a sheet, and light text on a dark ground.
   static let paperTop = Color(hex: 0xF7F4EF)
+  /// The two ends of the fade every page sits on (#2638).
+  static let paperFadeTop = Color(hex: 0xFAF8F4)
+  static let paperFadeBottom = Color(hex: 0xF2EDE4)
 
   static let cardFill = Color(hex: 0xFFFFFF)
   static let surfaceSunken = Color(hex: 0xF3EFE8)
@@ -15,7 +19,7 @@ enum IntradaColor {
   static let ink = Color(hex: 0x2A2725)
   static let inkSecondary = Color(hex: 0x6E6A66)
   /// A dimmed glyph or a data mark with no text of its own to fall back on
-  /// (#1458, #3198): 3.49:1 on paper, clearing the 3:1 floor for non-text
+  /// (#1458, #3198): 3.28:1 on the darkest paper, clearing the 3:1 floor for non-text
   /// graphical objects (WCAG 1.4.11). Never for text.
   static let inkFaintIcon = Color(hex: 0x8F8070)
   /// The app icon's line art, warmer than `ink` so it holds on any highlighter.
@@ -49,7 +53,8 @@ enum IntradaColor {
   static let dangerBanner = danger.opacity(0.12)
   static let dangerEdge = danger.opacity(0.25)
   static let shadow = ink.opacity(0.05)
-  static let buttonShadow = ink.opacity(0.06)
+  /// The warm shade under the lifted Start button.
+  static let liftShadow = Color(hex: 0x4A341E)
   /// The dimmed ground behind a floating sheet.
   static let sheetScrim = Color.black.opacity(0.2)
 
@@ -64,9 +69,6 @@ enum IntradaColor {
   /// Dashed outline on full-width "+ Add …" rows.
   static let addDashOutline = Color(hex: 0xC9BFB0)
   static let inkFainter = Color(hex: 0xC2B8AA)
-  // Focus-player warm radial backdrop.
-  static let playerBgTop = Color(hex: 0xFBFAF7)
-  static let playerBgBottom = Color(hex: 0xEFEAE1)
   static let heroGradientTop = ink
   /// Each marker's hue at about 22% lightness (#1877), so light text and the marker
   /// button still clear contrast. Butter keeps the original brown.
@@ -90,21 +92,16 @@ enum IntradaColor {
 }
 
 extension LinearGradient {
+  static let paper = LinearGradient(
+    colors: [IntradaColor.paperFadeTop, IntradaColor.paperFadeBottom],
+    startPoint: .top, endPoint: .bottom)
+
   /// The Practice one-tap hero card (CSS `165deg` ≈ top-trailing → bottom-leading).
   static func practiceHero(_ colour: HighlighterColour) -> LinearGradient {
     LinearGradient(
       colors: [IntradaColor.heroGradientTop, IntradaColor.heroGradientBottom(colour)],
       startPoint: .topTrailing, endPoint: .bottomLeading)
   }
-}
-
-extension RadialGradient {
-  /// The Focus-player warm cream wash — CSS `radial-gradient(120% 80% at 50% 22%)`.
-  static let playerPaper = RadialGradient(
-    colors: [
-      IntradaColor.playerBgTop, IntradaColor.paperTop, IntradaColor.playerBgBottom,
-    ],
-    center: UnitPoint(x: 0.5, y: 0.22), startRadius: 0, endRadius: 440)
 }
 
 /// Semantic type styles: Hanken Grotesk for words and figures (bundled via
@@ -265,8 +262,11 @@ struct IntradaShadow {
   let y: CGFloat
 
   static let none = IntradaShadow(color: .clear, radius: 0, y: 0)
-  static let card = IntradaShadow(color: IntradaColor.shadow, radius: 1, y: 1)
-  static let button = IntradaShadow(color: IntradaColor.buttonShadow, radius: 1, y: 1)
+  /// The Start button's lift, two layers drawn together: a close edge and a soft drop.
+  static let startEdge = IntradaShadow(
+    color: IntradaColor.liftShadow.opacity(0.10), radius: 1, y: 1)
+  static let startDrop = IntradaShadow(
+    color: IntradaColor.liftShadow.opacity(0.14), radius: 7, y: 5)
   static let lifted = IntradaShadow(color: IntradaColor.shadow, radius: 6, y: 3)
   static let transport = IntradaShadow(color: IntradaColor.ink.opacity(0.18), radius: 14, y: 6)
   static let heroButton = IntradaShadow(color: .black.opacity(0.25), radius: 16, y: 8)

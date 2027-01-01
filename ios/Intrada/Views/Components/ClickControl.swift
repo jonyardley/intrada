@@ -255,6 +255,6 @@ struct ClickControl: View {
       }
     }
     .padding()
-    .background(RadialGradient.playerPaper)
+    .background(PaperBackground())
   }
 #endif

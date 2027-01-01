@@ -17,7 +17,7 @@ struct FormSectionRow: View {
   var body: some View {
     Button(action: action) {
       HStack(alignment: .firstTextBaseline, spacing: IntradaSpacing.cardCompact) {
-        SectionTitle(title)
+        SectionTitle(title, .inCard)
           .fixedSize(horizontal: false, vertical: true)
           .frame(maxWidth: .infinity, alignment: .leading)
         trailing
@@ -35,9 +35,7 @@ struct FormSectionRow: View {
   @ViewBuilder private var trailing: some View {
     switch accessory {
     case .edit:
-      Text("Edit")
-        .font(IntradaFont.bodyMedium)
-        .foregroundStyle(IntradaColor.accent)
+      Text("Edit").plainAction()
     case .opensSheet, .collapsed, .expanded:
       Image(systemName: chevron)
         .font(IntradaFont.bodyMedium)

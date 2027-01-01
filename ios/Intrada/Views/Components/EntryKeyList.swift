@@ -23,7 +23,7 @@ struct EntryKeyList: View {
 
   var body: some View {
     ZStack {
-      PaperBackground()
+      IntradaColor.paperTop.ignoresSafeArea()
       ScrollView {
         VStack(alignment: .leading, spacing: IntradaSpacing.cardCompact) {
           VStack(spacing: 0) {

@@ -8,7 +8,6 @@ import SwiftUI
 struct BrowseControlsBar: View {
   @HotReload private var hotReload
   @Environment(Store.self) private var store
-  private let elevated: Bool
   // Opt-in leading "priorities only" star.
   private let showsStarFilter: Bool
   // The related-exercise sheet is exercise-only, so a type menu there could
@@ -20,10 +19,9 @@ struct BrowseControlsBar: View {
   @FocusState private var searchFocused: Bool
 
   init(
-    elevated: Bool = false, previewSearch: String? = nil, showsStarFilter: Bool = false,
+    previewSearch: String? = nil, showsStarFilter: Bool = false,
     showsTypeFilter: Bool = true
   ) {
-    self.elevated = elevated
     self.showsStarFilter = showsStarFilter
     self.showsTypeFilter = showsTypeFilter
     _searchText = State(initialValue: previewSearch ?? "")
@@ -41,17 +39,18 @@ struct BrowseControlsBar: View {
 
   var body: some View {
     VStack(spacing: 0) {
-      // Shadow + zIndex stay on the header alone so the revealed search bar
-      // slides out from *under* it rather than sharing its elevation.
-      elevatedHeader
-        .zIndex(1)
-      if searchRevealed {
-        LibrarySearchBar(text: $searchText, focused: $searchFocused, onCancel: cancelSearch)
-          .padding(.horizontal, IntradaSpacing.card)
-          .padding(.bottom, IntradaSpacing.cardCompact)
-          .background(IntradaColor.paperTop)
-          .transition(.move(edge: .top).combined(with: .opacity))
+      header
+      // Clipped so the field slides out from behind the header's edge, never
+      // over it: neither can paint an opaque ground on the paper fade (#2638).
+      VStack(spacing: 0) {
+        if searchRevealed {
+          LibrarySearchBar(text: $searchText, focused: $searchFocused, onCancel: cancelSearch)
+            .padding(.horizontal, IntradaSpacing.card)
+            .padding(.bottom, IntradaSpacing.cardCompact)
+            .transition(.move(edge: .top).combined(with: .opacity))
+        }
       }
+      .clipped()
     }
     .sensoryFeedback(.selection, trigger: searchRevealed)
     .sheet(isPresented: $filtering) {
@@ -61,14 +60,6 @@ struct BrowseControlsBar: View {
     }
     .onChange(of: searchText) { _, newValue in
       search(newValue)
-    }
-  }
-
-  @ViewBuilder private var elevatedHeader: some View {
-    if elevated {
-      header.cardShadow()
-    } else {
-      header
     }
   }
 
@@ -98,9 +89,6 @@ struct BrowseControlsBar: View {
     .padding(.horizontal, IntradaSpacing.card)
     .padding(.top, IntradaSpacing.controlGap)
     .padding(.bottom, IntradaSpacing.cardCompact)
-    // Opaque + on top so the bar emerges from behind the pills rather than
-    // ghosting over them (see Design System Rules → animated reveals).
-    .background(IntradaColor.paperTop)
   }
 
   @ViewBuilder private var starButton: some View {

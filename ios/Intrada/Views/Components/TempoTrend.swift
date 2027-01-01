@@ -123,7 +123,7 @@ struct TempoTrend: View {
 
   private var header: some View {
     HStack(alignment: .firstTextBaseline) {
-      SectionTitle("Measured tempo")
+      SectionTitle("Measured tempo", .inCard)
       Spacer(minLength: IntradaSpacing.controlGap)
       chip
     }

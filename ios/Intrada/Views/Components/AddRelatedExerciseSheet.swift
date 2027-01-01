@@ -30,7 +30,7 @@ struct AddRelatedExerciseSheet: View {
   var body: some View {
     BottomSheet(title: "Add a related exercise", detents: [.large]) {
       VStack(spacing: 0) {
-        BrowseControlsBar(elevated: true, showsTypeFilter: false)
+        BrowseControlsBar(showsTypeFilter: false)
         list
       }
     }

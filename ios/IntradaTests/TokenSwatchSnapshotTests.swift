@@ -11,7 +11,8 @@ final class TokenSwatchSnapshotTests: SnapshotTestCase {
 
 private struct TokenSwatches: View {
   private static let colours: [(String, Color)] = [
-    ("paperTop", IntradaColor.paperTop), ("cardFill", IntradaColor.cardFill),
+    ("paperTop", IntradaColor.paperTop), ("paperFadeTop", IntradaColor.paperFadeTop),
+    ("paperFadeBottom", IntradaColor.paperFadeBottom), ("cardFill", IntradaColor.cardFill),
     ("surfaceSunken", IntradaColor.surfaceSunken), ("hairline", IntradaColor.hairline),
     ("divider", IntradaColor.divider), ("ink", IntradaColor.ink),
     ("inkSecondary", IntradaColor.inkSecondary), ("inkFaintIcon", IntradaColor.inkFaintIcon),
@@ -20,11 +21,10 @@ private struct TokenSwatches: View {
     ("onMarker", IntradaColor.onMarker), ("danger", IntradaColor.danger),
     ("dangerWash", IntradaColor.dangerWash), ("dangerBanner", IntradaColor.dangerBanner),
     ("dangerEdge", IntradaColor.dangerEdge), ("shadow", IntradaColor.shadow),
-    ("buttonShadow", IntradaColor.buttonShadow), ("sheetScrim", IntradaColor.sheetScrim),
+    ("liftShadow", IntradaColor.liftShadow), ("sheetScrim", IntradaColor.sheetScrim),
     ("success", IntradaColor.success),
     ("masteryFill", IntradaColor.masteryFill), ("track", IntradaColor.track),
     ("addDashOutline", IntradaColor.addDashOutline), ("inkFainter", IntradaColor.inkFainter),
-    ("playerBgTop", IntradaColor.playerBgTop), ("playerBgBottom", IntradaColor.playerBgBottom),
     ("heroGradientTop", IntradaColor.heroGradientTop),
     ("celebrationBg", IntradaColor.celebrationBg),
     ("celebrationInk", IntradaColor.celebrationInk),
@@ -58,7 +58,7 @@ private struct TokenSwatches: View {
 
   var body: some View {
     ZStack {
-      PaperBackground()
+      IntradaColor.paperTop
       VStack(alignment: .leading, spacing: IntradaSpacing.section) {
         group("Colour") { grid(Self.colours.map { ($0.0, $0.1) }) }
         group("Highlighters") {

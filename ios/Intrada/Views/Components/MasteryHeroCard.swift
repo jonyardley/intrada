@@ -20,7 +20,7 @@ struct MasteryHeroCard: View {
 
   private var summary: some View {
     VStack(alignment: .leading, spacing: IntradaSpacing.small) {
-      SectionTitle("Overall mastery")
+      SectionTitle("Overall mastery", .inCard)
       if let change {
         HStack(spacing: IntradaSpacing.segmentGap) {
           Image(systemName: "chart.line.uptrend.xyaxis")

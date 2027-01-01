@@ -43,7 +43,7 @@ extension View {
     padding(.vertical, IntradaSpacing.cardCompact)
       .padding(.horizontal, IntradaSpacing.card)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .cardSurface()
+      .cardSurface(keepsEdge: true)
   }
 }
 

@@ -32,7 +32,6 @@ struct PracticeSessionDetailScreen: View {
         .padding(.top, IntradaSpacing.card)
         .padding(.bottom, IntradaSpacing.section)
       }
-      .scrollEdgeShadow()
     }
   }
 
@@ -61,7 +60,7 @@ struct PracticeSessionDetailScreen: View {
 
   private var sessionScoreText: some View {
     VStack(alignment: .leading, spacing: IntradaSpacing.xSmall) {
-      SectionTitle("How it went")
+      SectionTitle("How it went", .inCard)
       Text("Your confidence for the session")
         .font(IntradaFont.secondary)
         .foregroundStyle(IntradaColor.inkSecondary)
@@ -92,7 +91,7 @@ struct PracticeSessionDetailScreen: View {
           entryRow(entry)
             .openListRowPadding(at: index, of: session.entries.count)
           if index < session.entries.count - 1 {
-            HairlineDivider()
+            HairlineDivider(colour: IntradaColor.divider)
           }
         }
       }

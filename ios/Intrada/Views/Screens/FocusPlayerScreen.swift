@@ -41,7 +41,7 @@ struct FocusPlayerScreen: View {
 
   var body: some View {
     ZStack {
-      RadialGradient.playerPaper.ignoresSafeArea()
+      PaperBackground()
       if let active {
         GeometryReader { screen in
           content(
@@ -286,7 +286,6 @@ struct FocusPlayerScreen: View {
       .overlay {
         Capsule(style: .circular).strokeBorder(IntradaColor.hairline, lineWidth: 1)
       }
-      .cardShadow()
     }
     .buttonStyle(PressRebound())
   }

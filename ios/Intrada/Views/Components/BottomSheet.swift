@@ -47,7 +47,7 @@ struct BottomSheet<Content: View, LeadingAction: View>: View {
   var body: some View {
     NavigationStack {
       ZStack {
-        PaperBackground()
+        IntradaColor.paperTop.ignoresSafeArea()
         if fitsContent {
           ScrollView {
             VStack(spacing: 0) { content }

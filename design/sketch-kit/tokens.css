@@ -5,6 +5,8 @@
 @font-face { font-family: "Hanken Grotesk"; src: url("fonts/HankenGrotesk-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
 :root {
   --paperTop: #f7f4ef;
+  --paperFadeTop: #faf8f4;
+  --paperFadeBottom: #f2ede4;
   --cardFill: #ffffff;
   --surfaceSunken: #f3efe8;
   --hairline: #ece6da;
@@ -30,15 +32,13 @@
   --dangerBanner: rgba(156, 74, 58, 0.12);
   --dangerEdge: rgba(156, 74, 58, 0.25);
   --shadow: rgba(42, 39, 37, 0.05);
-  --buttonShadow: rgba(42, 39, 37, 0.06);
+  --liftShadow: #4a341e;
   --sheetScrim: rgba(0, 0, 0, 0.2);
   --success: #4c6b3f;
   --masteryFill: var(--ink);
   --track: #ede8dc;
   --addDashOutline: #c9bfb0;
   --inkFainter: #c2b8aa;
-  --playerBgTop: #fbfaf7;
-  --playerBgBottom: #efeae1;
   --heroGradientTop: var(--ink);
   --heroGradientBottom-butter: #4f3b28;
   --heroGradientBottom-coral: #4c2c24;
@@ -62,8 +62,8 @@
   --spacing-sectionGap: 32px;
   --radius-card: 8px;
   --radius-bar: 3px;
-  --shadow-card: 0 1px 1px rgba(42, 39, 37, 0.05);
-  --shadow-button: 0 1px 1px rgba(42, 39, 37, 0.06);
+  --shadow-startEdge: 0 1px 1px rgba(74, 52, 30, 0.10);
+  --shadow-startDrop: 0 5px 7px rgba(74, 52, 30, 0.14);
   --shadow-lifted: 0 3px 6px rgba(42, 39, 37, 0.05);
   --shadow-transport: 0 6px 14px rgba(42, 39, 37, 0.18);
   --shadow-heroButton: 0 8px 16px rgba(0, 0, 0, 0.25);

@@ -48,7 +48,6 @@ struct AnalyticsScreen: View {
         .padding(.top, IntradaSpacing.card)
         .padding(.bottom, IntradaSpacing.card)
       }
-      .scrollEdgeShadow()
     } else {
       PlaceholderContent(
         systemImage: "chart.line.uptrend.xyaxis",

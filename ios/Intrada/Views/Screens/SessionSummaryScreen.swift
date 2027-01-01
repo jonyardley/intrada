@@ -83,7 +83,7 @@ struct SessionSummaryScreen: View {
           row(entry)
             .openListRowPadding(at: index, of: summary.entries.count)
           if index < summary.entries.count - 1 {
-            Rectangle().fill(IntradaColor.hairline).frame(height: 1)
+            HairlineDivider(colour: IntradaColor.divider)
           }
         }
       }
@@ -144,8 +144,7 @@ struct SessionSummaryScreen: View {
         noteField(entry)
       } else if written.isEmpty {
         Button("Add a note") { expand(entry) }
-          .font(IntradaFont.small)
-          .foregroundStyle(IntradaColor.accent)
+          .plainAction()
           .frame(minHeight: 44, alignment: .leading)
           .contentShape(Rectangle())
           .accessibilityLabel("Add a note for \(entry.itemTitle)")
@@ -181,7 +180,7 @@ struct SessionSummaryScreen: View {
     .font(IntradaFont.body)
     .foregroundStyle(IntradaColor.ink)
     .padding(IntradaSpacing.cardCompact)
-    .cardSurface(cornerRadius: IntradaRadius.card)
+    .cardSurface(keepsEdge: true)
     .focused($focusedEntryId, equals: entry.id)
     .accessibilityLabel("Note for \(entry.itemTitle)")
     .onChange(of: entryNotes[entry.id]) { _, value in
@@ -218,7 +217,7 @@ struct SessionSummaryScreen: View {
     VStack(alignment: .leading, spacing: 0) {
       ForEach(Array(entry.plays.enumerated()), id: \.element.id) { index, play in
         if let scoreRange {
-          if index > 0 { HairlineDivider() }
+          if index > 0 { HairlineDivider(colour: IntradaColor.divider) }
           StepperRow {
             if entry.plays.count > 1 {
               StepperRowLabel(
@@ -275,7 +274,7 @@ struct SessionSummaryScreen: View {
     .font(IntradaFont.body)
     .foregroundStyle(IntradaColor.ink)
     .padding(IntradaSpacing.cardCompact)
-    .cardSurface()
+    .cardSurface(keepsEdge: true)
     .onChange(of: note) { _, value in
       // Push real edits only, and only while still in Summary: avoids an
       // identical round-trip on the seeded value and a "not in summary" core
@@ -293,8 +292,7 @@ struct SessionSummaryScreen: View {
       }
       .accessibilityIdentifier("summary.save")
       Button("Discard") { confirmingDiscard = true }
-        .font(IntradaFont.bodyMedium)
-        .foregroundStyle(IntradaColor.inkSecondary)
+        .plainAction()
         .accessibilityIdentifier("summary.discard")
     }
   }

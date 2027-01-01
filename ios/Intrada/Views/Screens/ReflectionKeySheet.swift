@@ -161,6 +161,6 @@ struct NoteBox<Content: View>: View {
     content
       .padding(IntradaSpacing.cardCompact)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .cardSurface(cornerRadius: IntradaRadius.card)
+      .cardSurface(keepsEdge: true)
   }
 }

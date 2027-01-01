@@ -51,7 +51,9 @@ The look is intrada's: the highlighter swipe, the round add disc and the rule.
 
 ## Content
 
-- The ground is `paperTop`, edge to edge. The header sits `IntradaSpacing.card` (16) in from each side and `controlGap` (8) below the top safe area.
+- The ground is the paper fade (`PaperBackground`), edge to edge and pinned to the screen. The navigation bar has no fill, so the fade runs behind it.
+- A Start bar at the foot is `StartBar`: the same fade lined up with the screen (`PinnedPaper`) with a `divider` line on top, down to the bottom of the screen behind the tab bar. Practice turns off the system's soft scroll edge above it; every other screen keeps it, so text does not run sharply under the tab bar.
+- The header sits `IntradaSpacing.card` (16) in from each side and `controlGap` (8) below the top safe area.
 - The title is `IntradaFont.pageTitle` in `ink`. On iPhone the highlighter swipes behind it when it fits on one line (`markerSwipe`).
 - The subtitle is `IntradaFont.secondary` in `inkSecondary`, `IntradaSpacing.xxSmall` (2) under the title.
 - The rule is a 1 point line in `divider`, `IntradaSpacing.cardCompact` (12) under the header, full width. The content fills the rest and owns its own scrolling.

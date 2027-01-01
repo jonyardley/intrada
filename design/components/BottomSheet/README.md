@@ -48,7 +48,7 @@ A short task that rises over the current screen, with its title, a way out and o
 
 ## Content
 
-- The sheet's background is the paper (`PaperBackground`), so cards inside it lift off it as they do on a screen.
+- The sheet's background is flat `paperTop`, never the page's fade, and its top bar is the same opaque paper, because the content scrolls under it. Cards inside it are flat.
 - The top bar holds the title inline in the centre, the leading action on the left and the confirming action on the right. The confirming action carries the identifier `sheet.done` unless the caller names its own.
 - The title names the task in sentence case, two or three words: "Keys", "Filter by tag", "Add to session".
 - A disabled confirming action greys out and does nothing.
