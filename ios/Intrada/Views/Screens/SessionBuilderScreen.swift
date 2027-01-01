@@ -241,8 +241,7 @@ struct SessionBuilderScreen: View {
     HStack {
       Spacer()
       Button("Ungroup all") { store.send(.session(.ungroupAllBlocks)) }
-        .font(IntradaFont.secondary)
-        .foregroundStyle(IntradaColor.accent)
+        .plainAction()
         .frame(minHeight: 44)
         .contentShape(Rectangle())
     }
@@ -438,7 +437,7 @@ struct SessionBuilderScreen: View {
         if collapsed { collapsedGroups.remove(groupId) } else { collapsedGroups.insert(groupId) }
       }
     }
-    .cardSegment(position, fill: collapsed ? nil : IntradaColor.surfaceSunken)
+    .cardSegment(position)
   }
 
   private func groupWords(_ block: SetlistBlockView, collapsed: Bool) -> String? {
@@ -546,7 +545,7 @@ struct SessionBuilderScreen: View {
   // `buildingSetlist` goes nil (this screen auto-pops) and `activeSession` goes
   // non-nil (RootView presents the player). State-driven — no local nav flag.
   private var startBar: some View {
-    VStack(alignment: .leading, spacing: IntradaSpacing.controlGap) {
+    StartBar {
       if let fit = setlist?.fit {
         MinutesUsedMeter(
           summary: fit.summary, stateLine: fit.stateLine, usedMins: Int(fit.usedMins),
@@ -554,7 +553,7 @@ struct SessionBuilderScreen: View {
           state: fit.state)
         if !fit.offers.isEmpty { fitOffers(fit) }
       }
-      BrandBarButton(action: startOrAsk) {
+      BrandBarButton(lifted: true, action: startOrAsk) {
         Image(systemName: "play.fill")
         Text(setlist?.startTitle ?? "Start session")
       }
@@ -562,11 +561,6 @@ struct SessionBuilderScreen: View {
       .accessibilityValue(startValue)
       .accessibilityIdentifier("builder.start")
     }
-    .padding(.horizontal, IntradaSpacing.card)
-    .padding(.top, IntradaSpacing.cardCompact)
-    .padding(.bottom, IntradaSpacing.section)
-    .background(IntradaColor.paperTop)
-    .overlay(alignment: .top) { Rectangle().fill(IntradaColor.hairline).frame(height: 1) }
   }
 
   /// The clock counts the length, so VoiceOver hears it first (#3112).
@@ -725,17 +719,17 @@ extension FitOffer {
 // ── Card segments ──────────────────────────────────────────────────────
 
 /// Card chrome for a flattened row: fill + per-position corner rounding, and
-/// an outer hairline stroke drawn only on the card's outside edges so stacked
-/// segments read as one card.
+/// under Increase Contrast, an outline on the card's outside edges only, so
+/// stacked segments read as one card.
 private struct CardSegmentModifier: ViewModifier {
   let position: SessionBuilderScreen.SegmentPosition
-  var fill: Color?
+  @Environment(\.colorSchemeContrast) private var contrast
 
   func body(content: Content) -> some View {
     content
-      .background(fill ?? IntradaColor.cardFill)
+      .background(IntradaColor.cardFill)
       .clipShape(shape)
-      .overlay(CardSegmentBorder(position: position).stroke(IntradaColor.hairline, lineWidth: 1))
+      .overlay(CardSegmentBorder(position: position).stroke(Color.cardEdge(contrast), lineWidth: 1))
   }
 
   private var shape: UnevenRoundedRectangle {
@@ -794,10 +788,8 @@ private struct CardSegmentBorder: Shape {
 }
 
 extension View {
-  fileprivate func cardSegment(
-    _ position: SessionBuilderScreen.SegmentPosition, fill: Color? = nil
-  ) -> some View {
-    modifier(CardSegmentModifier(position: position, fill: fill))
+  fileprivate func cardSegment(_ position: SessionBuilderScreen.SegmentPosition) -> some View {
+    modifier(CardSegmentModifier(position: position))
   }
 }
 

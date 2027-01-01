@@ -305,6 +305,11 @@ retired.
 - The player stays light for now; a dark focus screen is #1679, and choosing
   your own marker is #1677.
 
+**Amended 2027-01-01 (#2638), decided by the owner:** every page sits on one paper
+fade pinned to the screen, the player included, and cards are flat white with no
+outline or lift. Increase Contrast brings a clear outline back. Only the Start
+button is lifted, on a solid bar of the same paper. Sheets stay flat paper.
+
 ### T25: The Practice greeting leads the subtitle
 
 **DECIDED 2026-09-11 (#1690).** The subtitle under the Practice title reads
@@ -339,6 +344,10 @@ are system toolbar items with system type and tint, which gives them the glass
 pill. The round "+" that adds to a page and the Practice profile badge stay
 beside the large title as our own drawing. The bar is an opaque `paperTop`
 fill with no seam.
+
+**Amended 2027-01-01 (#2638):** on a page the bar has no fill, so the paper fade
+runs behind it with no band. On a sheet it stays opaque `paperTop`, because the
+sheet's content scrolls under it.
 
 ### T29: Section, field and tag each have one look; the type badge is a chip
 
@@ -440,6 +449,17 @@ session.
   screen keeps label left, value right.
 - **Figures are Hanken too**, with even-width digits where a number changes or
   lines up (2026-12-30, #3125; replaces DM Mono for figures).
+
+**Amended 2027-01-01 (#2638), decided by the owner:** a card's own title, inside the
+card, is 17 point semibold in ink, so a card with no outline still has a clear
+start. It is asked for by name (`SectionTitle(_, .inCard)`), never given to
+everything in a card.
+
+- **Bold:** Notes, Photo, Chord chart, Related exercises, Measured tempo, Recent
+  sessions, Overall mastery, Start here, How it went, Format and Send feedback.
+- **Grey:** every title above a card, every field's label, a chart's section
+  letters, "From the chord chart", "Session in progress", and "New" and the list's
+  heading in the exercise picker.
 
 ### T36: Android behaves like Android, and looks like intrada
 

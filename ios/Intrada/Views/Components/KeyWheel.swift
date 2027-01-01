@@ -57,7 +57,6 @@ struct KeyWheel<Hub: View>: View {
       Circle()
         .fill(IntradaColor.cardFill)
         .overlay(Circle().stroke(IntradaColor.hairline, lineWidth: 1))
-        .cardShadow()
       hub
     }
     .frame(width: 120, height: 120)

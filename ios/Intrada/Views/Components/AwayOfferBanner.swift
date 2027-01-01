@@ -22,7 +22,6 @@ struct AwayOfferBanner: View {
     }
     .padding(.vertical, IntradaSpacing.controlGap)
     .cardSurface()
-    .cardShadow()
     .fixedSize(horizontal: false, vertical: true)
   }
 

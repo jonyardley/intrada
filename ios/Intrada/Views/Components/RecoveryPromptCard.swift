@@ -38,9 +38,7 @@ struct RecoveryPromptCard: View {
         Button {
           confirmingDiscard = true
         } label: {
-          Text("Discard")
-            .font(IntradaFont.bodyMedium)
-            .foregroundStyle(IntradaColor.inkSecondary)
+          Text("Discard").plainAction()
             .padding(.horizontal, IntradaSpacing.cardCompact)
             .tapTarget()
         }

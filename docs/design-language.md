@@ -1,10 +1,11 @@
-Owner: Jon. Last checked against the code on 16 Dec 2026.
+Owner: Jon. Last checked against the code on 1 Jan 2027.
 
 Intrada is a practice notebook for musicians, with an iPhone app. This is the written look of the app, beside the component catalogue in `design/components/` (T37 in [the design principles](design-principles.md)). A design option and its review read it; `Theme.swift` and the catalogue pages stay the source.
 
 ## Paper, ink and one highlighter
 
-- Set every screen on `paperTop`, an off-white paper.
+- Set every page on the paper fade, `paperFadeTop` at the top of the screen to `paperFadeBottom` at the foot (PaperBackground). It is pinned to the screen: content scrolls over it, and no bar paints a band across it. A sheet is flat `paperTop`.
+- Measure contrast against `paperFadeBottom`, the darkest paper: `inkSecondary` text is 4.60:1 there and `inkFaintIcon` marks 3.28:1.
 - Set text and anything you can press in `ink`. Interactive colour on paper is ink; there is no brand hue (`accent` is `ink`).
 - Set secondary lines and every label in `inkSecondary`.
 - The only bright colour is the musician's highlighter: one of eight pastels they choose (`marker-butter` to `marker-powder`), `marker` (butter) by default. Use it only as a fill with `ink` on it (12.3:1 on butter): the one primary button on a screen (MarkerButton), the swipe under page titles, the chip that says "Piece" on an item's page (TypeBadge), the key being played (PlayerKeyControl) until its time is up and then the card that moves on (MoveOnCard), the celebration glyph and the sounding beats in the metronome settings. Never set text or an outline in it; butter on paper is about 1.1:1.
@@ -14,14 +15,17 @@ Intrada is a practice notebook for musicians, with an iPhone app. This is the wr
 
 ## Cards
 
-- Group content on white cards (`cardFill`) with a one point `hairline` edge, an 8 point corner (`radius-card`) and a faint lift (`shadow-card`). See Card.
+- Group content on flat white cards (`cardFill`) with an 8 point corner (`radius-card`), no outline and no shadow. Under Increase Contrast every card gains an `inkFaintIcon` outline. See Card.
+- Keep the thin outline on what is set or typed into: FieldCard, text boxes, tags, the metronome pill and stepper rings.
 - Give each entry in a screen's top-level list a card of its own, `spacing-cardCompact` (12) apart, as the Library's items and the Practice home's sessions do.
-- Draw a list inside a detail card, such as a piece's linked exercises, sections or variations, or the items in a session being built, as rows in that card with a `divider` line (HairlineDivider) between them. A form's fields sit the same way.
+- Draw a list inside a detail card, such as a piece's linked exercises, sections or variations, or the items in a session being built, as rows in that card with a `hairline` line (HairlineDivider) between them. A form's fields sit the same way.
 - Inset content `spacing-card` (16) from the card's edge, or `spacing-cardCompact` (12) in a dense list. Space labelled sections `spacing-sectionGap` (32) apart, on a screen or in Today's keys, a label `spacing-controlGap` (8) above what it names, and controls `spacing-controlGap` (8) apart. The cards on an item's page sit `spacing-card` (16) apart; each has its name inside, except "Used in", whose label sits above its card.
 - The small steps are named for their size: `spacing-xxSmall` (2) for a 2 point nudge, `spacing-xSmall` (4) for a label over its value, and `spacing-small` (6) for tags in a row.
 
 ## Controls
 
+- The Start button on Practice and Build session sits on a solid bar: the page's own fade lined up with the screen, one `divider` line on top, no blur. It carries on behind the tab bar. That button alone is lifted, by `shadow-startEdge` and `shadow-startDrop`.
+- A secondary action in words, such as "Change", "Add" or "Add a note", is plain `ink` at `label`, 15 medium (`plainAction()`), with a 44 point tap area.
 - Draw a stepper and a single button other than the one primary MarkerButton in ink, on the card or row it changes, so it recedes behind that content.
 - A stepper's minus and plus are ink glyphs inside thin circles, stroked one point in `divider`: about 32 points drawn, with a 44 point tap area. The value sits between them in Hanken Grotesk.
 - Never put a white box, a filled panel or a sunken strip round a stepper's minus and plus, or round a single button. The one filled round button in a row of controls is the browse header's star: an ink outline star in a thin `divider` capsule when off, and a white star on a capsule filled in ink when it shows only priorities. A stepper that sets something for the whole screen, such as the session length on Practice, sits on one line on the paper with its label on the left, and stacks under the label only when the text is too large to fit.
@@ -50,7 +54,7 @@ Hanken Grotesk for every word and every figure, with even-width digits where a n
 | 15 | `label`, `secondary`, `button`, `segment` | Labels, secondary lines and durations, buttons, pills |
 | 13 | `small`, `smallMedium`, `badge` | Tabs, badges and chips |
 
-Every label (a section's, a field's, a toggle's) is `label`: 15 medium in `inkSecondary`, sentence case, above what it names. Nothing is set in capitals.
+Every label (a section's, a field's, a toggle's) is `label`: 15 medium in `inkSecondary`, sentence case, above what it names. A card's own title, inside the card, is `cardTitle` in `ink`, such as "Notes" on an item's page (T35). Nothing is set in capitals.
 
 ## Motion
 
@@ -93,7 +97,7 @@ Plain British English in sentence case. A button starts with a verb, in two or t
 | Actions | MoveOnCard | A card under the player's pause button that moves on, naming where it goes |
 | Actions | TickRow | A choice in a list, ticked or not |
 | Text and labels | SectionHeader | A section's title with an optional action |
-| Text and labels | SectionTitle | The secondary-ink label above a section |
+| Text and labels | SectionTitle | The grey label above a section, or a card's own bold title |
 | Text and labels | FieldLabel | A field's label, in secondary ink |
 | Text and labels | TagChip | A tag on an item, removable when editing |
 | Text and labels | TypeBadge | Piece or exercise, on its own page |

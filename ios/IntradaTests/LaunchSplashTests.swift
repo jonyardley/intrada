@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UIKit
 
 @testable import Intrada
 
@@ -120,10 +121,28 @@ struct LaunchSplashTests {
     #expect(SplashFrame.hapticCues.count == 6)
   }
 
-  /// The generated plist overwrites this key if `UILaunchScreen_Generation` comes back.
-  @Test func theLaunchScreenIsPaper() {
-    let screen = Bundle.main.object(forInfoDictionaryKey: "UILaunchScreen") as? [String: Any]
-    #expect(screen?["UIColorName"] as? String == "LaunchPaper")
+  @Test func theLaunchScreenIsThePaperFade() throws {
+    let launch = try #require(
+      Bundle.main.object(forInfoDictionaryKey: "UILaunchScreen") as? [String: Any])
+    let name = try #require(launch["UIImageName"] as? String)
+    let image = try #require(UIImage(named: name)?.cgImage)
+    #expect(try row(0, of: image) == rgb(IntradaColor.paperFadeTop).map { Int($0 * 255 + 0.5) })
+    #expect(
+      try row(image.height - 1, of: image)
+        == rgb(IntradaColor.paperFadeBottom).map { Int($0 * 255 + 0.5) })
+  }
+
+  private func row(_ y: Int, of image: CGImage) throws -> [Int] {
+    let pixel = try #require(image.cropping(to: CGRect(x: 0, y: y, width: 1, height: 1)))
+    let sRGB = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+    var bytes = [UInt8](repeating: 0, count: 4)
+    let context = try #require(
+      CGContext(
+        data: &bytes, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+        space: sRGB,
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+    context.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+    return bytes.prefix(3).map(Int.init)
   }
 }
 

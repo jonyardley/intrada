@@ -52,7 +52,7 @@ struct RelatedExercisesCard: View {
 
   private var header: some View {
     SectionHeader(
-      title: "Related exercises",
+      title: "Related exercises", place: .inCard,
       caption: item.linkedExercises.isEmpty ? nil : "\(item.linkedExercises.count)",
       captionAccessibilityHidden: true,
       action: .init(
@@ -65,7 +65,9 @@ struct RelatedExercisesCard: View {
     )
     .padding(.horizontal, IntradaSpacing.card)
     .padding(.top, IntradaSpacing.card)
-    .padding(.bottom, item.linkedExercises.isEmpty ? 0 : IntradaSpacing.cardCompact)
+    .padding(
+      .bottom,
+      item.linkedExercises.isEmpty ? IntradaSpacing.card : IntradaSpacing.cardCompact)
   }
 
   @ViewBuilder private var rows: some View {
@@ -218,7 +220,7 @@ private struct LinkedExerciseTitle: View {
   var body: some View {
     VStack(alignment: .leading, spacing: IntradaSpacing.xxSmall) {
       Text(exercise.title)
-        .font(IntradaFont.cardTitle)
+        .font(IntradaFont.bodyMedium)
         .foregroundStyle(IntradaColor.ink)
       if let meta = exercise.metaLine {
         KeyText.text(meta, .secondary)

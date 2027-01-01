@@ -96,7 +96,7 @@ struct PracticeScreen: View {
         .padding(.top, IntradaSpacing.card)
         .padding(.bottom, IntradaSpacing.section)
       }
-      .scrollEdgeShadow()
+      .softBottomEdgeHidden(barPlan != nil)
       .safeAreaInset(edge: .bottom, spacing: 0) { startBar }
     }
     .reservingSubtitleLine(selection != nil)
@@ -214,8 +214,7 @@ struct PracticeScreen: View {
         .foregroundStyle(IntradaColor.inkSecondary)
         .fixedSize(horizontal: false, vertical: true)
       Button("Choose warm-up items") { openLibrary.callAsFunction() }
-        .font(IntradaFont.button)
-        .foregroundStyle(IntradaColor.accent)
+        .plainAction()
         .padding(.top, IntradaSpacing.controlGap)
         .accessibilityIdentifier("practice.plan.chooseWarmUp")
     }
@@ -263,9 +262,7 @@ struct PracticeScreen: View {
 
   private var changeButton: some View {
     TapButton(action: editPlan) {
-      Text("Change")
-        .font(IntradaFont.bodyMedium)
-        .foregroundStyle(IntradaColor.accent)
+      Text("Change").plainAction()
     }
     .buttonStyle(.plain)
     .accessibilityLabel("Change today's plan")
@@ -339,20 +336,19 @@ struct PracticeScreen: View {
     }
   }
 
+  private var barPlan: PlanView? { sessionIsWaiting ? nil : plan }
+
   @ViewBuilder private var startBar: some View {
-    if let plan, !sessionIsWaiting {
-      BrandBarButton(action: startPlanOrAsk) {
-        Image(systemName: "play.fill")
-        Text(plan.startTitle)
+    if let plan = barPlan {
+      StartBar {
+        BrandBarButton(lifted: true, action: startPlanOrAsk) {
+          Image(systemName: "play.fill")
+          Text(plan.startTitle)
+        }
+        .accessibilityLabel("Start session")
+        .accessibilityValue(minutesPhrase(plan.lengthMins))
+        .accessibilityIdentifier("practice.plan.start")
       }
-      .accessibilityLabel("Start session")
-      .accessibilityValue(minutesPhrase(plan.lengthMins))
-      .accessibilityIdentifier("practice.plan.start")
-      .padding(.horizontal, IntradaSpacing.card)
-      .padding(.top, IntradaSpacing.cardCompact)
-      .padding(.bottom, IntradaSpacing.section)
-      .background(IntradaColor.paperTop)
-      .overlay(alignment: .top) { Rectangle().fill(IntradaColor.hairline).frame(height: 1) }
     }
   }
 
@@ -543,6 +539,18 @@ struct PracticeScreen: View {
       return "\(greeting) · No sessions yet"
     }
     return greeting
+  }
+}
+
+extension View {
+  /// The Start bar already hides what scrolls behind it, and iOS 26's own soft
+  /// edge above the bar would blur the last card.
+  @ViewBuilder fileprivate func softBottomEdgeHidden(_ hidden: Bool) -> some View {
+    if #available(iOS 26.0, *) {
+      scrollEdgeEffectHidden(hidden, for: .bottom)
+    } else {
+      self
+    }
   }
 }
 

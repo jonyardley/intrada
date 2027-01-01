@@ -28,18 +28,18 @@ The 1 point line between rows in a card, and between columns.
 
 - Between cards: the gap between them does that, `IntradaSpacing.cardCompact` (12).
 - Under a page title: `ScreenScaffold` draws its own rule.
-- Round a card: `cardSurface()` draws its own edge.
+- Round a card: a card has no edge, and `cardSurface()` draws the one Increase Contrast asks for.
 
 ## Variants
 
 - **Across** (the default): use between rows.
 - **Upright** (`axis: .vertical`, `Orientation.Vertical`): use between columns or controls side by side.
-- **Darker** (`colour: IntradaColor.divider`): use for a stronger line on a busy bar, such as the metronome bar.
+- **Darker** (`colour: IntradaColor.divider`): use for a line drawn straight on the page's paper, where `hairline` all but vanishes, or on a busy bar, such as the metronome bar.
 - **Inset:** use where the line should start with the row's text; the caller pads the leading edge by `IntradaSpacing.card` (16).
 
 ## Behaviour
 
-No motion. Lists draw it before every row but the first (`if index > 0`), so the card's own edge closes the list.
+No motion. Lists draw it before every row but the first (`if index > 0`), so the foot of the card closes the list.
 
 Whether a divider should be inset at all is with Jon (the refinement observations in #2608); until he decides, the inset variant stays as the app ships it.
 

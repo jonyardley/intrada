@@ -35,7 +35,7 @@ struct RecentSessions: View {
 
   private var header: some View {
     HStack {
-      SectionTitle("Recent sessions")
+      SectionTitle("Recent sessions", .inCard)
       Spacer()
       if let trend {
         let up = trend.to > trend.from

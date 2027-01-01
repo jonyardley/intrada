@@ -34,7 +34,6 @@ struct MoveOnCard: View {
       .padding(.vertical, IntradaSpacing.cardCompact)
       .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
       .cardSurface(fill: timeUp ? marker : nil)
-      .cardShadow()
       .contentShape(Rectangle())
     }
     .buttonStyle(PressRebound())

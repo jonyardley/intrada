@@ -37,6 +37,7 @@ Names a section above its card, with an optional count, a fact at the trailing e
 - **Caption:** use for a count that qualifies the title, straight after it.
 - **Trailing fact:** use for a summary of the whole section, at the trailing edge.
 - **Action:** use for one text action on the section, at the trailing edge.
+- **In a card** (`place: .inCard`): use when the header is the card's own title, such as Chord chart or Related exercises. The title turns bold ink (T35).
 
 ## Behaviour
 
@@ -47,10 +48,10 @@ Reading the caption and hiding an off action are the rules.
 
 ## Content
 
-- The title is `IntradaFont.label` in `inkSecondary`, sentence case, one to three words. It is drawn by `SectionTitle`.
+- The title is `IntradaFont.label` in `inkSecondary`, sentence case, one to three words. It is drawn by `SectionTitle`, and in a card it is `cardTitle` in `ink`.
 - The caption and the trailing fact are `IntradaFont.secondary` in `inkSecondary`.
 - The caption follows one middle dot with single spaces, "Used in · 3 pieces" ([tone of voice](../../../docs/tone-of-voice.md), rule 5).
-- The action is one verb in `accent` at 15 point, the size T35 in [the design principles](../../../docs/design-principles.md) gives buttons. The action has a 44 point tap area (`tapTarget`) that leaves the header's height unchanged (#3197).
+- The action is one verb in plain `ink` at 15 medium (`plainAction()`), the one look for a secondary action in words. The action has a 44 point tap area (`tapTarget`) that leaves the header's height unchanged (#3197).
 - The core writes captions and facts that are data ("2 of 4 solid", "Best week · 95m"); the shell writes the rest.
 
 ## Accessibility
@@ -68,7 +69,7 @@ Reading the caption and hiding an off action are the rules.
 
 ```swift
 SectionHeader(title: "Used in", caption: pieceCountCaption)
-SectionHeader(title: "Chord chart", action: headerAction)
+SectionHeader(title: "Chord chart", place: .inCard, action: headerAction)
 ```
 
 ## Related

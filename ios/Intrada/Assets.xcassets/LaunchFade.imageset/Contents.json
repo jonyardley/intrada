@@ -1,0 +1,27 @@
+{
+  "images" : [
+    {
+      "filename" : "launch-fade.png",
+      "idiom" : "universal",
+      "resizing" : {
+        "cap-insets" : {
+          "bottom" : 1,
+          "left" : 1,
+          "right" : 1,
+          "top" : 1
+        },
+        "center" : {
+          "height" : 1022,
+          "mode" : "stretch",
+          "width" : 2
+        },
+        "mode" : "9-part"
+      },
+      "scale" : "1x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

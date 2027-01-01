@@ -109,7 +109,7 @@ struct ChordChartEditSheet: View {
 
   private var formatHint: some View {
     VStack(alignment: .leading, spacing: IntradaSpacing.small) {
-      SectionTitle("Format")
+      SectionTitle("Format", .inCard)
       Text("[Section] labels · one bar between | pipes")
         .font(IntradaFont.secondary)
         .foregroundStyle(IntradaColor.inkSecondary)

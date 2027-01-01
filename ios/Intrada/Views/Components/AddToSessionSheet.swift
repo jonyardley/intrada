@@ -20,7 +20,7 @@ struct AddToSessionSheet: View {
   var body: some View {
     BottomSheet(title: "Add to session", detents: [.large]) {
       VStack(spacing: 0) {
-        BrowseControlsBar(elevated: true, showsStarFilter: true)
+        BrowseControlsBar(showsStarFilter: true)
         library
       }
     }
