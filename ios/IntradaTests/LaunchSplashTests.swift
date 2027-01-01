@@ -122,12 +122,29 @@ struct LaunchSplashTests {
   }
 
   /// A `UILaunchScreen` key from the generated plist would win over the storyboard.
-  @Test func theLaunchScreenIsThePaperFade() {
+  @Test func theLaunchScreenIsThePaperFade() throws {
     let info = Bundle.main
     #expect(info.object(forInfoDictionaryKey: "UILaunchScreen") == nil)
     #expect(
       info.object(forInfoDictionaryKey: "UILaunchStoryboardName") as? String == "LaunchScreen")
-    #expect(UIImage(named: "LaunchPaper") != nil)
+    let image = try #require(UIImage(named: "LaunchPaper")?.cgImage)
+    #expect(try row(0, of: image) == rgb(IntradaColor.paperFadeTop).map { Int($0 * 255 + 0.5) })
+    #expect(
+      try row(image.height - 1, of: image)
+        == rgb(IntradaColor.paperFadeBottom).map { Int($0 * 255 + 0.5) })
+  }
+
+  private func row(_ y: Int, of image: CGImage) throws -> [Int] {
+    let pixel = try #require(image.cropping(to: CGRect(x: 0, y: y, width: 1, height: 1)))
+    let sRGB = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+    var bytes = [UInt8](repeating: 0, count: 4)
+    let context = try #require(
+      CGContext(
+        data: &bytes, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+        space: sRGB,
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+    context.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+    return bytes.prefix(3).map(Int.init)
   }
 }
 

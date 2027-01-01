@@ -92,9 +92,14 @@ enum IntradaColor {
 }
 
 extension LinearGradient {
-  static let paper = LinearGradient(
-    colors: [IntradaColor.paperFadeTop, IntradaColor.paperFadeBottom],
-    startPoint: .top, endPoint: .bottom)
+  static let paper = paper(startingAt: 0)
+
+  /// `top` is where the fade starts, in heights of the surface it fills.
+  static func paper(startingAt top: CGFloat) -> LinearGradient {
+    LinearGradient(
+      colors: [IntradaColor.paperFadeTop, IntradaColor.paperFadeBottom],
+      startPoint: UnitPoint(x: 0.5, y: top), endPoint: .bottom)
+  }
 
   /// The Practice one-tap hero card (CSS `165deg` ≈ top-trailing → bottom-leading).
   static func practiceHero(_ colour: HighlighterColour) -> LinearGradient {

@@ -16,11 +16,10 @@ struct PinnedPaper: View {
   var body: some View {
     GeometryReader { bar in
       let frame = bar.frame(in: .global)
-      LinearGradient.paper
-        .frame(height: frame.maxY)
-        .offset(y: -frame.minY)
+      // Started above the bar, never drawn taller than it: a clipped overflow
+      // still takes the taps meant for the page.
+      LinearGradient.paper(startingAt: -frame.minY / max(frame.height, 1))
     }
-    .clipped()
     .ignoresSafeArea(edges: .bottom)
   }
 }

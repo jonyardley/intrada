@@ -96,7 +96,7 @@ struct PracticeScreen: View {
         .padding(.top, IntradaSpacing.card)
         .padding(.bottom, IntradaSpacing.section)
       }
-      .withoutSoftBottomEdge()
+      .softBottomEdgeHidden(barPlan != nil)
       .safeAreaInset(edge: .bottom, spacing: 0) { startBar }
     }
     .reservingSubtitleLine(selection != nil)
@@ -336,8 +336,10 @@ struct PracticeScreen: View {
     }
   }
 
+  private var barPlan: PlanView? { sessionIsWaiting ? nil : plan }
+
   @ViewBuilder private var startBar: some View {
-    if let plan, !sessionIsWaiting {
+    if let plan = barPlan {
       StartBar {
         BrandBarButton(lifted: true, action: startPlanOrAsk) {
           Image(systemName: "play.fill")
@@ -543,9 +545,9 @@ struct PracticeScreen: View {
 extension View {
   /// The Start bar already hides what scrolls behind it, and iOS 26's own soft
   /// edge above the bar would blur the last card.
-  @ViewBuilder fileprivate func withoutSoftBottomEdge() -> some View {
+  @ViewBuilder fileprivate func softBottomEdgeHidden(_ hidden: Bool) -> some View {
     if #available(iOS 26.0, *) {
-      scrollEdgeEffectHidden(true, for: .bottom)
+      scrollEdgeEffectHidden(hidden, for: .bottom)
     } else {
       self
     }

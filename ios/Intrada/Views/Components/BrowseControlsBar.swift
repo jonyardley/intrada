@@ -50,6 +50,7 @@ struct BrowseControlsBar: View {
             .transition(.move(edge: .top).combined(with: .opacity))
         }
       }
+      .frame(maxWidth: .infinity)
       .clipped()
     }
     .sensoryFeedback(.selection, trigger: searchRevealed)

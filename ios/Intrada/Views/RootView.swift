@@ -169,7 +169,8 @@ struct RootView: View {
     let appearance = UINavigationBarAppearance()
     appearance.configureWithOpaqueBackground()
     // The fill hides the blur, but without a blur iOS 26 bar button items lose
-    // their glass pill on any bar, transparent (#1829) or opaque (#1868).
+    // their glass pill on any bar, transparent (#1829) or opaque (#1868). Pages
+    // hide this ground to show the paper fade (#2638); sheets keep it.
     appearance.backgroundEffect = UIBlurEffect(style: .systemChromeMaterial)
     appearance.backgroundColor = UIColor(IntradaColor.paperTop)
     appearance.shadowColor = .clear
