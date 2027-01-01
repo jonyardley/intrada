@@ -41,6 +41,7 @@ Minutes practised in each recent week, as bars, with this week picked out.
 - Past weeks fill with `inkFaintIcon`, which clears the 3:1 floor for graphics. This week fills with `ink`. No bar has a shadow.
 - A past week with no practice draws its stub in `track`, so it does not read as a little practice.
 - Each bar has the 3 point `IntradaRadius.bar` corner and the bars sit `IntradaSpacing.controlGap` (8) apart, sharing the width equally.
+- The chart is as tall as its busiest week and its label, so a title above it sits its own gap away at every text size.
 - Week labels are `IntradaFont.small` in `inkSecondary`; this week's is `accent` and semibold.
 - The bars sit on the paper, not in a card.
 - The core writes each week's label, its minutes and its spoken line.
